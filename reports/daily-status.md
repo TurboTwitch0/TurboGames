@@ -1,6 +1,6 @@
 # Daily TurboGames refresh
 
-Checked at: 2026-11-27T20:04:16.012373+00:00
+Checked at: 2026-11-28T19:02:44.830441+00:00
 
 Result: **attention**.
 
@@ -11,7 +11,7 @@ Result: **attention**.
 | Required launcher resource problems | 0 |
 | Inline JavaScript syntax failures | 0 |
 | Fresh remote URL checks | 3522 / 3522 |
-| Remote URLs requiring attention | 188 |
+| Remote URLs requiring attention | 198 |
 | Remote URLs deferred or skipped | 0 |
 
 The existing catalog and local artwork mappings are rebuilt. No new games are imported.
@@ -22,33 +22,33 @@ Full reports are attached to the GitHub Actions run as the daily-refresh-reports
 
 ## Remote issues (sample)
 
-- library-source/html5-games/clsuperonionboy2.html: http-error (HTTP 403)
-- library-source/html5-games/clUltimatecardrivingsimulator.html: http-error (HTTP 404)
-- library-source/html5-games/clfnfanimation.html: http-error (HTTP 404)
-- library-source/html5-games/cl10minutestildawn.html: http-error (HTTP 404)
-- library-source/html5-games/clmelee.html: http-error (HTTP 404)
-- library-source/html5-games/cldubstep.html: http-error (HTTP 404)
-- library-source/html5-games/clspiralroll.html: http-error (HTTP 404)
-- library-source/html5-games/clspiralroll.html: http-error (HTTP 404)
-- library-source/html5-games/clspiralroll.html: http-error (HTTP 404)
-- library-source/html5-games/clblockcraftshooter.html: http-error (HTTP 403)
-- library-source/html5-games/cldreadheadparkour.html: http-error (HTTP 404)
-- library-source/html5-games/clkimjonguntilepuzzle.html: http-error (HTTP 404)
-- library-source/html5-games/cljustaplatformerE.html: http-error (HTTP 403)
-- library-source/html5-games/cljustaplatformerE.html: http-error (HTTP 403)
-- library-source/html5-games/cljustaplatformerE.html: http-error (HTTP 403)
-- library-source/html5-games/clprestigetree.html: http-error (HTTP 403)
-- library-source/html5-games/clprestigetree.html: http-error (HTTP 403)
-- library-source/html5-games/clslopeplus.html: http-error (HTTP 403)
-- library-source/html5-games/clslopeplus.html: http-error (HTTP 403)
-- library-source/html5-games/cldontyoulectureme.html: http-error (HTTP 403)
-- library-source/html5-games/cldontyoulectureme.html: http-error (HTTP 403)
-- library-source/html5-games/cldontyoulectureme.html: http-error (HTTP 403)
-- library-source/html5-games/clmoneyrush.html: http-error (HTTP 403)
-- library-source/html5-games/clayuncraft.html: http-error (HTTP 403)
-- library-source/html5-games/clayuncraft.html: http-error (HTTP 403)
 - library-source/html5-games/clDigOutofPrison.html: http-error (HTTP 404)
 - library-source/html5-games/clmonkeymart.html: http-error (HTTP 404)
 - library-source/html5-games/clmonkeymart.html: http-error (HTTP 404)
 - library-source/html5-games/clmonkeymart.html: http-error (HTTP 404)
 - library-source/html5-games/clsnipershot.html: http-error (HTTP 404)
+- library-source/html5-games/clBFDIBranches.html: http-error (HTTP 404)
+- library-source/html5-games/clBFDIBranches.html: http-error (HTTP 404)
+- library-source/html5-games/clprismarine.html: http-error (HTTP 404)
+- library-source/html5-games/clprismarine.html: http-error (HTTP 404)
+- library-source/html5-games/clprismarine.html: http-error (HTTP 404)
+- library-source/html5-games/clprismarine.html: http-error (HTTP 404)
+- library-source/html5-games/clredvsbluewar.html: http-error (HTTP 404)
+- library-source/html5-games/Classified.html: http-error (HTTP 403)
+- library-source/html5-games/clfnfdocumic.txtv3.html: http-error (HTTP 404)
+- library-source/html5-games/clfnfhd.html: http-error (HTTP 403)
+- library-source/html5-games/ImpostorGetaway.html: http-error (HTTP 403)
+- library-source/html5-games/ConfrontingYourself.html: http-error (HTTP 404)
+- library-source/emulated/gba/clmegamanbattlechipchallenge.html: http-error (HTTP 404)
+- library-source/emulated/gba/clmegamanbn5tc.html: http-error (HTTP 404)
+- library-source/emulated/gba/clmegamanbn5tp.html: http-error (HTTP 404)
+- library-source/emulated/gba/clmegamanbn6cf.html: http-error (HTTP 404)
+- library-source/emulated/gba/clmegamanbn6cg.html: http-error (HTTP 404)
+- library-source/emulated/segaMD/clOutrunGenesis.html: http-error (HTTP 404)
+- library-source/emulated/segaMD/clSonic1TheSuperChallenges.html: http-error (HTTP 404)
+- library-source/emulated/segaMD/clSnowBrosGenesis.html: http-error (HTTP 404)
+- library-source/emulated/segaMD/clSonicClassics.html: http-error (HTTP 404)
+- library-source/emulated/n64/clsm64oot.html: http-error (HTTP 404)
+- library-source/emulated/nds/clmmsfd.html: http-error (HTTP 404)
+- library-source/emulated/nds/clmmsfl.html: http-error (HTTP 404)
+- library-source/emulated/nds/clmmsfp.html: http-error (HTTP 404)
