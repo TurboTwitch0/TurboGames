@@ -58,6 +58,8 @@ Use the heart on a card to keep it in **Saved**. **Recent** lists the last 24 su
 
 Favorite edits re-read and merge the storage visible to each tab. Web Locks coordinate cooperating tabs where available, but cross-tab preservation remains best effort even with locks. A failed favorite write stays in the current tab and is retried with its next favorite edit. Keyboard Unsave keeps focus on the nearest remaining card, and **Show more** focuses the first newly revealed title without collapsing a previously loaded Saved collection.
 
+If Saved or Recent contains unreadable JSON or an unexpected format, its original browser-storage value is preserved for recovery. Changes to that collection remain in the current tab; the other collection can still save normally. Reload after repairing the stored collection to use the repaired data.
+
 Recent opens also re-read the shared list under a separate Web Lock where available. A failed Recent write stays visible in its tab and merges into that tab's next successful Recent save. Browsers that deny locks use a best-effort merge; simultaneous writes from older versions remain outside this coordination. Run `node --test tools/recent-library.test.cjs` for the five synthetic storage/locking regressions. These checks do not execute games or replace rendered-browser verification.
 
 Collection filters are preserved in the URL, such as `/?view=games&q=mario&sort=title-asc`. A game opens at `/?play=orbit-breaker`, so it can be bookmarked or linked from the TurboUniverse hub. Browser Back returns to the collection, Forward reopens the game, and closing a direct game link clears its play parameter. Closing the player restores the originating control, retains loaded catalog pages, and offers the nearest remaining title or Browse all if a Saved title was removed. Native keyboard and history scrolling is immediate so the returning control stays visible. Modified Home and Start here links retain the browser’s normal new-tab/window behavior. Failed game-page downloads offer a retry; known missing sources explain the problem and offer a return to browsing.
@@ -71,6 +73,8 @@ Run `node tools/quick-play-check.cjs` for the focused recent shelf, scoped previ
 Run `node tools/library-navigation-check.cjs` and `node tools/player-tools-check.cjs` for the persistent library shortcuts, real category counts, cross-tab updates, player favorites, native/manual link copying, fullscreen state, focus recovery, and phone/landscape layout checks. Both support `TURBO_TEST_URL` and `TURBO_REPORT_PATH` for checking a deployment without changing committed local reports.
 
 Run `node tools/return-navigation-check.cjs` for player-close/Back/Forward focus, later catalog pages, empty Saved recovery, featured and quick-pick return controls, modified links, and phone layouts.
+
+Run `node tools/library-recovery-check.cjs` for unreadable Saved/Recent preservation, usable tab-local changes, independent collections, and recovery after reload. It uses only synthetic library values and the existing local starter titles.
 
 Run `node tools/library-state-check.cjs` for keyboard focus after Unsave and Show more, stale and simultaneous tab edits, rapid clicks, and recovery when storage or Web Locks are denied. It also checks tab-local favorites when storage is fully blocked and focus visibility at 320px.
 

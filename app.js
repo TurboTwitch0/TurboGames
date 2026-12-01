@@ -48,6 +48,8 @@
   const libraryNote = document.querySelector("#library-note");
   const libraryStorageWarning = "Browser storage is unavailable. Your library will last for this tab.";
   const failedLibraryWrites = new Set();
+  const unreadableLibraries = new Set();
+  const libraryRecoveryWarning = "Some saved library data couldn’t be read and has been kept for recovery. New changes to that collection last for this tab.";
   const recovery = document.querySelector("#player-recovery");
   const creatorLink = document.querySelector("#creator-site-link");
   const loading = document.querySelector("#player-loading");
@@ -71,10 +73,20 @@
   const sessionSaves = new Map();
   const memorySaves = new Map();
   function readLibrary(key, fallback = []) {
+    if (unreadableLibraries.has(key)) return fallback;
+    let raw;
+    try { raw = localStorage.getItem(`turbogames:${key}`); }
+    catch { return fallback; }
     try {
-      const data = JSON.parse(localStorage.getItem(`turbogames:${key}`) || "[]");
-      return Array.isArray(data) ? [...new Set(data.filter(id => typeof id === "string" && byId.has(id)))] : [];
-    } catch { return fallback; }
+      const data = raw === null ? [] : JSON.parse(raw);
+      if (!Array.isArray(data)) throw new Error("Invalid library format");
+      return [...new Set(data.filter(id => typeof id === "string" && byId.has(id)))];
+    } catch {
+      // Keep the original bytes and last readable/tab-local entries until reload.
+      unreadableLibraries.add(key);
+      libraryNote.textContent = libraryRecoveryWarning;
+      return fallback;
+    }
   }
   const favorites = new Set(readLibrary("favorites"));
   const pendingFavorites = new Map();
@@ -184,12 +196,20 @@
   window.addEventListener("pagehide", flushSave);
 
   function persistLibrary(key, value) {
+    if (unreadableLibraries.has(key)) {
+      libraryNote.textContent = libraryRecoveryWarning;
+      return false;
+    }
     try {
       localStorage.setItem(`turbogames:${key}`, JSON.stringify(value));
       failedLibraryWrites.delete(key);
       if (!failedLibraryWrites.size && libraryNote.textContent === libraryStorageWarning) libraryNote.textContent = "";
       return true;
-    } catch { failedLibraryWrites.add(key); libraryNote.textContent = libraryStorageWarning; return false; }
+    } catch {
+      failedLibraryWrites.add(key);
+      libraryNote.textContent = unreadableLibraries.size ? libraryRecoveryWarning : libraryStorageWarning;
+      return false;
+    }
   }
   function tellAction(message) {
     clearTimeout(feedbackTimer);
