@@ -1,6 +1,6 @@
 # Daily TurboGames refresh
 
-Checked at: 2026-11-29T19:26:59.822626+00:00
+Checked at: 2026-12-01T00:10:34.719623+00:00
 
 Result: **attention**.
 
@@ -11,7 +11,7 @@ Result: **attention**.
 | Required launcher resource problems | 0 |
 | Inline JavaScript syntax failures | 0 |
 | Fresh remote URL checks | 3522 / 3522 |
-| Remote URLs requiring attention | 193 |
+| Remote URLs requiring attention | 121 |
 | Remote URLs deferred or skipped | 0 |
 
 The existing catalog and local artwork mappings are rebuilt. No new games are imported.
@@ -22,33 +22,33 @@ Full reports are attached to the GitHub Actions run as the daily-refresh-reports
 
 ## Remote issues (sample)
 
-- library-source/emulated/snes/clkillerinstinct.html: http-error (HTTP 403)
-- library-source/emulated/pokemon/clpokemonroaringred.html: http-error (HTTP 403)
-- library-source/html5-games/clgeometryvibes.html: http-error (HTTP 403)
-- library-source/html5-games/clhl2doom.html: http-error (HTTP 403)
-- library-source/html5-games/clvaportrails.html: http-error (HTTP 403)
-- library-source/html5-games/clbioevil4.html: http-error (HTTP 403)
-- library-source/emulated/gba/clgrimacebirthday.html: http-error (HTTP 403)
-- library-source/html5-games/clHiNoHomo.html: http-error (HTTP 403)
-- library-source/html5-games/clvampiresurvivors.html: http-error (HTTP 403)
-- library-source/html5-games/cljustaplatformer.html: http-error (HTTP 403)
-- library-source/emulated/gba/clklonoaheroes.html: http-error (HTTP 403)
-- library-source/emulated/pokemon/clheartandsoul1.2.1.html: http-error (HTTP 403)
-- library-source/emulated/pokemon/clpokeeliteredux.html: http-error (HTTP 403)
-- library-source/emulated/pokemon/clPokeThetaEmeraldEX.html: http-error (HTTP 403)
-- library-source/emulated/gba/clsmbdx.html: http-error (HTTP 403)
-- library-source/emulated/segaMD/clsonic2returnofshadow.html: http-error (HTTP 403)
-- library-source/emulated/segaMD/clkidchameleon.html: http-error (HTTP 403)
-- library-source/emulated/segaMD/clknuckleschaotix.html: http-error (HTTP 403)
-- library-source/emulated/segaGG/clsonicdrift.html: http-error (HTTP 403)
-- library-source/emulated/arcade/clcontraarcade.html: http-error (HTTP 403)
-- library-source/emulated/arcade/clStreetFighter2Arcade.html: http-error (HTTP 403)
-- library-source/emulated/arcade/clSSF2Arcade.html: http-error (HTTP 403)
-- library-source/emulated/arcade/clsuperstreetfighter2turbojp.html: http-error (HTTP 403)
-- library-source/emulated/arcade/clXMenVSStreetFighter.html: http-error (HTTP 403)
-- library-source/emulated/n64/clsupermariostarroadretooled.html: http-error (HTTP 403)
-- library-source/emulated/n64/clsupermariostarroad.html: http-error (HTTP 403)
-- library-source/emulated/n64/cltetris64.html: http-error (HTTP 403)
-- library-source/emulated/nes/clfamidashAlbum1.2.8.html: http-error (HTTP 403)
-- library-source/emulated/nes/clfamidashBSides1.2.8.html: http-error (HTTP 403)
-- library-source/emulated/nes/clmachrider.html: http-error (HTTP 403)
+- library-source/html5-games/cl10minutestildawn.html: http-error (HTTP 404)
+- library-source/html5-games/clmelee.html: http-error (HTTP 404)
+- library-source/html5-games/cldubstep.html: http-error (HTTP 404)
+- library-source/html5-games/clspiralroll.html: http-error (HTTP 404)
+- library-source/html5-games/clspiralroll.html: http-error (HTTP 404)
+- library-source/html5-games/clspiralroll.html: http-error (HTTP 404)
+- library-source/html5-games/clblockcraftshooter.html: http-error (HTTP 403)
+- library-source/html5-games/cldreadheadparkour.html: http-error (HTTP 404)
+- library-source/html5-games/clkimjonguntilepuzzle.html: http-error (HTTP 404)
+- library-source/html5-games/clslopeplus.html: http-error (HTTP 403)
+- library-source/html5-games/clslopeplus.html: http-error (HTTP 403)
+- library-source/html5-games/cldontyoulectureme.html: http-error (HTTP 403)
+- library-source/html5-games/cldontyoulectureme.html: http-error (HTTP 403)
+- library-source/html5-games/cldontyoulectureme.html: http-error (HTTP 403)
+- library-source/html5-games/clmoneyrush.html: http-error (HTTP 403)
+- library-source/html5-games/clDigOutofPrison.html: http-error (HTTP 404)
+- library-source/html5-games/clmonkeymart.html: http-error (HTTP 404)
+- library-source/html5-games/clmonkeymart.html: http-error (HTTP 404)
+- library-source/html5-games/clmonkeymart.html: http-error (HTTP 404)
+- library-source/html5-games/clsnipershot.html: http-error (HTTP 404)
+- library-source/html5-games/clBFDIBranches.html: http-error (HTTP 404)
+- library-source/html5-games/clBFDIBranches.html: http-error (HTTP 404)
+- library-source/html5-games/clprismarine.html: http-error (HTTP 404)
+- library-source/html5-games/clprismarine.html: http-error (HTTP 404)
+- library-source/html5-games/clprismarine.html: http-error (HTTP 404)
+- library-source/html5-games/clprismarine.html: http-error (HTTP 404)
+- library-source/html5-games/clredvsbluewar.html: http-error (HTTP 404)
+- library-source/html5-games/clfnfdocumic.txtv3.html: http-error (HTTP 404)
+- library-source/html5-games/ConfrontingYourself.html: http-error (HTTP 404)
+- library-source/emulated/gba/clmegamanbattlechipchallenge.html: http-error (HTTP 404)
