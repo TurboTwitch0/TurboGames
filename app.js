@@ -839,6 +839,9 @@
     frame.remove();
     frame = nextFrame;
     frame.title = item.title;
+    if (recovery.contains(document.activeElement)) {
+      document.querySelector("#reload-game").focus({ preventScroll: true });
+    }
     recovery.hidden = true;
     window.TurboSourceRecovery.setCreatorLink(creatorLink, null);
     loading.hidden = false;
