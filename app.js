@@ -80,6 +80,7 @@
   const pendingFavorites = new Map();
   const favoriteIntents = new Map();
   let recent = readLibrary("recent").slice(0, 24);
+  let pendingRecent = [];
   const normalize = text => text.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   const searchIndex = new Map();
   const titleCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
@@ -223,7 +224,8 @@
       });
     }
     if (event.key === null || event.key === "turbogames:recent") {
-      recent = readLibrary("recent").slice(0, 24);
+      if (event.key === null) pendingRecent = [];
+      recent = recentSnapshot();
       renderRecentShelf();
     }
     if (event.key === null || event.key === "turbogames:favorites" || event.key === "turbogames:recent") {
@@ -372,11 +374,28 @@
     document.querySelector("#ribbon-saved-detail").textContent = favorites.size ? `${favorites.size} saved in this browser` : "Keep your favorites here";
     document.querySelector("#ribbon-recent-detail").textContent = recent.length ? `${recent.length} recently opened` : "Reopen a recent game";
   }
-  function rememberItem(item) {
-    recent = [item.id, ...recent.filter(id => id !== item.id)].slice(0, 24);
-    persistLibrary("recent", recent);
-    updateLibraryCounts();
-    renderRecentShelf();
+  function recentSnapshot() {
+    return [...new Set([...pendingRecent, ...readLibrary("recent", recent)])].slice(0, 24);
+  }
+  async function rememberItem(item) {
+    const apply = () => {
+      recent = [item.id, ...recentSnapshot().filter(id => id !== item.id)].slice(0, 24);
+      if (persistLibrary("recent", recent)) pendingRecent = [];
+      else pendingRecent = [item.id, ...pendingRecent.filter(id => id !== item.id)].slice(0, 24);
+      updateLibraryCounts();
+      renderRecentShelf();
+      if (category === "recent" && !dialog.open) render({ preserveGrid: true });
+    };
+    let started = false;
+    try {
+      if (navigator.locks?.request) {
+        return await navigator.locks.request("turbogames:recent", () => { started = true; return apply(); });
+      }
+    } catch (error) {
+      if (started) throw error;
+      // A denied lock must not stop the current-tab Recent fallback.
+    }
+    return apply();
   }
   function renderRecentShelf() {
     const shelf = document.querySelector("#recent-shelf-grid");
