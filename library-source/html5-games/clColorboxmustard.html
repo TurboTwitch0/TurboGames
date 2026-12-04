@@ -345,7 +345,29 @@ const loadProjectArchive = async () => {
           if (!file) {
             throw new Error('project.json is not in zip');
           }
-          return file.async('arraybuffer');
+          const projectData = await file.async('arraybuffer');
+          const project = JSON.parse(new TextDecoder().decode(projectData));
+          const blocks = project.targets?.find(target => target.name === 'Intro')?.blocks;
+          // The polo clones must exit even if the mixer advances past
+          // one of their intro phases before their animation catches up.
+          const stages = [
+            { id: 'aP.', parent: 'af', parentOpcode: 'control_wait_until', threshold: '1' },
+            { id: 'aP/', parent: 'B}', parentOpcode: 'control_repeat_until', threshold: '2' }
+          ];
+          if (!stages.every(({ id, parent, parentOpcode, threshold }) => {
+            const condition = blocks?.[id];
+            const variable = condition?.inputs?.OPERAND1?.[1];
+            const constant = condition?.inputs?.OPERAND2?.[1];
+            return condition?.opcode === 'operator_equals' && condition.parent === parent
+              && blocks[parent]?.opcode === parentOpcode && blocks[parent].inputs?.CONDITION?.[1] === id
+              && variable?.[0] === 12 && variable[1] === 'intro time'
+              && constant?.[0] === 10 && constant[1] === threshold;
+          })) return projectData;
+          for (const { id, threshold } of stages) {
+            blocks[id].opcode = 'operator_gt';
+            blocks[id].inputs.OPERAND2[1][1] = String(Number(threshold) - 1);
+          }
+          return project;
         });
       })();
     </script>
