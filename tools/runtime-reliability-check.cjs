@@ -43,6 +43,26 @@ const origin = new URL(site).origin;
       await page.locator('#game-dialog').waitFor({ state: 'visible' });
       return page.frameLocator('#game-frame');
     };
+    const googleBootstrap = /^https?:\/\/(?:www\.google\.com\/jsapi|www\.gstatic\.com\/charts\/loader\.js)(?:\?|$)/;
+    let releaseGoogle;
+    const holdGoogle = new Promise(resolve => { releaseGoogle = resolve; });
+    let googleRequested = false;
+    await context.route(googleBootstrap, async route => {
+      googleRequested = true;
+      await holdGoogle;
+      await route.abort().catch(() => {});
+    });
+    try {
+      const emulator = await open('library-source/emulated/nes/cltetris.html');
+      await emulator.getByRole('button', { name: 'PLAY', exact: true }).waitFor({ timeout: 10000 });
+      await page.locator('#player-loading').waitFor({ state: 'hidden', timeout: 10000 });
+      assert.equal(googleRequested, false);
+      assert.equal(await emulator.locator('script[src*="www.google.com/jsapi"]').count(), 0);
+    } finally {
+      releaseGoogle();
+      await context.unroute(googleBootstrap);
+    }
+    report.checks.push('Tetris reaches its Play button without contacting the obsolete Google Sites bootstrap URL, which is configured to stall in this check');
     const loaderCode = `function createUnityInstance(canvas, options, progress) { window.fixtureUnityResult = { url: new URL(options.streamingAssetsUrl, document.URL).href, marker: options.marker, cacheType: typeof window.caches, args: arguments.length }; return Promise.resolve(window.fixtureUnityResult); }`;
     const loaderURL = 'data:application/javascript;base64,' + Buffer.from(loaderCode).toString('base64');
     const fixtureURL = new URL('library-source/html5-games/cl2048.html', site).href;
@@ -72,12 +92,18 @@ const origin = new URL(site).origin;
     assert.equal(notices[0].assetHost, 'assets.example');
     assert.equal(notices[0].detail, 'The game reported a startup script error.');
     assert.ok(!JSON.stringify(notices).includes('never-forward-this'));
-    await fixtureFrame.evaluate(() => window.dispatchEvent(new ErrorEvent('error', {
-      message: 'Optional analytics failure', filename: 'https://www.google-analytics.com/analytics.js'
-    })));
+    await fixtureFrame.evaluate(() => {
+      window.dispatchEvent(new ErrorEvent('error', {
+        message: 'Optional analytics failure', filename: 'https://www.google-analytics.com/analytics.js'
+      }));
+      window.dispatchEvent(new PromiseRejectionEvent('unhandledrejection', {
+        promise: Promise.resolve(),
+        reason: new DOMException("Failed to execute 'request' on 'WakeLock': Access to Screen Wake Lock features is disallowed by permissions policy", 'NotAllowedError')
+      }));
+    });
     await page.waitForTimeout(50);
     assert.equal(await page.evaluate(() => window.runtimeStatuses.length), 1);
-    report.checks.push('Startup notices carry only a neutral detail and hostname; private query/stack/message contents stay inside the frame and known optional analytics errors are ignored');
+    report.checks.push('Startup notices keep private diagnostics inside the frame and report required failures while filtering optional analytics and sandboxed screen wake lock denials');
     await page.unroute(fixtureURL);
     const classics = [
       ['library-source/html5-games/cl2048.html', '2048'],

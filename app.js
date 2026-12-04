@@ -923,6 +923,11 @@
         html = chunks.join("");
       } else html = await response.text();
       if (activeNonce !== nonce) return;
+      if (item.category === "emulator") {
+        // Google Sites exports include this blocking bootstrap before the
+        // emulator code. It is only for the original Google Sites parent.
+        html = html.replace(/<script\s+src=(["'])(?:https?:)?\/\/www\.google\.com\/jsapi\1>\s*<\/script>\s*<script>\s*window\.parent\.maeExportApis_\(\);\s*<\/script>/i, "");
+      }
       html = html.replace(/(<script\b[^>]*>\s*)window\.parent\.maeExportApis_\(\);(\s*<\/script>)/g, "$1try { window.parent.maeExportApis_?.(); } catch (e) {}$2");
       const ruffleRuntime = new URL("vendor/ruffle/ruffle.js", document.baseURI).href;
       html = html.replace(/(<script\b[^>]*\bsrc\s*=\s*["'])([^"']+)(["'][^>]*>)/gi, (tag, before, url, after) => /(?:@ruffle-rs\/ruffle|ruffle(?:\.min)?\.js(?:[?#]|$))/.test(url) ? before + ruffleRuntime + after : tag);

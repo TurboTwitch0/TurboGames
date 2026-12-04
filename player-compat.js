@@ -95,7 +95,11 @@
     runtimeReports++;
     try { parent.postMessage({ type: "turbogames:status", nonce: config.nonce, code: "runtime-error", detail, assetHost }, config.parentOrigin); } catch {}
   }
-  const optionalContextError = error => /(?:service\s*worker|serviceWorker|(?:set|assign).*domain.*sandbox)/i.test(error?.message || "");
+  function optionalContextError(error) {
+    const message = error?.message || "";
+    return /(?:service\s*worker|serviceWorker|(?:set|assign).*domain.*sandbox)/i.test(message)
+      || (error?.name === "NotAllowedError" && /\bwake[- ]?lock\b.*\bpermissions policy\b/i.test(message));
+  }
   window.addEventListener("error", event => {
     if (event.target && event.target !== window) {
       if (event.target.tagName === "SCRIPT" && event.target.getAttribute("src")?.trim()) reportStartupError("A game script could not be downloaded.", event.target.src);
