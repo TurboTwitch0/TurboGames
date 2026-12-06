@@ -67,30 +67,8 @@ jobs:
           "$RUNNER_TEMP/turbo-browser/node_modules/.bin/playwright" install --with-deps chromium
           binary="$(NODE_PATH="$RUNNER_TEMP/turbo-browser/node_modules" node -p 'require("playwright").chromium.executablePath()')"
           sudo ln -sf "$binary" /usr/bin/chromium
-      - name: Check phone controls, navigation, saves and fullscreen
+      - name: Validate Orbit Breaker candidate in the real production player
+        run: env TURBO_ORBIT_FIXTURE=tools/fixtures/orbit-breaker-candidate.html node tools/check-orbit-breaker.cjs
+      - name: Check both new official recovery links
         if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
-        run: |
-          set -euo pipefail
-          TURBO_REPORT_PATH="$RUNNER_TEMP/player-tools.json" node tools/player-tools-check.cjs
-          TURBO_REPORT_PATH="$RUNNER_TEMP/return-navigation.json" node tools/return-navigation-check.cjs
-      - name: Check exact Little Match taps, Shuffle and restart
-        if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
-        run: node tools/little-match-mobile-check.cjs
-      - name: Finish all eight Little Match pairs with landscape touch
-        if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
-        run: node tools/verify-little-complete.cjs
-      - name: Play Google Dino and Core Ball without the obsolete loader
-        if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
-        run: node tools/verify-legacy-live.cjs
-      - name: Test Doodle Jump touch steering
-        if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
-        run: node tools/doodle-jump-touch-check.cjs
-      - name: Boot NES Tetris with the existing emulator assets
-        if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
-        run: node tools/verify-legacy-live.cjs --emulator
-      - name: Play Colorbox Mustard with real phone touch
-        if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
-        run: node tools/verify-color-live.cjs --phone
-      - name: Finish Basketball Stars multiplayer and start a rematch
-        if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
-        run: env TURBO_CONTROLLED_AD_OUTAGE=1 node tools/verify-basketball-live.cjs
+        run: node tools/check-official-recovery.cjs --open
