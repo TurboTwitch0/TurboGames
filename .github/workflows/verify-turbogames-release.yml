@@ -8,6 +8,89 @@ permissions:
   contents: read
 
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 11
+    strategy:
+      fail-fast: false
+      matrix:
+        domain: [turbogames.vercel.app, turbouniversegames.vercel.app]
+    env:
+      TURBO_TEST_URL: https://${{ matrix.domain }}/
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools
+          persist-credentials: false
+      - name: Compare published files to the tested release
+        id: published
+        shell: bash
+        run: |
+          set -euo pipefail
+          while read -r expected path; do
+            actual=""
+            for attempt in {1..38}; do
+              if actual="$(curl --fail --silent --show-error --max-time 15 "${TURBO_TEST_URL}${path}?release=bdaa075" | git hash-object --stdin)" && [[ "$expected" == "$actual" ]]; then
+                break
+              fi
+              sleep 8
+            done
+            test "$expected" = "$actual"
+            echo "Verified $path"
+          done <<'HASHES'
+            89a1b2c5e7ff797bd96c1b9c408fa1a1b5898b2a app.js
+            66600c49f406338f706766d727deb5414dad4897 catalog.js
+            87f6e0ab4f15a8b20cabaf99f989b25b5e1baba2 games/little-match.html
+            4fce0f7d7727a2b158c787d33445244863f0e329 index.html
+            ee6626b5d09d02b1e530f54fac38643c6304bd52 library-source/flash/cldoodlejumpgoober.html
+            8d3c926e105d1de9aa1ffdc46cc681338a9a3f7f library-source/html5-games/clColorboxmustard.html
+            fdfc809f64398d1f4ff252cc85414cc6f1de63f0 library-source/html5-games/clblockthepig.html
+            ee6626b5d09d02b1e530f54fac38643c6304bd52 library-source/html5-games/cldoodlejumpgoober.html
+            1ab01eea8138a0fd38b9fb431b88bbfb97832e4a library-source/html5-games/clgdwaveover100mb.html
+            0b9135e843bddba65fd22846e418427f0be221cb library-source/html5-games/clrabbithole106.html
+            0b0bda8962fd6a4e60d3b3e1e7d8ca6922b00716 library-source/html5-games/project-archive.js
+            e9db9d9c92bbc9d8502c028b11e1b6066695d39e player-tools.css
+            fef0483966cfeb8ef97c04a62d62377b7161b073 vendor/games/close-empty-promo.js
+            0c7964b5330a076780b123596b1ad296975389f6 vendor/games/doodle-jump/player-layout.css
+            4aa4f3b2d017dcce89e846c0028f04089af3a931 vendor/games/doodle-jump/touch-controls.js
+            846587831a40e530409e4d446dcf200749fdc0fe games/orbit-breaker.html
+            3138bf3732949d2919feff4f576932b9e5e7ae78 vendor/games/tap-buttons.js
+            a99927fd2227951183dc7851a3da5796f21fa928 library-source/html5-games/clgoogledino.html
+          HASHES
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Set up Chromium
+        id: chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/turbo-browser" --no-save --no-package-lock playwright@1.62.1
+          echo "NODE_PATH=$RUNNER_TEMP/turbo-browser/node_modules" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/turbo-browser/node_modules/.bin/playwright" install --with-deps chromium
+          binary="$(NODE_PATH="$RUNNER_TEMP/turbo-browser/node_modules" node -p 'require("playwright").chromium.executablePath()')"
+          sudo ln -sf "$binary" /usr/bin/chromium
+      - name: Verify player focus, phone controls, saves, and history
+        if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          TURBO_REPORT_PATH="$RUNNER_TEMP/player-tools.json" node tools/player-tools-check.cjs
+          TURBO_REPORT_PATH="$RUNNER_TEMP/return-navigation.json" node tools/return-navigation-check.cjs
+      - name: Play Orbit Breaker on narrow and landscape phones
+        if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
+        run: node tools/check-orbit-breaker.cjs
+      - name: Finish Little Match by touch
+        if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
+        run: node tools/verify-little-complete.cjs
+      - name: Play Google Dino and Core Ball
+        if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
+        run: node tools/verify-legacy-live.cjs
+      - name: Verify the official recovery links from both catalog entries
+        if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
+        run: node tools/check-official-recovery.cjs
+      - name: Finish Basketball Stars multiplayer and start a rematch
+        if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
+        run: env TURBO_CONTROLLED_AD_OUTAGE=1 node tools/verify-basketball-live.cjs
   webkit:
     runs-on: ubuntu-latest
     timeout-minutes: 8
@@ -32,5 +115,23 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/turbo-browser" --no-save --no-package-lock playwright@1.62.1
           echo "NODE_PATH=$RUNNER_TEMP/turbo-browser/node_modules" >> "$GITHUB_ENV"
           "$RUNNER_TEMP/turbo-browser/node_modules/.bin/playwright" install --with-deps webkit
+      - name: Wait for the published Google Dino and player files
+        shell: bash
+        run: |
+          set -euo pipefail
+          while read -r expected path; do
+            actual=""
+            for attempt in {1..38}; do
+              if actual="$(curl --fail --silent --show-error --max-time 15 "${TURBO_TEST_URL}${path}?release=bdaa075" | git hash-object --stdin)" && [[ "$expected" == "$actual" ]]; then
+                break
+              fi
+              sleep 8
+            done
+            test "$actual" = "$expected"
+            echo "Verified $path"
+          done <<'HASHES'
+            89a1b2c5e7ff797bd96c1b9c408fa1a1b5898b2a app.js
+            a99927fd2227951183dc7851a3da5796f21fa928 library-source/html5-games/clgoogledino.html
+          HASHES
       - name: Play and navigate with WebKit at iPhone SE size
-        run: env TURBO_DINO_FIXTURE=tools/fixtures/google-dino-candidate.html node tools/check-webkit-live.cjs
+        run: node tools/check-webkit-live.cjs
