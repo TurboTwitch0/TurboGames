@@ -16,6 +16,7 @@ async function open(browser, viewport, phone = false) {
   const frame = await (await page.locator('#game-frame').elementHandle()).contentFrame();
   const start = frame.getByRole('button', { name: 'Start game' });
   await start.waitFor();
+  assert.equal(await frame.evaluate(() => typeof window.bindGameTouchButtons), 'function');
   await frame.waitForFunction(() => typeof document.querySelector('#start').onclick === 'function');
   return { context, page, frame, start };
 }
@@ -99,6 +100,7 @@ async function checkPhone(browser, width, height) {
     await checkDesktop(browser);
     await checkPhone(browser, 320, 480);
     await checkPhone(browser, 568, 320);
+    await checkPhone(browser, 844, 390);
   } finally {
     await browser.close();
   }
