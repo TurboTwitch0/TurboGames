@@ -7,6 +7,10 @@ const site = new URL(process.env.TURBO_TEST_URL || 'http://127.0.0.1:8004/');
   const context = await browser.newContext({ ...devices['iPhone SE'] });
   const page = await context.newPage();
   const errors = [];
+  const fixture = process.env.TURBO_DINO_FIXTURE;
+  if (fixture) await page.route(new URL('/library-source/html5-games/clgoogledino.html', site).href, r => r.fulfill({
+    path: fixture, contentType:'text/html; charset=utf-8',
+  }));
   page.on('pageerror', error => errors.push(error.message));
   async function launch(id) {
     const direct = new URL(site);
@@ -48,6 +52,11 @@ const site = new URL(process.env.TURBO_TEST_URL || 'http://127.0.0.1:8004/');
 
     const dino = await launch('library-source/html5-games/clgoogledino.html');
     assert.equal(await dino.frame.locator('script[src*="www.google.com/jsapi"]').count(), 0);
+    const runner = dino.frame.locator('canvas.runner-canvas');
+    await runner.waitFor();
+    assert.equal(await runner.count(), 1);
+    await runner.tap();
+    await dino.frame.waitForFunction(() => window.Runner.instance_.tRex.jumping || window.Runner.instance_.distanceRan > 0, null, { timeout: 3500 });
     assert.deepEqual(errors, []);
     console.log('WebKit phone started Google Dino without the legacy loader.');
     console.log('WebKit on the emulated iPhone SE completed all browser checks.', site.href);
