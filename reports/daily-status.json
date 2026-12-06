@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-05T19:25:15.784598+00:00",
+  "checked_at": "2026-12-06T19:25:27.277954+00:00",
   "result": "attention",
   "catalog_entries": 3099,
   "local": {
@@ -9,167 +9,167 @@
     "launcher_files_scanned": 3115
   },
   "remote": {
-    "discovered": 3522,
-    "checked": 3522,
+    "discovered": 3521,
+    "checked": 3521,
     "skipped": 0,
     "counts": {
-      "reachable": 3183,
-      "http-error": 331,
+      "reachable": 3241,
+      "http-error": 272,
       "connection-error": 8
     },
-    "issues": 339
+    "issues": 280
   },
   "errors": [],
   "remote_issue_examples": [
     {
-      "source": "library-source/html5-games/clslopeplus.html",
+      "source": "library-source/emulated/pokemon/clpokeelysiumb.html",
       "result": "http-error",
       "status": 403
     },
     {
-      "source": "library-source/html5-games/clslopeplus.html",
+      "source": "library-source/emulated/segaMD/clgarfcaughtinact.html",
       "result": "http-error",
       "status": 403
     },
     {
-      "source": "library-source/html5-games/cldontyoulectureme.html",
+      "source": "library-source/emulated/nes/clsuperc.html",
       "result": "http-error",
       "status": 403
     },
     {
-      "source": "library-source/html5-games/cldontyoulectureme.html",
+      "source": "library-source/emulated/pokemon/clpokeallin.html",
       "result": "http-error",
       "status": 403
     },
     {
-      "source": "library-source/html5-games/cldontyoulectureme.html",
+      "source": "library-source/html5-games/clfnfmaginagematches.html",
       "result": "http-error",
       "status": 403
     },
     {
-      "source": "library-source/html5-games/clmoneyrush.html",
+      "source": "library-source/html5-games/clourpleguy.html",
       "result": "http-error",
       "status": 403
     },
     {
-      "source": "library-source/html5-games/clsausageflip.html",
-      "result": "http-error",
-      "status": 403
-    },
-    {
-      "source": "library-source/html5-games/clsausageflip.html",
-      "result": "http-error",
-      "status": 403
-    },
-    {
-      "source": "library-source/html5-games/clsausageflip.html",
-      "result": "http-error",
-      "status": 403
-    },
-    {
-      "source": "library-source/html5-games/PVZM.html",
-      "result": "http-error",
-      "status": 403
-    },
-    {
-      "source": "library-source/html5-games/PVZM.html",
-      "result": "http-error",
-      "status": 403
-    },
-    {
-      "source": "library-source/html5-games/PVZM.html",
-      "result": "http-error",
-      "status": 403
-    },
-    {
-      "source": "library-source/flash/riddleuneversityfix.html",
-      "result": "http-error",
-      "status": 403
-    },
-    {
-      "source": "library-source/html5-games/clrisehigher.html",
-      "result": "http-error",
-      "status": 403
-    },
-    {
-      "source": "library-source/html5-games/clsmc.html",
-      "result": "http-error",
-      "status": 403
-    },
-    {
-      "source": "library-source/html5-games/clangrybirdsonline.html",
-      "result": "http-error",
-      "status": 403
-    },
-    {
-      "source": "library-source/html5-games/clRedBall4.html",
-      "result": "http-error",
-      "status": 403
-    },
-    {
-      "source": "library-source/html5-games/Smash Hit Ripoff.html",
-      "result": "http-error",
-      "status": 403
-    },
-    {
-      "source": "library-source/html5-games/thiefpuzzle.html",
-      "result": "http-error",
-      "status": 403
-    },
-    {
-      "source": "library-source/html5-games/clayuncraft.html",
-      "result": "http-error",
-      "status": 403
-    },
-    {
-      "source": "library-source/html5-games/clDigOutofPrison.html",
+      "source": "library-source/html5-games/clfnfanimation.html",
       "result": "http-error",
       "status": 404
     },
     {
-      "source": "library-source/html5-games/clmonkeymart.html",
+      "source": "library-source/emulated/pokemon/clpokerecordkeepers.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/emulated/pokemon/clpokeperfectfirered.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/emulated/pokemon/clpokeemeraldexceeded.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/cl10minutestildawn.html",
       "result": "http-error",
       "status": 404
     },
     {
-      "source": "library-source/html5-games/clmonkeymart.html",
+      "source": "library-source/html5-games/clmelee.html",
       "result": "http-error",
       "status": 404
     },
     {
-      "source": "library-source/html5-games/clmonkeymart.html",
+      "source": "library-source/html5-games/clyourturntodie.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/clyourturntodie.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/cldubstep.html",
       "result": "http-error",
       "status": 404
     },
     {
-      "source": "library-source/emulated/arcade/cldarkstalkers.html",
-      "result": "http-error",
-      "status": 403
-    },
-    {
-      "source": "library-source/html5-games/clsnipershot.html",
+      "source": "library-source/html5-games/clspiralroll.html",
       "result": "http-error",
       "status": 404
     },
     {
-      "source": "library-source/emulated/n64/cldanganronpa64.html",
+      "source": "library-source/html5-games/clspiralroll.html",
+      "result": "http-error",
+      "status": 404
+    },
+    {
+      "source": "library-source/html5-games/clspiralroll.html",
+      "result": "http-error",
+      "status": 404
+    },
+    {
+      "source": "library-source/html5-games/clblockcraftshooter.html",
       "result": "http-error",
       "status": 403
     },
     {
-      "source": "library-source/emulated/virtualboy/clmariostennis.html",
+      "source": "library-source/html5-games/cldreadheadparkour.html",
+      "result": "http-error",
+      "status": 404
+    },
+    {
+      "source": "library-source/html5-games/clretropingpong.html",
       "result": "http-error",
       "status": 403
     },
     {
-      "source": "library-source/html5-games/clobbyrainbowtower.html",
+      "source": "library-source/html5-games/clretropingpong.html",
       "result": "http-error",
       "status": 403
     },
     {
-      "source": "library-source/html5-games/clobbycart.html",
+      "source": "library-source/html5-games/clmari0.html",
       "result": "http-error",
-      "status": 403
+      "status": 404
+    },
+    {
+      "source": "library-source/html5-games/clmari0.html",
+      "result": "http-error",
+      "status": 404
+    },
+    {
+      "source": "library-source/html5-games/clantarttycoon.html",
+      "result": "http-error",
+      "status": 404
+    },
+    {
+      "source": "library-source/html5-games/clantarttycoon.html",
+      "result": "http-error",
+      "status": 404
+    },
+    {
+      "source": "library-source/html5-games/clantarttycoon.html",
+      "result": "http-error",
+      "status": 404
+    },
+    {
+      "source": "library-source/html5-games/clantarttycoon.html",
+      "result": "http-error",
+      "status": 404
+    },
+    {
+      "source": "library-source/html5-games/clantarttycoon.html",
+      "result": "http-error",
+      "status": 404
+    },
+    {
+      "source": "library-source/html5-games/clantarttycoon.html",
+      "result": "http-error",
+      "status": 404
     }
   ]
 }
