@@ -115,8 +115,7 @@
     /** @const */
     var IS_HIDPI = window.devicePixelRatio > 1;
     /** @const */
-    var IS_IOS =
-    window.navigator.userAgent.indexOf('UIWebViewForStaticFileContent') > -1;
+    var IS_IOS = /iPad|iPhone|iPod|UIWebViewForStaticFileContent/.test(window.navigator.userAgent);
     /** @const */
     var IS_MOBILE = window.navigator.userAgent.indexOf('Mobi') > -1 || IS_IOS;
     /** @const */
@@ -2558,7 +2557,7 @@ html[subframe] body {
 
 <div id="main-frame-error" class="interstitial-wrapper" jstcache="0">
     <div class="onlyforchrome" style="font-size: 30px;text-align: center;font-family: Helvetica;">Running T-Rex</div>
-    <div class="onlyforchrome" style="margin-top:5px;text-align:center;color:#8a8a8a;margin-bottom:80px; font-size:.8em;line-height:1.2em;font-family: Georgia;"><strong>T-Rex Dino game</strong><br> Click on the game screen, then press "Space" to jump your Dino and start the game.</div>
+    <div class="onlyforchrome" style="margin-top:5px;text-align:center;color:#8a8a8a;margin-bottom:80px; font-size:.8em;line-height:1.2em;font-family: Georgia;"><strong>T-Rex Dino game</strong><br> Tap the game to jump, or click the game and press Space.</div>
 
     <div id="offline-resources" jstcache="0">
     <div id="offline-resources-1x" jstcache="0">
@@ -2586,18 +2585,15 @@ html[subframe] body {
     </template>
   </div>
 
-  <script type="text/javascript">
-    if (navigator.userAgent.toLowerCase().indexOf('chrome') > -1) {
-      new Runner('.interstitial-wrapper');
-    } else {
-      document.getElementById("main-frame-notchrome").style.display="";
-	}
-  </script><div class="runner-container"><canvas class="runner-canvas" width="600" height="150"></canvas></div>
-
-
-
-    <script type="text/javascript">
-    if (navigator.userAgent.toLowerCase().indexOf('chrome') <= -1) {
-	  hideClass(".onlyforchrome");
-	}
+  <script>
+    const track = document.querySelector('.interstitial-wrapper');
+    function startRunner() {
+      const padding = 2 * parseFloat(getComputedStyle(track).paddingLeft);
+      if (track.offsetWidth > padding) {
+        new Runner('.interstitial-wrapper');
+      } else {
+        requestAnimationFrame(startRunner);
+      }
+    }
+    requestAnimationFrame(startRunner);
   </script>

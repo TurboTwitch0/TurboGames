@@ -121,6 +121,7 @@
   let launchTimer;
   let nativeStartupTimer;
   let focusAfterRestart = false;
+  let focusAfterFullscreen = false;
   const nativeStartupLimit = 120000;
   const nativeReadyGrace = 1500;
   let runtimeIssue = "";
@@ -859,6 +860,7 @@
   }
   async function loadItem(item, { focusOnReady = false } = {}) {
     focusAfterRestart = focusOnReady;
+    focusAfterFullscreen = false;
     flushSave();
     clearTimeout(launchTimer);
     clearTimeout(nativeStartupTimer);
@@ -1066,8 +1068,13 @@
     loading.hidden = true;
     playerStatus.textContent = runtimeIssue || (manualSaveHint ? manualSaveMessage() : "");
     const focusGame = focusAfterRestart;
+    const enteredFullscreenWhileLoading = focusAfterFullscreen;
     focusAfterRestart = false;
+    focusAfterFullscreen = false;
     if (focusGame) focusReadyGame(reloadGame);
+    else if (enteredFullscreenWhileLoading && document.fullscreenElement === playerSurface) {
+      focusReadyGame(fullscreenButton);
+    }
   }
   function failNativeStartup(nonce, message) {
     if (activeNonce !== nonce || !dialog.open || loading.hidden) return;
@@ -1337,15 +1344,18 @@
       if (!dialog.open || activeItem?.id !== item.id) openItem(item, false);
     } else if (dialog.open) dialog.close();
   });
+  fullscreenButton.addEventListener("blur", () => { focusAfterFullscreen = false; });
   fullscreenButton.addEventListener("click", async () => {
     const requestedFrame = frame;
     try {
       if (document.fullscreenElement) {
+        focusAfterFullscreen = false;
         await document.exitFullscreen();
       } else {
         await playerSurface.requestFullscreen();
         if (document.fullscreenElement === playerSurface && frame === requestedFrame) {
-          focusReadyGame(fullscreenButton);
+          if (loading.hidden) focusReadyGame(fullscreenButton);
+          else focusAfterFullscreen = document.activeElement === fullscreenButton;
         }
       }
     } catch {
