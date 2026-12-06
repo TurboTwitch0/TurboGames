@@ -67,11 +67,14 @@ jobs:
           "$RUNNER_TEMP/turbo-browser/node_modules/.bin/playwright" install --with-deps chromium
           binary="$(NODE_PATH="$RUNNER_TEMP/turbo-browser/node_modules" node -p 'require("playwright").chromium.executablePath()')"
           sudo ln -sf "$binary" /usr/bin/chromium
-      - name: Validate Orbit Breaker layout and exact native touch in the production player
-        run: env TURBO_ORBIT_FIXTURE=tools/fixtures/orbit-breaker-candidate.html node tools/check-orbit-breaker-candidate.cjs
-      - name: Verify shared touch handling preserves Little Match Start and Shuffle
+      - name: Validate Orbit Breaker with the exact candidate tap code loaded
+        run: env TURBO_ORBIT_FIXTURE=tools/fixtures/orbit-breaker-candidate.html node tools/check-orbit-breaker.cjs
+      - name: Check Little Match taps with the exact candidate tap code loaded
         if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
         run: node tools/check-little-match-candidate.cjs
-      - name: Inspect actual NES Tetris gameplay and controls
+      - name: Play a real Geometry Dash Wave level
         if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
-        run: node tools/check-nes-input.cjs
+        run: node tools/check-archive-live.cjs wave
+      - name: Start Rabbit Hole from all 19 published archive parts
+        if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
+        run: node tools/check-archive-live.cjs rabbit
