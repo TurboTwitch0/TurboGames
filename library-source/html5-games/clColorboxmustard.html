@@ -165,6 +165,7 @@
     <noscript>Enable JavaScript</noscript>
     
     
+    <p id="archive-stage" role="status">Downloading game files…</p>
     <div class="progress-bar-outer"><div class="progress-bar-inner" id="loading-inner"></div></div>
   </div>
 
@@ -293,24 +294,12 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
   </script>
   
   
-      <script>
-// TurboGames: project archive externalized into verified parts for static hosting.
-const loadProjectArchive = async () => {
-  const files = ["clColorboxmustard-assets/project.part01.bin", "clColorboxmustard-assets/project.part02.bin", "clColorboxmustard-assets/project.part03.bin", "clColorboxmustard-assets/project.part04.bin", "clColorboxmustard-assets/project.part05.bin", "clColorboxmustard-assets/project.part06.bin", "clColorboxmustard-assets/project.part07.bin"];
-  const data = new Uint8Array(132427082);
-  let offset = 0;
-  for (const file of files) {
-    const response = await fetch(file);
-    if (!response.ok) throw new Error("Could not load project archive: " + file);
-    const part = new Uint8Array(await response.arrayBuffer());
-    data.set(part, offset);
-    offset += part.length;
-    setProgress(interpolate(0.1, 0.75, offset / 132427082));
-  }
-  if (offset !== data.length) throw new Error("Incomplete project archive");
-  return data;
-};
-</script>
+    <script src="project-archive.js"></script>
+    <script>
+      const loadProjectArchive = () => loadProjectArchiveParts("clColorboxmustard-assets", 132427082, fraction => {
+        setProgress(interpolate(0.1, 0.75, fraction));
+      });
+    </script>
 
     <script>
       const getProjectData = (function() {
@@ -340,6 +329,7 @@ const loadProjectArchive = async () => {
           }
         });
         return () => loadProjectArchive().then(async (data) => {
+          document.getElementById("archive-stage").textContent = "Preparing game…";
           zip = await Scaffolding.JSZip.loadAsync(data);
           const file = findFileInZip('project.json');
           if (!file) {

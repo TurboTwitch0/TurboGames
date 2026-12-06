@@ -141,7 +141,7 @@ async function run() {
     checks.push('A failed game download shows recovery and Retry opens the playable original');
 
     const missing = await page.evaluate(() =>
-      window.TURBO_CATALOG.find(item => item.sourceStatus === 'unavailable')
+      window.TURBO_CATALOG.find(item => item.sourceStatus === 'unavailable' && !item.externalUrl)
     );
     if (missing) {
       await page.goto(siteURL({ view: 'all', q: missing.title }), { waitUntil: 'domcontentloaded' });
@@ -161,6 +161,39 @@ async function run() {
       await closePlayer();
       checks.push('Hide unavailable filters known missing sources; opening one explains the issue without a futile retry');
     }
+
+    const officialGames = [
+      { id: 'library-source/html5-games/clmonkeymart.html', url: 'https://poki.com/en/g/monkey-mart', description: /Monkey Mart on Poki/ },
+      { id: 'library-source/html5-games/clslopeplus.html', url: 'https://coweggs.itch.io/slope-plus', description: /Slope Plus/ }
+    ];
+    const recentBeforeRecovery = await page.evaluate(() => localStorage.getItem('turbogames:recent'));
+    const gameRequests = new Set();
+    const trackGameRequests = request => gameRequests.add(new URL(request.url()).pathname);
+    page.on('request', trackGameRequests);
+    for (const game of officialGames) {
+      await page.goto(siteURL({ play: game.id }), { waitUntil: 'domcontentloaded' });
+      await page.locator('#player-recovery').waitFor({ state: 'visible' });
+      const officialLink = page.getByRole('link', { name: 'Open official game page ↗' });
+      await officialLink.waitFor({ state: 'visible' });
+      assert.equal(await page.locator('#recovery-title').textContent(), 'Play on the official game page');
+      assert.match(await page.locator('#recovery-description').textContent(), game.description);
+      assert.equal(await officialLink.getAttribute('href'), game.url);
+      assert.equal(await officialLink.getAttribute('target'), '_blank');
+      assert.equal(await page.locator('#game-frame').count(), 0);
+      assert.equal(gameRequests.has('/' + game.id), false);
+      assert.equal(await page.locator('#retry-game').isVisible(), false);
+      await page.locator('#save-active-game').click();
+      await page.waitForFunction(() => document.querySelector('#save-active-game').getAttribute('aria-pressed') === 'true');
+      await closePlayer();
+    }
+    page.off('request', trackGameRequests);
+    assert.equal(await page.evaluate(() => localStorage.getItem('turbogames:recent')), recentBeforeRecovery);
+    await page.goto(siteURL({ view: 'saved' }), { waitUntil: 'domcontentloaded' });
+    for (const game of officialGames) {
+      await page.locator('[data-game-id="' + game.id + '"] .card-launch').waitFor({ state: 'visible' });
+    }
+    await orbitButton().waitFor({ state: 'visible' });
+    checks.push('Monkey Mart and Slope link to their official releases without loading the missing files or changing Recent, and remain saveable');
 
     await page.goto(siteURL({ view: 'apps' }), { waitUntil: 'domcontentloaded' });
     await page.locator('.card-launch').first().waitFor({ state: 'visible' });

@@ -203,7 +203,34 @@ async function run() {
     }
     report.checks.push('Six 44px controls, consistent toolbar/frame/recovery offsets, usable game space, and sharing fit desktop,390px,320px,and landscape screens');
 
-    await page.setViewportSize({ width: 1440, height: 1000 });
+    // Opening IndexedDB inside the isolated frame triggers the real save notice.
+    await board().evaluate(node => {
+      const database = node.ownerDocument.defaultView.indexedDB.open('player-status-layout-check');
+      database.onsuccess = () => database.result.close();
+    });
+    await page.getByText(/Some game data lasts only for this session/).waitFor();
+    const assertStatusRow = async label => {
+      const layout = await page.evaluate(() => {
+        const bounds = selector => document.querySelector(selector).getBoundingClientRect();
+        const toolbar = bounds('.dialog-bar');
+        const status = bounds('#player-status');
+        const frame = bounds('#game-frame');
+        const surface = bounds('#player-surface');
+        return { toolbarBottom: toolbar.bottom, statusTop: status.top, statusBottom: status.bottom,
+          statusHeight: status.height, frameTop: frame.top, frameHeight: frame.height,
+          frameBottom: frame.bottom, surfaceBottom: surface.bottom };
+      });
+      assert.ok(layout.statusHeight > 0 && layout.frameHeight > 0, label + ' has room for the notice and the game');
+      assert.ok(Math.abs(layout.toolbarBottom - layout.statusTop) < 1, label + ' notice starts below the toolbar');
+      assert.ok(Math.abs(layout.statusBottom - layout.frameTop) < 1, label + ' notice never covers the game');
+      assert.ok(Math.abs(layout.frameBottom - layout.surfaceBottom) < 1, label + ' game fills the remaining height');
+    };
+    for (const [width, height] of [[390, 844], [568, 320], [1440, 1000]]) {
+      await page.setViewportSize({ width, height });
+      await assertStatusRow(width + '×' + height);
+    }
+    report.checks.push('The save notice from the isolated game reserves space above the frame on phones and desktop');
+
     await page.locator('#fullscreen-button').click();
     await page.waitForFunction(() => document.fullscreenElement
       || document.querySelector('#player-status').textContent.includes('Fullscreen is blocked'));
@@ -211,6 +238,7 @@ async function run() {
       await page.waitForFunction(() => document.querySelector('#fullscreen-button').getAttribute('aria-pressed') === 'true');
       assert.equal(await page.locator('#fullscreen-button').getAttribute('aria-label'), 'Exit fullscreen');
       assert.equal(await page.locator('#fullscreen-button').getAttribute('title'), 'Exit fullscreen');
+      await assertStatusRow('fullscreen');
       await page.locator('#fullscreen-button').click();
       await page.waitForFunction(() => !document.fullscreenElement
         && document.querySelector('#fullscreen-button').getAttribute('aria-pressed') === 'false');
@@ -220,6 +248,72 @@ async function run() {
       assert.equal(await page.locator('#open-game-tab').evaluate(node => node === document.activeElement), true);
     }
     report.checks.push('Fullscreen label, icon state, and pressed state track the actual API and revert on exit; blocked fullscreen retains the new-tab recovery');
+
+    const puzzle = 'library-source/html5-games/cl2048.html';
+    await page.goto(siteURL({ play: puzzle }), { waitUntil: 'domcontentloaded' });
+    const puzzleFrame = page.frameLocator('#game-frame');
+    const tiles = puzzleFrame.locator('.tile');
+    const focusInGame = () => page.waitForFunction(() => document.activeElement.id === 'game-frame');
+    const tilePositions = () => tiles.evaluateAll(nodes => nodes.map(node => [
+      Array.from(node.classList).find(name => name.startsWith('tile-position-')),
+      node.textContent.trim(),
+    ]).sort());
+    const arrowsMoveTiles = async () => {
+      const initial = JSON.stringify(await tilePositions());
+      for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']) {
+        await page.keyboard.press(key);
+        await puzzleFrame.locator('.game-container').evaluate(
+          () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+        );
+        if (JSON.stringify(await tilePositions()) !== initial) return;
+      }
+      assert.fail('2048 should respond to the arrow keys');
+    };
+    const activeControl = () => page.evaluate(() => document.activeElement.id);
+    await tiles.first().waitFor({ state: 'visible' });
+    assert.equal(await activeControl(), 'save-active-game', 'Opening a game keeps the initial toolbar focus');
+    const fullscreen = page.locator('#fullscreen-button');
+    await fullscreen.press('Enter');
+    await page.waitForFunction(() => document.fullscreenElement
+      || document.querySelector('#player-status').textContent.includes('Fullscreen is blocked'));
+    if (await page.evaluate(() => Boolean(document.fullscreenElement))) {
+      await focusInGame();
+      await arrowsMoveTiles();
+      for (let steps = 0; steps < 16 && await activeControl() === 'game-frame'; steps++) {
+        await page.keyboard.press('Shift+Tab');
+      }
+      assert.equal(await activeControl(), 'close-dialog', 'Keyboard focus can return to the toolbar from the game');
+      await page.locator('#game-frame').focus();
+      await page.evaluate(() => document.exitFullscreen());
+      await page.waitForFunction(() => document.activeElement.id === 'fullscreen-button');
+      await fullscreen.click();
+      await focusInGame();
+      await page.locator('#save-active-game').focus();
+      await page.evaluate(() => document.exitFullscreen());
+      await page.waitForFunction(() => document.querySelector('#fullscreen-button').getAttribute('aria-pressed') === 'false');
+      assert.equal(await activeControl(), 'save-active-game', 'Exiting fullscreen preserves newer toolbar focus');
+      report.checks.push('2048 responds to arrows after entering fullscreen, keyboard focus can return to the toolbar, and exiting fullscreen restores the fullscreen control from the game');
+    }
+
+    const restart = page.locator('#reload-game');
+    await restart.press('Enter');
+    await focusInGame();
+    await tiles.first().waitFor({ state: 'visible' });
+    await arrowsMoveTiles();
+    const puzzleSource = new URL(puzzle, siteURL()).href;
+    let allowRestart;
+    const restartReady = new Promise(resolve => { allowRestart = resolve; });
+    await page.route(puzzleSource, async route => { await restartReady; await route.fallback(); });
+    await restart.click();
+    await page.locator('#player-loading').waitFor({ state: 'visible' });
+    await page.locator('#save-active-game').focus();
+    await restart.focus();
+    allowRestart();
+    await tiles.first().waitFor({ state: 'visible' });
+    await page.locator('#player-loading').waitFor({ state: 'hidden' });
+    await page.unroute(puzzleSource);
+    assert.equal(await activeControl(), 'reload-game', 'A late restart load must not take focus after the user has moved it');
+    report.checks.push('2048 responds to arrows as soon as the restarted frame is ready, and Restart respects focus changes while loading');
 
     const missing = await page.evaluate(() => window.TURBO_CATALOG.find(item => item.sourceStatus === 'unavailable').id);
     await page.goto(siteURL({ play: missing }), { waitUntil: 'domcontentloaded' });

@@ -5,7 +5,7 @@
 <!-- For the regularly updating doc go to https://docs.google.com/document/d/1_FmH3BlSBQI7FGgAQL59-ZPe8eCxs35wel6JUyVaG8Q/ -->
 
 
-<html><head><script async="" src=""></script><script src="https://"></script><script id="gamemonetize-sdk" src=""></script><script src="//www.google.com/jsapi"></script><script>window.parent.maeExportApis_();</script>
+<html><head><script async="" src=""></script><script id="gamemonetize-sdk" src=""></script><script src="//www.google.com/jsapi"></script><script>window.parent.maeExportApis_();</script>
 
 
 
@@ -39,7 +39,7 @@
             -ms-touch-action: none;
         }
     </style>
-<script src="https://cdn.jsdelivr.net/gh/bubbls/ruffle@83ea4ca9814f2742e8f84181ec45a6c195beeb45/tabouzigt-best-core-.js" type="text/javascript"></script><script src="https://cdn.jsdelivr.net/gh/bubbls/ruffle@83ea4ca9814f2742e8f84181ec45a6c195beeb45/offlineClientpig.js"></script><style type="text/css">#button {
+<script src="https://cdn.jsdelivr.net/gh/bubbls/ruffle@83ea4ca9814f2742e8f84181ec45a6c195beeb45/offlineClientpig.js"></script><style type="text/css">#button {
   display:none;
 }
 .imgb_vis {
@@ -93,7 +93,14 @@
     <script src="https://cdn.jsdelivr.net/gh/bubbls/ruffle@83ea4ca9814f2742e8f84181ec45a6c195beeb45/jquery-3.4.1.min1.js"></script>
 
    <script src="https://cdn.jsdelivr.net/gh/bubbls/ruffle@83ea4ca9814f2742e8f84181ec45a6c195beeb45/bundlew.js"></script>
-      <script src="https://cdn.jsdelivr.net/gh/bubbls/ruffle@83ea4ca9814f2742e8f84181ec45a6c195beeb45/sdk1-6.js"></script>
+   <script>
+        // This SDK build's startup callback has no site URL to display.
+        window.ShowSiteUrl ??= function () {};
+        // The Clay export has no script URL to load.
+        window.Clay ??= {};
+        window.Clay.source ??= true;
+    </script>
+    <script src="https://cdn.jsdelivr.net/gh/bubbls/ruffle@83ea4ca9814f2742e8f84181ec45a6c195beeb45/sdk1-6.js"></script>
 
 
     
@@ -125,21 +132,24 @@
 
         
         
-        window.C2_RegisterSW = function C2_RegisterSW() {
-            if (!navigator.serviceWorker)
-                return; 
-
-            try {
-                navigator.serviceWorker.register("sw.js", {
-                        scope: "./"
-                    })
-                    .then(function(reg) {
-                        console.log("Registered service worker on " + reg.scope);
-                    })
-                    .catch(OnRegisterSWError);
-            } catch (e) {
-                OnRegisterSWError(e);
+        try {
+            const serviceWorker = navigator.serviceWorker;
+            if (serviceWorker) {
+                window.C2_RegisterSW = function C2_RegisterSW() {
+                    try {
+                        serviceWorker.register("sw.js", { scope: "./" })
+                            .then(function(reg) {
+                                console.log("Registered service worker on " + reg.scope);
+                            })
+                            .catch(OnRegisterSWError);
+                    } catch (error) {
+                        OnRegisterSWError(error);
+                    }
+                };
             }
-        };
+        } catch (error) {
+            // Construct checks this hook before accessing service workers itself.
+            if (error.name !== "SecurityError") throw error;
+        }
     </script>
 

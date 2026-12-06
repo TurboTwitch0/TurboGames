@@ -36,6 +36,31 @@ const url = query => { const value = new URL(site); value.search = query; return
     assert.equal(await activeGame(), 'orbit-breaker');
     checks.push('Close and browser Forward/Close return focus to the recreated catalog launcher');
 
+    await open(page.locator('.card-launch').first());
+    const gameCanvas = page.frameLocator('#game-frame').locator('canvas');
+    await gameCanvas.waitFor();
+    const priorLength = await page.evaluate(() => history.length);
+    await gameCanvas.evaluate(() => {
+      history.pushState({ screen: 'options' }, '');
+      history.pushState({ screen: 'paused' }, '');
+    });
+    assert.equal(await page.evaluate(() => history.length), priorLength + 2);
+    await close();
+    assert.equal(new URL(page.url()).searchParams.get('play'), null);
+    assert.equal(new URL(page.url()).searchParams.get('q'), 'Orbit Breaker');
+    assert.equal(await activeGame(), 'orbit-breaker');
+    await page.goForward();
+    await page.waitForFunction(() => document.querySelector('#game-dialog').open);
+    await close();
+    assert.equal(await activeGame(), 'orbit-breaker');
+    checks.push('One Close skips two game-frame history entries, restores the collection and keeps Forward working');
+
+    await go('view=all&q=Orbit+Breaker&play=orbit-breaker');
+    await page.waitForFunction(() => document.querySelector('#game-dialog').open);
+    await close();
+    assert.equal(new URL(page.url()).search, '?view=all&q=Orbit+Breaker');
+    checks.push('Closing a direct game link clears play and keeps the collection filters');
+
     await go('view=all');
     await page.locator('#load-more').click();
     const deepId = await page.locator('.game-card').nth(150).getAttribute('data-game-id');

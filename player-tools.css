@@ -3,13 +3,13 @@
 .card-size{position:absolute;top:10px;left:10px;max-width:calc(100% - 76px);padding:6px 8px;border:1px solid #ffb58c55;border-radius:6px;background:#201b16ed;color:#ffd1b5;font:8px var(--mono);letter-spacing:.3px}
 #launch-progress{display:block;width:min(250px,80%);height:5px;margin-top:25px;accent-color:var(--lime);border:0;border-radius:8px}
 .slow-loading{max-width:460px;margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}.slow-loading>p{font-size:11px}.slow-loading>div{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:8px}.slow-loading a{display:inline-flex;align-items:center;text-decoration:none}
-.player-surface{--player-toolbar-height:78px}
-.dialog-bar{height:var(--player-toolbar-height);background:linear-gradient(105deg,#202631,#181d25);padding:0 15px 0 23px}
+.player-surface{--player-toolbar-height:78px;display:flex;flex-direction:column}
+.dialog-bar{flex:none;height:var(--player-toolbar-height);background:linear-gradient(105deg,#202631,#181d25);padding:0 15px 0 23px}
 .player-title-copy{min-width:0}.player-category{display:block;margin-bottom:6px;color:var(--muted);font:8px/1 var(--mono);letter-spacing:1.1px;text-transform:uppercase}.dialog-title-wrap h2{font-size:15px;letter-spacing:-.2px}
 .player-save{font-size:26px}.dialog-actions .player-save[aria-pressed=true]{border-color:var(--violet);background:#2a2b45;color:var(--violet)}
 .dialog-actions .icon-button{background:#242b35}.dialog-actions .icon-button:hover{background:#333c49}.dialog-actions #share-game[aria-expanded=true]{border-color:var(--lime);background:#d6ff6410;color:var(--lime)}
-.game-dialog iframe{height:calc(100% - var(--player-toolbar-height))}
-.player-status{top:var(--player-toolbar-height)}
+.game-dialog iframe{flex:1;min-height:0;height:auto}
+.player-status{position:static;flex:none;overflow-wrap:anywhere}
 .player-loading,.player-recovery{inset:var(--player-toolbar-height) 0 0}
 .player-sr-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .player-share{position:absolute;top:calc(var(--player-toolbar-height) + 12px);right:14px;z-index:12;width:min(470px,calc(100% - 28px));max-height:calc(100% - var(--player-toolbar-height) - 26px);overflow:auto;padding:23px;border:1px solid #a9adff80;border-radius:20px;background:radial-gradient(ellipse at 0 0,#a9adff15,transparent 75%),#1a202a;box-shadow:0 24px 60px #0009}

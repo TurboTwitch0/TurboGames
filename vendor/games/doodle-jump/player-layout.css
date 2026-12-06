@@ -1,0 +1,44 @@
+/* Fit the original playfield while keeping its internal canvas coordinates. */
+.container {
+  width: min(422px, 100vw, calc(100vh * 422 / 552));
+  width: min(422px, 100vw, calc(100dvh * 422 / 552));
+  height: auto;
+  aspect-ratio: 422 / 552;
+  container-type: inline-size;
+}
+
+#canvas {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+#scoreBoard {
+  width: 100%;
+}
+
+.container h1 {
+  font-size: min(60px, 15cqw);
+}
+
+@media (max-width: 422px), (max-height: 552px) {
+  .container .info {
+    right: 8px;
+    left: 8px;
+    text-align: center;
+  }
+}
+
+.touch-instructions {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  #mainMenu .info:not(.touch-instructions) {
+    display: none;
+  }
+
+  #mainMenu .touch-instructions {
+    display: block;
+  }
+}

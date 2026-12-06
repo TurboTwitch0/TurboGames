@@ -5,10 +5,11 @@
 
 
 
-<html lang="en"><head><script type="text/javascript" async="" src="https://www.googletagmanager.com/gtag/js?id=G-F32JC4N3VY&amp;cx=c&amp;_slc=1"></script><script src="https://s0.2mdn.net/instream/video/client.js" async="" type="text/javascript"></script><script async="" src="https://www.google-analytics.com/analytics.js"></script><script type="text/javascript" id="analytics" async="" src="https://cdn.jsdelivr.net/gh/st39/sdk@main/ga.js"></script><script type="text/javascript" async="" src="https://imasdk.googleapis.com/js/sdkloader/ima3.js"></script><script id="gamemonetize-sdk" src="https://cdn.jsdelivr.net/gh/st39/sdk@main/sdkjs.js"></script><script src="//www.google.com/jsapi"></script><script>window.parent.maeExportApis_();</script>
+<html lang="en"><head><script src="../../vendor/games/close-empty-promo.js"></script><script type="text/javascript" async="" src="https://www.googletagmanager.com/gtag/js?id=G-F32JC4N3VY&amp;cx=c&amp;_slc=1"></script><script src="https://s0.2mdn.net/instream/video/client.js" async="" type="text/javascript"></script><script async="" src="https://www.google-analytics.com/analytics.js"></script><script type="text/javascript" id="analytics" async="" src="https://cdn.jsdelivr.net/gh/st39/sdk@main/ga.js"></script><script type="text/javascript" async="" src="https://imasdk.googleapis.com/js/sdkloader/ima3.js"></script><script id="gamemonetize-sdk" src="https://cdn.jsdelivr.net/gh/st39/sdk@main/sdkjs.js"></script><script src="//www.google.com/jsapi"></script><script>window.parent.maeExportApis_();</script>
 
 
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CodePen - A Pen by bound20</title>
   <style>
 
@@ -114,6 +115,7 @@ h3 a {color: #5a5816}
 .info .key.left {background-position: -92px -621px;}
 .info .key.right {background-position: -92px -641px;}
 </style>
+<link rel="stylesheet" href="../../vendor/games/doodle-jump/player-layout.css">
 <style type="text/css">#button {
   display:none;
 }
@@ -156,6 +158,7 @@ h3 a {color: #5a5816}
 				<span class="key right">→</span>
 				to move and space to (re) start...
 			</p>
+			<p class="info touch-instructions">Hold either side to steer.</p>
 			<a class="button" href="javascript:init()">Play</a>
 		</div>
 		
@@ -181,6 +184,7 @@ h3 a {color: #5a5816}
 
 
 
+  <script src="../../vendor/games/doodle-jump/touch-controls.js"></script>
   <script>
 
 
@@ -404,6 +408,7 @@ var spring = function() {
 var Spring = new spring();
 
 function init() {
+	if (!firstRun) return;
 	
 	var	dir = "left",
 		jumpCount = 0;
@@ -419,6 +424,8 @@ function init() {
 	
 
 	function playerCalc() {
+		const touchDirection = canvas.dataset.steering;
+		if (touchDirection) dir = touchDirection;
 		if (dir == "left") {
 			player.dir = "left";
 			if (player.vy < -7 && player.vy > -15) player.dir = "left_land";
@@ -460,7 +467,7 @@ function init() {
 		};
 
 		
-		if (player.isMovingLeft === true) {
+		if (touchDirection ? touchDirection === "left" : player.isMovingLeft === true) {
 			player.x += player.vx;
 			player.vx -= 0.15;
 		} else {
@@ -468,7 +475,7 @@ function init() {
 			if (player.vx < 0) player.vx += 0.1;
 		}
 
-		if (player.isMovingRight === true) {
+		if (touchDirection ? touchDirection === "right" : player.isMovingRight === true) {
 			player.x += player.vx;
 			player.vx += 0.15;
 		} else {

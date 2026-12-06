@@ -35,6 +35,8 @@
   const dialogTitle = document.querySelector("#dialog-title");
   const playerStatus = document.querySelector("#player-status");
   const openTab = document.querySelector("#open-game-tab");
+  const reloadGame = document.querySelector("#reload-game");
+  const fullscreenButton = document.querySelector("#fullscreen-button");
   const playerSave = document.querySelector("#save-active-game");
   const shareGame = document.querySelector("#share-game");
   const playerShare = document.querySelector("#player-share");
@@ -118,6 +120,7 @@
   let loadController;
   let launchTimer;
   let nativeStartupTimer;
+  let focusAfterRestart = false;
   const nativeStartupLimit = 120000;
   const nativeReadyGrace = 1500;
   let runtimeIssue = "";
@@ -854,7 +857,8 @@
     link.searchParams.set("play", item.id);
     shareLink.value = link.href;
   }
-  async function loadItem(item) {
+  async function loadItem(item, { focusOnReady = false } = {}) {
+    focusAfterRestart = focusOnReady;
     flushSave();
     clearTimeout(launchTimer);
     clearTimeout(nativeStartupTimer);
@@ -879,7 +883,7 @@
     frame = nextFrame;
     frame.title = item.title;
     if (recovery.contains(document.activeElement)) {
-      document.querySelector("#reload-game").focus({ preventScroll: true });
+      reloadGame.focus({ preventScroll: true });
     }
     recovery.hidden = true;
     window.TurboSourceRecovery.setCreatorLink(creatorLink, null);
@@ -967,12 +971,13 @@
     } finally { clearTimeout(requestTimeout); }
   }
   function showRecovery(message, missing = false) {
+    focusAfterRestart = false;
     clearTimeout(launchTimer);
     clearTimeout(nativeStartupTimer);
     loading.hidden = true;
     playerStatus.textContent = "";
     const hasCreatorLink = window.TurboSourceRecovery.setCreatorLink(creatorLink, missing ? activeItem?.externalUrl : null);
-    document.querySelector("#recovery-title").textContent = hasCreatorLink ? "Play on the creator’s website" : missing ? "This title needs a new source" : "This game couldn't load";
+    document.querySelector("#recovery-title").textContent = hasCreatorLink ? "Play on the official game page" : missing ? "This title needs a new source" : "This game couldn't load";
     document.querySelector("#recovery-description").textContent = message;
     document.querySelector("#retry-game").hidden = missing;
     recovery.hidden = false;
@@ -1030,12 +1035,32 @@
     }, 0);
   }
   function closePlayer() {
-    if (history.state?.turboPlayer) history.back();
-    else {
+    if (history.state?.turboPlayer) {
+      // A game iframe can add history entries between the player and collection.
+      const navigation = window.navigation;
+      const current = navigation?.currentEntry;
+      const previous = current && navigation.entries?.()[current.index - 1];
+      if (previous && typeof navigation.traverseTo === "function") {
+        const nonce = activeNonce;
+        const traversal = navigation.traverseTo(previous.key);
+        traversal.committed.catch(() => {}); // The finished promise handles the same rejection.
+        traversal.finished.catch(error => {
+          if (error?.name !== "AbortError" && dialog.open && activeNonce === nonce && navigation.currentEntry?.key === current.key) {
+            history.back();
+          }
+        });
+      } else history.back();
+    } else {
       const url = new URL(location.href);
       url.searchParams.delete("play");
       history.replaceState(history.state, "", url);
       dialog.close();
+    }
+  }
+  function focusReadyGame(trigger) {
+    if (dialog.open && frame.isConnected && loading.hidden && recovery.hidden
+        && !runtimeIssue && document.activeElement === trigger) {
+      frame.focus({ preventScroll: true });
     }
   }
   function finishLoading() {
@@ -1043,6 +1068,9 @@
     clearTimeout(nativeStartupTimer);
     loading.hidden = true;
     playerStatus.textContent = runtimeIssue || (manualSaveHint ? manualSaveMessage() : "");
+    const focusGame = focusAfterRestart;
+    focusAfterRestart = false;
+    if (focusGame) focusReadyGame(reloadGame);
   }
   function failNativeStartup(nonce, message) {
     if (activeNonce !== nonce || !dialog.open || loading.hidden) return;
@@ -1220,7 +1248,10 @@
   document.querySelector("#cancel-loading").addEventListener("click", closePlayer);
   document.querySelector("#return-to-collection").addEventListener("click", closePlayer);
   document.querySelector("#retry-game").addEventListener("click", () => { if (activeItem) loadItem(activeItem); });
-  document.querySelector("#reload-game").addEventListener("click", () => { if (activeItem) loadItem(activeItem); });
+  reloadGame.addEventListener("click", () => {
+    if (activeItem) loadItem(activeItem, { focusOnReady: recovery.hidden && document.activeElement === reloadGame });
+  });
+  reloadGame.addEventListener("blur", () => { focusAfterRestart = false; });
   playerSave.addEventListener("click", async () => {
     const item = activeItem;
     if (!item) return;
@@ -1284,6 +1315,7 @@
     loadController?.abort();
     activeItem = undefined;
     activeNonce = undefined;
+    focusAfterRestart = false;
     frame.remove();
     frame.removeAttribute("srcdoc");
     frame.removeAttribute("src");
@@ -1308,25 +1340,34 @@
       if (!dialog.open || activeItem?.id !== item.id) openItem(item, false);
     } else if (dialog.open) dialog.close();
   });
-  document.querySelector("#fullscreen-button").addEventListener("click", async () => {
+  fullscreenButton.addEventListener("click", async () => {
+    const requestedFrame = frame;
     try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else await playerSurface.requestFullscreen();
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else {
+        await playerSurface.requestFullscreen();
+        if (document.fullscreenElement === playerSurface && frame === requestedFrame) {
+          focusReadyGame(fullscreenButton);
+        }
+      }
     } catch {
       playerStatus.textContent = "Fullscreen is blocked by this page. Use Open in new tab for the full arcade.";
       openTab.focus();
     }
   });
-  document.addEventListener("fullscreenchange", () => {
+  document.addEventListener("fullscreenchange", event => {
     const expanded = Boolean(document.fullscreenElement);
-    const button = document.querySelector("#fullscreen-button");
     const label = expanded ? "Exit fullscreen" : "Go fullscreen";
-    button.setAttribute("aria-label", label);
-    button.title = label;
-    button.setAttribute("aria-pressed", String(expanded));
-    button.querySelector("path").setAttribute("d", expanded
+    fullscreenButton.setAttribute("aria-label", label);
+    fullscreenButton.title = label;
+    fullscreenButton.setAttribute("aria-pressed", String(expanded));
+    fullscreenButton.querySelector("path").setAttribute("d", expanded
       ? "M4 9h5V4M15 4v5h5M20 15h-5v5M9 20v-5H4"
       : "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5");
+    if (!expanded && event.target === playerSurface && dialog.open && document.activeElement === frame) {
+      fullscreenButton.focus({ preventScroll: true });
+    }
   });
   document.addEventListener("keydown", event => {
     if (event.key === "/" && document.activeElement !== search && !dialog.open && !mobileFilterDialog.open && !["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) {
