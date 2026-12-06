@@ -56,13 +56,27 @@ const origin = new URL(site).origin;
       const emulator = await open('library-source/emulated/nes/cltetris.html');
       await emulator.getByRole('button', { name: 'PLAY', exact: true }).waitFor({ timeout: 10000 });
       await page.locator('#player-loading').waitFor({ state: 'hidden', timeout: 10000 });
-      assert.equal(googleRequested, false);
       assert.equal(await emulator.locator('script[src*="www.google.com/jsapi"]').count(), 0);
+
+      const dino = await open('library-source/html5-games/clgoogledino.html');
+      await page.locator('#player-loading').waitFor({ state: 'hidden', timeout: 10000 });
+      assert.equal(await dino.locator('script[src*="www.google.com/jsapi"]').count(), 0);
+      await page.locator('#game-frame').focus();
+      const dinoFrame = await (await page.locator('#game-frame').elementHandle()).contentFrame();
+      await page.keyboard.press('ArrowUp');
+      await dinoFrame.waitForFunction(() => window.Runner.instance_.tRex.jumping, null, { timeout: 3000 });
+
+      const coreball = await open('library-source/html5-games/clcoreball.html');
+      await page.locator('#player-loading').waitFor({ state: 'hidden', timeout: 10000 });
+      await coreball.getByText('level 1', { exact: true }).waitFor({ timeout: 10000 });
+      await coreball.locator('#txtAr').click();
+      await coreball.locator('#stage').waitFor({ state: 'visible', timeout: 5000 });
+      assert.equal(googleRequested, false);
     } finally {
       releaseGoogle();
       await context.unroute(googleBootstrap);
     }
-    report.checks.push('Tetris reaches its Play button without contacting the obsolete Google Sites bootstrap URL, which is configured to stall in this check');
+    report.checks.push('Tetris reaches Play, Google Dino runs, and Coreball starts without contacting the obsolete Google Sites bootstrap URL configured to stall in this check');
     const loaderCode = `function createUnityInstance(canvas, options, progress) { window.fixtureUnityResult = { url: new URL(options.streamingAssetsUrl, document.URL).href, marker: options.marker, cacheType: typeof window.caches, args: arguments.length }; return Promise.resolve(window.fixtureUnityResult); }`;
     const loaderURL = 'data:application/javascript;base64,' + Buffer.from(loaderCode).toString('base64');
     const fixtureURL = new URL('library-source/html5-games/cl2048.html', site).href;
