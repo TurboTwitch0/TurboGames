@@ -69,21 +69,34 @@ jobs:
           "$RUNNER_TEMP/turbo-browser/node_modules/.bin/playwright" install --with-deps chromium
           binary="$(NODE_PATH="$RUNNER_TEMP/turbo-browser/node_modules" node -p 'require("playwright").chromium.executablePath()')"
           sudo ln -sf "$binary" /usr/bin/chromium
-      - name: Play and restart published Orbit Breaker on desktop and phones
+      - name: Play a real Geometry Dash Wave level
+        run: node tools/check-archive-live.cjs wave
+      - name: Load all Rabbit Hole parts and check the game scene
         if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
-        run: node tools/check-orbit-breaker.cjs
-      - name: Verify exact Little Match touches, Shuffle, and restart with the published helper
-        if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
-        run: node tools/little-match-mobile-check.cjs
-      - name: Finish all eight published Little Match pairs with landscape touch
-        if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
-        run: node tools/verify-little-complete.cjs
-      - name: Verify phone controls, navigation, saves, and fullscreen
-        if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
+        run: node tools/check-archive-live.cjs rabbit
+  webkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        domain: [turbogames.vercel.app, turbouniversegames.vercel.app]
+    env:
+      TURBO_TEST_URL: https://${{ matrix.domain }}/
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install WebKit
+        shell: bash
         run: |
           set -euo pipefail
-          TURBO_REPORT_PATH="$RUNNER_TEMP/player-tools.json" node tools/player-tools-check.cjs
-          TURBO_REPORT_PATH="$RUNNER_TEMP/return-navigation.json" node tools/return-navigation-check.cjs
-      - name: Visit the official recovery pages from the live catalog
-        if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
-        run: node tools/check-official-recovery.cjs --open
+          npm install --prefix "$RUNNER_TEMP/turbo-browser" --no-save --no-package-lock playwright@1.62.1
+          echo "NODE_PATH=$RUNNER_TEMP/turbo-browser/node_modules" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/turbo-browser/node_modules/.bin/playwright" install --with-deps webkit
+      - name: Play and navigate with WebKit at iPhone SE size
+        run: node tools/check-webkit-live.cjs
