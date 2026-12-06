@@ -61,5 +61,10 @@ jobs:
           "$RUNNER_TEMP/turbo-browser/node_modules/.bin/playwright" install --with-deps chromium
           binary="$(NODE_PATH="$RUNNER_TEMP/turbo-browser/node_modules" node -p 'require("playwright").chromium.executablePath()')"
           sudo ln -sf "$binary" /usr/bin/chromium
-      - name: Trace physical touch across the Little Match frame
-        run: node tools/trace-little-match-live.cjs
+      - name: Finish a real Basketball Stars multiplayer match and start rematch
+        env:
+          TURBO_CONTROLLED_AD_OUTAGE: '1'
+        run: node tools/verify-basketball-live.cjs
+      - name: Play Colorbox Mustard from the entire production archive
+        if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
+        run: node tools/verify-color-live.cjs

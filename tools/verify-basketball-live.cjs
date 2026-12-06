@@ -1,0 +1,161 @@
+const assert = require('node:assert/strict');
+const { existsSync, mkdirSync } = require('node:fs');
+const { tmpdir } = require('node:os');
+const { join } = require('node:path');
+const { chromium } = require('playwright');
+
+const site = new URL(process.env.TURBO_TEST_URL || 'https://turbogames.vercel.app/');
+const gameId = 'library-source/html5-games/clbasketballstars.html';
+const artifactDirectory = process.env.TURBO_ARTIFACT_DIR || process.env.RUNNER_TEMP || tmpdir();
+const controlledAdOutage = process.env.TURBO_CONTROLLED_AD_OUTAGE === '1';
+const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
+  || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
+
+function readCourt() {
+  const game = window.Phaser?.GAMES[0];
+  const nodes = game ? [game.world] : [];
+  let clock;
+  let score;
+  while (nodes.length) {
+    const node = nodes.pop();
+    if (node.score1 && node.score2) score = [Number(node.score1.text), Number(node.score2.text)];
+    const label = node.label?.text;
+    if (typeof label === 'string' && /^\d{1,2}[.:]\d+$/.test(label)) {
+      const [minutes, seconds] = label.split(':').map(Number);
+      clock = label.includes(':') ? minutes * 60 + seconds : Number(label);
+    }
+    if (node.children?.length) nodes.push(...node.children);
+  }
+  return { clock, score };
+}
+
+(async () => {
+  const browser = await chromium.launch({ executablePath, headless: true, args: ['--disable-dev-shm-usage'] });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 840 } });
+  const errors = [];
+  const failedScripts = new Set();
+  mkdirSync(artifactDirectory, { recursive: true });
+  const capture = result => page.screenshot({ path: join(artifactDirectory, `basketball-${site.hostname}-${result}.png`) });
+  try {
+    page.on('pageerror', error => errors.push(error.message));
+    function recordScriptFailure(request, reason) {
+      const address = new URL(request.url());
+      if (request.resourceType() === 'script' && address.hostname.endsWith('.editmysite.com')) {
+        failedScripts.add(`${address.hostname}${address.pathname}: ${reason}`);
+      }
+    }
+    page.on('requestfailed', request => recordScriptFailure(request, request.failure()?.errorText));
+    page.on('response', response => {
+      if (response.status() >= 400) recordScriptFailure(response.request(), `HTTP ${response.status()}`);
+    });
+    if (controlledAdOutage) {
+      // Force a provider failure for the test while loading the same game and SDK.
+      await page.route('**/gampad/ads?**', route => route.abort('failed'));
+      await page.route('**/gpt.js*', route => route.abort('failed'));
+    }
+    console.log('Basketball Stars', site.href, { controlledAdOutage });
+    await page.goto(site.href, { waitUntil: 'domcontentloaded' });
+    await page.locator('#search').fill('Basketball Stars');
+    await page.getByRole('button', { name: 'Open Basketball Stars', exact: true }).click();
+    const iframe = page.locator('#game-frame');
+    await iframe.waitFor({ state: 'attached' });
+    const frame = await (await iframe.elementHandle()).contentFrame();
+    const state = () => frame.evaluate(() => window.Phaser?.GAMES[0]?.state.current);
+    const waitForState = (wanted, timeout = 45000) =>
+      frame.waitForFunction(name => window.Phaser?.GAMES[0]?.state.current === name, wanted, { timeout });
+    const skip = frame.locator('#promo-button, #promo-button-new').filter({ hasText: /^SKIP$/ }).first();
+    const pause = ms => page.waitForTimeout(ms);
+    const hold = async (key, ms) => {
+      await page.keyboard.down(key);
+      await pause(ms);
+      await page.keyboard.up(key);
+    };
+    async function clickAvailable(x, y) {
+      if (await skip.isVisible()) await skip.click({ timeout: 1500 }).catch(() => {});
+      const box = await iframe.boundingBox();
+      const hitGameCanvas = await frame.evaluate(({ x, y }) =>
+        document.elementFromPoint(x, y)?.tagName === 'CANVAS',
+      { x: x - box.x, y: y - box.y });
+      if (hitGameCanvas) await page.mouse.click(x, y);
+      return hitGameCanvas;
+    }
+    async function clickUntilState(wanted, x, y) {
+      const deadline = Date.now() + 42000;
+      while (await state() !== wanted && Date.now() < deadline) {
+        await clickAvailable(x, y);
+        await pause(700);
+      }
+      await waitForState(wanted, 8000);
+    }
+    async function startMatch() {
+      await pause(900);
+      await clickUntilState('gameplay', 1100, 760);
+      await waitForClock(56.5, true);
+    }
+    async function waitForClock(maxSeconds, dismissHelp = false) {
+      const start = Date.now();
+      let helpTried = false;
+      while (Date.now() - start < 85000) {
+        const status = await frame.evaluate(readCourt);
+        if (Number.isFinite(status.clock) && status.clock <= maxSeconds) return status;
+        if (await skip.isVisible()) await skip.click({ timeout: 1500 }).catch(() => {});
+        if (dismissHelp && !helpTried && Date.now() - start >= 5500 && status.clock >= 59) {
+          // A fresh profile's first two-player game can show How to Play.
+          helpTried = await clickAvailable(640, 765);
+        }
+        await pause(400);
+      }
+      throw new Error(`The live match clock never reached ${maxSeconds} seconds`);
+    }
+
+    await waitForState('menu');
+    assert.match(await frame.evaluate(() => document.URL), /clbasketballstars\.html$/);
+    await pause(700);
+    await clickUntilState('randomstate', 640, 465);
+    await startMatch();
+    await capture('first-match');
+    await hold('ArrowLeft', 1000);
+    await hold('l', 270);
+    await waitForClock(40);
+    for (const move of [620, 360, 150]) {
+      await hold('ArrowLeft', move);
+      await hold('k', 100);
+      await pause(2300);
+      const court = await frame.evaluate(readCourt);
+      if (court.score?.some(Boolean)) break;
+      await hold('d', 350);
+      await hold('v', 100);
+      await pause(1800);
+      if ((await frame.evaluate(readCourt)).score?.some(Boolean)) break;
+    }
+
+    await waitForState('postmatchstate', 140000);
+    const result = await (await frame.waitForFunction(() => {
+      const state = window.Phaser.GAMES[0].state.getCurrentState();
+      const score = state.manager?.matchData?.matchScore;
+      if (state.panel?.score && state.scoreText && state.playBtn && state.backBtn && Array.isArray(score)) {
+        return { mode: state.manager.gameMode, score: Array.from(score) };
+      }
+      return false;
+    }, null, { timeout: 8000 })).jsonValue();
+    assert.equal(result.mode, 4, 'The completed match used the local two-player mode');
+    assert.equal(result.score.length, 2);
+    assert.ok(result.score.every(Number.isFinite) && result.score[0] !== result.score[1], 'A non-tied score reached the results screen');
+    await pause(1100);
+    await capture('results');
+    console.log('RESULTS', result);
+
+    await clickUntilState('randomstate', 1045, 762);
+    await startMatch();
+    await capture('rematch');
+    assert.deepEqual(errors, []);
+    assert.equal(new URL(page.url()).searchParams.get('play'), gameId);
+    console.log('PASS full two-player match, results screen, and running rematch', site.href);
+  } catch (error) {
+    console.error('Browser page errors', errors, 'Game-script failures', [...failedScripts]);
+    await capture('failure').catch(() => {});
+    throw error;
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });
