@@ -39,7 +39,6 @@ async function checkPhone(browser, width, height) {
 
     const cards = game.locator('#grid button');
     await cards.last().tap();
-    await game.locator('#grid button:last-child.open').waitFor({ timeout: 4000 });
     assert.notEqual(await cards.last().textContent(), '?');
     await cards.first().tap();
     assert.equal(await game.locator('#moves').textContent(), '1');

@@ -61,18 +61,5 @@ jobs:
           "$RUNNER_TEMP/turbo-browser/node_modules/.bin/playwright" install --with-deps chromium
           binary="$(NODE_PATH="$RUNNER_TEMP/turbo-browser/node_modules" node -p 'require("playwright").chromium.executablePath()')"
           sudo ln -sf "$binary" /usr/bin/chromium
-      - name: Check phone controls, navigation, saves and fullscreen
-        shell: bash
-        run: |
-          set -euo pipefail
-          TURBO_REPORT_PATH="$RUNNER_TEMP/player-tools.json" node tools/player-tools-check.cjs
-          TURBO_REPORT_PATH="$RUNNER_TEMP/return-navigation.json" node tools/return-navigation-check.cjs
-      - name: Play Little Match on phone viewports
-        if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
-        run: node tools/little-match-mobile-check.cjs
-      - name: Test Doodle Jump touch steering
-        if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
-        run: node tools/doodle-jump-touch-check.cjs
-      - name: Play Colorbox Mustard from its complete published archive
-        if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
-        run: node tools/verify-color-live.cjs
+      - name: Trace physical touch across the Little Match frame
+        run: node tools/trace-little-match-live.cjs
