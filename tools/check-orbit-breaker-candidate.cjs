@@ -9,12 +9,24 @@ site.searchParams.set('play', 'orbit-breaker');
 async function open(browser, viewport, phone = false) {
   const context = await browser.newContext({ viewport, hasTouch: phone, isMobile: phone });
   const page = await context.newPage();
-  await page.route(new URL('/vendor/games/tap-buttons.js', site).href,
-    r => r.fulfill({ path: 'tools/fixtures/tap-buttons.js', contentType: 'text/javascript; charset=utf-8' }));
+  page.on('pageerror', error => console.log('Game script error', error.message));
+  page.on('console', message => { if (message.type() === 'error') console.log('Browser console', message.text()); });
+  page.on('requestfailed', request => {
+    if (request.url().includes('tap-buttons')) console.log('Tap library request failure', request.failure());
+  });
+  await page.route('**/vendor/games/tap-buttons.js*', r => {
+    console.log('Tap library requested:', r.request().url());
+    return r.fulfill({ path: 'tools/fixtures/tap-buttons.js', contentType: 'text/javascript; charset=utf-8',
+      headers: { 'access-control-allow-origin': '*', 'cross-origin-resource-policy': 'cross-origin' } });
+  });
   if (fixture) await page.route(new URL('/games/orbit-breaker.html', site).href,
     route => route.fulfill({ path: fixture, contentType: 'text/html; charset=utf-8' }));
   await page.goto(site.href, { waitUntil: 'domcontentloaded' });
   await page.locator('#player-loading').waitFor({ state: 'hidden' });
+  console.log('The player status and game touch hook', await page.locator('#player-status').textContent(),
+    await (await page.locator('#game-frame').elementHandle()).contentFrame().then(f => f.evaluate(() => ({
+      helper: typeof window.bindGameTouchButtons, scripts: Array.from(document.scripts).map(s => s.src).filter(x => x.includes('tap-buttons')),
+    }))));
   const frame = await (await page.locator('#game-frame').elementHandle()).contentFrame();
   const start = frame.getByRole('button', { name: 'Start game' });
   await start.waitFor();

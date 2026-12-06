@@ -72,3 +72,6 @@ jobs:
       - name: Verify shared touch handling preserves Little Match Start and Shuffle
         if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
         run: node tools/check-little-match-candidate.cjs
+      - name: Inspect actual NES Tetris gameplay and controls
+        if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
+        run: node tools/check-nes-input.cjs
