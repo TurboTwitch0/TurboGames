@@ -2586,5 +2586,14 @@ html[subframe] body {
   </div>
 
   <script>
-    new Runner('.interstitial-wrapper');
+    const track = document.querySelector('.interstitial-wrapper');
+    function startRunner() {
+      const padding = 2 * parseFloat(getComputedStyle(track).paddingLeft);
+      if (track.offsetWidth > padding) {
+        new Runner('.interstitial-wrapper');
+      } else {
+        requestAnimationFrame(startRunner);
+      }
+    }
+    requestAnimationFrame(startRunner);
   </script>
