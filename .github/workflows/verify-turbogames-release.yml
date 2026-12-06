@@ -28,13 +28,19 @@ jobs:
         run: |
           set -euo pipefail
           while read -r expected path; do
-            actual="$(curl --fail --silent --show-error --retry 3 --retry-delay 3 --max-time 35 "${TURBO_TEST_URL}${path}?release=45215f0" | git hash-object --stdin)"
+            actual=""
+            for attempt in {1..20}; do
+              if actual="$(curl --fail --silent --show-error --max-time 15 "${TURBO_TEST_URL}${path}?release=d2dde18" | git hash-object --stdin)" && [[ "$expected" == "$actual" ]]; then
+                break
+              fi
+              sleep 8
+            done
             test "$expected" = "$actual"
             echo "Verified $path"
           done <<'HASHES'
-            2ce14f6727f663c8ba797dbc79657181a3c6490b app.js
+            89ac730b93ece8c89fdc3b1e21e09ea3f9f2caf7 app.js
             66600c49f406338f706766d727deb5414dad4897 catalog.js
-            a0a3a53c7768c5fb6640b43697edaae21523afd8 games/little-match.html
+            068dec9644de77c409d995b2eb8ddd2554c3b9da games/little-match.html
             4fce0f7d7727a2b158c787d33445244863f0e329 index.html
             ee6626b5d09d02b1e530f54fac38643c6304bd52 library-source/flash/cldoodlejumpgoober.html
             8d3c926e105d1de9aa1ffdc46cc681338a9a3f7f library-source/html5-games/clColorboxmustard.html
@@ -61,5 +67,30 @@ jobs:
           "$RUNNER_TEMP/turbo-browser/node_modules/.bin/playwright" install --with-deps chromium
           binary="$(NODE_PATH="$RUNNER_TEMP/turbo-browser/node_modules" node -p 'require("playwright").chromium.executablePath()')"
           sudo ln -sf "$binary" /usr/bin/chromium
-      - name: Run complete phone suite with candidate game in the actual production player
-        run: node tools/check-little-match-candidate.cjs
+      - name: Check phone controls, navigation, saves and fullscreen
+        if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          TURBO_REPORT_PATH="$RUNNER_TEMP/player-tools.json" node tools/player-tools-check.cjs
+          TURBO_REPORT_PATH="$RUNNER_TEMP/return-navigation.json" node tools/return-navigation-check.cjs
+      - name: Check exact Little Match taps, Shuffle and restart
+        if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
+        run: node tools/little-match-mobile-check.cjs
+      - name: Finish all eight Little Match pairs with landscape touch
+        if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
+        run: node tools/verify-little-complete.cjs
+      - name: Play Google Dino and Core Ball without the obsolete loader
+        if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
+        run: node tools/verify-legacy-live.cjs
+      - name: Test Doodle Jump touch steering
+        if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
+        run: node tools/doodle-jump-touch-check.cjs
+      - name: Boot NES Tetris with the existing emulator assets
+        if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
+        run: node tools/verify-legacy-live.cjs --emulator
+      - name: Play Colorbox Mustard with real phone touch
+        if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
+        run: node tools/verify-color-live.cjs --phone
+      - name: Finish Basketball Stars multiplayer and start a rematch
+        if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
+        run: env TURBO_CONTROLLED_AD_OUTAGE=1 node tools/verify-basketball-live.cjs
