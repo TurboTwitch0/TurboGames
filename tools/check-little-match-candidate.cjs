@@ -5,6 +5,8 @@ const site = new URL(process.env.TURBO_TEST_URL || 'http://127.0.0.1:8002/');
 site.searchParams.set('play', 'little-match');
 
 async function openGame(page) {
+  await page.route(new URL('/vendor/games/tap-buttons.js', site).href,
+    r => r.fulfill({ path: 'tools/fixtures/tap-buttons.js', contentType: 'text/javascript; charset=utf-8' }));
   await page.route(new URL('/games/little-match.html', site).href, route => route.fulfill({
     contentType: 'text/html; charset=utf-8',
     path: require('node:path').join(__dirname, 'fixtures/little-match-candidate.html'),

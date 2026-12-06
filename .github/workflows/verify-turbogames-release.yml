@@ -67,8 +67,8 @@ jobs:
           "$RUNNER_TEMP/turbo-browser/node_modules/.bin/playwright" install --with-deps chromium
           binary="$(NODE_PATH="$RUNNER_TEMP/turbo-browser/node_modules" node -p 'require("playwright").chromium.executablePath()')"
           sudo ln -sf "$binary" /usr/bin/chromium
-      - name: Validate Orbit Breaker candidate in the real production player
-        run: env TURBO_ORBIT_FIXTURE=tools/fixtures/orbit-breaker-candidate.html node tools/check-orbit-breaker.cjs
-      - name: Check both new official recovery links
+      - name: Validate Orbit Breaker layout and exact native touch in the production player
+        run: env TURBO_ORBIT_FIXTURE=tools/fixtures/orbit-breaker-candidate.html node tools/check-orbit-breaker-candidate.cjs
+      - name: Verify shared touch handling preserves Little Match Start and Shuffle
         if: ${{ !cancelled() && steps.published.outcome == 'success' && steps.chromium.outcome == 'success' }}
-        run: node tools/check-official-recovery.cjs --open
+        run: node tools/check-little-match-candidate.cjs

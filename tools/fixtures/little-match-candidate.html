@@ -67,7 +67,7 @@
   .grid { grid-area: board; }
   .reset { grid-area: shuffle; }
 }
-</style><main><h1>Little Match</h1><p>Find all eight pairs. Take your time.</p><div class="meta"><p>Moves: <b id="moves">0</b></p><p id="message" aria-live="polite">0 / 8 pairs</p></div><div class="grid" id="grid"></div><button class="reset" id="reset">Shuffle cards</button></main><script>const symbols=['✦','◈','☼','♢','✿','☾','✧','⬡'];let first=null,lock=false,moves=0,matched=0;
+</style><main><h1>Little Match</h1><p>Find all eight pairs. Take your time.</p><div class="meta"><p>Moves: <b id="moves">0</b></p><p id="message" aria-live="polite">0 / 8 pairs</p></div><div class="grid" id="grid"></div><button class="reset" id="reset">Shuffle cards</button></main><script src="../vendor/games/tap-buttons.js"></script><script>const symbols=['✦','◈','☼','♢','✿','☾','✧','⬡'];let first=null,lock=false,moves=0,matched=0;
 let mismatchTimer;
 function start(){
   clearTimeout(mismatchTimer);
@@ -88,39 +88,6 @@ function start(){
 }};grid.append(b)})}
 document.querySelector('#reset').onclick = start;
 
-// Some Chromium versions offset compatibility clicks inside the game frame.
-let pendingTap;
-function staysOnTap(touch, tap) {
-  return touch?.identifier === tap.identifier
-    && Math.hypot(touch.clientX - tap.x, touch.clientY - tap.y) <= 10;
-}
-document.addEventListener('touchstart', event => {
-  const button = event.target.closest?.('#grid .card, #reset');
-  const touch = event.touches[0];
-  pendingTap = button && event.touches.length === 1 ? {
-    button,
-    identifier: touch.identifier,
-    x: touch.clientX,
-    y: touch.clientY,
-  } : undefined;
-}, { passive: true });
-document.addEventListener('touchmove', event => {
-  if (pendingTap && (event.touches.length !== 1 || !staysOnTap(event.touches[0], pendingTap))) {
-    pendingTap = undefined;
-  }
-}, { passive: true });
-document.addEventListener('touchcancel', () => { pendingTap = undefined; }, { passive: true });
-document.addEventListener('touchend', event => {
-  const tap = pendingTap;
-  pendingTap = undefined;
-  const touch = event.changedTouches[0];
-  if (!tap || event.touches.length || !event.cancelable || !staysOnTap(touch, tap)) return;
-  const button = tap.button;
-  if (button.disabled || !button.contains(document.elementFromPoint(touch.clientX, touch.clientY))) return;
-
-  event.preventDefault();
-  button.focus({ preventScroll: true });
-  button.click();
-}, { passive: false });
+window.bindGameTouchButtons?.('#grid .card, #reset');
 start();
 </script></html>
