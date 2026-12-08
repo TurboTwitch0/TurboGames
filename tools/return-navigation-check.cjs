@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const site = process.env.TURBO_TEST_URL || 'http://127.0.0.1:8002/';
 const url = query => { const value = new URL(site); value.search = query; return value.href; };
 (async () => {
-  const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true, args: ['--no-sandbox'] });
+  const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || '/usr/bin/chromium', headless: true, args: ['--no-sandbox'] });
   const checks = [];
   try {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });

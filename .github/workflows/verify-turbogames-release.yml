@@ -1,0 +1,114 @@
+name: Verify TurboGames production release
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/verify-turbogames-release.yml'
+      - 'tools/player-tools-check.cjs'
+      - 'tools/return-navigation-check.cjs'
+      - 'tools/check-orbit-breaker.cjs'
+      - 'tools/verify-little-complete.cjs'
+      - 'tools/verify-legacy-live.cjs'
+      - 'tools/check-official-recovery.cjs'
+      - 'tools/verify-basketball-live.cjs'
+      - 'tools/check-webkit-live.cjs'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        domain: [turbogames.vercel.app, turbouniversegames.vercel.app]
+    env:
+      RELEASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
+      TURBO_TEST_URL: https://${{ matrix.domain }}/
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Match live files to the release commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          while read -r path; do
+            expected="$(git rev-parse "${RELEASE_SHA}:$path")"
+            actual="$(curl --fail --silent --show-error --max-time 30 --retry 2 \
+              "${TURBO_TEST_URL}${path}?release=${RELEASE_SHA}" | git hash-object --stdin)"
+            if [[ "$actual" != "$expected" ]]; then
+              echo "Live file differs from the selected commit: $path" >&2
+              exit 1
+            fi
+          done <<'FILES'
+          app.js
+          catalog.js
+          games/little-match.html
+          index.html
+          library-source/flash/cldoodlejumpgoober.html
+          library-source/html5-games/clColorboxmustard.html
+          library-source/html5-games/clblockthepig.html
+          library-source/html5-games/cldoodlejumpgoober.html
+          library-source/html5-games/clgdwaveover100mb.html
+          library-source/html5-games/clrabbithole106.html
+          library-source/html5-games/project-archive.js
+          player-tools.css
+          vendor/games/close-empty-promo.js
+          vendor/games/doodle-jump/player-layout.css
+          vendor/games/doodle-jump/touch-controls.js
+          games/orbit-breaker.html
+          vendor/games/tap-buttons.js
+          library-source/html5-games/clgoogledino.html
+          player-compat.js
+          source-recovery.js
+          game-categories.js
+          cover-art.js
+          vendor/ruffle/ruffle.js
+          vendor/three/three.module.min.js
+          vendor/indexeddb/indexeddb.js
+          vendor/peerjs/peerjs.min.js
+          FILES
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser test dependencies
+        id: browsers
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/turbo-browser" --no-save --no-package-lock playwright@1.62.1
+          modules="$RUNNER_TEMP/turbo-browser/node_modules"
+          echo "NODE_PATH=$modules" >> "$GITHUB_ENV"
+          "$modules/.bin/playwright" install --with-deps chromium webkit
+          chromium="$(NODE_PATH="$modules" node -p 'require("playwright").chromium.executablePath()')"
+          echo "PLAYWRIGHT_CHROMIUM_EXECUTABLE=$chromium" >> "$GITHUB_ENV"
+      - name: Check player focus and phone controls
+        run: TURBO_REPORT_PATH="$RUNNER_TEMP/player-tools.json" node tools/player-tools-check.cjs
+      - name: Check saves and return navigation
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        run: node tools/return-navigation-check.cjs
+      - name: Play Orbit Breaker on phones
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        run: node tools/check-orbit-breaker.cjs
+      - name: Finish Little Match by touch
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        run: node tools/verify-little-complete.cjs
+      - name: Play Google Dino and Core Ball
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        run: node tools/verify-legacy-live.cjs
+      - name: Check official recovery links
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        run: node tools/check-official-recovery.cjs
+      - name: Play Basketball Stars with an ad outage
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        env:
+          TURBO_CONTROLLED_AD_OUTAGE: '1'
+        run: node tools/verify-basketball-live.cjs
+      - name: Check mobile WebKit controls
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        run: node tools/check-webkit-live.cjs
