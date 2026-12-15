@@ -6,12 +6,13 @@ const { chromium } = require("playwright");
 const site = new URL(process.env.TURBO_TEST_URL || "http://127.0.0.1:8002/");
 const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
 const output = process.env.TURBO_ARTIFACT_DIR;
+const interrupt = process.argv.includes("--interrupt");
 const id = "library-source/html5-games/clDigOutofPrison.html";
 site.searchParams.set("play", id);
 
 async function play(browser) {
   const page = await browser.newPage({ viewport: { width: 1140, height: 814 }, locale: "en-US" });
-  const errors = [], parts = [];
+  const errors = [];
   let attempts = 0, playing = false;
   page.setDefaultTimeout(50000);
   page.on("pageerror", e => errors.push(e.message));
@@ -19,18 +20,22 @@ async function play(browser) {
     if (m.text().includes("Gameplay Start")) playing = true;
     if (/ArgumentNullException|CRASH Initialization SDK|wasm streaming compile failed/i.test(m.text())) errors.push(m.text());
   });
-  page.on("request", r => {
-    if (/\.(?:wasm|data)\.br\.part\d+$/.test(r.url())) parts.push(r.url());
-  });
-  await page.route("**/*.loader.js", route => ++attempts === 1
-    ? route.fulfill({ status: 503, body: "Temporary loader failure" }) : route.continue());
+  if (interrupt) {
+    await page.context().route("**/*.loader.js", route => ++attempts === 1
+      ? route.fulfill({ status: 503, body: "Temporary loader failure" }) : route.continue());
+  }
   const shot = name => output && page.screenshot({ path: path.join(output, "prison-" + name + ".png") });
   try {
     await page.goto(site.href, { waitUntil: "domcontentloaded" });
     const element = await page.waitForSelector("#game-dialog[open] #game-frame[srcdoc]");
     const frame = await element.contentFrame();
     await frame.waitForFunction(() => window.gameInstance?.Module && initGame);
-    assert.equal(attempts, 2);
+    // A cross-process iframe can start its downloads before Playwright
+    // attaches. Check the frame's own recorded requests on a real release.
+    const urls = await frame.evaluate(() => performance.getEntriesByType("resource").map(e => e.name));
+    const parts = urls.filter(url => /\.(?:wasm|data)\.br\.part\d+$/.test(url));
+    if (interrupt) assert.equal(attempts, 2, "The injected failure must be observed and retried");
+    assert.equal(urls.filter(url => url.endsWith(".loader.js")).length, interrupt ? 2 : 1);
     assert.equal(parts.length, 4);
     assert.equal(new Set(parts).size, 4);
     assert.equal(await frame.evaluate(() => JSON.parse(environmentData).language), "en");
@@ -53,10 +58,11 @@ async function play(browser) {
     assert.equal(await page.locator("#player-recovery").isVisible(), false);
     assert.doesNotMatch(await page.locator("#player-status").innerText(), /loading error/i);
     assert.deepEqual(errors, []);
-    console.log("PASS", site.host, "Dig Out of Prison, loader retry, four unique parts, tutorial and pointer lock");
+    console.log("PASS", site.host, "Dig Out of Prison", interrupt ? "loader retry" : "normal launch",
+      "four unique parts, tutorial and pointer lock");
   } catch (error) {
     await shot("failure");
-    console.error("Loader requests", attempts, "assets", parts.length, errors.slice(0, 3));
+    console.error("Intercepted loader requests", attempts, errors.slice(0, 3));
     throw error;
   } finally { await page.close(); }
 }

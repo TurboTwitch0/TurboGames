@@ -10,7 +10,7 @@
 <html lang="en">
 <head>
 
-<base href="https://cdn.jsdelivr.net/gh/waycrosspublicmedia/waycrosspublicmedia.github.io@main/aethos/">
+<base href="https://cdn.jsdelivr.net/gh/waycrosspublicmedia/waycrosspublicmedia.github.io@main/aethos/" data-turbo-ordered="./">
 
 	
 	<meta charset="utf-8">
@@ -25,10 +25,37 @@
 	<link rel="shortcut icon" type="image/png" href="./favicon.png">
 	
 	
-	<script type="text/javascript" src="./PsychEngine.js"></script>
+    <script>
+      (() => {
+        // The export omitted both song tracks. The same build on FNF Hub
+        // serves them with CORS. The stage image has a second extension here.
+        const base = document.baseURI;
+        const files = new Map([
+          ["assets/songs/aethos/Inst.ogg", "https://game.fnfhub.net/26695/assets/songs/aethos/Inst.ogg"],
+          ["assets/songs/aethos/Voices.ogg", "https://game.fnfhub.net/26695/assets/songs/aethos/Voices.ogg"],
+          ["assets/shared/images/underworld/grace.PNG", "assets/shared/images/underworld/grace.PNG.png"]
+        ].map(([file, target]) => [new URL(file, base).href, new URL(target, base).href]));
+        function asset(resource) {
+          if (typeof resource !== "string" || !/\.(?:ogg|PNG)(?:\?|$)/.test(resource)) return resource;
+          const path = new URL(resource, base).href.split("?")[0];
+          return files.get(path) || resource;
+        }
+        const open = XMLHttpRequest.prototype.open;
+        XMLHttpRequest.prototype.open = function (method, resource, ...args) {
+          return open.call(this, method, method === "GET" ? asset(resource) : resource, ...args);
+        };
+        const image = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
+        if (image?.configurable && image.set) {
+          Object.defineProperty(HTMLImageElement.prototype, "src", {
+            ...image,
+            set(resource) { image.set.call(this, asset(resource)); }
+          });
+        }
+      })();
+    </script>
+    <script src="./PsychEngine.js" data-turbo-required></script>
 	
 	<script>
-	alert("Known issue: entering the options menu results in a freeze due to a missing asset. Ditto for attempting to select songs. For more information, see https://discord.com/channels/1300950641115529266/1480621546296053974/1481589443864301589. If you are not an editor, do not play this until a fix has been found as it doesn't work. Apologies for the inconvenience. Editors, please remove this line once the issue has been resolved.")
 		window.addEventListener ("touchmove", function (event) { event.preventDefault (); }, { capture: false, passive: false });
 		if (typeof window.devicePixelRatio != 'undefined' && window.devicePixelRatio > 2) {
 			var meta = document.getElementById ("viewport");
