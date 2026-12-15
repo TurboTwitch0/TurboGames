@@ -75,8 +75,26 @@
       <button id="startButton">PLAY</button>
     </div>
     <script>
-      alert("Controls: Press R to accelerate. Press X to change gears. Press V to insert coins. Dismiss this message to continue.");
+      // The standard arcade pad has no triggers, which are the two pedals.
+      window.EJS_VirtualGamepadSettings = [
+        { type: "zone", id: "dpad", location: "left", left: "50%", top: "50%", inputValues: [4, 5, 6, 7] },
+        { type: "button", text: "Gear", id: "gear", location: "right", left: 4, top: 4, fontSize: 14, bold: true, input_value: 0 },
+        { type: "button", text: "Brake", id: "brake", location: "right", left: 4, top: 72, fontSize: 14, bold: true, input_value: 12 },
+        { type: "button", text: "Gas", id: "gas", location: "right", left: 72, top: 56, fontSize: 17, bold: true, input_value: 13 },
+        ...["Start", "Select", "Fast", "Slow"].map((text, i) => ({
+          type: "button", text, location: "center", fontSize: 15, block: true,
+          id: ["start", "select", "speed_fast", "speed_slow"][i],
+          input_value: [3, 2, 27, 29][i], left: [60, -5, -35, 95][i], top: i > 1 ? 50 : 0
+        }))
+      ];
       document.getElementById("game").style.display = "none";
+      const keys = document.querySelector(".game-keys");
+      if (keys) {
+        keys.innerHTML = "<span class='game-key'><kbd>V</kbd>Coin</span><span class='game-key'><kbd>Enter</kbd>Start</span>" +
+          "<span class='game-key'><kbd>← →</kbd>Steer</span><span class='game-key'><kbd>R</kbd>Gas</span>" +
+          "<span class='game-key'><kbd>X</kbd>Gear</span>";
+        document.querySelector(".touch-hint").textContent = "Tap Select, then Start. Hold Gas and use the stick to steer. Tap Gear to shift.";
+      }
       function startGame() {
         document.getElementById("game").style.display = "block";
         document.getElementById("startButton").style.display = "none";

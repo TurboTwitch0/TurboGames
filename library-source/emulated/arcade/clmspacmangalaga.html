@@ -5,7 +5,6 @@
   <head>
     <script src="//www.google.com/jsapi"></script>
     <script>
-    	alert("To play Galaga instead of Ms. Pac-Man, enter the controller settings and bind Player 2's start key to any key on the keyboard.");
       window.parent.maeExportApis_();
     </script>
 
@@ -76,6 +75,30 @@
     </div>
     <script>
       document.getElementById("game").style.display = "none";
+      // On this cabinet the second Start button launches Galaga.
+      window.EJS_defaultControls = { 1: { 3: { value: 50 } } };
+      window.EJS_ready = () => EJS_emulator.on("start", () => {
+        // This one-button cabinet has a spare Y position on the touch pad.
+        const spare = document.querySelector(".ejs_virtualGamepad_button.b_y");
+        if (!spare) return;
+        const galaga = document.createElement("button");
+        galaga.type = "button";
+        galaga.textContent = "Galaga";
+        galaga.className = "ejs_virtualGamepad_button cs_arcade b_galaga";
+        galaga.style.cssText = "left:40px;top:0;color:white;font:bold 12px system-ui;line-height:1;padding:0;touch-action:manipulation";
+        galaga.addEventListener("click", () => {
+          EJS_emulator.gameManager.simulateInput(1, 3, 1);
+          setTimeout(() => EJS_emulator.gameManager.simulateInput(1, 3, 0), 130);
+        });
+        spare.replaceWith(galaga);
+      });
+      const hint = document.querySelector(".game-keys");
+      if (hint) {
+        hint.innerHTML = "<span class='game-key'><kbd>V</kbd>Coin</span>" +
+          "<span class='game-key'><kbd>Enter</kbd>Ms. Pac-Man (2 coins)</span>" +
+          "<span class='game-key'><kbd>2</kbd>Galaga (4 coins)</span>";
+        document.querySelector(".touch-hint").textContent = "Tap Select twice and Start for Ms. Pac-Man. For Galaga, tap Select four times, then Galaga.";
+      }
       function startGame() {
         document.getElementById("game").style.display = "block";
         document.getElementById("startButton").style.display = "none";

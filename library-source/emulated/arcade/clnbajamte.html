@@ -75,7 +75,14 @@
 		<button id="startButton">PLAY</button>
 	</div>
 	<script>
-    alert("The first time you open this game, an error will show saying that the settings are invalid. You can safely disregard this error.");
+    // On first boot the original cabinet restores its factory settings.
+    const keys = document.querySelector(".game-keys");
+    if (keys) {
+      keys.textContent = "Press Enter at the settings warning. Press V twice for two credits, then Enter to start.";
+      keys.style.maxWidth = "34ch";
+      keys.style.textAlign = "center";
+      document.querySelector(".touch-hint").textContent = "Tap Start at the settings warning. Tap Select twice for two credits, then Start.";
+    }
 		document.getElementById("game").style.display = "none";
             function startGame() {
                 document.getElementById("game").style.display = "block";

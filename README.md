@@ -60,6 +60,8 @@ The original host removed both Flash listings of Bejeweled Twist. Each offers **
 
 For arcade cabinets, press V to insert a coin and Enter to start. Touch players use Select and Start. On wide phones these buttons sit below the joystick, with Fast and Slow on the opposite side. `node tools/cabinet-controls-check.cjs` checks the display ratio and controls on Q*bert, Journey and both Space Invaders ’95 entries.
 
+OutRun uses R for gas and X to shift. The phone pad includes both pedals and the gear selector. On Ms. Pac-Man / Galaga, use two credits and Start for Ms. Pac-Man or four credits and the Galaga button (2 on a keyboard) for Galaga. For NBA Jam Tournament Edition, press Start at the initial settings warning, then insert two credits and start again.
+
 Mario Paint selects the SNES Mouse by default. Point the glove at Mario and click to start. On a phone, slide your finger to move, tap to click, or hold for a moment and drag to draw. Run `node tools/snes-mouse-check.cjs` to enter the paint screen and check the stroke and release with real touch input.
 
 The standard EmulatorJS Play screen uses the existing local cover and displays keyboard or touch guidance. Supported launchers preload the engine scripts and CSS together unless Data Saver is on. The game file is requested after Play on these launchers. Touch devices default to an on-screen pad when the launcher has no explicit settings. Existing preferences take priority.
