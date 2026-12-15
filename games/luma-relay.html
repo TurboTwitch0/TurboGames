@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Luma Relay · TurboGames</title>
+  <link rel="stylesheet" href="arcade/arcade.css">
+  <style>
+    :root { --accent: #ffcf65; --accent-alt: #73f0ff; --sky: #0e112c; --bar: #141b36 }
+    #hud { gap: 5px }
+    #stats { gap: 4px; margin-right: 4px }
+    #hint { font-weight: 900; font-size: 21px; color: var(--accent-alt) }
+    #panel { background: linear-gradient(145deg,#26355af7,#12162ff7); box-shadow: 0 14px 70px #04081766, inset 0 1px #ffffff2b }
+    #actions:has(.map) { display: grid; grid-template-columns: repeat(5,1fr); gap: 7px }
+    #actions .map { padding-inline: 3px; min-height: 42px }
+    #actions .cleared { color: var(--accent-alt); background: #71f3ff1a }
+    #actions .map.primary { color: #101936; background: var(--accent) }
+    #actions .back { grid-column: 1 / -1 }
+    #actions .duo, #actions button.duo:not(:disabled):hover { background: var(--accent-alt); color: #0b142b }
+    #actions .primary, #actions .duo { flex: 1 1 42% }
+    #actions .maps { flex-basis: 100% }
+    #panel:has(.maps) h1 { font-size: clamp(34px, 8vmin, 59px) }
+    #panel:has(.maps) #info { max-width: 31ch }
+    @media(max-width: 362px) {
+      #hud { padding-inline: 7px }
+      #actions button { padding-inline: 8px }
+      #stats { font-size: 11px }
+    }
+    @media(max-height: 365px) {
+      #panel { padding: 12px 16px }
+      #actions .maps { flex-basis: 27% }
+      #actions .primary, #actions .duo { flex-basis: 30% }
+      #actions button { padding: 7px 6px }
+      #panel:has(.map) h1, #panel:has(.map) #info, #panel:has(.map) #kicker { display: none }
+      #actions:has(.map) { margin: 0; gap: 4px }
+      #actions .map, #actions .back { min-height: 34px }
+    }
+  </style>
+  <script defer src="arcade/arcade.js"></script>
+  <script defer src="arcade/luma-relay.js"></script>
+</head>
+<body><noscript>Turn on JavaScript to play Luma Relay.</noscript></body>
+</html>

@@ -38,7 +38,8 @@
     "library-source/html5-games/cldrivemady.html",
     "pocket-putt",
     "stack-shift",
-    "beat-harbor"
+    "beat-harbor",
+    "luma-relay"
   ].map((id, index) => [id, index]));
   const search = document.querySelector("#search");
   const grid = document.querySelector("#game-grid");
