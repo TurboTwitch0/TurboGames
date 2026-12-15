@@ -135,3 +135,67 @@ test("Pocket Putt restores a wet ball to its last lie, persists and undoes the s
   assert.equal(resumed.hud[1], "0 shots");
   assert.deepEqual(saves.get("round").stops, [tee]);
 });
+
+function placeFloor(game, floor, fps, early = 0, slow = false) {
+  const speed = (7.4 + 7.2 * (1 - Math.exp(-floor / 16))) * (slow ? .7 : 1);
+  const time = 7.4 / speed + (floor ? .21 : 0) - early;
+  for (let i = 0; i < Math.round(time * fps); i++) game.handlers.update(1 / fps);
+  if (floor % 2) game.handlers.down({ x: 150, y: 260 });
+  else game.handlers.key(floor % 4 ? "ArrowDown" : "Space");
+}
+
+test("Stack Shift can finish 20 perfect floors at 30, 60 and 120 fps and restart", () => {
+  for (const fps of [30, 60, 120]) {
+    const saves = new Map();
+    const game = playGame("stack-shift", saves);
+    game.actions["Build 20 floors"]();
+    for (let i = 0; i < 20; i++) {
+      placeFloor(game, i, fps);
+      game.handlers.key("Space"); // A second tap while settling must have no effect.
+      assert.equal(game.hud[0], (i + 1) + "/20");
+      assert.equal(game.hud[1], "Perfect " + (i + 1));
+    }
+    assert.equal(game.handlers.canPause(), false);
+    game.handlers.update(.3);
+    assert.equal(game.title, "Skyline complete!");
+    assert.ok(saves.get("rush-normal") > 17 && saves.get("rush-normal") < 19);
+    game.actions["Race again"]();
+    assert.equal(game.hud[0], "0/20");
+    game.handlers.down({});
+    game.handlers.update(.3);
+    assert.equal(game.title, "Just missed!");
+    game.actions["Try again"]();
+    assert.equal(game.playing, true);
+  }
+});
+
+test("Stack Shift trims overhangs, repairs narrow floors and resumes each speed independently", () => {
+  const saves = new Map();
+  const game = playGame("stack-shift", saves);
+  game.actions.Endless();
+  placeFloor(game, 0, 60, .2);
+  const width = saves.get("run-normal").stack.at(-1).w;
+  assert.ok(Math.abs(width - 4.52) < .001);
+  for (let i = 1; i <= 3; i++) placeFloor(game, i, 60);
+  assert.match(game.status, /Repaired/);
+  assert.ok(Math.abs(saves.get("run-normal").stack.at(-1).w - width - 1.1) < .001);
+  game.handlers.menu();
+  game.actions["Speed · Normal"]();
+  game.actions.Endless();
+  placeFloor(game, 0, 60, 0, true);
+  const next = playGame("stack-shift", saves);
+  next.actions["Continue · 1"]();
+  assert.deepEqual(next.hud, ["Floor 1", "Perfect 1", "Best 1"]);
+  next.handlers.menu();
+  next.actions["Speed · Steady"]();
+  next.actions["Continue · 4"]();
+  assert.deepEqual(next.hud, ["Floor 4", "Perfect 3", "Best 4"]);
+  next.handlers.key("Enter");
+  next.handlers.update(.3);
+  assert.equal(next.title, "Tower complete");
+  assert.equal(saves.get("run-normal"), null);
+  assert.equal(saves.get("run-steady").score, 1);
+  assert.equal(saves.get("tower-normal"), 4);
+  saves.set("run-normal", { score: 3, speedMode: "normal", stack: [{ level: 3, x: Infinity }] });
+  playGame("stack-shift", saves).actions.Endless();
+});

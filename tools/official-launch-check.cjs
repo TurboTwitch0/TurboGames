@@ -32,6 +32,8 @@ const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
       const frame = page.frameLocator("#game-frame");
       const play = frame.getByRole("link", { name: "Play on Realmz.io" });
       await play.waitFor();
+      // A link can be visible while the player is still loading its image.
+      await page.locator("#player-loading").waitFor({ state: "hidden" });
       const sandbox = await page.locator("#game-frame").getAttribute("sandbox");
       assert.equal(sandbox, "allow-popups allow-popups-to-escape-sandbox");
       assert.equal(await frame.locator("script, iframe").count(), 0);
@@ -47,7 +49,6 @@ const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
       await click(page.locator("#share-game"));
       assert.equal(await page.locator("#game-share-link").inputValue(), new URL("?play=realmz-io", site).href);
       await click(page.locator("#close-share"));
-      await page.locator("#player-loading").waitFor({state:"hidden"});
       if (process.env.TURBO_CAPTURE_DIR) await page.screenshot({path:process.env.TURBO_CAPTURE_DIR + "/realmz-" + width + ".png"});
       if (process.env.TURBO_CHECK_PUBLISHER && !touch) {
         const [popup] = await Promise.all([context.waitForEvent("page"), click(play)]);

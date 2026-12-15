@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-labelledby="title">
+  <title id="title">Stack Shift</title>
+  <defs>
+    <linearGradient id="twilight" x2=".12" y2="1">
+      <stop stop-color="#181943"/><stop offset=".38" stop-color="#5a3c91"/>
+      <stop offset=".66" stop-color="#fb8286"/><stop offset=".8" stop-color="#ffbe88"/><stop offset="1" stop-color="#311951"/>
+    </linearGradient>
+    <linearGradient id="skyline" x2="0" y2="1">
+      <stop stop-color="#60467d"/><stop offset="1" stop-color="#181836"/>
+    </linearGradient>
+    <linearGradient id="solar" x2="0" y2="1">
+      <stop stop-color="#fffbd1"/><stop offset="1" stop-color="#ffd180"/>
+    </linearGradient>
+    <pattern id="stars" width="120" height="103" patternUnits="userSpaceOnUse">
+      <circle cx="30" cy="24" r="1.4" fill="white"/><circle cx="50" cy="91" r="1" fill="#ffbde9"/>
+      <circle cx="92" cy="52" r="2" fill="#d3fbff"/><circle cx="15" cy="70" r=".9" fill="#fffcd5"/>
+    </pattern>
+    <pattern id="city" width="30" height="18" patternUnits="userSpaceOnUse">
+      <path d="M3 2h7v6H3zM17 2h7v6h-7z" fill="#ffc096" opacity=".7"/>
+    </pattern>
+    <path id="buildings" d="M-5 277h44v78h12v-39h11v-32h19v32h18v47h13v-27h55v88h111v-39h30v-41h43v16h19v-48h41v62h14V266h17v-25h5v25h13v21h30v211H-5Z"/>
+    <g id="floor">
+      <path d="m0-64 137 64v31L0 95l-137-64V0Z" fill="#221945" stroke="#110e31" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M0 64 137 0v28L0 92l-137-64V0Z" fill="currentColor" opacity=".92"/>
+      <path d="m0 64 137-64v28L0 92z" fill="#20134e" opacity=".38"/>
+      <path d="M-137 0 0 64 137 0v20L0 84l-137-64Z" fill="#201641" opacity=".72"/>
+      <g fill="none" stroke="currentColor" stroke-width="8" stroke-dasharray="10 9">
+        <path d="M-132 12-2 72M5 72l126-59"/>
+      </g>
+      <path d="M-137 0 0-64 137 0 0 64Z" fill="currentColor" stroke="#fff" stroke-opacity=".85" stroke-width="3"/>
+      <path d="M-114 0 0-53 114 0 0 53Z" fill="#fff" fill-opacity=".08" stroke="#fff" stroke-width="2.5" stroke-opacity=".62"/>
+    </g>
+    <g id="type" font-family="Arial, Helvetica, sans-serif" font-weight="1000" font-size="108" font-style="italic" letter-spacing="-5" text-anchor="middle">
+      <text x="240" y="110" lengthAdjust="spacingAndGlyphs" textLength="324">STACK</text>
+      <text x="240" y="195" lengthAdjust="spacingAndGlyphs" textLength="313">SHIFT</text>
+    </g>
+  </defs>
+  <rect width="480" height="480" fill="url(#twilight)"/>
+  <rect width="480" height="280" fill="url(#stars)"/>
+  <circle cx="398" cy="226" r="76" fill="#ffb28c" opacity=".18"/>
+  <circle cx="398" cy="226" r="60" fill="url(#solar)"/>
+  <path d="M329 235h136m-136 14h134m-130 13h123m-118 13h117" fill="none" stroke="#ee848e" stroke-width="5"/>
+  <use href="#buildings" fill="url(#skyline)"/><use href="#buildings" fill="url(#city)"/>
+  <path d="M-2 355h25v33h30v-19h30v60h27v55h-112zm482-34h-23v65h-29v-40h-29v44h-20v94h101Z" fill="#221940"/>
+  <g fill="white"><path d="m54 147 4 16 11 4-11 3-4 15-3-15-12-3 12-4zM412 49l3 11 10 3-10 4-3 11-3-11-10-4 10-3z"/></g>
+  <g transform="translate(247 430)">
+    <use href="#floor" color="#8070fa"/><use href="#floor" y="-36" color="#709eff"/>
+    <use href="#floor" y="-72" color="#4dd3f9"/><use href="#floor" y="-108" color="#52ffe0"/>
+    <path d="M-137-108v-50M0-44v-54M137-108v-50" stroke="#fffbc5" stroke-width="3" stroke-dasharray="7 7"/>
+  </g>
+  <path d="m72 252 47-22m-74 48 59-27m-38 17 13-6" stroke="#fff2af" stroke-width="4" stroke-linecap="round"/>
+  <use href="#floor" x="182" y="254" color="#ffbc62"/>
+  <g transform="rotate(-7 240 120)" stroke-linejoin="round">
+    <use href="#type" y="8" fill="#17112c" stroke="#17112c" stroke-width="15"/>
+    <use href="#type" y="5" fill="#dd4477" stroke="#dd4477" stroke-width="3"/>
+    <use href="#type" stroke="#160e31" stroke-width="9"/>
+    <use href="#type" fill="url(#solar)" stroke="#fffde3" stroke-width="1.6"/>
+  </g>
+</svg>

@@ -1,6 +1,6 @@
 # TurboGames
 
-TurboGames is a static, searchable library with **3,104 games and apps**, square cover images, category tabs, and an isolated fullscreen player. No package install or build step is needed.
+TurboGames is a static, searchable library with **3,105 games and apps**, square cover images, category tabs, and an isolated fullscreen player. No package install or build step is needed.
 
 [Realmz.io](https://turbogames.vercel.app/?play=realmz-io) has a local, script-free introduction and a link to the official multiplayer game by FuturePear Studios. The link opens in a separate tab so the game can run on its own site. Saved, Recent and shared links point back to its TurboGames page. Test with `node tools/official-launch-check.cjs` and set `TURBO_CHECK_PUBLISHER=1` to include the live site handoff.
 
@@ -10,8 +10,9 @@ Run `node tools/online-launch-check.cjs` to check the pages and external destina
 
 ## New games
 
-[New games](https://turbogames.vercel.app/?view=new) includes Realmz.io and four local arcade games with no remote dependencies. Each local game supports touch and keyboard, pause, mute and per-game progress. Press P to pause and resume.
+[New games](https://turbogames.vercel.app/?view=new) includes Realmz.io and five local arcade games with no remote dependencies. Each local game supports touch and keyboard, pause, mute and per-game progress. Press P to pause and resume.
 
+* **Stack Shift** has a timed 20-floor sprint and an endless tower. Tap, press Space or use the down arrow to drop a floor. Three perfect drops repair the narrow side. Each speed saves its own endless tower and records.
 * **Pocket Putt** has 18 holes across three courses. Pull back and release to putt, or use the arrow keys for angle and power and Space to shoot. H suggests a shot and Z undoes one. The scorecard, current ball position and completed holes survive a reload.
 * **Pulsar Hockey** supports a solo opponent and local two-player matches. Use WASD and the arrow keys or drag each side of the table independently. The first player to five wins.
 * **Skyline Sprint** has three time trials. Use the arrows or drag to steer, collect charge and boost through the next gate. The game saves the best time on each course.

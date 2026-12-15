@@ -29,7 +29,8 @@
     "library-source/flash/clbloons.html",
     "glow-circuit",
     "library-source/html5-games/cldrivemady.html",
-    "pocket-putt"
+    "pocket-putt",
+    "stack-shift"
   ].map((id, index) => [id, index]));
   const search = document.querySelector("#search");
   const grid = document.querySelector("#game-grid");

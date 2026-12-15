@@ -20811,5 +20811,11 @@
     "type": "arcade-illustration",
     "source": "games/pocket-putt.html",
     "attribution": "Original TurboGames artwork for Pocket Putt."
+  },
+  "stack-shift": {
+    "image": "assets/covers/arcade/stack-shift.svg",
+    "type": "arcade-illustration",
+    "source": "games/stack-shift.html",
+    "attribution": "Original TurboGames artwork for Stack Shift."
   }
 }

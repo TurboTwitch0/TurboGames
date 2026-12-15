@@ -46,6 +46,22 @@ site.searchParams.set("view","new");
     };
     const hud = () => frame.locator("#stats span").allTextContents();
 
+    await start("Stack Shift", "Endless");
+    await page.waitForTimeout(850);
+    await touch("touchStart", [[.5,.5]]);
+    await touch("touchEnd", []);
+    assert.equal((await hud())[0], "Floor 1");
+    await page.waitForFunction(() =>
+      JSON.parse(JSON.parse(localStorage.getItem("turbogames:save:stack-shift") || "{}")["stack-shift:run-normal"] || "{}")?.score === 1);
+    await close();
+    await start("Stack Shift", "Continue · 1");
+    assert.equal((await hud())[2], "Best 1");
+    await click("Pause game");
+    await click("Restart");
+    assert.equal((await hud())[0], "Floor 0");
+    await close();
+    console.log("Stack Shift passed touch placement, endless save, resume, best height and restart");
+
     await start("Glow Circuit","Play level 1");
     await page.keyboard.press("ArrowUp");
     await page.keyboard.press("Space");
