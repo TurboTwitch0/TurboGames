@@ -124,6 +124,42 @@
     runtimeReports++;
     try { parent.postMessage({ type: "turbogames:status", nonce: config.nonce, code: "runtime-error", detail, assetHost }, config.parentOrigin); } catch {}
   }
+  function stopStartup() {
+    parent.postMessage({ type: "turbogames:status", nonce: config.nonce, code: "required-file-failed" }, config.parentOrigin);
+    window.stop();
+  }
+  if (!nativeLaunch) window.addEventListener("turbogames:missing-assets", stopStartup, { once: true });
+
+  // Some games use dozens of parser-blocking scripts with dependencies on
+  // the previous tag. An asynchronous retry would run after those dependents.
+  let scriptRetries = 0;
+  function recoverOrderedScript(tag) {
+    if (document.readyState !== "loading" || tag.async || tag.defer || tag.noModule
+        || tag.onload || tag.onerror || tag.integrity || tag.crossOrigin != null
+        || (tag.type && !/^(?:text|application)\/javascript$/i.test(tag.type))) return false;
+    const marker = document.querySelector("base[data-turbo-ordered]");
+    if (!marker) return false;
+    const folder = new URL(marker.dataset.turboOrdered, marker.href);
+    if (!/^https?:$/.test(folder.protocol) || !folder.href.endsWith("/") || !tag.src.startsWith(folder.href)
+        || !/\.js(?:[?#]|$)/i.test(tag.src)) return false;
+    const required = tag.hasAttribute("data-turbo-required");
+    if (tag.hasAttribute("data-turbo-retried") || scriptRetries >= 6) {
+      if (!required) return false;
+      // Stop before the game can initialize or save without this dependency.
+      stopStartup();
+      return true;
+    }
+    scriptRetries++;
+    const retry = document.createElement("script");
+    retry.src = tag.src;
+    if (tag.charset) retry.charset = tag.charset;
+    retry.setAttribute("data-turbo-retried", "");
+    if (required) retry.setAttribute("data-turbo-required", "");
+    // Only during parsing, and only a new script element with the same URL.
+    // Let the browser serialize attributes, never write raw game markup here.
+    document.write(retry.outerHTML);
+    return true;
+  }
   function optionalContextError(error) {
     const message = error?.message || "";
     return /(?:service\s*worker|serviceWorker|(?:set|assign).*domain.*sandbox)/i.test(message)
@@ -135,6 +171,7 @@
       // A failed second attempt still gets the normal player notice.
       if (event.target.tagName === "SCRIPT" && !event.target.hasAttribute("data-turbo-godot")
           && event.target.getAttribute("src")?.trim()) {
+        if (event.isTrusted && recoverOrderedScript(event.target)) return;
         reportStartupError("A game script could not be downloaded.", event.target.src);
       }
       return;

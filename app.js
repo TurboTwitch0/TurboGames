@@ -214,6 +214,13 @@
       }
       return;
     }
+    if (message.type === "turbogames:status" && message.code === "required-file-failed") {
+      if (dialog.open && frame.hasAttribute("srcdoc") && frame.isConnected) {
+        frame.remove();
+        showRecovery("A required game file didn’t download. Check your connection and try again.");
+      }
+      return;
+    }
     if (message.type === "turbogames:status" && message.code === "runtime-error") {
       const host = typeof message.assetHost === "string" && /^[a-z0-9.-]{1,160}$/i.test(message.assetHost) ? ` from ${message.assetHost}` : "";
       runtimeIssue = `This game reported a loading error${host}. You can restart it or try Open in new tab.`;

@@ -30,6 +30,8 @@ Run `node tools/basketball-stars-check.cjs` for a full local two-player match fr
 
 Opening a game starts the page and its shared support downloads together. For embedded games, the player keeps the local storage scripts in memory for this tab. The catalog build also identifies the shared download helper and the local arcade games’ styles and controls. Only same-origin assets with the expected content type are reused, and code runs inside each isolated frame with that game’s own saves. If the save bridge fails to load, the player offers a retry before play begins.
 
+Five launchers with long chains of classic scripts opt in to ordered retries via `data-turbo-ordered` on their asset base. One failed script can retry once before its dependents run, up to six retries per launch. If a required script is still missing, the player stops that launch and offers Try again. Mr. Mine also retries dropped images in place to keep its progress counter accurate. Run `node tools/ordered-scripts-check.cjs` locally to check the request order and the restart path.
+
 Run `node tools/startup-recovery-check.cjs` to test interrupted launches and switching between games. `node tools/godot-recovery-check.cjs` checks the one-time engine script retry against a controlled outage and then starts the real game.
 
 Keyboard focus moves to a ready game on first load, restart or fullscreen entry if you have not moved to another control. Enter starts supported emulators from their Play screen. Shift+Tab returns to the player toolbar from the beginning of a game’s tab order.

@@ -10,8 +10,9 @@
 <html>
 
 <head>
+<link rel="preconnect" href="https://cdn.mrmine.com" crossorigin>
 <script src="https://payments.playsaurus.com/v1/main.js" data-src="Mr.Mine Web"></script>
-  <base href="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@main/mr-mine/">
+  <base href="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@main/mr-mine/" data-turbo-ordered="./">
 	<link rel="shortcut icon" href="icon.png">
 	<meta name="Description" content="Get rich or die mining! Idle your way through the mines, unearth treasures, and discover what great mysteries lie in the depths below!" />
 	<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" /> 
@@ -26,13 +27,13 @@
 	<script src="https://cdn.trackjs.com/agent/v3/latest/t.js"></script>
 	<script src="Shared/lib/pako.min.js"></script>
 	<script src="Shared/lib/playsaurus-sdk.js?t=1768598228"></script>
-	<script src="Core/BigNumber.js?t=1759504413"></script>
+	<script src="Core/BigNumber.js?t=1759504413" data-turbo-required></script>
 	<script src="Shared/constants.js?t=1759504317"></script>
 	<script src="Shared/formulas.js?t=1759504318"></script>
 	<script src="Shared/helperfunctions.js?t=1760653476"></script>
 	<script src="Shared/SplitTest.js?t=1759504317"></script>
 	<script src="Shared/eventhook.js?t=1759504318"></script>
-	<script src="Shared/src/translations/translationManager.js?t=1759504319" charset="utf-8"></script>
+	<script src="Shared/src/translations/translationManager.js?t=1759504319" charset="utf-8" data-turbo-required></script>
 	<script src="Shared/src/translations/languages/arabic.js?t=1768598228" charset="utf-8"></script>
 	<script src="Shared/src/translations/languages/brazilian.js?t=1768598228" charset="utf-8"></script>
 	<script src="Shared/src/translations/languages/portuguese.js?t=1764864659" charset="utf-8"></script>
@@ -67,13 +68,48 @@
 	<script src="Shared/src/translations/languages/vietnamese.js?t=1768598228" charset="utf-8"></script>
 
 
-	<script src="Shared/platform.js?t=1759504318"></script>
+	<script src="Shared/platform.js?t=1759504318" data-turbo-required></script>
 	<script src="Shared/AssetData.js?t=1759504289"></script>
-	<script src="Shared/assetloader.js?t=1759504317"></script>
+	<script src="Shared/assetloader.js?t=1759504317" data-turbo-required></script>
+	<script id="turbo-asset-recovery">
+	(() => {
+		// This build has no local image mirror. Its normal error path queues
+		// each failed image a second time, leaving the progress count short.
+		if (typeof AssetLoader !== "function" || !window.__TURBOGAMES_COMPAT_NONCE__) return;
+		const load = AssetLoader.prototype.loadAsset;
+		const attempted = new WeakSet();
+		let retries = 0;
+		let missing = 0;
+		AssetLoader.prototype.loadAsset = function (source, id, frames, columns, queued, endpoint) {
+			if (endpoint !== "") return load.apply(this, arguments);
+			const image = window[id];
+			if (!(image instanceof Image) || !image.src.startsWith("https://cdn.mrmine.com/game/desktop/Shared/Assets/")) {
+				return load.apply(this, arguments);
+			}
+			if (!attempted.has(image) && retries < 48) {
+				// Keep the original image and its load callback, including its
+				// single progress increment. Bound retries during a CDN outage.
+				attempted.add(image);
+				retries++;
+				const url = image.src;
+				setTimeout(() => {
+					if (image.src === url && !image.naturalWidth) image.src = url;
+				}, 250);
+			} else if (++missing === 12 && this.assetsLoaded < this.totalAssets * 0.95) {
+				window.dispatchEvent(new Event("turbogames:missing-assets"));
+			} else {
+				// Preserve the game's existing fallback for isolated missing art.
+				image.onerror = null;
+				image.src = this.defaultImage.src;
+			}
+			return Promise.resolve();
+		};
+	})();
+	</script>
 	<script src="Shared/purchasehistory.js?t=1759504318"></script>
-	<script src="assets.js?t=1768598228"></script>
+	<script src="assets.js?t=1768598228" data-turbo-required></script>
 	<script src="steamapi.js?t=1759503877"></script>
-	<script src="web.js?t=1759504339"></script>
+	<script src="web.js?t=1759504339" data-turbo-required></script>
 	<script src="Shared/shortcut.js?v=1"></script>
 	<script src="Shared/shortcuts.js?t=1759504318"></script>
 	<script src="Shared/cache.js?t=1759504317"></script>
@@ -1220,7 +1256,7 @@
 
 	<script src="Shared/revisionnumber.js?t=1768598228"></script>
 	<script src="Shared/purchasepacks.js?t=1759504318"></script>
-	<script src="Shared/app.js?t=1768834435"></script>
+	<script src="Shared/app.js?t=1768834435" data-turbo-required></script>
 	<script src="Shared/PlaysaurusErrorHandler.js?t=1763405033"></script>
 	<script src="Shared/PlaysaurusSdkWrapper.js?t=1768598228"></script>
 	<script src="Core/Random.js?t=1759504413"></script>
