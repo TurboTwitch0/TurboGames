@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-labelledby="title">
+  <title id="title">Glow Circuit</title>
+  <defs>
+    <linearGradient id="background" x2=".75" y2="1"><stop stop-color="#16725d"/><stop offset=".52" stop-color="#092b30"/><stop offset="1" stop-color="#061a29"/></linearGradient>
+    <linearGradient id="plate" x2="0" y2="1"><stop stop-color="#196154"/><stop offset="1" stop-color="#10383b"/></linearGradient>
+    <linearGradient id="words" x2=".1" y2="1"><stop stop-color="#f2ffaf"/><stop offset="1" stop-color="#4dffac"/></linearGradient>
+    <pattern id="board" width="108" height="108" patternUnits="userSpaceOnUse">
+      <rect x="4" y="7" width="100" height="100" rx="18" fill="#081f26"/>
+      <rect x="4" y="2" width="100" height="100" rx="18" fill="url(#plate)" stroke="#4c9884" stroke-width="2"/>
+    </pattern>
+    <filter id="bloom" x="-.5" y="-.5" width="2" height="2"><feGaussianBlur stdDeviation="11"/></filter>
+    <g id="bulb"><circle r="33" fill="#093632"/><circle r="26" fill="#51fdb1"/><circle r="17" fill="#d2ffca"/></g>
+    <path id="line" d="M-20 54H54v108h108V54h108v108h108v108H270v108H54V270h108V162m0 216v108m216-324h130"/>
+  </defs>
+  <path fill="url(#background)" d="M0 0h480v480H0z"/>
+  <g transform="translate(-14 45) rotate(-12 240 240)">
+    <path d="M-85-100H650V600H-85z" fill="url(#board)"/>
+    <g stroke-linejoin="round" stroke-linecap="round" fill="none">
+      <use href="#line" stroke="#062321" stroke-width="26"/>
+      <use href="#line" stroke="#3bffa1" stroke-width="27" filter="url(#bloom)"/>
+      <use href="#line" stroke="#4bffa5" stroke-width="17"/>
+      <use href="#line" stroke="#d3ffbf" stroke-width="6"/>
+      <path d="M378 327v51h56m-56 56v50h-53M216 270h52V215" stroke="#5a8583" stroke-width="13"/>
+    </g>
+    <use href="#bulb" x="270" y="54"/><use href="#bulb" x="54" y="162"/>
+    <use href="#bulb" x="54" y="378"/><use href="#bulb" x="378" y="162"/>
+    <g transform="translate(270 270)">
+      <circle r="65" fill="#ffdb53" filter="url(#bloom)" opacity=".73"/>
+      <circle r="61" fill="#082424" stroke="#fff" stroke-width="4"/><circle r="50" fill="#ffcd54"/>
+      <path d="M8-42-29 5H-6l-9 37 45-48H6l12-36Z" fill="#0a312e"/>
+    </g>
+  </g>
+  <path fill="#081a24" opacity=".87" d="M0 0h480v145L0 227z"/>
+  <g transform="rotate(-9 240 100)" text-anchor="middle" font-family="'Arial Black',Arial,sans-serif" font-weight="1000" paint-order="stroke fill" stroke="#071d22" stroke-width="14">
+    <text x="240" y="102" font-size="107" textLength="337" lengthAdjust="spacingAndGlyphs" fill="url(#words)">GLOW</text>
+    <text x="240" y="174" font-size="77" textLength="368" lengthAdjust="spacingAndGlyphs" fill="white">CIRCUIT</text>
+  </g>
+</svg>

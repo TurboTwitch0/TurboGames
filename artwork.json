@@ -20787,5 +20787,23 @@
     "type": "arcade-illustration",
     "source": "games/realmz-io.html",
     "attribution": "Original TurboGames fantasy landscape. Realmz.io is by FuturePear Studios."
+  },
+  "pulsar-hockey": {
+    "image": "assets/covers/arcade/pulsar-hockey.svg",
+    "type": "arcade-illustration",
+    "source": "games/pulsar-hockey.html",
+    "attribution": "Original TurboGames artwork for Pulsar Hockey."
+  },
+  "skyline-sprint": {
+    "image": "assets/covers/arcade/skyline-sprint.svg",
+    "type": "arcade-illustration",
+    "source": "games/skyline-sprint.html",
+    "attribution": "Original TurboGames artwork for Skyline Sprint."
+  },
+  "glow-circuit": {
+    "image": "assets/covers/arcade/glow-circuit.svg",
+    "type": "arcade-illustration",
+    "source": "games/glow-circuit.html",
+    "attribution": "Original TurboGames artwork for Glow Circuit."
   }
 }

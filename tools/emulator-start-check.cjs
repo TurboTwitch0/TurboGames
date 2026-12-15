@@ -54,15 +54,37 @@ async function checkLaunch(browser, touch) {
       await page.waitForTimeout(110);
       await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     }
-    // Advance through the copyright notice, title, mode and level selection.
-    await page.waitForTimeout(3500);
-    const frames = new Set();
-    for (let i = 0; i < 6; i++) {
+    // The emulator starts before the copyright notice accepts input.
+    // Wait for the cyan board frame unique to gameplay, without changing
+    // the game clock or reading emulated memory. Use the entire canvas so
+    // letterboxing and touch controls can move with the viewport.
+    const boardVisible = async () => {
+      const data = (await canvas.screenshot()).toString("base64");
+      return page.evaluate(async image => {
+        const bitmap = await createImageBitmap(await (await fetch("data:image/png;base64," + image)).blob());
+        const buffer = document.createElement("canvas");
+        buffer.width = bitmap.width;
+        buffer.height = bitmap.height;
+        const context = buffer.getContext("2d");
+        context.drawImage(bitmap, 0, 0);
+        bitmap.close();
+        const pixels = context.getImageData(0, 0, buffer.width, buffer.height).data;
+        let cyan = 0;
+        for (let i = 0; i < pixels.length; i += 4) {
+          const [r, g, b] = [pixels[i], pixels[i + 1], pixels[i + 2]];
+          if (g > 140 && g - r > 20 && b > 140 && Math.abs(g - b) < 25) cyan++;
+        }
+        return cyan > buffer.width * buffer.height * .012;
+      }, data);
+    };
+    const deadline = Date.now() + 45000;
+    let playing = false;
+    while (!playing && Date.now() < deadline) {
       await pressStart();
-      await page.waitForTimeout(680);
-      frames.add((await canvas.screenshot()).toString("base64"));
+      await page.waitForTimeout(850);
+      playing = await boardVisible();
     }
-    assert.ok(frames.size >= 3, "Expected visible responses to Start");
+    assert.ok(playing, "Tetris did not reach the playfield with Start");
     if (touch) {
       await page.setViewportSize({ width: 844, height: 390 });
       await pad.waitFor();

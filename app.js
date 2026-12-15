@@ -15,14 +15,19 @@
   const genreButtons = [];
   let genre = "all";
   const byId = new Map(items.map(item => [item.id, item]));
-  const starterIds = new Set(["library-source/html5-games/cl2048.html", "library-source/html5-games/clhextris.html", "library-source/html5-games/clblockblast.html", "library-source/flash/clrun.html", "library-source/flash/clbloons.html", "orbit-breaker", "little-match"]);
+  const newGames = items.filter(item => item.isNew);
+  const newLocalGames = newGames.filter(item => item.source.startsWith("games/") && !item.externalUrl);
+  const starterIds = new Set(["library-source/html5-games/cl2048.html", "library-source/html5-games/clhextris.html", "library-source/html5-games/clblockblast.html", "library-source/flash/clrun.html", "library-source/flash/clbloons.html", "orbit-breaker", "little-match", ...newLocalGames.map(item => item.id)]);
   const starterRank = new Map([...starterIds].map((id, index) => [id, index]));
   const popularRank = new Map([
     "realmz-io",
     "library-source/flash/clrun.html",
     "library-source/html5-games/clbasketrandom.html",
+    "skyline-sprint",
+    "pulsar-hockey",
     "library-source/html5-games/clescaperoad-2.html",
     "library-source/flash/clbloons.html",
+    "glow-circuit",
     "library-source/html5-games/cldrivemady.html"
   ].map((id, index) => [id, index]));
   const search = document.querySelector("#search");
@@ -66,12 +71,12 @@
   const mobileFilterContent = document.querySelector("#mobile-filter-content");
   const mobileFilterToggle = document.querySelector("#open-mobile-filters");
   const narrowFilters = window.matchMedia("(max-width: 760px)");
-  const categoryNames = { popular: "Popular", starters: "Start here", all: "All titles", games: "Games", flash: "Flash", apps: "Apps", emulator: "Emulator", misc: "Misc", saved: "Saved", recent: "Recent" };
+  const categoryNames = { popular: "Popular", new: "New games", starters: "Start here", all: "All titles", games: "Games", flash: "Flash", apps: "Apps", emulator: "Emulator", misc: "Misc", saved: "Saved", recent: "Recent" };
   const categoryTotals = items.reduce((totals, item) => {
     totals[item.category] = (totals[item.category] || 0) + 1;
     if (item.featured) totals.popular += 1;
     return totals;
-  }, { all: items.length, popular: 0, starters: items.filter(item => starterIds.has(item.id)).length });
+  }, { all: items.length, popular: 0, new: newGames.length, starters: items.filter(item => starterIds.has(item.id)).length });
   const parameters = new URLSearchParams(location.search);
   // A game link or embed opens with the entire library behind a modal. Keep
   // the library state current but build its cards only when first revealed.
@@ -615,6 +620,7 @@
     // Genre counts on Popular describe the collection the genre shortcuts open.
     const matchesCollection = {
       popular: () => true,
+      new: item => item.isNew,
       all: () => true,
       starters: item => starterIds.has(item.id),
       saved: item => favorites.has(item.id),
@@ -737,7 +743,7 @@
     updateGenres(matches);
     updateDiscoveryTools();
     document.body.classList.toggle("is-browsing", category !== "popular" || genre !== "all" || Boolean(search.value.trim()));
-    document.querySelector("#catalog-title").textContent = category === "saved" ? "Saved" : category === "recent" ? "Recently opened" : category === "starters" ? "Starter games" : "Browse";
+    document.querySelector("#catalog-title").textContent = category === "saved" ? "Saved" : category === "recent" ? "Recently opened" : category === "starters" ? "Starter games" : category === "new" ? "New games" : "Browse";
     document.querySelector("#starter-note").hidden = category !== "starters";
     displayed = preserveGrid ? previousLimit : 96;
     const focusedResult = focusedId ? visible.findIndex(item => item.id === focusedId) : -1;

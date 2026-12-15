@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-labelledby="title">
+  <title id="title">Pulsar Hockey</title>
+  <defs>
+    <linearGradient id="space" x2="1" y2="1"><stop stop-color="#092d69"/><stop offset=".48" stop-color="#100c38"/><stop offset="1" stop-color="#551036"/></linearGradient>
+    <linearGradient id="ice" x2=".3" y2="1"><stop stop-color="white"/><stop offset=".55" stop-color="#94ffff"/><stop offset="1" stop-color="#12b7fb"/></linearGradient>
+    <linearGradient id="berry" x2=".3" y2="1"><stop stop-color="#fff7f6"/><stop offset=".45" stop-color="#ff87ae"/><stop offset="1" stop-color="#fd166d"/></linearGradient>
+    <linearGradient id="trail"><stop stop-color="#ef38df" stop-opacity="0"/><stop offset=".78" stop-color="#faf0ff"/><stop offset="1" stop-color="white"/></linearGradient>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#d5eaff" opacity=".18"/></pattern>
+    <filter id="glow" x="-.55" y="-.55" width="2.1" height="2.1"><feGaussianBlur stdDeviation="9"/></filter>
+    <g id="striker">
+      <ellipse rx="108" ry="66" fill="currentColor" filter="url(#glow)"/>
+      <ellipse cy="6" rx="100" ry="59" fill="#0e1444" stroke="currentColor" stroke-width="8"/>
+      <ellipse cy="-12" rx="97" ry="57" stroke="white" stroke-width="4"/>
+      <ellipse cy="-9" rx="79" ry="46" fill="#151445" opacity=".85"/>
+      <ellipse cy="-10" rx="67" ry="38" stroke="currentColor" stroke-width="3"/>
+      <path d="M-50-57Q-46-83 0-83T50-57V-9C50 27-50 27-50-9Z" stroke="#101336" stroke-width="6"/>
+      <ellipse cy="-57" rx="48" ry="25" fill="currentColor" stroke="white" stroke-width="5"/>
+      <ellipse cy="-56" rx="30" ry="14" fill="white" fill-opacity=".4"/>
+    </g>
+  </defs>
+  <path fill="url(#space)" d="M0 0h480v480H0z"/>
+  <path fill="url(#dots)" d="M0 0h480v480H0z"/>
+  <g fill="none" stroke-width="5" stroke="#e4e9ff" opacity=".27">
+    <path d="m0 184 480 255M-22 339 511 115"/>
+    <ellipse cx="233" cy="289" rx="120" ry="77"/>
+  </g>
+  <path fill="#34faff" d="M0 48 172 0h44L0 62zM0 430l480-215v7L0 449z" opacity=".5"/>
+  <path fill="#ff3994" d="M480 402 340 480h-39l179-89zM0 123l480 217v8L0 142z" opacity=".55"/>
+  <g transform="rotate(-6 240 125)" text-anchor="middle" font-family="'Arial Black',Arial,sans-serif" font-weight="1000" stroke="#110937" stroke-width="13" paint-order="stroke fill">
+    <text x="240" y="103" font-size="89" fill="url(#ice)" textLength="390" lengthAdjust="spacingAndGlyphs">PULSAR</text>
+    <text x="240" y="172" font-size="79" fill="white" textLength="363" lengthAdjust="spacingAndGlyphs">HOCKEY</text>
+  </g>
+  <use href="#striker" color="#ff217e" fill="url(#berry)" transform="translate(397 243) rotate(8) scale(.73)"/>
+  <g transform="translate(233 315) rotate(149)">
+    <path fill="url(#trail)" d="M-210-8 0-26 5 24-183 8-87 0z"/>
+    <ellipse rx="43" ry="27" fill="#fff" filter="url(#glow)"/>
+    <ellipse rx="38" ry="23" fill="#5537c1" stroke="#cefffa" stroke-width="4"/>
+    <ellipse cy="9" rx="37" ry="22" fill="white"/>
+  </g>
+  <use href="#striker" color="#2adfff" fill="url(#ice)" transform="translate(93 390) rotate(-12) scale(1.08)"/>
+  <path fill="#fff" d="m186 249 8 32 28-10-22 20 30 10-33-1 4 39-14-30-21 17 15-25-31-8 29-5z"/>
+</svg>

@@ -1,7 +1,7 @@
 {
-  "items": 3100,
+  "items": 3103,
   "source_artwork": 2631,
-  "illustrated_covers": 469,
+  "illustrated_covers": 472,
   "omitted_templates": [
     "library-source/emulated/000_Templates/ArcadeTemplate.html",
     "library-source/emulated/000_Templates/ArcadeTemplate2+parts.html",

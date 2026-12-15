@@ -193,6 +193,8 @@ async function run() {
       releaseSource = undefined;
       await page.unroute(sourceURL, holdSource);
       await page.locator('#hero-save').click();
+      // Favorites are committed under a shared Web Lock, after the click handler returns.
+      await page.locator('#hero-save[aria-pressed="true"]').waitFor();
       assert.equal(await page.locator('#hero-save').getAttribute('aria-pressed'), 'true');
       assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('turbogames:favorites'))), items.slice(0, index + 1).map(item => item.id));
     }
