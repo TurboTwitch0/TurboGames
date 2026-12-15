@@ -8,7 +8,7 @@ const construct = [
   "clblumgirocket", "clNutsandBoltsScrewingPuzzle", "clbearsus", "clfallguys",
   "cldandysworldclicker", "cldoomgallery", "clescalatingduel",
   "clfisheatgettingbig", "clmomoscrushers", "clsmc", "clsquidplayground",
-  "clwheeliebike", "clvolleyrandom"
+  "clwheeliebike", "clvolleyrandom", "clsoccerrandomgood", "clbasketrandom", "clboxingrandom"
 ];
 
 async function check(browser, name, phone) {
@@ -30,6 +30,9 @@ async function check(browser, name, phone) {
       await wait(() => /You have [2-9] candies/.test(document.body?.innerText || ""));
       await frame.locator(".candyBoxEatCandiesButton").click();
       await wait(() => /You have 0 candies/.test(document.body?.innerText || ""));
+    } else if (name === "cl12minibattles") {
+      await wait(() => typeof window.gmCallback?.game_callback === "function" &&
+        typeof window.gmonetize_resume === "function" && document.querySelector("#canvas")?.clientWidth > 300);
     } else if (construct.includes(name)) {
       // An allocated but hidden 300 x 150 canvas is a common failure here.
       await wait(() => {
@@ -38,7 +41,17 @@ async function check(browser, name, phone) {
           [...document.querySelectorAll("canvas")].some(c => c.width > 300 &&
             c.clientWidth > 210 && c.clientHeight > 110 && getComputedStyle(c).visibility === "visible");
       });
-      await page.waitForTimeout(1100);
+      if (name === "clbasketrandom" || name === "clboxingrandom") {
+        // The broken exports drew Play exactly once. Verify that game time
+        // advances and that the first user action actually leaves the intro.
+        await wait(() => window.c3_runtimeInterface?._localRuntime?.GetTickCount() > 12);
+        const canvas = frame.locator("canvas").first();
+        if (phone) await canvas.tap();
+        else await canvas.click();
+        await wait(() => window.c3_runtimeInterface._localRuntime.GetCurrentLayout()?.GetName() === "game");
+      } else {
+        await page.waitForTimeout(1100);
+      }
       assert.ok(await frame.evaluate(() => !performance.getEntriesByType("resource").some(r =>
         r.name.startsWith("file:") || r.name.includes("/scripts/https"))));
     } else {
@@ -67,7 +80,7 @@ async function check(browser, name, phone) {
   });
   try {
     const games = process.argv.length > 2 ? process.argv.slice(2) :
-      ["clBrawlstars", "clbrawlstarsremake", "clcandybox1", ...construct.slice(0, process.env.TURBO_CHECK_ALL ? construct.length : 4)];
-    for (const name of games) await check(browser, name, ["clNutsandBoltsScrewingPuzzle", "clbrawlstarsremake", "clwheeliebike"].includes(name));
+      ["clBrawlstars", "clbrawlstarsremake", "clcandybox1", "cl12minibattles", ...construct.slice(0, process.env.TURBO_CHECK_ALL ? construct.length : 4)];
+    for (const name of games) await check(browser, name, ["clNutsandBoltsScrewingPuzzle", "clbrawlstarsremake", "clwheeliebike", "clboxingrandom"].includes(name));
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });

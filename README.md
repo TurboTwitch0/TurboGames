@@ -22,6 +22,8 @@ Run `node tools/online-launch-check.cjs` to check the pages and external destina
 
 Use `node --test tools/arcade-games.test.cjs` to test game rules and saves. With the site running locally, `node tools/local-arcade-check.cjs` checks controls inside the player. `node tools/beat-harbor-check.cjs` plays a complete song, verifies score persistence after a reload and checks touch timing in portrait and landscape.
 
+[Multiplayer](https://turbogames.vercel.app/?genre=multiplayer) groups online games and local matches on one device. On a phone, open Filters to select it. Type `online`, `local` or `co-op` to narrow the list. The catalog uses explicit multiplayer tags so a title ending in .io alone does not qualify.
+
 ## Reliability and loading
 
 Run `node tools/basketball-stars-check.cjs` for a full local two-player match from the catalog. It checks the final score, follows Next to team selection, starts another match and waits for the new clock to run. Set `TURBO_RETURN_TO_MENU=1` to check the Back button instead. Use `TURBO_TEST_URL` to choose a test site and `TURBO_ARTIFACT_DIR` for screenshots.

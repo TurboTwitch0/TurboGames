@@ -128,14 +128,21 @@ const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
     await outageGame.finish();
     console.log("PASS failed bridge is not cached and a manual retry restores play");
 
-    const loader = "library-source/html5-games/unity-parts.js";
-    const stopped = await fixture({[loader]: { count: 1, status: 404 }},
-      "?play=library-source/html5-games/clcrazychicken3D.html");
-    await stopped.page.locator("#player-recovery").waitFor();
-    assert.equal(stopped.attempts[loader], 1);
-    assert.equal(await stopped.page.locator("#game-frame").count(), 0);
-    await stopped.finish();
-    console.log("PASS missing shared loader stops before starting the external game");
+    for (const [name, loader] of [
+      ["clcrazychicken3D", "library-source/html5-games/unity-parts.js"],
+      ["clblumgirocket", "vendor/games/construct-paths.js"],
+      ["cl8ballclassic", "vendor/games/playables-host.js"],
+      ["clgrindcraft", "vendor/games/local-effects.js"],
+      ["clBrawlstars", "vendor/games/howler/howler.min.js"]
+    ]) {
+      const stopped = await fixture({[loader]: { count: 1, status: 404 }},
+        "?play=library-source/html5-games/" + name + ".html");
+      await stopped.page.locator("#player-recovery").waitFor();
+      assert.equal(stopped.attempts[loader], 1);
+      assert.equal(await stopped.page.locator("#game-frame").count(), 0);
+      await stopped.finish();
+      console.log("PASS missing shared file stops before starting", name);
+    }
 
     const closed = await fixture({[game]:once}, "?play=orbit-breaker");
     const response = await closed.firstError;

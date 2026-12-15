@@ -48,8 +48,10 @@ async function check(browser, name) {
     const frame = await (await page.waitForSelector("#game-frame[srcdoc]")).contentFrame();
     await frame.waitForFunction(() => {
       const canvas = document.querySelector("#canvas");
+      const notice = document.querySelector("#status-notice")?.innerText.trim();
+      if (notice === "Reconnecting to the game…") return false;
       const busy = document.querySelectorAll("#status-progress, #status-indeterminate, #loading");
-      return document.querySelector("#status-notice")?.innerText.trim() ||
+      return notice ||
         (canvas?.width > 300 && canvas.height > 150 && [...busy].every(el => !el.getClientRects().length));
     });
     assert.equal(await frame.evaluate(() => document.querySelector("#status-notice")?.innerText.trim() || ""), "");

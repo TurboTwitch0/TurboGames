@@ -53,6 +53,13 @@ test("explicit metadata is honored, validated, deduplicated and isolated from ap
   for (const value of [null, undefined, 12, "DOOM", {}]) assert.deepEqual(genresFor(value), []);
 });
 
+test("multiplayer uses catalog evidence without inferring it from a game name", () => {
+  assert.deepEqual(genresFor(game("Basketball Stars", { tags: ["multiplayer"] })), ["sports", "multiplayer"]);
+  assert.deepEqual(genresFor(game("One.io")), []);
+  assert.equal(genresFor(game("Multiplayer Puzzle")).includes("multiplayer"), false);
+  assert.deepEqual(genresFor(game("Music", { category: "apps", tags: ["multiplayer"] })), []);
+});
+
 test("browser and Node exports agree and all catalog entries stay reachable", () => {
   const context = { window: {} };
   const root = path.resolve(__dirname, "..");
@@ -71,6 +78,11 @@ test("browser and Node exports agree and all catalog entries stay reachable", ()
   for (const item of catalog) {
     const browserGenres = Array.from(context.window.TurboGameCategories.genresFor(item));
     assert.deepEqual(browserGenres, genresFor(item));
+    assert.deepEqual(Array.from(item.genreHints), browserGenres, item.title + " needs a catalog rebuild");
+    if (item.tags?.includes("multiplayer")) {
+      assert.ok(browserGenres.includes("multiplayer"), item.title);
+      assert.ok(item.tags.includes("online") || item.tags.includes("local"), item.title);
+    }
     assert.equal(new Set(browserGenres).size, browserGenres.length);
     for (const genre of browserGenres) {
       assert.ok(ids.has(genre));

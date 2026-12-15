@@ -15,7 +15,8 @@
     { id: "racing", label: "Racing" },
     { id: "sports", label: "Sports" },
     { id: "horror", label: "Horror" },
-    { id: "rhythm", label: "Rhythm" }
+    { id: "rhythm", label: "Rhythm" },
+    { id: "multiplayer", label: "Multiplayer" }
   ].map(Object.freeze));
   const genreIds = new Set(categories.slice(1).map(category => category.id));
   const normalize = value => typeof value === "string"
@@ -40,7 +41,7 @@
     adventure: "adventure", rpg: "adventure", platformer: "adventure", platforming: "adventure",
     arcade: "arcade", puzzle: "puzzle", strategy: "puzzle", memory: "puzzle",
     racing: "racing", driving: "racing", sports: "sports", sport: "sports",
-    horror: "horror", rhythm: "rhythm", music: "rhythm"
+    horror: "horror", rhythm: "rhythm", music: "rhythm", multiplayer: "multiplayer"
   };
 
   function genresFor(item) {

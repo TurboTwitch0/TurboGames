@@ -4,15 +4,14 @@ const test = require("node:test");
 const vm = require("node:vm");
 
 const base = "https://example.org/arcade/Example%20Game/";
-function engine(dataset = {}) {
-  const window = {};
+function engine(dataset = {}, create = (...args) => args, window = {}) {
   const document = { baseURI: base, currentScript: { dataset } };
   vm.runInNewContext(fs.readFileSync(require.resolve("../vendor/games/construct-paths.js"), "utf8"),
-    { window, document, URL });
+    { window, document, URL, setTimeout: resolve => resolve() });
   window.RuntimeInterface = class {
     constructor(options) { this.options = options; }
     static exportType() { return "html5"; }
-    CreateWorker(...args) { return args; }
+    CreateWorker(...args) { return create(...args); }
     _OnBeforeCreateRuntime(...args) { return args; }
   };
   return window;
@@ -57,4 +56,52 @@ test("only the pathfinding export resolves extra worker imports", () => {
     const urls = new host.C3.Runtime().AddJobWorkerScripts(["pathfind.js", base + "redblackset.js"]);
     assert.deepEqual(urls, [(pathfinding ? base : "") + "pathfind.js", base + "redblackset.js"]);
   }
+});
+
+test("a network error retries only the failed worker and preserves the original game settings", async () => {
+  for (const file of ["dispatchworker.js", "jobworker.js"]) {
+    const calls = [];
+    const host = engine({ workersOnly: "1" }, async (...args) => {
+      calls.push(args);
+      if (calls.length === 1) throw new TypeError("Failed to fetch");
+      return "running";
+    });
+    const original = { scriptFolder: base + "scripts/" };
+    const runtime = new host.RuntimeInterface(original);
+    const args = [base + "scripts/" + file, base, { name: "Worker" }];
+    assert.equal(runtime.options, original);
+    assert.equal(await runtime.CreateWorker(...args), "running");
+    assert.deepEqual(calls, [args, args]);
+  }
+});
+
+test("worker recovery is bounded and leaves other launch failures intact", async () => {
+  for (const [url, error, attempts] of [
+    ["scripts/jobworker.js", new TypeError("Load failed"), 2],
+    ["scripts/dispatchworker.js", new Error("failed to fetch worker script"), 1],
+    ["scripts/dispatchworker.js", new TypeError("Invalid URL"), 1],
+    ["scripts/other.js", new TypeError("Failed to fetch"), 1]
+  ]) {
+    let calls = 0;
+    const host = engine({}, async () => { calls++; throw error; });
+    const runtime = new host.RuntimeInterface({});
+    await assert.rejects(runtime.CreateWorker(url, {}), issue => issue === error);
+    assert.equal(calls, attempts);
+  }
+});
+
+test("only broken frame exports schedule callbacks and numeric handles still cancel", () => {
+  const calls = [];
+  const cancel = id => { calls.push(["cancel", id]); };
+  const request = fn => { calls.push(["request", fn]); return 17; };
+  const normal = engine({ workersOnly: "1" }, undefined, { cancelAnimationFrame: cancel });
+  assert.equal(normal.cancelAnimationFrame, cancel);
+  const host = engine({ workersOnly: "1", frameCallbacks: "1" }, undefined, {
+    cancelAnimationFrame: cancel, requestAnimationFrame: request
+  });
+  const callback = () => {};
+  const id = host.cancelAnimationFrame(callback);
+  assert.equal(id, 17);
+  host.cancelAnimationFrame(id);
+  assert.deepEqual(calls, [["request", callback], ["cancel", 17]]);
 });

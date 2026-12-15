@@ -2,6 +2,7 @@
 """Merge local artwork into the catalog and omit non-game source templates."""
 import json
 import hashlib
+import re
 import subprocess
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent
@@ -10,6 +11,14 @@ art=json.loads((ROOT/'artwork.json').read_text(encoding='utf8'))
 previews=json.loads((ROOT/'cover-thumbnails.json').read_text()) if (ROOT/'cover-thumbnails.json').exists() else {}
 removed=[x for x in items if '/000_Templates/' in x['source']]
 items=[x for x in items if '/000_Templates/' not in x['source']]
+helper_tag=re.compile(rb'<script data-turbo-local(?: data-[\w-]+="[^"<>]*")* src="([^"<>]+)"></script>')
+helpers={
+ b'unity-parts.js':'parts',
+ b'../../vendor/games/construct-paths.js':'construct',
+ b'../../vendor/games/playables-host.js':'playables',
+ b'../../vendor/games/local-effects.js':'effects',
+ b'../../vendor/games/howler/howler.min.js':'howler',
+}
 missing=[]
 for item in items:
  cover=art.get(item['id']) or art.get(item['source'])
@@ -27,8 +36,9 @@ for item in items:
  with source.open('rb') as file:header=file.read(8192)
  # Identify the actual support files before launch so the browser can request
  # them alongside the game page, regardless of its age or category.
- if b'<script data-turbo-local src="unity-parts.js"></script>' in header:
-  item['playerAssets']='parts'
+ helper=helper_tag.search(header)
+ if helper and helper[1] in helpers:
+  item['playerAssets']=helpers[helper[1]]
  elif (item['source']=='games/'+item['id']+'.html'
        and b'<link rel="stylesheet" href="arcade/arcade.css">' in header
        and b'<script defer src="arcade/arcade.js"></script>' in header

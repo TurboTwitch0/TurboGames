@@ -87,7 +87,7 @@
   const mobileFilterDialog = document.querySelector("#mobile-filter-dialog");
   const mobileFilterContent = document.querySelector("#mobile-filter-content");
   const mobileFilterToggle = document.querySelector("#open-mobile-filters");
-  const narrowFilters = window.matchMedia("(max-width: 760px)");
+  const narrowFilters = window.matchMedia("(max-width: 760px), (max-width: 960px) and (max-height: 520px)");
   const categoryNames = { popular: "Popular", new: "New games", starters: "Start here", all: "All titles", games: "Games", flash: "Flash", apps: "Apps", emulator: "Emulator", misc: "Misc", saved: "Saved", recent: "Recent" };
   const categoryTotals = items.reduce((totals, item) => {
     totals[item.category] = (totals[item.category] || 0) + 1;
@@ -671,7 +671,7 @@
     if (category === "starters") return matches.sort((a, b) => starterRank.get(a.id) - starterRank.get(b.id));
     if (category === "recent") return matches.sort((a, b) => recent.indexOf(a.id) - recent.indexOf(b.id));
     if (!query) {
-      if (category === "popular") {
+      if (category === "popular" || (category === "all" && genre === "multiplayer")) {
         const rank = item => popularRank.get(item.id) ?? popularRank.size;
         return matches.sort((a, b) => rank(a) - rank(b));
       }
@@ -754,7 +754,10 @@
     fitCover(image, item);
     if (eager || !coverObserver) loadCardImage(card);
     else coverObserver.observe(card);
-    card.querySelector(".card-category").textContent = externalLabel(item) || (unavailable ? "Needs source" : item.category);
+    const playMode = genre === "multiplayer" && item.tags?.includes("multiplayer")
+      ? item.tags.includes("online") ? "Online" : "Local play"
+      : "";
+    card.querySelector(".card-category").textContent = externalLabel(item) || (unavailable ? "Needs source" : playMode || item.category);
     if (item.sourceBytes > 2 * 1024 * 1024) {
       const size = document.createElement("span");
       size.className = "card-size";
@@ -1015,6 +1018,17 @@
   // Only these local support files are reused. Their code still runs in the
   // isolated frame with a new save store and a fresh nonce on every launch.
   const playerAssets = new Map();
+  // Only a listed script can be requested by catalog metadata. Confirm its
+  // actual location in the downloaded page too, in case their versions differ.
+  const playerHelpers = new Map([
+    ["parts", "library-source/html5-games/unity-parts.js"],
+    ["construct", "vendor/games/construct-paths.js"],
+    ["playables", "vendor/games/playables-host.js"],
+    ["effects", "vendor/games/local-effects.js"],
+    ["howler", "vendor/games/howler/howler.min.js"]
+  ]);
+  const helperURLs = new Map(Array.from(playerHelpers.values(),
+    path => [new URL(path, document.baseURI).href, path]));
   async function playerAsset(path, signal) {
     if (playerAssets.has(path)) return playerAssets.get(path);
     const css = path.endsWith(".css");
@@ -1035,15 +1049,16 @@
     if (officialPage(item)) return {};
     const arcade = item.playerAssets === "arcade" && /^[a-z0-9-]+$/.test(item.id)
       && item.source === "games/" + item.id + ".html";
-    const [storage, compatibility, parts, styles, controls, game] = await Promise.all([
+    const helper = playerHelpers.get(item.playerAssets);
+    const [storage, compatibility, styles, controls, game] = await Promise.all([
       playerAsset("vendor/indexeddb/indexeddb.js", signal),
       playerAsset("player-compat.js", signal),
-      item.playerAssets === "parts" && playerAsset("library-source/html5-games/unity-parts.js", signal),
       arcade && playerAsset("games/arcade/arcade.css", signal),
       arcade && playerAsset("games/arcade/arcade.js", signal),
-      arcade && playerAsset("games/arcade/" + item.id + ".js", signal)
+      arcade && playerAsset("games/arcade/" + item.id + ".js", signal),
+      helper && playerAsset(helper, signal)
     ]);
-    return { bootstrap: storage + compatibility, parts, styles, controls, game };
+    return { bootstrap: storage + compatibility, styles, controls, game };
   }
 
   async function loadItem(item, { focusOnReady = false } = {}) {
@@ -1157,12 +1172,6 @@
       // This paired Google Sites bootstrap is only for its original parent.
       html = html.replace(/<script\s+src=(["'])(?:https?:)?\/\/www\.google\.com\/jsapi\1>\s*<\/script>\s*<script>\s*window\.parent\.maeExportApis_\(\);\s*<\/script>/gi, "");
       html = html.replace(/(<script\b[^>]*>\s*)window\.parent\.maeExportApis_\(\);(\s*<\/script>)/g, "$1try { window.parent.maeExportApis_?.(); } catch (e) {}$2");
-      const partsTag = '<script data-turbo-local src="unity-parts.js"><\/script>';
-      if (html.includes(partsTag)) {
-        const loader = support.parts || await playerAsset("library-source/html5-games/unity-parts.js", signal);
-        if (activeNonce !== nonce) return;
-        html = html.replace(partsTag, () => loader);
-      }
       const ruffleRuntime = new URL("vendor/ruffle/ruffle.js", document.baseURI).href;
       html = html.replace(/(<script\b[^>]*\bsrc\s*=\s*["'])([^"']+)(["'][^>]*>)/gi, (tag, before, url, after) => {
         if (/(?:@ruffle-rs\/ruffle|ruffle(?:\.min)?\.js(?:[?#]|$))/.test(url)) return before + ruffleRuntime + after;
@@ -1195,6 +1204,17 @@
         if (html.includes("5.5 / 3") && html.includes('id="flash-container"')) {
           flashHead += "<style>#flash-container{width:100%!important;height:100%!important}.black-box{display:none!important}</style>";
           flashConfig = 'letterbox:"on",scale:"showAll",';
+        }
+      }
+      // The original helper tag now has its absolute URL. Preserve data
+      // attributes read through document.currentScript by Construct and audio.
+      if (html.includes("data-turbo-local")) {
+        const helper = html.match(/<script( data-turbo-local(?: data-[\w-]+="[^"<>]*")*) src="([^"<>]+)"><\/script>/);
+        const path = helper && helperURLs.get(helper[2]);
+        if (path) {
+          const script = await playerAsset(path, signal);
+          if (activeNonce !== nonce) return;
+          html = html.replace(helper[0], () => script.replace("<script>", () => "<script" + helper[1] + ">"));
         }
       }
       if (support.game) {

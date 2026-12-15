@@ -98,6 +98,30 @@ const siteURL = values => {
     await closedWithFocus();
     assert.equal(await page.locator('#sort').inputValue(), 'title-desc');
     assert.equal(await page.locator('#hide-unavailable').isChecked(), true);
+    await go({ view: 'all' });
+    await open(true);
+    const multiplayer = '#genre-filters [data-genre=multiplayer]';
+    await targets([multiplayer]);
+    await page.locator(multiplayer).tap();
+    await activeParams({ view: 'all', genre: 'multiplayer' });
+    await page.locator('#apply-mobile-filters').tap();
+    await closedWithFocus();
+    await noOverflow('Multiplayer on a narrow phone');
+    assert.equal(await page.locator('#game-grid [data-game-id]').first().getAttribute('data-game-id'), 'realmz-io');
+    assert.equal(await page.locator('#game-grid [data-game-id="pulsar-hockey"] .card-category').textContent(), 'Local play');
+    for (const [width, height] of [[320, 568], [560, 320], [640, 360], [844, 390]]) {
+      await page.setViewportSize({ width, height });
+      await go({ genre: 'multiplayer' });
+      await noOverflow('Multiplayer at ' + width);
+      await targets(['#header-recent', '#header-saved', '#open-mobile-filters', '#pick-game']);
+      const first = await page.locator('#game-grid .game-card').first().boundingBox();
+      // A narrow portrait screen fits one full row. In a short landscape
+      // viewport, leave enough of the cover visible to recognize and tap it.
+      const visible = width === 320 ? first.height : Math.min(120, height - 246);
+      assert.ok(first.y + visible <= height + 1, 'First cover too low at ' + width);
+    }
+    await page.setViewportSize({ width: 320, height: 844 });
+    report.checks.push('The multiplayer filter works on a phone and exposes the first row in both orientations');
     await go({ view: 'games', q: 'orbit', genre: 'arcade', sort: 'title-desc', available: '1' });
     await open(true);
     await page.locator('#reset-mobile-filters').tap();

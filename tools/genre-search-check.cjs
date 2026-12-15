@@ -65,7 +65,7 @@ function urlFor(parameters = {}) {
       return ids;
     };
 
-    for (const query of ['puzzle', 'racing', 'arcade', 'strategy', 'RPG']) {
+    for (const query of ['puzzle', 'racing', 'arcade', 'strategy', 'RPG', 'multiplayer', '2 player', 'co-op']) {
       const parameters = { view: 'all', q: query };
       await go(parameters);
       const ids = await checkResults(parameters);
@@ -80,6 +80,24 @@ function urlFor(parameters = {}) {
     await go({ view: 'all', q: 'puzzle flash' });
     const flash = await checkResults({ view: 'all', q: 'puzzle flash' });
     assert.ok(flash.includes('library-source/flash/clbloons.html'));
+    await go({ genre: 'multiplayer' });
+    const multiplayer = await checkResults({ genre: 'multiplayer' });
+    const basketball = 'library-source/html5-games/clbasketballstars.html';
+    for (const id of ['realmz-io', 'pulsar-hockey', basketball, 'library-source/flash/clfireboyandwatergirl.html']) {
+      assert.ok(multiplayer.includes(id));
+    }
+    assert.equal((await renderedIds())[0], 'realmz-io');
+    const mode = id => page.locator('#game-grid [data-game-id="' + id + '"] .card-category').textContent();
+    assert.equal(await mode('realmz-io'), 'Online');
+    assert.equal(await mode(basketball), 'Local play');
+    for (const q of ['local', 'online', 'co-op']) {
+      await go({ genre: 'multiplayer', q });
+      const matches = await checkResults({ genre: 'multiplayer', q });
+      assert.ok(matches.length);
+      assert.equal(matches.includes('realmz-io'), q === 'online');
+      assert.equal(matches.includes(basketball), q === 'local');
+    }
+    report.checks.push('Multiplayer shows local and online options and supports shared filter links');
     await go({ view: 'all', genre: 'puzzle', q: 'orbit breaker' });
     await checkResults({ view: 'all', genre: 'puzzle', q: 'orbit breaker' });
     assert.equal(await resultCount(), 0, 'Text queries must still intersect a selected genre');
