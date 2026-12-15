@@ -1,247 +1,32 @@
-<!DOCTYPE html>
-
-
+<!doctype html>
 <!-- Ultimate Game Stash file--> 
 <!-- For the regularly updating doc go to https://docs.google.com/document/d/1_FmH3BlSBQI7FGgAQL59-ZPe8eCxs35wel6JUyVaG8Q/ -->
-
-
-
-
-<html lang="en-us">
-  <head>
-    <base href="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@main/space%20wars%20battleground/">
-     <head>
-    <meta charset="utf-8" />
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-  <title>Unity WebGL Player | Space Wars Battleground</title>
-  <link rel="shortcut icon" href="TemplateData/favicon.ico" />
-  <link rel="stylesheet" href="TemplateData/style.css" />
-  <link rel="manifest" href="manifest.webmanifest" />
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Space Wars Battleground</title>
+  <script data-turbo-local src="unity-parts.js"></script>
+  <base href="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@main/space%20wars%20battleground/">
+  <style>
+    html, body, #unity-canvas { display: block; margin: 0; height: 100%; width: 100%; overflow: hidden; background: #11172a; }
+    #unity-canvas { touch-action: none; }
+  </style>
 </head>
-
 <body>
-  <div id="unity-container">
-    <canvas id="unity-canvas" width="960" height="600" tabindex="-1"></canvas>
-    <div id="unity-loading-bar">
-      <div id="unity-logo"></div>
-      <div id="unity-progress-bar-empty">
-        <div id="unity-progress-bar-full"></div>
-      </div>
-    </div>
-    <div id="unity-warning"> </div>
-  </div>
+  <canvas id="unity-canvas" width="960" height="600" tabindex="-1"></canvas>
+  <div id="loading-text">Loading game…</div>
   <script>
-    window.mergedBlobUrls = {};
-    window.assetsReady = false;
-
-    async function mergeSplitFile(fileUrlBase, numParts = 2) {
-      const partUrls = Array.from({ length: numParts }, (_, i) => 
-        `${fileUrlBase}.part${i + 1}`
-      );
-
-      try {
-        const responses = await Promise.all(
-          partUrls.map(url => fetch(url))
-        );
-
-        if (responses.some(r => !r.ok)) {
-          return null;
-        }
-
-        const parts = await Promise.all(
-          responses.map(r => r.arrayBuffer())
-        );
-
-        const combinedBlob = new Blob(parts, {
-          type: 'application/octet-stream'
-        });
-
-        return URL.createObjectURL(combinedBlob);
-      } catch (error) {
-        return null;
+    startSplitUnity({
+      loader: "Build/SpaceWars_Yandex.loader.js",
+      data: { path: "Build/SpaceWars_Yandex.data.br", count: 2 },
+      code: { path: "Build/SpaceWars_Yandex.wasm.br", count: 2 },
+      config: {
+        frameworkUrl: "Build/SpaceWars_Yandex.framework.js",
+        companyName: "GoGoMan", productName: "Space Wars Battleground", productVersion: "0.1"
       }
-    }
-
-    function setupXHRInterceptor() {
-      if (window.xhrInterceptorInstalled) {
-        return;
-      }
-      
-      const originalOpen = XMLHttpRequest.prototype.open;
-      const originalSend = XMLHttpRequest.prototype.send;
-
-      XMLHttpRequest.prototype.open = function(method, url, ...args) {
-        this._url = url;
-        this._method = method;
-        this._args = args;
-        
-        let finalUrl = url;
-        const decodedUrl = decodeURIComponent(url);
-        
-        for (const [filename, blobUrl] of Object.entries(window.mergedBlobUrls)) {
-          if (url.includes(encodeURIComponent(filename)) || 
-              decodedUrl.includes(filename) || 
-              url.includes(filename)) {
-            finalUrl = blobUrl;
-            break;
-          }
-        }
-        
-        return originalOpen.call(this, method, finalUrl, ...args);
-      };
-
-      XMLHttpRequest.prototype.send = function(...args) {
-        const xhr = this;
-        
-        if (!window.assetsReady) {
-          const checkReady = setInterval(() => {
-            if (window.assetsReady) {
-              clearInterval(checkReady);
-              originalSend.apply(xhr, args);
-            }
-          }, 50);
-          return;
-        }
-        
-        return originalSend.apply(this, args);
-      };
-      
-      window.xhrInterceptorInstalled = true;
-    }
-
-    function setupFetchInterceptor() {
-      if (window.fetchInterceptorInstalled) {
-        return;
-      }
-
-      const originalFetch = window.fetch;
-      window.fetch = function(url, ...args) {
-        let finalUrl = url;
-        const decodedUrl = typeof url === 'string' ? decodeURIComponent(url) : '';
-        
-        for (const [filename, blobUrl] of Object.entries(window.mergedBlobUrls)) {
-          if ((typeof url === 'string' && 
-              (url.includes(encodeURIComponent(filename)) || 
-               decodedUrl.includes(filename) || 
-               url.includes(filename)))) {
-            finalUrl = blobUrl;
-            break;
-          }
-        }
-        
-        return originalFetch.call(this, finalUrl, ...args);
-      };
-
-      window.fetchInterceptorInstalled = true;
-    }
-
-    async function prepareGameAssets() {
-      try {
-        window.assetsReady = false;
-        delete window.xhrInterceptorInstalled;
-        delete window.fetchInterceptorInstalled;
-        window.mergedBlobUrls = {};
-        
-        setupXHRInterceptor();
-        setupFetchInterceptor();
-        
-        const filesToMerge = [
-          { filename: 'Build/SpaceWars_Yandex.data.br', parts: 2 },
-          { filename: 'Build/SpaceWars_Yandex.wasm.br', parts: 2 }
-        ];
-        
-        for (const file of filesToMerge) {
-          const blobUrl = await mergeSplitFile(file.filename, file.parts);
-          if (blobUrl) {
-            window.mergedBlobUrls[file.filename] = blobUrl;
-          }
-        }
-        
-        window.assetsPrepared = true;
-        window.assetsReady = true;
-        
-      } catch (error) {
-        window.assetsPrepared = false;
-        window.assetsReady = true;
-      }
-    }
-
-    prepareGameAssets().then(() => {
-      initUnity();
-    });
-
-    function initUnity() {
-      window.addEventListener("load", function() {
-        if ("serviceWorker" in navigator) {
-          navigator.serviceWorker.register("ServiceWorker.js");
-        }
-      });
-
-      var container = document.querySelector("#unity-container");
-      var canvas = document.querySelector("#unity-canvas");
-      var loadingBar = document.querySelector("#unity-loading-bar");
-      var progressBarFull = document.querySelector("#unity-progress-bar-full");
-      var warningBanner = document.querySelector("#unity-warning");
-
-      function unityShowBanner(msg, type) {
-        function updateBannerVisibility() {
-          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
-        }
-        var div = document.createElement('div');
-        div.innerHTML = msg;
-        warningBanner.appendChild(div);
-        if (type == 'error') div.style = 'background: red; padding: 10px;';
-        else {
-          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
-          setTimeout(function() {
-            warningBanner.removeChild(div);
-            updateBannerVisibility();
-          }, 5000);
-        }
-        updateBannerVisibility();
-      }
-
-      var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/SpaceWars_Yandex.loader.js";
-      var config = {
-        dataUrl: buildUrl + "/SpaceWars_Yandex.data.br",
-        frameworkUrl: buildUrl + "/SpaceWars_Yandex.framework.js",
-        codeUrl: buildUrl + "/SpaceWars_Yandex.wasm.br",
-        streamingAssetsUrl: "StreamingAssets",
-        companyName: "GoGoMan",
-        productName: "Space Wars Battleground",
-        productVersion: "0.1",
-        showBanner: unityShowBanner,
-      };
-
-      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-        var meta = document.createElement('meta');
-        meta.name = 'viewport';
-        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
-        document.getElementsByTagName('head')[0].appendChild(meta);
-        config.devicePixelRatio = 1;
-        window.devicePixelRatio = 1;
-      }
-
-      canvas.style.background = "url('" + buildUrl + "/SpaceWars_Yandex.jpg.br') center / cover";
-      loadingBar.style.display = "block";
-
-      var script = document.createElement("script");
-      script.src = loaderUrl;
-      script.onload = () => {
-        createUnityInstance(canvas, config, (progress) => {
-          progressBarFull.style.width = 100 * progress + "%";
-        }).then((unityInstance) => {
-          window.unityInstance = unityInstance;
-          loadingBar.style.display = "none";
-        }).catch((message) => {
-          alert(message);
-        });
-      };
-      document.body.appendChild(script);
-    }
+    }).then(() => { window.unityInstance = window.gameInstance; });
   </script>
-  <script src="/sdk.js"></script>
   <script type="text/javascript">
     var player = null;
     var sdk;
@@ -249,7 +34,7 @@
     var SHOW_ADS = true;
     var lastPurchased;
 
-    YaGames.init({
+    if (window.YaGames?.init) window.YaGames.init({
         adv: {
           onAdvClose: wasShown => {
             console.info('adv closed!');
@@ -303,7 +88,7 @@
     function purchaseComplete(id) {
       if (id == 4) {
         SHOW_ADS = false;
-        sdk.adv.hideBannerAdv();
+        sdk?.adv?.hideBannerAdv();
       }
     }
 
@@ -474,6 +259,11 @@
   </script>
   <script>
     function showFullscrenAd() {
+      if (!sdk?.adv) {
+        window.unityInstance?.SendMessage('SDKPlatforms', 'AudioEnable', 1);
+        window.unityInstance?.SendMessage('SDKPlatforms', 'PlayGameAfterAd');
+        return;
+      }
       sdk.adv.showFullscreenAdv({
         callbacks: {
           onOpen: () => {
@@ -496,6 +286,7 @@
   </script>
   <script>
     function showRewardedAd(id) {
+      if (!sdk?.adv) return;
       sdk.adv.showRewardedVideo({
         callbacks: {
           onOpen: () => {
@@ -516,7 +307,7 @@
   </script>
   <script type="text/javascript">
     function plsSendGoal(id) {
-      ym(96859165, 'reachGoal', id);
+      if (typeof ym === 'function') ym(96859165, 'reachGoal', id);
       console.log('метрика отправлена: ' + id);
     }
   </script>

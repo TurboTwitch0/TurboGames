@@ -8,7 +8,7 @@ const { setTimeout: delay } = require("node:timers/promises");
 const source = fs.readFileSync(path.join(__dirname, "../library-source/html5-games/unity-parts.js"), "utf8");
 function loader(fetch) {
   // The sandbox has no CacheStorage. Keep the blobs so their byte order and MIME types can be checked.
-  const sandbox = { fetch, AbortController, Blob, URL: { createObjectURL: blob => blob } };
+  const sandbox = { fetch, AbortController, setTimeout, Blob, URL: { createObjectURL: blob => blob } };
   vm.runInNewContext(source, sandbox);
   return sandbox;
 }
@@ -258,4 +258,29 @@ test("Gorilla Tag reports full multiplayer once and leaves chat and other errors
   assert.equal(notice.hidden, true);
   assert.equal(calls.length, 1);
   assert.equal(errors.length, 4);
+});
+
+test("Unity retries only the missing pieces after a temporary drop, without double-counting", async () => {
+  const counts = {};
+  const progress = [];
+  const player = loader(async url => {
+    counts[url] = (counts[url] || 0) + 1;
+    if (url === "test.part1" && counts[url] === 1) throw new TypeError("network error");
+    if (url === "test.part2" && counts[url] === 1) return new Response(null, { status: 503 });
+    return new Response(url.slice(-1));
+  });
+  const [result] = await player.loadUnityParts([{ path: "test", count: 3 }], (...args) => progress.push(args));
+  assert.equal(await result.text(), "123");
+  assert.deepEqual(counts, { "test.part1": 2, "test.part2": 2, "test.part3": 1 });
+  assert.deepEqual(progress, [[1, 3, 1], [2, 3, 2], [3, 3, 3]]);
+});
+
+test("continued server errors stop after one retry", async () => {
+  let calls = 0;
+  const player = loader(async () => {
+    calls++;
+    return new Response(null, { status: 502 });
+  });
+  await assert.rejects(player.loadUnityParts([{ path: "test" }]), /HTTP 502/);
+  assert.equal(calls, 2);
 });

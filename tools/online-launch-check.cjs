@@ -4,6 +4,7 @@ const assert = require("node:assert/strict");
 const site = new URL(process.env.TURBO_TEST_URL || "http://127.0.0.1:8002/");
 const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
 const games = [
+  ["clgranny2", "https://yandex.com/games/app/granny-vs-grandpa-online-389848", /Granny (?:vs Grandpa )?Online/i],
   ["cltanktrouble", "https://tanktrouble.com/", /Tank ?Trouble/i, "flash"],
   ["clyohohoio", "https://yohoho.io/", /YoHoHo\.io/i],
   ["clmakesureitsclosed", "https://corpsepile.itch.io/make-sure-its-closed", /Make Sure It['’]?s Closed/i],
@@ -23,12 +24,15 @@ const games = [
     ...(proxy ? { proxy: { server: proxy, bypass: "localhost,127.0.0.1" } } : {})
   });
   try {
+    const requested = new Set(process.argv.slice(2));
+    const selected = requested.size ? games.filter(([id]) => requested.has(id)) : games;
+    if (requested.size) assert.equal(selected.length, requested.size, "Unknown game identifier");
     for (const [width, height] of [[1140, 810], [320, 568], [568, 320], [390, 844]]) {
       const phone = width < 900;
       const page = await browser.newPage({ viewport: { width, height }, isMobile: phone, hasTouch: phone, reducedMotion: "reduce" });
       const errors = [];
       page.on("pageerror", e => errors.push(e.message));
-      for (const [slug, address, expected, folder = "html5-games"] of games) {
+      for (const [slug, address, expected, folder = "html5-games"] of selected) {
         const id = "library-source/" + folder + "/" + slug + ".html";
         const url = new URL(site);
         url.searchParams.set("play", id);

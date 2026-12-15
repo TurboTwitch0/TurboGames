@@ -14,14 +14,33 @@ async function loadUnityParts(files, progress, controller = new AbortController(
   let completed = 0;
   let bytes = 0;
 
+  // A connection reset late in a multi-file download shouldn't throw away
+  // every other completed part. Retry just that request, once, on transient
+  // errors. A missing part still aborts all workers immediately.
+  async function getPart(url, retry = true) {
+    const { signal } = controller;
+    try {
+      const response = await fetch(url, { signal });
+      if (!response.ok || /^text\/html\b/i.test(response.headers.get("Content-Type") || "")) {
+        if (!retry || ![408, 502, 503, 504].includes(response.status)) {
+          throw new Error("Could not download a Unity game file (HTTP " + response.status + ").");
+        }
+        response.body?.cancel().catch(() => {});
+      } else {
+        return await response.blob();
+      }
+    } catch (error) {
+      if (!retry || signal.aborted || error.name !== "TypeError") throw error;
+    }
+    await new Promise(resolve => setTimeout(resolve, 480));
+    if (signal.aborted) throw signal.reason;
+    return getPart(url, false);
+  }
+
   async function download() {
     while (next < queue.length && !controller.signal.aborted) {
       const { url, file, index } = queue[next++];
-      const response = await fetch(url, { signal: controller.signal });
-      if (!response.ok || /^text\/html\b/i.test(response.headers.get("Content-Type") || "")) {
-        throw new Error("Could not download a Unity game file (HTTP " + response.status + ").");
-      }
-      const blob = await response.blob();
+      const blob = await getPart(url);
       if (!blob.size) throw new Error("A Unity game file was empty.");
       // Some CDNs return plain WebAssembly even for .br, .gz and .unityweb
       // names. Only label those bytes as WASM if the binary header agrees.

@@ -15,9 +15,11 @@ function getBuild(name) {
   const file = path.join(__dirname, "../library-source/html5-games", name + ".html");
   const html = fs.readFileSync(file, "utf8");
   const paths = [];
-  for (const [, uri, n, pad = 0] of html.matchAll(/\{ path: "(Build\/[^"]+)"(?:, count: (\d+))?(?:, pad: (\d+))? \}/g)) {
-    if (n) for (let i = 1; i <= Number(n); i++) {
-      const part = String(i).padStart(pad, "0");
+  const descriptor = /\{ path: (buildUrl \+ )?"([^"]+)"(?:, count: (\d+))?(?:, pad: (\d+))?(?:, start: (\d+))? \}/g;
+  for (const [, prefix, filePath, n, pad = 0, start = 1] of html.matchAll(descriptor)) {
+    const uri = prefix ? "Build" + filePath : filePath;
+    if (n) for (let i = 0; i < Number(n); i++) {
+      const part = String(i + Number(start)).padStart(pad, "0");
       paths.push(uri.includes("{part}") ? uri.replace("{part}", part) : uri + ".part" + part);
     }
     else paths.push(uri);
@@ -47,7 +49,10 @@ async function check(browser, name) {
   });
   page.on("request", r => {
     const uri = decodeURIComponent(new URL(r.url()).pathname);
-    if (uri.includes("/Build/") && /(?:\.part\d+$|_part\d+\.(?:wasm|data)$)/.test(uri)) requests.push([r.method(), uri.slice(uri.lastIndexOf("/Build/") + 1)]);
+    if (/(?:\.part\d+$|_part\d+\.(?:wasm|data)$)/.test(uri)) {
+      const start = uri.lastIndexOf("/Build/");
+      requests.push([r.method(), uri.slice((start === -1 ? uri.lastIndexOf("/") : start) + 1)]);
+    }
   });
 
   async function ready() {
@@ -79,6 +84,24 @@ async function check(browser, name) {
     const canvas = frame.locator("#unity-canvas");
     const b = await canvas.boundingBox();
     assert.ok(b.width > 200 && b.height > 110);
+    if (["clfunnyshooter2", "clfunnyshooter22", "clobbyswing", "clswingforbrainrots", "clspacewarsbattleground"].includes(name)) {
+      const bounds = await page.locator("#game-frame").boundingBox();
+      assert.ok(Math.abs(bounds.width - b.width) <= 2 && Math.abs(bounds.height - b.height) <= 2);
+      assert.ok(await canvas.evaluate(c => c.width > 300 && c.height > 150));
+      if (name === "clobbyswing" || name === "clswingforbrainrots") {
+        await canvas.focus();
+        if (output) {
+          fs.mkdirSync(output, {recursive: true});
+          await page.screenshot({path:path.join(output, site.hostname + "-" + name + "-before.jpg")});
+        }
+        await page.keyboard.down("w");
+        await page.waitForTimeout(1600);
+        await page.keyboard.press("Space", {delay:150});
+        await page.waitForTimeout(1300);
+        await page.keyboard.up("w");
+        assert.ok(await frame.evaluate(() => !window.gameInstance.Module.ABORT));
+      }
+    }
     if (name === "cltownscraper") {
       await frame.waitForFunction(() => location.hash.length > 4);
       const code = await frame.evaluate(() => location.hash);

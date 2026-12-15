@@ -8,56 +8,17 @@
 <meta charset="utf-8"/>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/testamalame/10086@main/style.css"/>
+<script data-turbo-local src="unity-parts.js"></script>
 <style>
-    canvas:focus { outline: none; }
-    html, body {
-        padding: 0; margin: 0; overflow: hidden;
-        -webkit-touch-callout: none; -webkit-user-select: none;
-        -khtml-user-select: none; -moz-user-select: none;
-        -ms-user-select: none; user-select: none;
-        -webkit-tap-highlight-color: rgba(0,0,0,0);
-        height: 100%;
-    }
-    #unity-progress-bar-empty {
-        width: 320px; height: 16px;
-        background: rgba(255,255,255,0.18);
-        border-radius: 999px; overflow: hidden;
-        box-shadow: inset 0 0 0 1px rgba(255,255,255,0.25);
-    }
-    #unity-progress-bar-full {
-        height: 100%; border-radius: 999px;
-        background: linear-gradient(90deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.6) 50%, rgba(255,255,255,0.18) 100%),
-            repeating-linear-gradient(45deg, rgba(255,255,255,0.35) 0px, rgba(255,255,255,0.35) 10px, rgba(255,255,255,0.12) 10px, rgba(255,255,255,0.12) 20px);
-        background-size: 200% 100%, 40px 40px;
-        animation: progressStripes 1.2s linear infinite;
-    }
-    #unity-progress-percent {
-        margin-top: 8px; text-align: center;
-        font-family: Arial, sans-serif; font-size: 16px;
-        color: #fff; letter-spacing: 0.5px;
-        text-shadow: 0 1px 2px rgba(0,0,0,0.5);
-    }
-    @keyframes progressStripes {
-        0% { background-position: 0% 0%, 0 0; }
-        100% { background-position: 200% 0%, 40px 40px; }
-    }
+  html, body, #unity-container, #unity-canvas { width: 100%; height: 100%; margin: 0; display: block; overflow: hidden; background: #0c1733; }
+  #unity-canvas { touch-action: none; outline: none; }
+  #loading-cover { position: fixed; inset: 0; background: #152547 url('https://cdn.jsdelivr.net/gh/testamalame/10086@main/background.png') center / cover; }
 </style>
 </head>
 <body class="dark">
-<div id="unity-container" class="unity-desktop">
-    <canvas id="unity-canvas" tabindex="-1"></canvas>
-</div>
-<div id="loading-cover" style="display:none;">
-    <div id="unity-loading-bar">
-        <div id="unity-logo"><img src="https://cdn.jsdelivr.net/gh/nobody81754/images@master/kirkyboykirkyboy.PNG"/></div>
-        <div id="unity-progress-bar-empty" style="display: none;">
-            <div id="unity-progress-bar-full"></div>
-        </div>
-        <div id="unity-progress-percent" style="display: none;">0%</div>
-        <div class="spinner"></div>
-    </div>
-</div>
+  <div id="unity-container"><canvas id="unity-canvas" tabindex="-1"></canvas></div>
+  <div id="loading-cover"></div>
+  <div id="loading-text">Loading game…</div>
 <script>
 // ================================================================
 // DIL ZORLAMA
@@ -162,131 +123,9 @@ var ysdk = {
 
 var YaGames = { init: function() { return Promise.resolve(ysdk); } };
 
-// ================================================================
-// PART BIRLESTIRME (data.br: 6 part, wasm.br: 6 part)
-// ================================================================
-var splitFiles = {
-    "Build.data.br": 6,
-    "Build.wasm.br": 6
-};
-var mergedFileCache = {};
-
-async function downloadAndMergeParts(fileName, partCount) {
-    var parts = [], totalLoaded = 0;
-    for (var i = 0; i < partCount; i++) {
-        var resp = await fetch("https://cdn.jsdelivr.net/gh/testamalame/10086@main/Build/parts/" + fileName + ".part" + i);
-        if (!resp.ok) throw new Error("Part hata: " + fileName + ".part" + i + " (" + resp.status + ")");
-        var ab = await resp.arrayBuffer();
-        parts.push(new Uint8Array(ab));
-        totalLoaded += ab.byteLength;
-        console.log("  [" + fileName + "] Part " + (i+1) + "/" + partCount + " (" + (totalLoaded/1048576).toFixed(1) + " MB)");
-    }
-    var totalSize = parts.reduce(function(s,p){ return s+p.length; }, 0);
-    var merged = new Uint8Array(totalSize);
-    var offset = 0;
-    for (var j = 0; j < parts.length; j++) { merged.set(parts[j], offset); offset += parts[j].length; }
-    console.log("%c[Merger] " + fileName + ": " + (totalSize/1048576).toFixed(1) + " MB OK", "color:#73FF73;background:#454545");
-    return merged.buffer;
-}
-
-async function mergeAllSplitFiles() {
-    var fns = Object.keys(splitFiles);
-    for (var i = 0; i < fns.length; i++) {
-        console.log("%c[Merger] " + fns[i] + " (" + splitFiles[fns[i]] + " part)...", "color:#73DFFF;background:#454545");
-        mergedFileCache[fns[i]] = await downloadAndMergeParts(fns[i], splitFiles[fns[i]]);
-    }
-    console.log("%c[Merger] Tamamlandi!", "color:#73FF73;background:#454545");
-}
-
-// FETCH OVERRIDE
-var originalFetch = window.fetch.bind(window);
-window.fetch = function(input, init) {
-    var url = (typeof input === "string") ? input : (input && input.url ? input.url : "");
-    var keys = Object.keys(mergedFileCache);
-    for (var i = 0; i < keys.length; i++) {
-        if (url.indexOf(keys[i]) !== -1 && mergedFileCache[keys[i]]) {
-            var buf = mergedFileCache[keys[i]];
-            return Promise.resolve(new Response(buf, {
-                status:200, statusText:"OK",
-                headers:{ "Content-Type":"application/octet-stream", "Content-Length":buf.byteLength.toString() }
-            }));
-        }
-    }
-    return originalFetch(input, init);
-};
-
-// XHR OVERRIDE
-var OrigXHR = window.XMLHttpRequest;
-window.XMLHttpRequest = function PatchedXHR() {
-    var xhr = new OrigXHR();
-    var origOpen = xhr.open.bind(xhr), origSend = xhr.send.bind(xhr), intercepted = null;
-    xhr.open = function(method, url) {
-        intercepted = null;
-        if (typeof url === "string") {
-            var keys = Object.keys(mergedFileCache);
-            for (var i = 0; i < keys.length; i++) {
-                if (url.indexOf(keys[i]) !== -1 && mergedFileCache[keys[i]]) { intercepted = keys[i]; break; }
-            }
-        }
-        return origOpen.apply(xhr, arguments);
-    };
-    xhr.send = function(body) {
-        if (intercepted) {
-            var buf = mergedFileCache[intercepted];
-            Object.defineProperty(xhr, "status", { get:function(){ return 200; } });
-            Object.defineProperty(xhr, "statusText", { get:function(){ return "OK"; } });
-            Object.defineProperty(xhr, "readyState", { get:function(){ return 4; } });
-            Object.defineProperty(xhr, "response", { get:function(){ return buf; } });
-            setTimeout(function() {
-                if (xhr.onreadystatechange) xhr.onreadystatechange();
-                if (xhr.onload) xhr.onload();
-                try { xhr.dispatchEvent(new Event("load")); } catch(e) {}
-                try { xhr.dispatchEvent(new Event("loadend")); } catch(e) {}
-            }, 0);
-            return;
-        }
-        return origSend.apply(xhr, arguments);
-    };
-    return xhr;
-};
-
-// ================================================================
-// OYUN KODU
-// ================================================================
-const hideFullScreenButton = "";
 const buildUrl = "https://cdn.jsdelivr.net/gh/testamalame/10086@main/Build";
-const loaderUrl = buildUrl + "/Build.loader.js";
-const config = {
-    dataUrl: buildUrl + "/Build.data.br",
-    frameworkUrl: buildUrl + "/Build.framework.js",
-    codeUrl: buildUrl + "/Build.wasm.br",
-    streamingAssetsUrl: "StreamingAssets",
-    companyName: "DefaultCompany",
-    productName: "StealBrainrot",
-    productVersion: "0.1"
-};
-
-const container = document.querySelector("#unity-container");
 const canvas = document.querySelector("#unity-canvas");
 const loadingCover = document.querySelector("#loading-cover");
-const progressBarEmpty = document.querySelector("#unity-progress-bar-empty");
-const progressBarFull = document.querySelector("#unity-progress-bar-full");
-const progressPercent = document.querySelector("#unity-progress-percent");
-const spinner = document.querySelector('.spinner');
-
-const canFullscreen = (function () {
-    for (const key of ['exitFullscreen','webkitExitFullscreen','webkitCancelFullScreen','mozCancelFullScreen','msExitFullscreen']) {
-        if (key in document) return true;
-    }
-    return false;
-}());
-
-if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-    container.className = "unity-mobile";
-}
-
-loadingCover.style.background = "url('https://cdn.jsdelivr.net/gh/nobody81754/images@master/cityboy2.PNG') center / cover";
-loadingCover.style.display = "";
 
 document.addEventListener('contextmenu', event => event.preventDefault());
 
@@ -319,40 +158,11 @@ function ResumeGame() {
     audioElements.forEach(element => { element.muted = false; });
 }
 
-let StartUnityInstance;
 let myGameInstance = null;
 let player = null;
 let payments = null;
 let initGame = false;
 let nowFullAdOpen = false;
-
-const script = document.createElement("script");
-script.src = loaderUrl;
-script.onload = async () => {
-    // Once part birlestir
-    try { await mergeAllSplitFiles(); } catch(err) { console.error("[Merger] HATA:", err); return; }
-
-    StartUnityInstance = function () {
-        createUnityInstance(canvas, config, (progress) => {
-            spinner.style.display = "none";
-            progressBarEmpty.style.display = "";
-            progressBarFull.style.width = `${100 * progress}%`;
-            if (progressPercent != null) {
-                progressPercent.style.display = "";
-                progressPercent.textContent = `${Math.round(progress * 100)}%`;
-            }
-        }).then((unityInstance) => {
-            myGameInstance = unityInstance;
-            loadingCover.style.display = "none";
-        }).catch((message) => { console.error(message); });
-    };
-    StartUnityInstance_IfUnloaded();
-};
-
-function StartUnityInstance_IfUnloaded() {
-    if (typeof StartUnityInstance === "function" && spinner.style.display !== "none")
-        StartUnityInstance();
-}
 
 function LocalHost() {
     var host = window.location.hostname;
@@ -362,7 +172,7 @@ function LocalHost() {
 // ================================================================
 // YSDK INIT (mock)
 // ================================================================
-InitYSDK();
+const hostReady = InitYSDK();
 async function InitYSDK() {
     try {
         console.log('[Stub] Init Yandex SDK (mock)');
@@ -386,7 +196,6 @@ async function InitYSDK() {
     } catch (e) {
         console.error('CRASH Initialization SDK: ', e);
     }
-    StartUnityInstance_IfUnloaded();
 }
 
 function InitGame() {
@@ -758,7 +567,19 @@ function OpenAuthDialog() {
     }
 }
 
-document.body.appendChild(script);
+startSplitUnity({
+  loader: buildUrl + "/Build.loader.js",
+  data: { path: buildUrl + "/parts/Build.data.br", count: 6, start: 0 },
+  code: { path: buildUrl + "/parts/Build.wasm.br", count: 6, start: 0 },
+  config: {
+    frameworkUrl: buildUrl + "/Build.framework.js",
+    companyName: "DefaultCompany", productName: "StealBrainrot", productVersion: "0.1"
+  },
+  hostReady
+}).then(() => {
+  myGameInstance = window.gameInstance;
+  if (myGameInstance) loadingCover.remove();
+});
 </script>
 <script>
 // BLUR/FOCUS BLOCKER
