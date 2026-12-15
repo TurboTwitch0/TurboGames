@@ -18,6 +18,10 @@ Game links and embeds wait to build the hidden game grid, showcase and Recent sh
 
 The standard EmulatorJS Play screen uses the existing local cover and displays keyboard or touch guidance. Supported launchers preload the engine scripts and CSS together unless Data Saver is on. The game file is requested after Play on these launchers. Touch devices default to an on-screen pad when the launcher has no explicit settings. Existing preferences take priority.
 
+Multi-part emulator launchers keep the original file names, part numbers and archive types. The loader fetches up to three parts at a time and reassembles them in order. On Data Saver and 2G connections it fetches one at a time. If a download fails, the player offers a retry before starting the emulator. See `reports/emulator-source-check.json` for additional links that returned 404 on both a metadata request and a file request.
+
+Run `node tools/emulator-download-check.cjs` to check console and arcade downloads, touch controls, missing-source handling and a local interrupted-download retry.
+
 Run `node tools/emulator-start-check.cjs` to exercise NES Tetris with keyboard and touch, rotate the viewport and check that Saved and Recent appear when the player closes.
 
 **Start here** offers a curated set of existing games with their core files hosted on TurboGames. It combines the existing Orbit Breaker and Little Match with localized classics. Flash still downloads the shared Ruffle emulator on first use; local hosting does not make every game instant.

@@ -76,3 +76,47 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
 @media (max-height: 185px), (max-height: 250px) and (max-width: 469px) {
   .emulator-intro .game-cover { display: none; }
 }
+
+.emulator-download {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 14px;
+  background: radial-gradient(ellipse at 50% 36%, #212e44, transparent 70%), #0b1018;
+  padding: 16px;
+  font: 500 15px/1.4 system-ui, sans-serif;
+  color: #c1ccdb;
+  text-align: center;
+}
+.emulator-download #loading-progress {
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: #fff;
+  font-size: clamp(19px, 4vmin, 24px);
+  font-weight: 800;
+}
+.emulator-download progress {
+  width: min(310px, 80%);
+  height: 12px;
+  border: none;
+  border-radius: 20px;
+  accent-color: #d6ff64;
+  overflow: hidden;
+}
+.emulator-download #first-time { max-width: 32ch; }
+.emulator-download button {
+  font: inherit;
+  font-weight: 800;
+  color: #0b1018;
+  min-height: 46px;
+  background: #d6ff64;
+  border: 0;
+  padding: 12px 25px;
+  border-radius: 13px;
+  cursor: pointer;
+}
+.emulator-download button:focus-visible { outline: 3px solid white; outline-offset: 4px; }

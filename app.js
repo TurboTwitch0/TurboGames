@@ -877,9 +877,9 @@
     // A third-party tab-title and key redirect script is unrelated to the
     // emulator. Remove only the known append block, keeping the loader intact.
     html = html.replace(/var\s+script\s*=\s*document\.createElement\("script"\);\s*script\.src\s*=\s*"https:\/\/cdn\.jsdelivr\.net\/gh\/a456pur\/seraph@ae2fcc6d6a9cd051654fcc0519080db1f79cf2a7\/storage\/js\/cloak\.js";\s*document\.body\.appendChild\(script\);/g, "");
+    const css = new URL("vendor/games/emulator-start.css", document.baseURI);
     const button = '<button id="startButton">PLAY</button>';
     if (html.includes(button)) {
-      const css = new URL("vendor/games/emulator-start.css", document.baseURI);
       const cover = escapeAttribute(new URL(coverSource(item), document.baseURI).href);
       html = html.replace(/<link\s+[^>]*href="https:\/\/fonts\.googleapis\.com\/css2\?family=Press\+Start\+2P(?:&amp;|&)display=swap"[^>]*>/i, "");
       html = html.replace(button, () => `<link rel="stylesheet" href="${css.href}">
@@ -904,16 +904,34 @@
           <span class="touch-hint">Use the on-screen controls to play.</span>
         </div>`);
     }
+    // Keep each launcher’s URL generation, padding, archive name and core.
+    // Replace just the merge call in the three known split-file templates.
+    const merge = "mergeFiles(parts, updateLoadingProgress)";
+    if (html.includes(merge) && html.includes("window.gameconfig") && html.includes('id="loading-progress"')) {
+      const helper = new URL("vendor/games/emulator-parts.js", document.baseURI);
+      const archive = html.includes("window.gameconfig.romName")
+        ? '{ name: window.gameconfig.romName, type: "application/zip" }'
+        : html.includes('"Pokeblack.7z"') ? '{ name: "Pokeblack.7z", type: "application/x-7z-compressed" }' : null;
+      if (archive || html.includes("URL.createObjectURL(mergedBlob)")) {
+        html = html.replace(/<head\b[^>]*>/i, head => head + '<link rel="stylesheet" href="' + css.href + '"><script src="' + helper.href + '"><\/script>');
+        html = html.replace(merge, () => '(window.downloadEmulatorGame || mergeFiles)(parts, updateLoadingProgress, ' + archive + ')');
+      }
+    }
     // This engine version loads its own JS, then CSS, serially. Preload those
     // exact files together, without requesting any game data ahead of Play.
-    const engine = "https://cdn.jsdelivr.net/gh/bubblfan/emu@master/";
-    if (!html.includes(engine + 'loader.js"') || !html.includes(engine + '"')) return html;
-    if (matchMedia("(pointer: coarse)").matches && !html.includes("EJS_defaultOptions")) {
-      // Desktop-mode tablets still need a gamepad. EmulatorJS applies stored
-      // user preferences before these defaults.
-      html = html.replace(/<head\b[^>]*>/i, head => head + '<script>window.EJS_defaultOptions={"virtual-gamepad":"enabled"};<\/script>');
+    const dataPath = html.match(/\bEJS_pathtodata\s*=\s*["'](https:\/\/cdn\.jsdelivr\.net\/gh\/[\w.@/-]+)["']/)?.[1];
+    if (!dataPath) return html;
+    const engine = dataPath.endsWith("/") ? dataPath : dataPath + "/";
+    if (matchMedia("(pointer: coarse)").matches && !html.includes("virtual-gamepad")) {
+      // Retain game-specific sync and performance options. EmulatorJS
+      // applies the player's stored preferences before these defaults.
+      if (html.includes("EJS_defaultOptions")) {
+        html = html.replace(/\bEJS_defaultOptions\s*=\s*\{/, match => match + '"virtual-gamepad":"enabled",');
+      } else {
+        html = html.replace(/<head\b[^>]*>/i, head => head + '<script>window.EJS_defaultOptions={"virtual-gamepad":"enabled"};<\/script>');
+      }
     }
-    if (!navigator.connection?.saveData) {
+    if (html.includes(engine + "loader.js") && !navigator.connection?.saveData) {
       const hints = ["loader.js", "emulator.min.js", "emulator.min.css"].map(file =>
         `<link rel="preload" as="${file.endsWith(".css") ? "style" : "script"}" href="${engine + file}">`).join("");
       html = html.replace(/<head\b[^>]*>/i, head => head + hints);

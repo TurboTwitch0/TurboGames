@@ -1,0 +1,255 @@
+{
+  "checked": "2026-12-15",
+  "scope": "Public file links in existing emulator launchers on jsDelivr, including first and last parts of split titles. A successful request does not verify gameplay.",
+  "method": "HEAD for each distinct URL followed by a GET requesting the first 128 bytes for failures. Only HTTP 404 on both checks is recorded as a missing source.",
+  "launchers_checked": 1148,
+  "urls_checked": 1338,
+  "unavailable": [
+    {
+      "id": "library-source/emulated/arcade/clsimpsonsarcade.html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/Deformed-steve/emujsgames@main/simpsons.zip"
+      ]
+    },
+    {
+      "id": "library-source/emulated/gba/clmmbn3b.html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/Deformed-steve/emujsgames@main/Megaman%20-%20Battle%20Network%203%20-%20Blue%20Version%20(USA).gba"
+      ]
+    },
+    {
+      "id": "library-source/emulated/gba/clmmbn3w.html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/Deformed-steve/emujsgames@main/Megaman%20-%20Battle%20Network%203%20-%20White%20Version%20(USA).gba"
+      ]
+    },
+    {
+      "id": "library-source/emulated/gba/clmmbn4bm.html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/Deformed-steve/emujsgames@main/Megaman%20-%20Battle%20Network%204%20-%20Blue%20Moon%20(USA).gba"
+      ]
+    },
+    {
+      "id": "library-source/emulated/gba/clmmbn4rs.html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/Deformed-steve/emujsgames@main/Megaman%20-%20Battle%20Network%204%20-%20Red%20Sun%20(USA).gba"
+      ]
+    },
+    {
+      "id": "library-source/emulated/nds/claceattorneymilesedgeworth (1).html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/bubblfan/emujs@main/milesedgeworth/Ace%20Attorney%20Investigations%20-%20Miles%20Edgeworth%20(USA).zip.part1",
+        "https://cdn.jsdelivr.net/gh/bubblfan/emujs@main/milesedgeworth/Ace%20Attorney%20Investigations%20-%20Miles%20Edgeworth%20(USA).zip.part2"
+      ]
+    },
+    {
+      "id": "library-source/emulated/nds/claceattorneymilesedgeworth.html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/bubblfan/emujs@main/milesedgeworth/Ace%20Attorney%20Investigations%20-%20Miles%20Edgeworth%20(USA).zip.part1",
+        "https://cdn.jsdelivr.net/gh/bubblfan/emujs@main/milesedgeworth/Ace%20Attorney%20Investigations%20-%20Miles%20Edgeworth%20(USA).zip.part2"
+      ]
+    },
+    {
+      "id": "library-source/emulated/nes/clastynax.html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/Deformed-steve/emujsgames@main/astynaxsmthidek.nes"
+      ]
+    },
+    {
+      "id": "library-source/emulated/nes/clburgertime.html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/Deformed-steve/emujsgames@main/burgertime.nes"
+      ]
+    },
+    {
+      "id": "library-source/emulated/nes/cldemonblade.html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/Deformed-steve/emujsgames@main/Demon%20Sword%20(USA).nes"
+      ]
+    },
+    {
+      "id": "library-source/emulated/nes/clHighSpeed.html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/Deformed-steve/emujsgames@main/High%20Speed%20(USA).nes"
+      ]
+    },
+    {
+      "id": "library-source/emulated/nes/cljamesbondjr.html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/Deformed-steve/emujsgames@main/James%20Bond%20Jr%20%28USA%29.nes"
+      ]
+    },
+    {
+      "id": "library-source/emulated/nes/clpopeyepapi.html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/Joeclickavit/UGS-file-encryption@main/Popeye2.zip"
+      ]
+    },
+    {
+      "id": "library-source/emulated/nes/clskateordie.html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/Deformed-steve/emujsgames@main/Skate%20or%20Die%20(USA).nes"
+      ]
+    },
+    {
+      "id": "library-source/emulated/nes/clsolstice.html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/Deformed-steve/emujsgames@main/solstice.nes"
+      ]
+    },
+    {
+      "id": "library-source/emulated/nes/clspyhunter.html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/Deformed-steve/emujsgames@main/Spy%20Hunter%20(USA).nes"
+      ]
+    },
+    {
+      "id": "library-source/emulated/nes/clTheLoneRanger.html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/Deformed-steve/emujsgames@main/Lone%20Ranger%2C%20The%20(USA).nes"
+      ]
+    },
+    {
+      "id": "library-source/emulated/pokemon/clA Walk in The Forest (v1.0).html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/deformed-steve/emujsgames@main/roms/A%20Walk%20in%20The%20Forest%20(v1.0).gba"
+      ]
+    },
+    {
+      "id": "library-source/emulated/pokemon/clAcko's Mach Bike Challenge (v1.0).html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/deformed-steve/emujsgames@main/roms/Acko's%20Mach%20Bike%20Challenge%20(v1.0)/Acko's%20Mach%20Bike%20Challenge%20(v1.0).gba.part1",
+        "https://cdn.jsdelivr.net/gh/deformed-steve/emujsgames@main/roms/Acko's%20Mach%20Bike%20Challenge%20(v1.0)/Acko's%20Mach%20Bike%20Challenge%20(v1.0).gba.part2"
+      ]
+    },
+    {
+      "id": "library-source/emulated/pokemon/clInkwell (v1.04).html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/deformed-steve/emujsgames@main/roms/Inkwell%20(v1.04)/Inkwell%20(v1.04).gba.part1",
+        "https://cdn.jsdelivr.net/gh/deformed-steve/emujsgames@main/roms/Inkwell%20(v1.04)/Inkwell%20(v1.04).gba.part2"
+      ]
+    },
+    {
+      "id": "library-source/emulated/pokemon/clMoemon Emerald Vanilla+ (v1.1.0).html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/deformed-steve/emujsgames@main/roms/Moemon%20Emerald%20Vanilla+%20(v1.1.0).gba"
+      ]
+    },
+    {
+      "id": "library-source/emulated/pokemon/clPokémon Trade&'Stache (V1.1).html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/deformed-steve/emujsgames@main/roms/Pok%EF%BF%BDmon%20Trade&'Stache%20(V1.1)/Pok%EF%BF%BDmon%20Trade&'Stache%20(V1.1).gba.part1",
+        "https://cdn.jsdelivr.net/gh/deformed-steve/emujsgames@main/roms/Pok%EF%BF%BDmon%20Trade&'Stache%20(V1.1)/Pok%EF%BF%BDmon%20Trade&'Stache%20(V1.1).gba.part2"
+      ]
+    },
+    {
+      "id": "library-source/emulated/pokemon/clPokémon TWO (v1.1).html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/deformed-steve/emujsgames@main/roms/Pok%EF%BF%BDmon%20TWO%20(v1.1)/Pok%EF%BF%BDmon%20TWO%20(v1.1).gba.part1",
+        "https://cdn.jsdelivr.net/gh/deformed-steve/emujsgames@main/roms/Pok%EF%BF%BDmon%20TWO%20(v1.1)/Pok%EF%BF%BDmon%20TWO%20(v1.1).gba.part2"
+      ]
+    },
+    {
+      "id": "library-source/emulated/pokemon/clrosegold.html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/Deformed-steve/emujsgames@main/rosegold%20demo.nds.part01",
+        "https://cdn.jsdelivr.net/gh/Deformed-steve/emujsgames@main/rosegold%20demo.nds.part10"
+      ]
+    },
+    {
+      "id": "library-source/emulated/pokemon/lime.html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/Deformed-steve/emujsgames@main/lime%201.4.gba.part1",
+        "https://cdn.jsdelivr.net/gh/Deformed-steve/emujsgames@main/lime%201.4.gba.part2"
+      ]
+    },
+    {
+      "id": "library-source/emulated/pokemon/peach.html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/Deformed-steve/emujsgames@main/peach%201.4.gba.part1",
+        "https://cdn.jsdelivr.net/gh/Deformed-steve/emujsgames@main/peach%201.4.gba.part2"
+      ]
+    },
+    {
+      "id": "library-source/emulated/pokemon/snowwhite.html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/Deformed-steve/emujsgames@main/Pokemon%20Snowy%20White%20Completed.gba.part1",
+        "https://cdn.jsdelivr.net/gh/Deformed-steve/emujsgames@main/Pokemon%20Snowy%20White%20Completed.gba.part2"
+      ]
+    },
+    {
+      "id": "library-source/emulated/psx/clvibribbon.html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/bubblfan/emujs@main/vib-ribbon/vib-ribbon.zip.part1",
+        "https://cdn.jsdelivr.net/gh/bubblfan/emujs@main/vib-ribbon/vib-ribbon.zip.part9"
+      ]
+    },
+    {
+      "id": "library-source/emulated/clastyanax.html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/Deformed-steve/emujsgames@main/astynaxsmthidek.nes"
+      ]
+    },
+    {
+      "id": "library-source/emulated/clpawitf.html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/deformed-steve/emujsgames@main/roms/A%20Walk%20in%20The%20Forest%20(v1.0).gba"
+      ]
+    },
+    {
+      "id": "library-source/emulated/clpambc.html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/deformed-steve/emujsgames@main/roms/Acko's%20Mach%20Bike%20Challenge%20(v1.0)/Acko's%20Mach%20Bike%20Challenge%20(v1.0).gba.part1",
+        "https://cdn.jsdelivr.net/gh/deformed-steve/emujsgames@main/roms/Acko's%20Mach%20Bike%20Challenge%20(v1.0)/Acko's%20Mach%20Bike%20Challenge%20(v1.0).gba.part2"
+      ]
+    },
+    {
+      "id": "library-source/emulated/clpokemonInkwell.html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/deformed-steve/emujsgames@main/roms/Inkwell%20(v1.04)/Inkwell%20(v1.04).gba.part1",
+        "https://cdn.jsdelivr.net/gh/deformed-steve/emujsgames@main/roms/Inkwell%20(v1.04)/Inkwell%20(v1.04).gba.part2"
+      ]
+    },
+    {
+      "id": "library-source/emulated/clpokemonlime.html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/Deformed-steve/emujsgames@main/lime%201.4.gba.part1",
+        "https://cdn.jsdelivr.net/gh/Deformed-steve/emujsgames@main/lime%201.4.gba.part2"
+      ]
+    },
+    {
+      "id": "library-source/emulated/clpmev+.html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/deformed-steve/emujsgames@main/roms/Moemon%20Emerald%20Vanilla+%20(v1.1.0).gba"
+      ]
+    },
+    {
+      "id": "library-source/emulated/clpokemonpeach.html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/Deformed-steve/emujsgames@main/peach%201.4.gba.part1",
+        "https://cdn.jsdelivr.net/gh/Deformed-steve/emujsgames@main/peach%201.4.gba.part2"
+      ]
+    },
+    {
+      "id": "library-source/emulated/clsnowywhite.html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/Deformed-steve/emujsgames@main/Pokemon%20Snowy%20White%20Completed.gba.part1",
+        "https://cdn.jsdelivr.net/gh/Deformed-steve/emujsgames@main/Pokemon%20Snowy%20White%20Completed.gba.part2"
+      ]
+    },
+    {
+      "id": "library-source/emulated/cltradeandstache.html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/deformed-steve/emujsgames@main/roms/Pok%C3%A9mon%20Trade&'Stache%20(V1.1)/Pok%C3%A9mon%20Trade&'Stache%20(V1.1).gba.part1",
+        "https://cdn.jsdelivr.net/gh/deformed-steve/emujsgames@main/roms/Pok%C3%A9mon%20Trade&'Stache%20(V1.1)/Pok%C3%A9mon%20Trade&'Stache%20(V1.1).gba.part2"
+      ]
+    },
+    {
+      "id": "library-source/emulated/clpokemontwo.html",
+      "missing": [
+        "https://cdn.jsdelivr.net/gh/deformed-steve/emujsgames@main/roms/Pok%C3%A9mon%20TWO%20(v1.1)/Pok%C3%A9mon%20TWO%20(v1.1).gba.part1",
+        "https://cdn.jsdelivr.net/gh/deformed-steve/emujsgames@main/roms/Pok%C3%A9mon%20TWO%20(v1.1)/Pok%C3%A9mon%20TWO%20(v1.1).gba.part2"
+      ]
+    }
+  ]
+}

@@ -29,6 +29,12 @@
       delete proto.serviceWorker;
     }
   }
+  // Some Emscripten cores request a screen wake lock without handling a
+  // rejection. Feature-detect it as absent only where the browser denies it.
+  if ("wakeLock" in navigator && document.featurePolicy?.allowsFeature("screen-wake-lock") === false) {
+    const proto = Object.getPrototypeOf(navigator);
+    if (Object.getOwnPropertyDescriptor(proto, "wakeLock")?.configurable) delete proto.wakeLock;
+  }
   // Legacy Unity loaders often treat merged blob assets as relative paths.
   // Preserve complete asset URLs without changing their relative-path resolver.
   const wrappedUnity = new WeakSet();
