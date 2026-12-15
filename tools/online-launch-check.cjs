@@ -1,0 +1,76 @@
+// Follow the site links as a visitor would. No requests or game pages are mocked.
+const { chromium } = require("playwright");
+const assert = require("node:assert/strict");
+const site = new URL(process.env.TURBO_TEST_URL || "http://127.0.0.1:8002/");
+const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
+const games = [
+  ["clbridgerace", "https://www.crazygames.com/game/bridge-race", /Bridge Race/i],
+  ["clantarttycoon", "https://poki.com/en/g/ant-art-tycoon", /Ant Art Tycoon/i],
+  ["cldreadheadparkour", "https://poki.com/en/g/dreadhead-parkour", /Dreadhead Parkour/i],
+  ["clCellToSingularity", "https://celltosingularity.com/play/", /Cell to Singularity/i],
+  ["clBFDIBranches", "https://teambranches.itch.io/bfdi-branches", /BFDI.*Branches/i]
+];
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROME_EXE || "/usr/bin/chromium",
+    args: ["--no-sandbox", "--disable-dev-shm-usage"],
+    ...(proxy ? { proxy: { server: proxy, bypass: "localhost,127.0.0.1" } } : {})
+  });
+  try {
+    for (const [width, height] of [[1140, 810], [320, 568], [568, 320], [390, 844]]) {
+      const phone = width < 900;
+      const page = await browser.newPage({ viewport: { width, height }, isMobile: phone, hasTouch: phone, reducedMotion: "reduce" });
+      const errors = [];
+      page.on("pageerror", e => errors.push(e.message));
+      for (const [slug, address, expected] of games) {
+        const id = "library-source/html5-games/" + slug + ".html";
+        const url = new URL(site);
+        url.searchParams.set("play", id);
+        await page.goto(url.href, { waitUntil: "domcontentloaded" });
+        await page.locator("#game-dialog[open]").waitFor();
+        await page.locator("#player-loading").waitFor({ state: "hidden" });
+        const desktop = slug === "clBFDIBranches";
+        const frame = page.frameLocator("#game-frame");
+        const link = desktop ? page.locator("#creator-site-link") : frame.locator("a");
+        await link.waitFor();
+        const click = target => phone ? target.tap() : target.click();
+        assert.equal(await page.locator("#open-game-tab").getAttribute("href"), address);
+        assert.equal(await link.getAttribute("href"), address);
+        assert.equal(await link.getAttribute("target"), "_blank");
+        assert.equal(await link.getAttribute("rel"), "noopener noreferrer");
+        if (desktop) {
+          assert.match(await link.textContent(), /desktop demo/i);
+          assert.equal(await page.locator("#game-frame").count(), 0);
+          assert.match(await page.locator("#recovery-description").textContent(), /Windows, macOS and Linux/);
+        } else {
+          assert.equal(await frame.locator("script, iframe").count(), 0);
+          assert.equal(await page.locator("#game-frame").getAttribute("sandbox"), "allow-popups allow-popups-to-escape-sandbox");
+          assert.match(await frame.locator("h1").textContent(), expected);
+          assert.ok(await frame.locator("img").evaluate(img => img.complete && img.naturalWidth > 0));
+          const fit = await link.evaluate(a => ({
+            overflow: document.documentElement.scrollWidth - innerWidth,
+            bottom: a.getBoundingClientRect().bottom - innerHeight,
+            height: a.getBoundingClientRect().height
+          }));
+          assert.ok(fit.bottom <= 1 && fit.overflow <= 1 && fit.height >= 44, slug + " " + width + " " + JSON.stringify(fit));
+        }
+        if (process.env.TURBO_CAPTURE_DIR) {
+          await page.screenshot({ path: process.env.TURBO_CAPTURE_DIR + "/" + slug + "-" + width + ".jpg", quality: 81 });
+        }
+        if (!phone) {
+          const [tab] = await Promise.all([page.waitForEvent("popup"), click(link)]);
+          await tab.waitForLoadState("domcontentloaded", { timeout: 44000 });
+          assert.equal(new URL(tab.url()).host, new URL(address).host);
+          assert.match(await tab.title(), expected);
+          assert.ok(await tab.evaluate(() => !window.opener));
+          await tab.close();
+        }
+        await click(page.locator("#close-dialog"));
+        await page.locator("#game-dialog").waitFor({ state: "hidden" });
+        console.log("PASS", site.host, width, slug);
+      }
+      assert.deepEqual(errors, []);
+      await page.close();
+    }
+  } finally { await browser.close(); }
+})().catch(e => { console.error(e); process.exitCode = 1; });

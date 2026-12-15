@@ -30,3 +30,23 @@ test("browser and Node exports enforce the same recovery link rules", () => {
   assert.equal(context.window.TurboSourceRecovery.creatorHref("https://thirtydollar.website/"), creatorHref("https://thirtydollar.website/"));
   assert.equal(context.window.TurboSourceRecovery.creatorHref("javascript:alert(1)"), null);
 });
+
+test("publisher launchers stay script-free and link to the exact catalog destination", () => {
+  const path = require("node:path");
+  const root = path.join(__dirname, "..");
+  const context = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(root, "catalog.js"), "utf8"), context);
+  const items = context.window.TURBO_CATALOG.filter(item => item.launchMode === "official" || item.externalKind === "desktop");
+  assert.ok(items.some(item => item.id === "realmz-io"));
+  for (const item of items) {
+    assert.equal(creatorHref(item.externalUrl), item.externalUrl, item.title);
+    const src = fs.readFileSync(path.join(root, item.source), "utf8");
+    assert.doesNotMatch(src, /<(?:script|iframe|base|object|embed|form)\b|\bon\w+\s*=|http-equiv\s*=/i, item.title);
+    assert.equal(src.match(/<a\s/gi)?.length, 1, item.title);
+    assert.ok(src.includes('<a href="' + item.externalUrl + '" target="_blank" rel="noopener noreferrer">'), item.title);
+    for (const [, local] of src.matchAll(/<(?:img|link)\b[^>]*\b(?:src|href)="([^"]+)"/gi)) {
+      const resolved = path.resolve(root, path.dirname(item.source), local);
+      assert.ok(resolved.startsWith(root + path.sep) && fs.existsSync(resolved), local);
+    }
+  }
+});

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none" role="img" aria-label="A glowing cell and a spiral of stars">
+  <defs>
+    <linearGradient id="space" x2="1" y2="1">
+      <stop stop-color="#132047"/><stop offset=".54" stop-color="#161135"/><stop offset="1" stop-color="#420f51"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#9650e8" stop-opacity=".55"/><stop offset="1" stop-color="#833edd" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="wall" cx=".34" cy=".24" r=".78">
+      <stop stop-color="#92fff8"/><stop offset=".35" stop-color="#24b6c0"/>
+      <stop offset=".79" stop-color="#155587"/><stop offset=".94" stop-color="#177d9f"/><stop offset="1" stop-color="#79fff3"/>
+    </radialGradient>
+    <radialGradient id="nucleus" cx=".24" cy=".28" r=".77">
+      <stop stop-color="#ffcf9a"/><stop offset=".37" stop-color="#ff6f99"/><stop offset=".77" stop-color="#ac338a"/><stop offset="1" stop-color="#591f73"/>
+    </radialGradient>
+    <linearGradient id="gas" x2="1" y2=".35">
+      <stop stop-color="#ae97ff"/><stop offset=".66" stop-color="#ffb4eb"/><stop offset="1" stop-color="#ffde9f"/>
+    </linearGradient>
+    <pattern id="stars" width="113" height="97" patternUnits="userSpaceOnUse">
+      <circle cx="30" cy="14" r="1.2" fill="#dffbff"/><circle cx="10" cy="54" r="1" fill="white"/>
+      <circle cx="94" cy="72" r=".9" fill="#8ce5ff"/><circle cx="72" cy="40" r="1.5" fill="#ffe3ff"/>
+      <circle cx="52" cy="77" r=".8" fill="white"/><circle cx="108" cy="11" r="1" fill="#fc9ceb"/>
+    </pattern>
+    <path id="star" d="M0-13 2-2 10 0 2 2 0 13-2 2-10 0-2-2Z" fill="#fff8c9"/>
+  </defs>
+  <path fill="url(#space)" d="M0 0h400v400H0z"/>
+  <circle cx="276" cy="131" r="207" fill="url(#halo)"/>
+  <path fill="url(#stars)" d="M0 0h400v400H0z"/>
+  <g transform="translate(269 123) rotate(-33)" stroke-linecap="round">
+    <ellipse rx="141" ry="73" stroke="#d1c0ff" stroke-width="1.5" opacity=".4" stroke-dasharray="3 6"/>
+    <ellipse rx="124" ry="58" stroke="#b492ef" stroke-width="1.5" opacity=".43"/>
+    <path d="M0 0c-2 22-83 18-68-10 18-35 154-43 170 4 14 43-132 79-215 23" stroke="#d875ff" opacity=".33" stroke-width="25"/>
+    <path d="M0 0c-2 22-83 18-68-10 18-35 154-43 170 4 14 43-132 79-215 23" stroke="url(#gas)" stroke-width="5"/>
+    <path d="M-115-10C-54-72 75-60 70 0 64 29-47 39-39 1-33-22 43-20 19 1" stroke="#ffcdff" stroke-width="3"/>
+    <ellipse rx="34" ry="18" fill="#ffb5df" opacity=".6"/>
+    <ellipse rx="19" ry="10" fill="#fff8d0"/>
+  </g>
+  <g fill="#cdbbff"><circle cx="189" cy="219" r="3"/><circle cx="198" cy="235" r="4"/><circle cx="216" cy="245" r="7"/></g>
+  <g transform="translate(112 282) rotate(-18)">
+    <path d="M-78-13C-73-66-25-91 27-74 72-59 93-16 73 37 56 79 14 94-34 73-72 55-84 29-78-13Z" fill="url(#wall)" stroke="#a2fff7" stroke-width="4"/>
+    <path d="M-65-18C-48-70-5-78 34-58M29 62Q59 51 64 20" stroke="#ccffff" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="1" cy="3" r="37" fill="url(#nucleus)" stroke="#ffc3da" stroke-width="2.5"/>
+    <circle cx="7" cy="13" r="15" fill="#6d2063"/><circle cx="-13" cy="-10" r="7" fill="#ffdfc7"/>
+    <g fill="#77eac8" stroke="#043f72" stroke-width="2">
+      <ellipse cx="-50" cy="5" rx="7" ry="15"/><ellipse cx="51" cy="5" rx="8" ry="12"/>
+      <circle cx="-17" cy="54" r="7"/><circle cx="19" cy="-47" r="6"/>
+    </g>
+    <g fill="#c3fff8"><circle cx="-39" cy="35" r="3"/><circle cx="44" cy="-27" r="4"/><circle cx="39" cy="42" r="5"/></g>
+  </g>
+  <g stroke="#bdfcf6"><circle cx="71" cy="160" r="18" fill="url(#wall)"/><circle cx="204" cy="351" r="11" fill="url(#wall)"/><circle cx="151" cy="167" r="9" fill="url(#wall)"/></g>
+  <use href="#star" x="93" y="70"/><use href="#star" x="324" y="225"/><use href="#star" x="281" y="327"/>
+  <circle cx="335" cy="340" r="33" stroke="#e6a4ff" opacity=".17"/>
+</svg>

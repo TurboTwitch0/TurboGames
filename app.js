@@ -43,7 +43,14 @@
   const playerStatus = document.querySelector("#player-status");
   const openTab = document.querySelector("#open-game-tab");
   const gameSandbox = "allow-scripts allow-forms allow-pointer-lock allow-modals allow-popups allow-presentation allow-downloads";
-  const officialPage = item => item.launchMode === "official" && window.TurboSourceRecovery.creatorHref(item.externalUrl);
+  const creatorPage = item => window.TurboSourceRecovery.creatorHref(item.externalUrl);
+  const officialPage = item => item.launchMode === "official" && creatorPage(item);
+  const recoveryPage = item => item.sourceStatus === "unavailable" && creatorPage(item);
+  function externalLabel(item) {
+    if (officialPage(item)) return "Online";
+    if (recoveryPage(item)) return item.externalKind === "desktop" ? "Desktop demo" : "Official site";
+    return "";
+  }
   const reloadGame = document.querySelector("#reload-game");
   const fullscreenButton = document.querySelector("#fullscreen-button");
   const playerSave = document.querySelector("#save-active-game");
@@ -728,7 +735,7 @@
     fitCover(image, item);
     if (eager || !coverObserver) loadCardImage(card);
     else coverObserver.observe(card);
-    card.querySelector(".card-category").textContent = unavailable ? "Needs source" : officialPage(item) ? "Online" : item.category;
+    card.querySelector(".card-category").textContent = externalLabel(item) || (unavailable ? "Needs source" : item.category);
     if (item.sourceBytes > 2 * 1024 * 1024) {
       const size = document.createElement("span");
       size.className = "card-size";
@@ -892,7 +899,7 @@
     closeSharePanel();
     updateSaveButton(playerSave, item);
     document.querySelector("#player-save-feedback").textContent = "";
-    document.querySelector("#player-category").textContent = categoryNames[item.category] || "Game";
+    document.querySelector("#player-category").textContent = externalLabel(item) || categoryNames[item.category] || "Game";
     const link = new URL(location.href);
     link.search = "";
     link.hash = "";
@@ -1124,7 +1131,14 @@
     loading.hidden = true;
     playerStatus.textContent = "";
     const hasCreatorLink = window.TurboSourceRecovery.setCreatorLink(creatorLink, missing ? activeItem?.externalUrl : null);
-    document.querySelector("#recovery-title").textContent = hasCreatorLink ? "Play on the official game page" : missing ? "This title needs a new source" : "This game couldn't load";
+    const desktopDemo = hasCreatorLink && activeItem.externalKind === "desktop";
+    const icon = recovery.querySelector(".recovery-icon");
+    icon.replaceChildren(hasCreatorLink ? openTab.querySelector("svg").cloneNode(true) : missing ? "!" : "↻");
+    recovery.classList.toggle("has-creator", hasCreatorLink);
+    creatorLink.textContent = desktopDemo ? "View desktop demo" : "Open official game page ↗";
+    document.querySelector("#recovery-title").textContent = desktopDemo ? "Desktop demo available"
+      : hasCreatorLink ? "Play on the official game page"
+      : missing ? "This title needs a new source" : "This game couldn't load";
     document.querySelector("#recovery-description").textContent = message;
     document.querySelector("#retry-game").hidden = missing;
     recovery.hidden = false;
@@ -1143,7 +1157,7 @@
     fullSite.searchParams.delete("embed");
     fullSite.searchParams.set("play", item.id);
     fullSite.hash = "";
-    openTab.href = officialPage(item) || fullSite.href;
+    openTab.href = officialPage(item) || recoveryPage(item) || fullSite.href;
     if (!dialog.open) {
       let opener = document.activeElement;
       // Forward recreates catalog buttons before reopening the player.

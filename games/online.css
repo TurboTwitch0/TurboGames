@@ -1,0 +1,46 @@
+* { box-sizing: border-box }
+body { margin: 0; color: var(--ink); background: radial-gradient(ellipse at 25% 65%, #302250, transparent 64%), var(--bg) }
+main { min-height: 100dvh; display: flex; align-items: center; justify-content: center; gap: clamp(24px, 5vw, 70px); padding: clamp(20px, 5vw, 48px) }
+img { width: min(36vw, 350px, 75dvh); flex: none; object-fit: cover; aspect-ratio: 1; border-radius: 9%; box-shadow: 0 20px 56px #0704156b; border: 1px solid #ffffff30 }
+section { max-width: 420px; min-width: 0 }
+.studio { margin: 0; color: var(--violet); font: bold 12px/1.4 var(--mono); letter-spacing: .05em; text-transform: uppercase }
+h1 { text-wrap: balance; overflow-wrap: anywhere; margin: .18em 0 .22em; font-size: clamp(38px, 6vw, 72px); line-height: 1; letter-spacing: -.055em }
+p { color: #c6d0de; line-height: 1.55; margin: 0 0 1.5em; text-wrap: pretty }
+a { max-width: 100%; display: inline-flex; align-items: center; gap: 12px; min-height: 52px; background: var(--lime); color: var(--bg); padding: 14px 23px; text-decoration: none; border-radius: var(--radius-sm); font-weight: 750 }
+a:hover { background: #e4ff98 }
+a:focus-visible { outline: 3px solid white; outline-offset: 4px }
+small { display: block; margin-top: 12px; color: var(--muted); line-height: 1.5 }
+@media (max-width: 610px) and (orientation: portrait) {
+  main { flex-direction: column; gap: 22px; text-align: center }
+  img { width: min(61vw, 33dvh, 265px) }
+  p { font-size: 14px; margin-bottom: 1.2em }
+  .studio { font-size: 10px }
+  h1 { margin: .25em 0 }
+}
+@media (max-height: 400px) {
+  main { gap: 18px; padding: 14px }
+  img { width: min(33vw, 70dvh) }
+  h1 { font-size: 32px }
+  p, .studio, small { font-size: 12px }
+  p { margin-bottom: 12px }
+  a { min-height: 44px; padding: 10px 15px; font-size: 14px }
+  small { margin-top: 8px }
+}
+@media (orientation: portrait) and (max-height: 520px) {
+  main { padding: 12px; gap: 12px }
+  img { width: min(40vw, 22dvh) }
+  h1 { font-size: clamp(25px, 8.9vw, 33px) }
+  p { margin-bottom: 12px; font-size: 13px; line-height: 1.4 }
+  a { min-height: 44px; padding: 11px 17px; font-size: 14px }
+  small { font-size: 11px }
+}
+@media (orientation: landscape) and (max-height: 315px) {
+  h1 { font-size: clamp(20px, 5vw, 30px); margin-block: .16em }
+  p { line-height: 1.36 }
+  small { font-size: 11px; margin-top: 6px }
+}
+@media (max-height: 220px) {
+  main { padding: 9px; gap: 12px }
+  .studio { display: none }
+  p { font-size: 11px; margin-bottom: 8px }
+}

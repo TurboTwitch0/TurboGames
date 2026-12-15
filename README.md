@@ -4,6 +4,10 @@ TurboGames is a static, searchable library with **3,104 games and apps**, square
 
 [Realmz.io](https://turbogames.vercel.app/?play=realmz-io) has a local, script-free introduction and a link to the official multiplayer game by FuturePear Studios. The link opens in a separate tab so the game can run on its own site. Saved, Recent and shared links point back to its TurboGames page. Test with `node tools/official-launch-check.cjs` and set `TURBO_CHECK_PUBLISHER=1` to include the live site handoff.
 
+**Online** cards point to a game that opens in its own tab. Bridge Race opens on CrazyGames, Dreadhead Parkour and Ant Art Tycoon open on Poki, and Cell to Singularity opens on its developer’s site. TurboGames keeps the same catalog links, Saved and Recent. Game progress on another site belongs to that site. BFDI Branches has a separately labeled desktop demo because its browser files are unavailable.
+
+Run `node tools/online-launch-check.cjs` to check the pages and external destinations. Run `node tools/official-launch-check.cjs` for the Realmz.io link, library controls and sandbox. Both commands use the local site on port 8002 by default or `TURBO_TEST_URL` for a hosted release.
+
 ## New games
 
 [New games](https://turbogames.vercel.app/?view=new) includes Realmz.io and four local arcade games with no remote dependencies. Each local game supports touch and keyboard, pause, mute and per-game progress. Press P to pause and resume.
