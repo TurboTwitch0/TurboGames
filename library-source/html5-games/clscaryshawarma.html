@@ -10,6 +10,8 @@ gtag('config', 'G-L7856P3VNT');
 <!DOCTYPE html>
 <html lang="en-us">
 <head>
+  <script data-turbo-local src="unity-parts.js"></script>
+  <base href="https://cdn.jsdelivr.net/gh/shayderrr/idk@2d3cf8131a7cd9525c77b35f421c7100c2682d65/scary/">
 <meta charset="utf-8">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
@@ -17,59 +19,17 @@ gtag('config', 'G-L7856P3VNT');
 <style>
 html, body { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; background: #000; }
 #unity-canvas { width: 100%; height: 100%; background: #000; display: block; }
-#loading-text {
-font-weight: bold;
-background: linear-gradient(270deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #8f00ff);
-background-size: 400% 400%;
--webkit-background-clip: text;
--webkit-text-fill-color: transparent;
-animation: rainbow 3s ease infinite;
-font-size: 48px; font-family: cursive; text-align: center; margin-top: 20px;
-}
-@keyframes rainbow {
-0% { background-position: 0% 50%; }
-50% { background-position: 100% 50%; }
-100% { background-position: 0% 50%; }
-}
+#loading-text { color: white; }
 </style>
 </head>
 <body>
 <div id="loading-text"> LOADING... </div>
 <canvas id="unity-canvas"></canvas>
 <script>
-const hash = "2d3cf8131a7cd9525c77b35f421c7100c2682d65";
-const base = "https://cdn.jsdelivr.net/gh/shayderrr/idk@" + hash + "/scary/";
-const loadingText = document.querySelector("#loading-text");
 const NO_DATA = 'no data';
 var ysdk = null, player = null, ygGameInstance = null, initGame = false;
 var playerData = NO_DATA, cloudSaves = NO_DATA, environmentData = NO_DATA, nowFullAdOpen = false;
-let loadedBytes = 0;
 function LogStyledMessage(m, s) { console.log('%c' + m, s || 'color: #FFDF73; background-color: #454545'); }
-
-async function fetchWithProgress(url) {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`HTTP ${response.status}: ${url}`);
-  const reader = response.body.getReader();
-  let chunks = [];
-  let received = 0;
-  while (true) {
-    const {done, value} = await reader.read();
-    if (done) break;
-    received += value.length;
-    loadedBytes += value.length;
-    chunks.push(value);
-    loadingText.textContent = `LOADING... ${(loadedBytes / 1048576).toFixed(2)} MB`;
-  }
-  let fullBuffer = new Uint8Array(received);
-  let offset = 0;
-  for (let chunk of chunks) { fullBuffer.set(chunk, offset); offset += chunk.length; }
-  return fullBuffer.buffer;
-}
-
-async function mergeFiles(parts) {
-  const buffers = await Promise.all(parts.map(part => fetchWithProgress(part)));
-  return URL.createObjectURL(new Blob(buffers, { type: 'application/octet-stream' }));
-}
 
 function YG2Instance(m, a) {
   if (ygGameInstance) {
@@ -133,45 +93,31 @@ function loadScript(url) {
   });
 }
 
-(async () => {
+async function startHost() {
   try {
-    await loadScript(base + "sdk.js");
-    try {
-      const sdkPromise = YaGames.init();
-      const timeout = new Promise((_, r) => setTimeout(() => r("timeout"), 3500));
-      ysdk = await Promise.race([sdkPromise, timeout]);
-      if(ysdk !== "timeout") { await RequestingEnvironmentData(); await InitPlayer(); await LoadCloud(); }
-    } catch (e) { console.log("SDK Bypass"); }
+    await loadScript("sdk.js");
+    const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error("SDK timeout")), 3500));
+    ysdk = await Promise.race([YaGames.init(), timeout]);
+    await RequestingEnvironmentData();
+    await InitPlayer();
+    await LoadCloud();
+  } catch (e) { console.warn("Cloud profile unavailable", e); }
+}
 
-    await loadScript(base + "Build/Builds.loader.js");
-
-    const [dataUrl, wasmUrl, frameworkUrl] = await Promise.all([
-      mergeFiles([base + "Build/Builds.data.br"]),
-      mergeFiles([base + "Build/Builds.wasm.br.part1", base + "Build/Builds.wasm.br.part2"]),
-      mergeFiles([base + "Build/Builds.framework.js.br"])
-    ]);
-
-    createUnityInstance(document.querySelector("#unity-canvas"), {
-      dataUrl: dataUrl,
-      frameworkUrl: frameworkUrl,
-      codeUrl: wasmUrl,
-      streamingAssetsUrl: base + "StreamingAssets",
-      companyName: "DefaultCompany",
-      productName: "ScaryShawarma3D",
-      productVersion: "1.0",
-    }).then(i => {
-      ygGameInstance = i;
-      loadingText.remove();
-      YG2Instance('InitSDKComplete');
-    }).catch(e => {
-      loadingText.textContent = "Unity Load Error: " + e.message;
-      console.error(e);
-    });
-  } catch (e) {
-    loadingText.textContent = "Fatal: " + e.message;
-    console.error(e);
+startSplitUnity({
+  loader: "Build/Builds.loader.js",
+  data: { path: "Build/Builds.data.br" },
+  code: { path: "Build/Builds.wasm.br", count: 2 },
+  framework: "Build/Builds.framework.js.br",
+  hostReady: startHost(),
+  config: {
+    companyName: "DefaultCompany", productName: "ScaryShawarma3D", productVersion: "1.0"
   }
-})();
+}).then(() => {
+  if (!window.gameInstance) return;
+  ygGameInstance = window.gameInstance;
+  YG2Instance('InitSDKComplete');
+});
 </script>
 </body>
 </html>

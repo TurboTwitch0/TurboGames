@@ -43,6 +43,17 @@ test("Unity downloads each part once, limits concurrency and assembles each file
   assert.deepEqual(progress.at(-1), [6, 6, data.size + code.size + framework.size]);
 });
 
+test("numbered Unity files preserve the publisher's zero padding", async () => {
+  const player = loader(async url => new Response(url + "|"));
+  const [data, code] = await player.loadUnityParts([
+    { path: "Game.data", count: 2, pad: 3 },
+    { path: "code.{part}.wasm", count: 2, start: 9, pad: 2 }
+  ]);
+  assert.equal(await data.text(), "Game.data.part001|Game.data.part002|");
+  assert.equal(await code.text(), "code.09.wasm|code.10.wasm|");
+  assert.equal(code.type, "application/wasm");
+});
+
 test("a failed Unity part cancels in-flight requests and leaves a useful retry message", async () => {
   const requested = [];
   const player = loader((url, { signal }) => {
@@ -202,4 +213,49 @@ test("a broken loader aborts the parallel requests and a rejected engine leaves 
   assert.match(broken.status.textContent, /Restart game/);
   assert.equal(broken.status.hidden, false);
   assert.equal(broken.released.length, 3);
+});
+
+test("Unity overlaps host startup and downloads but waits for the profile before launch", async () => {
+  let hostFinished, downloads = 0, starts = 0;
+  const hostReady = new Promise(resolve => { hostFinished = resolve; });
+  const { player, script, status, released } = unityPage(async () => {
+    downloads++;
+    return new Response("data");
+  });
+  player.createUnityInstance = async () => { starts++; return {}; };
+  const started = player.startSplitUnity({ ...sample, hostReady });
+  script.onload();
+  await delay(25);
+  assert.equal(downloads, 5);
+  assert.equal(starts, 0);
+  assert.equal(released.length, 0);
+  hostFinished();
+  await started;
+  assert.equal(starts, 1);
+  assert.equal(status.removed, true);
+  assert.equal(released.length, 3);
+});
+
+test("Gorilla Tag reports full multiplayer once and leaves chat and other errors alone", () => {
+  const source = fs.readFileSync(path.join(__dirname, "../library-source/html5-games/clgorillatag.html"), "utf8");
+  const notice = { hidden: true }, calls = [], errors = [];
+  let onError;
+  vm.runInNewContext(source.split("<script>")[1].split("</script>")[0], {
+    startSplitUnity({ config }) { onError = config.printErr; },
+    console: { error: text => errors.push(text) },
+    document: { getElementById(name) { assert.equal(name, "server-status"); return notice; } },
+    setTimeout(cb) { calls.push(cb); }
+  });
+  onError("An unrelated warning");
+  onError("[PhotonChat] OperationResponse 230: ReturnCode: 32757 (Max CCU of 1 t:1 d:0  reached for app)");
+  assert.equal(notice.hidden, true);
+  const capacity = "OperationResponse 230: ReturnCode: 32757 (Max CCU of 20 reached.). Parameters: {}";
+  onError(capacity);
+  assert.equal(notice.hidden, false);
+  assert.match(notice.textContent, /Multiplayer is full/);
+  calls[0]();
+  onError(capacity);
+  assert.equal(notice.hidden, true);
+  assert.equal(calls.length, 1);
+  assert.equal(errors.length, 4);
 });

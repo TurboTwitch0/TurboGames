@@ -3,6 +3,7 @@
 
 <html lang="en-us">
   <head>
+    <script data-turbo-local src="unity-parts.js"></script>
     <base
       href="https://cdn.jsdelivr.net/gh/bubblfan/google-class@main/brawl-3d/"
     />
@@ -93,53 +94,11 @@
     <!-- Additional body modules -->
     <script>
       var loadingText = document.querySelector("#loading-text");
-      let totalBytes = 0;
-      let loadedBytes = 0;
-
-      async function fetchWithProgress(url) {
-        const response = await fetch(url);
-        const reader = response.body.getReader();
-        let chunks = [];
-        let received = 0;
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          received += value.length;
-          loadedBytes += value.length;
-          chunks.push(value);
-          let mbDone = (loadedBytes / (1024 * 1024)).toFixed(2);
-          let mbTotal = "101.82";
-          loadingText.textContent = `LOADING... ${mbDone} MB / ${mbTotal} MB`;
-        }
-        let fullBuffer = new Uint8Array(received);
-        let offset = 0;
-        for (let chunk of chunks) {
-          fullBuffer.set(chunk, offset);
-          offset += chunk.length;
-        }
-        return fullBuffer.buffer;
-      }
-
-      async function mergeFiles(fileParts, cacheKey) {
-        const buffers = await Promise.all(
-          fileParts.map((part) => fetchWithProgress(part)),
-        );
-        const mergedBlob = new Blob(buffers);
-        return URL.createObjectURL(mergedBlob);
-      }
-
-      function getParts(file, start, end) {
-        let parts = [];
-        for (let i = start; i <= end; i++) {
-          parts.push(file + ".part" + i);
-        }
-        return parts;
-      }
       (async () => {
-        const [wasmUrl, dataUrl] = await Promise.all([
-          mergeFiles(getParts("Build/brawl.wasm", 1, 4), "brawl.wasm"),
-          mergeFiles(getParts("Build/brawl.data", 1, 2), "brawl.data"),
-        ]);
+        const [dataUrl, wasmUrl] = await downloadUnityBuild([
+          { path: "Build/brawl.data", count: 2 },
+          { path: "Build/brawl.wasm", count: 4 }
+        ], loadingText);
         const hideFullScreenButton = "";
         const buildUrl = "Build";
         const loaderUrl = buildUrl + "/brawl.loader.js";
@@ -293,7 +252,9 @@
               progressBarFull.style.width = `${100 * adjustedProgress}%`;
             })
               .then((unityInstance) => {
-                ygGameInstance = unityInstance;
+                window.gameInstance = ygGameInstance = unityInstance;
+                URL.revokeObjectURL(dataUrl);
+                URL.revokeObjectURL(wasmUrl);
                 loadingCover.style.background = "";
                 loadingCover.style.display = "none";
                 // Fill Background [Build Modify]
@@ -368,6 +329,12 @@
         window.InitYSDK = async function () {
           try {
             if (IsLocalHost()) return;
+            // The standalone build has no publisher SDK. Start its existing
+            // local path once, without calling event methods on a null SDK.
+            if (!ysdk) {
+              if (!syncInit) StartUnityInstance_IfUnloaded();
+              return;
+            }
 
             ysdk.on("game_api_pause", PauseCallback);
             ysdk.on("game_api_resume", ResumeCallback);
@@ -1124,8 +1091,11 @@
           }
         };
 
+        script.onerror = () => {
+          loadingText.textContent = "Game engine unavailable. Use Restart game to try again.";
+        };
         document.body.appendChild(script);
-      })();
+      })().catch(error => console.error(error));
     </script>
   </body>
 </html>

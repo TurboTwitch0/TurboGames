@@ -8,14 +8,18 @@ const site = new URL(process.env.TURBO_TEST_URL || "http://127.0.0.1:8002/");
 const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
 const output = process.env.TURBO_ARTIFACT_DIR;
 const usual = ["cltownscraper", "clbasketballsuperstars", "clSkyRiders", "clagesofconflict",
-  "clbaldisbasicsremaster", "clprocessortycoon", "clboomslingers"];
+  "clbaldisbasicsremaster", "clprocessortycoon", "clboomslingers", "clcheeserolling",
+  "clgranny22", "clultrakill", "clsurvivorio"];
 
 function getBuild(name) {
   const file = path.join(__dirname, "../library-source/html5-games", name + ".html");
   const html = fs.readFileSync(file, "utf8");
   const paths = [];
-  for (const [, uri, n] of html.matchAll(/(?:data|code):\s*\{ path: "([^"]+)"(?:, count: (\d+))? \}/g)) {
-    if (n) for (let i = 1; i <= Number(n); i++) paths.push(uri + ".part" + i);
+  for (const [, uri, n, pad = 0] of html.matchAll(/\{ path: "(Build\/[^"]+)"(?:, count: (\d+))?(?:, pad: (\d+))? \}/g)) {
+    if (n) for (let i = 1; i <= Number(n); i++) {
+      const part = String(i).padStart(pad, "0");
+      paths.push(uri.includes("{part}") ? uri.replace("{part}", part) : uri + ".part" + part);
+    }
     else paths.push(uri);
   }
   assert.ok(paths.length >= 2, "Expected an existing Unity build in " + file);
@@ -43,11 +47,11 @@ async function check(browser, name) {
   });
   page.on("request", r => {
     const uri = decodeURIComponent(new URL(r.url()).pathname);
-    if (uri.includes("/Build/") && /\.part\d+$/.test(uri)) requests.push([r.method(), uri.slice(uri.lastIndexOf("/Build/") + 1)]);
+    if (uri.includes("/Build/") && /(?:\.part\d+$|_part\d+\.(?:wasm|data)$)/.test(uri)) requests.push([r.method(), uri.slice(uri.lastIndexOf("/Build/") + 1)]);
   });
 
   async function ready() {
-    const frame = await (await page.waitForSelector("#game-frame[srcdoc]")).contentFrame();
+    const frame = await (await page.waitForSelector("#game-frame[srcdoc], #game-frame[data-native-launch]")).contentFrame();
     await frame.waitForFunction(() => self.gameInstance?.Module
       || document.querySelector("#loading-text")?.textContent.includes("Restart game"));
     assert.ok(await frame.evaluate(() => Boolean(self.gameInstance?.Module)), "Unity did not initialize");
@@ -61,9 +65,17 @@ async function check(browser, name) {
     await page.goto(url.href, { waitUntil: "domcontentloaded" });
     const frame = await ready();
     const elapsed = Date.now() - start;
-    await page.waitForTimeout(2450);
+    await page.waitForTimeout(name === "clultrakill" ? 8500 : 2450);
+    if (name === "clultrakill") {
+      // The old inline launch crashed in the first frame of the boot sequence.
+      assert.equal(frame.url(), new URL(url.searchParams.get("play"), site).href);
+      assert.ok(await frame.evaluate(() => !gameInstance.Module.ABORT));
+    }
+    if (name === "clgranny22") {
+      assert.ok(await frame.evaluate(() => window.myGameInstance === window.gameInstance));
+    }
     assert.deepEqual(requests.filter(([method]) => method !== "GET"), []);
-    assert.deepEqual(requests.map(([, uri]) => uri).sort(), expected.filter(s => /\.part\d+$/.test(s)).sort());
+    assert.deepEqual(requests.map(([, uri]) => uri).sort(), expected.filter(s => /(?:\.part\d+$|_part\d+\.(?:wasm|data)$)/.test(s)).sort());
     const canvas = frame.locator("#unity-canvas");
     const b = await canvas.boundingBox();
     assert.ok(b.width > 200 && b.height > 110);
@@ -125,9 +137,14 @@ async function check(browser, name) {
   });
   try {
     const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, "../catalog.js"), "utf8").split(" = ")[1].trim().slice(0, -1));
-    const all = () => catalog.filter(item => item.source.startsWith("library-source/html5-games/")
-      && fs.readFileSync(path.join(__dirname, "..", item.source), "utf8").includes("startSplitUnity({"))
-      .map(item => path.basename(item.source, ".html"));
+    const all = () => catalog.filter(item => {
+      if (!item.source.startsWith("library-source/html5-games/")) return false;
+      const file = path.join(__dirname, "..", item.source);
+      if (fs.statSync(file).size > 128 * 1024) return false;
+      const source = fs.readFileSync(file, "utf8");
+      return source.includes("startSplitUnity({") || (source.includes("await downloadUnityBuild([")
+        && source.includes("window.gameInstance ="));
+    }).map(item => path.basename(item.source, ".html"));
     const games = process.argv.length > 2 ? process.argv.slice(2) : process.env.TURBO_CHECK_ALL ? all() : usual;
     for (const name of games) await check(browser, name);
   } finally { await browser.close(); }

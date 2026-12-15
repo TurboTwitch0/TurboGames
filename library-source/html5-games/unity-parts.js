@@ -3,12 +3,13 @@
 async function loadUnityParts(files, progress, controller = new AbortController()) {
   const parts = files.map(({ count = 1 }) => new Array(count));
   const types = files.map(({ path, type }) => type || (path.endsWith(".wasm") ? "application/wasm" : ""));
-  const queue = files.flatMap(({ path, count, start = 1 }, file) =>
-    Array.from({ length: count ?? 1 }, (_, index) => ({
-      url: count == null ? path : path.includes("{part}")
-        ? path.replace("{part}", index + start) : path + ".part" + (index + start),
-      file, index
-    })));
+  const queue = files.flatMap(({ path, count, start = 1, pad = 0 }, file) =>
+    Array.from({ length: count ?? 1 }, (_, index) => {
+      const number = String(index + start).padStart(pad, "0");
+      const url = count == null ? path : path.includes("{part}")
+        ? path.replace("{part}", number) : path + ".part" + number;
+      return { url, file, index };
+    }));
   let next = 0;
   let completed = 0;
   let bytes = 0;
@@ -112,7 +113,7 @@ function createUnityStartup() {
 
 // These builds already specify their file counts. Start the engine loader and
 // the asset queue together. No size probes, extra byte arrays or polling.
-function startSplitUnity({ loader, data, code, framework, config = {}, fit = false }) {
+function startSplitUnity({ loader, data, code, framework, config = {}, fit = false, hostReady }) {
   const status = document.getElementById("loading-text");
   const canvas = document.getElementById("unity-canvas");
   const script = document.createElement("script");
@@ -137,7 +138,10 @@ function startSplitUnity({ loader, data, code, framework, config = {}, fit = fal
     textAlign: "center", pointerEvents: "none"
   });
 
-  const started = prepareUnityBuild(script, build, status, async ([dataUrl, codeUrl, frameworkUrl]) => {
+  // Downloads can run while optional profile and cloud-save callbacks
+  // initialize. The engine still waits for the original host integration.
+  const ready = hostReady ? Promise.all([build, hostReady]).then(([urls]) => urls) : build;
+  const started = prepareUnityBuild(script, ready, status, async ([dataUrl, codeUrl, frameworkUrl]) => {
     status.hidden = false;
     const options = {
       streamingAssetsUrl: "StreamingAssets", companyName: "", productName: "", productVersion: "",
