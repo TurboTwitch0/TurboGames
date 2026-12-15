@@ -20781,5 +20781,11 @@
     "source": "library-source/html5-games/clbackrooms3dmultiplayer.html",
     "attribution": "Actual gameplay screenshot captured from the bundled game source.",
     "captureType": "gameplay"
+  },
+  "realmz-io": {
+    "image": "assets/covers/arcade/realmz-io.svg",
+    "type": "arcade-illustration",
+    "source": "games/realmz-io.html",
+    "attribution": "Original TurboGames fantasy landscape. Realmz.io is by FuturePear Studios."
   }
 }

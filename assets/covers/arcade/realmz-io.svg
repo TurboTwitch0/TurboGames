@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-label="Realmz.io, a sunlit castle above a mountain valley">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#262059"/><stop offset=".33" stop-color="#8251b8"/><stop offset=".63" stop-color="#ff8c77"/><stop offset=".78" stop-color="#ffc97e"/>
+    </linearGradient>
+    <linearGradient id="light" x2="0" y2="1">
+      <stop stop-color="#fff6c8"/><stop offset="1" stop-color="#ffc079"/>
+    </linearGradient>
+    <linearGradient id="mist" x2="0" y2="1">
+      <stop stop-color="#3f327c"/><stop offset="1" stop-color="#c46899"/>
+    </linearGradient>
+    <path id="pine" d="M0 0-20 40h9l-19 29h14l-24 33h35v17H5v-17h34L16 69h14L11 40h9Z"/>
+    <path id="glint" d="m0-12 3 9 9 3-9 3-3 9-3-9-9-3 9-3Z"/>
+    <g id="spire">
+      <path d="M-13 0v-66h26V0Z" fill="#3c296d"/>
+      <path d="M-13 0v-66h9V0Z" fill="#914679"/>
+      <path d="m0-108-22 45h44Z" fill="#282456"/>
+      <path d="m0-108-22 45h11Z" fill="#ea786b"/>
+      <path d="M-4-48v13h6v-13l-3-4Z" fill="#ffe99d"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h480v480H0z"/>
+  <circle cx="237" cy="273" r="135" fill="#ffa88a" opacity=".23"/>
+  <circle cx="237" cy="273" r="112" fill="url(#light)"/>
+  <g fill="#fff0bf">
+    <use href="#glint" x="60" y="151"/><use href="#glint" x="392" y="178"/>
+    <use href="#glint" x="137" y="32"/><use href="#glint" x="306" y="136"/>
+    <path d="M106 52h5v5h-5zm253 88h5v5h-5zm-260 67h5v5h-5zm326-89h5v5h-5zm-237 20h5v5h-5zM32 90h5v5h-5zm380 139h5v5h-5z"/>
+  </g>
+  <path fill="#ffca91" d="m0 227 97 8 61 10H31l62 9H0zm480-29-68 8-46 12h114zm0 74-118-8-22 7 86 7 54 9z"/>
+  <path fill="url(#mist)" d="m0 284 56-27 47 37 19-10 53 43 57-13 36 17 88-64 49 24 75-49v238H0Z"/>
+  <path fill="#f8a984" d="m356 267-44 33 36-17 8 12 8-9 16 5-14-12zm-300-10 47 37-41-17-9 9-7-9-17-2z"/>
+  <g>
+    <path d="M237 198v-61h4v61" fill="#453775"/><path d="M238 139q-22-9-45 5l13 4-13 9q21-10 45 2Z" fill="#ff684f"/>
+    <use href="#spire" transform="translate(239 303) scale(1.28)"/>
+    <use href="#spire" x="197" y="316"/><use href="#spire" x="277" y="308"/>
+    <path fill="#442b75" d="M163 315v-51h17v9h15v-9h12v8h12v-19h47v17h16v-6h14v8h7v-8h14v51Z"/>
+    <use href="#spire" transform="translate(161 325) scale(.82)"/><use href="#spire" transform="translate(316 323) scale(.88)"/>
+    <path fill="#332759" d="M205 325v-48l34-35 35 35v48Z"/>
+    <path fill="#ffad74" d="M220 323v-31q0-13 19-24 19 11 19 24v31Z"/>
+    <path fill="#fff7bd" d="M226 323v-31q0-11 13-17 13 6 13 17v31Z"/>
+    <path fill="#3d2c70" d="M108 375l16-38 21-17 32-5 43 1 33-7 65 5 28 28 16 54-147 38Z"/>
+    <path fill="#98619c" d="m147 319 78-4-54 16-16 27-5-22-22 16Z"/>
+  </g>
+  <path fill="#292453" d="M0 286q114 25 196 136l101-13 99-74 84-23v168H0Z"/>
+  <path fill="#ffc791" d="m229 308-33 23q-8 10 16 12l48 6-50 25q-63 27-7 43l46 18-70 45h134l-11-36-63-39q-16-7 5-21l41-28q10-14-20-17l-42-5 24-26Z"/>
+  <path fill="#f18684" d="m198 332 16 2-10 6zm62 17 19 2-51 29c-35 20-23 22-10 30-40-8-59-19-9-35zm11 91 30 5-40 35h-77Z"/>
+  <g fill="#171936">
+    <use href="#pine" transform="translate(36 225) scale(1.6)"/><use href="#pine" x="100" y="303"/>
+    <use href="#pine" x="413" y="303"/><use href="#pine" transform="translate(478 206) scale(1.8)"/>
+    <use href="#pine" transform="translate(358 329) scale(.67)"/>
+    <path d="M0 362q124 1 233 118H0Zm480-11q-95 67-181 70l-16 59h197Z"/>
+  </g>
+  <text x="240" y="112" fill="url(#light)" stroke="#261b44" stroke-width="14" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" font-family="Georgia,serif" letter-spacing="-4" font-size="85" font-weight="bold">Realmz.io</text>
+</svg>

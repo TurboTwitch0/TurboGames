@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Realmz.io · TurboGames</title>
+  <link rel="stylesheet" href="../brand.css">
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; color: var(--ink); background: radial-gradient(ellipse at 25% 65%, #302250, transparent 64%), var(--bg) }
+    main { min-height: 100dvh; display: flex; align-items: center; justify-content: center; gap: clamp(24px, 5vw, 70px); padding: clamp(20px, 5vw, 48px) }
+    img { width: min(36vw, 350px, 75dvh); aspect-ratio: 1; border-radius: 9%; box-shadow: 0 20px 56px #0704156b; border: 1px solid #ffffff30 }
+    section { max-width: 380px }
+    .studio { margin: 0; color: var(--violet); font: bold 12px/1.4 var(--mono); letter-spacing: .05em; text-transform: uppercase }
+    h1 { margin: .18em 0 .22em; font-size: clamp(38px, 6vw, 72px); line-height: 1; letter-spacing: -.055em }
+    p { color: #c6d0de; line-height: 1.55; margin: 0 0 1.5em; text-wrap: pretty }
+    a { display: inline-flex; align-items: center; gap: 12px; min-height: 52px; background: var(--lime); color: var(--bg); padding: 14px 23px; text-decoration: none; border-radius: var(--radius-sm); font-weight: 750 }
+    a:hover { background: #e4ff98 }
+    a:focus-visible { outline: 3px solid white; outline-offset: 4px }
+    small { display: block; margin-top: 12px; color: var(--muted); line-height: 1.5 }
+    @media (max-width: 610px) and (orientation: portrait) {
+      main { flex-direction: column; gap: 22px; text-align: center }
+      img { width: min(61vw, 33dvh, 265px) }
+      p { font-size: 14px; margin-bottom: 1.2em }
+      .studio { font-size: 10px }
+      h1 { margin: .25em 0 }
+    }
+    @media (orientation: portrait) and (max-height: 510px) {
+      main { gap: 14px; padding: 14px }
+      img { width: 27dvh }
+      p { margin-bottom: 14px }
+      small { margin-top: 8px }
+    }
+    @media (max-height: 400px) {
+      main { gap: 18px; padding: 14px }
+      img { width: min(33vw, 70dvh) }
+      h1 { font-size: 32px }
+      p, .studio, small { font-size: 12px }
+      p { margin-bottom: 12px }
+      a { min-height: 44px; padding: 10px 15px; font-size: 14px }
+      small { margin-top: 8px }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="../assets/covers/arcade/realmz-io.svg" alt="">
+    <section>
+      <p class="studio">Online multiplayer · FuturePear Studios</p>
+      <h1>Realmz.io</h1>
+      <p>Explore the realm, collect stars and level up alongside other players. Move with WASD or the arrow keys and dash with Space.</p>
+      <a href="https://realmz.io/" target="_blank" rel="noopener noreferrer">Play on Realmz.io <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="m5 19 14-14M5 5h14v14"/></svg></a>
+      <small>The official game opens in a new tab.</small>
+    </section>
+  </main>
+</body>
+</html>

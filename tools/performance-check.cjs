@@ -21,6 +21,10 @@ const round = value => Math.round(value * 100) / 100;
     before: Object.fromEntries(files.map(name => [name, execFileSync('git', ['show', `${baseline}:${name}`], { cwd: root })])),
     after: Object.fromEntries(files.map(name => [name, fs.readFileSync(path.join(root, name))]))
   };
+  const inventory = mode => JSON.parse(scripts[mode]['catalog.js'].toString('utf8').split(/=(.*)/s)[1].trim().replace(/;$/, '')).map(item => item.id);
+  const original = inventory('before');
+  const current = new Set(inventory('after'));
+  assert.ok(original.every(id => current.has(id)), 'Original cards must still exist');
   const report = {
     passed: false,
     method: 'Controlled local Chromium startup comparison: three fresh contexts per mode,390×844 viewport,4× CPU slowdown. Both modes fulfill app.js and catalog.js from memory identically; current HTML,CSS and every other script are shared. Images use the real local server. Metrics are sampled750ms after the first cards enter the DOM. No game is opened. This is not a real Chromebook, a simulated slow connection, or a universal gameplay-time claim.',
@@ -86,7 +90,7 @@ const round = value => Math.round(value * 100) / 100;
           };
         });
         assert.ok(Number.isFinite(snapshot.fcpMs), `${mode}${trial}: FCP was not observed`);
-        assert.equal(snapshot.catalogCount, 3099);
+        assert.equal(snapshot.catalogCount, mode === 'before' ? original.length : current.size);
         assert.ok(snapshot.visibleCards > 0);
         snapshot.requestsStarted = requestsStarted;
         snapshot.imageRequestsStarted = imageRequestsStarted;
@@ -116,7 +120,6 @@ const round = value => Math.round(value * 100) / 100;
       Object.fromEntries(metrics.map(metric => [metric, round(median(report.samples.filter(sample => sample.mode === mode).map(sample => sample[metric])))]))]));
     const first = report.samples[0];
     for (const sample of report.samples) {
-      assert.equal(sample.catalogCount, first.catalogCount);
       assert.deepEqual(sample.queries, first.queries, `${sample.mode}${sample.trial}: sampled query results must remain unchanged`);
     }
     assert.ok(report.medians.after.imageEncodedBodyBytes < report.medians.before.imageEncodedBodyBytes,
@@ -124,7 +127,7 @@ const round = value => Math.round(value * 100) / 100;
     report.reductionPercent = Object.fromEntries(metrics.map(metric => [metric,
       report.medians.before[metric] ? round(100 * (report.medians.before[metric] - report.medians.after[metric]) / report.medians.before[metric]) : null]));
     report.checks.push('Six fresh contexts use the same current page and identical memory-fulfilled script mechanism, with alternating modes and4× CPU slowdown');
-    report.checks.push('All3099 catalog entries and three sampled query result sets match across all baseline/current samples');
+    report.checks.push('All original catalog IDs remain available and three sampled query result sets match the baseline');
     report.checks.push('Median completed homepage image bytes750ms after first cards are lower; CPU/FCP timings are recorded without a noise-sensitive pass threshold');
     report.passed = true;
     console.log(JSON.stringify({ passed: true, medians: report.medians, reductionPercent: report.reductionPercent }));

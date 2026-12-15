@@ -53,14 +53,19 @@ test("explicit metadata is honored, validated, deduplicated and isolated from ap
   for (const value of [null, undefined, 12, "DOOM", {}]) assert.deepEqual(genresFor(value), []);
 });
 
-test("browser and Node exports agree and all 3,099 catalog entries stay reachable", () => {
+test("browser and Node exports agree and all catalog entries stay reachable", () => {
   const context = { window: {} };
   const root = path.resolve(__dirname, "..");
   vm.runInNewContext(fs.readFileSync(path.join(root, "catalog.js"), "utf8"), context);
   vm.runInNewContext(fs.readFileSync(path.join(root, "game-categories.js"), "utf8"), context);
   const catalog = context.window.TURBO_CATALOG;
   const before = JSON.stringify(catalog);
-  assert.equal(catalog.length, 3099);
+  assert.equal(catalog.length, require("../reports/catalog-build.json").items);
+  assert.equal(new Set(catalog.map(item => item.id)).size, catalog.length);
+  // Keep the original inventory intact as new games are appended.
+  const original = catalog.slice(0, 3099).map(item => item.id).sort().join("\n");
+  assert.equal(require("node:crypto").createHash("sha256").update(original).digest("hex"),
+    "ecd82bb49e072d5fc6928926b719d29ee5f7d312ba8ed4980260e566fc3d71f3");
   const ids = new Set(categories.slice(1).map(category => category.id));
   const coverage = new Map(categories.slice(1).map(category => [category.id, 0]));
   for (const item of catalog) {

@@ -159,9 +159,9 @@ function urlFor(parameters = {}) {
     await page.locator('#close-dialog').click();
     await page.waitForFunction(() => !document.querySelector('#game-dialog').open);
     assert.deepEqual(await renderedIds(), ['orbit-breaker']);
-    assert.equal(await page.evaluate(() => window.TURBO_CATALOG.length), 3099);
+    assert.equal(await page.evaluate(() => window.TURBO_CATALOG.length), require('../reports/catalog-build.json').items);
     assert.deepEqual(errors, []);
-    report.checks.push('Punctuation and empty results remain honest; the original game launches and Back/Forward preserve genre, query, and the complete 3,099-entry inventory');
+    report.checks.push('Punctuation and empty results remain honest; the original game launches and Back/Forward preserve genre, query, and the complete inventory');
     try { report.before = JSON.parse(fs.readFileSync('/tmp/turbo-genre-search-before.json', 'utf8')); } catch {}
     report.passed = true;
     console.log(JSON.stringify(report));

@@ -33,10 +33,10 @@ const output = process.env.TURBO_REPORT_PATH || 'reports/launch-feedback-check.j
     const names = await page.locator('.card-name').allTextContents();
     for (const name of ['Orbit Breaker', 'Little Match', '2048', 'Hextris', 'Block Blast', 'Bloons', 'Run']) assert.ok(names.includes(name));
     assert.deepEqual(names.slice(0, 3), ['2048', 'Hextris', 'Block Blast']);
-    assert.equal(await page.evaluate(() => window.TURBO_CATALOG.length), 3099);
+    assert.equal(await page.evaluate(() => window.TURBO_CATALOG.length), require('../reports/catalog-build.json').items);
     await page.reload({ waitUntil: 'domcontentloaded' });
     assert.deepEqual(await page.locator('.card-name').allTextContents(), names);
-    report.checks.push('Start here is a shareable collection of existing self-hosted picks; the complete 3,099-entry catalog remains available');
+    report.checks.push('Start here is a shareable collection of existing self-hosted picks; the complete catalog remains available');
 
     await page.getByRole('button', { name: 'Open Orbit Breaker', exact: true }).click();
     await page.frameLocator('#game-frame').locator('#board').waitFor();

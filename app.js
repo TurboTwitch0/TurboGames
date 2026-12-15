@@ -18,6 +18,7 @@
   const starterIds = new Set(["library-source/html5-games/cl2048.html", "library-source/html5-games/clhextris.html", "library-source/html5-games/clblockblast.html", "library-source/flash/clrun.html", "library-source/flash/clbloons.html", "orbit-breaker", "little-match"]);
   const starterRank = new Map([...starterIds].map((id, index) => [id, index]));
   const popularRank = new Map([
+    "realmz-io",
     "library-source/flash/clrun.html",
     "library-source/html5-games/clbasketrandom.html",
     "library-source/html5-games/clescaperoad-2.html",
@@ -35,6 +36,8 @@
   const dialogTitle = document.querySelector("#dialog-title");
   const playerStatus = document.querySelector("#player-status");
   const openTab = document.querySelector("#open-game-tab");
+  const gameSandbox = "allow-scripts allow-forms allow-pointer-lock allow-modals allow-popups allow-presentation allow-downloads";
+  const officialPage = item => item.launchMode === "official" && window.TurboSourceRecovery.creatorHref(item.externalUrl);
   const reloadGame = document.querySelector("#reload-game");
   const fullscreenButton = document.querySelector("#fullscreen-button");
   const playerSave = document.querySelector("#save-active-game");
@@ -679,7 +682,7 @@
     play.innerHTML = '<svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="m6 3 11 7L6 17Z"/></svg>';
     const badge = document.createElement("span");
     badge.className = "card-category";
-    badge.textContent = item.sourceStatus === "unavailable" ? "Needs source" : item.category;
+    badge.textContent = item.sourceStatus === "unavailable" ? "Needs source" : officialPage(item) ? "Online" : item.category;
     if (item.sourceStatus === "unavailable") button.title = item.sourceIssue || "A matching playable source is still needed.";
     art.append(image, play, badge);
     if (item.sourceBytes > 2 * 1024 * 1024) {
@@ -884,6 +887,9 @@
     frame.remove();
     frame = nextFrame;
     frame.title = item.title;
+    // Each launch starts with the standard restrictions, including after a
+    // script-free publisher link. Game scripts never inherit popup escape.
+    frame.setAttribute("sandbox", gameSandbox);
     if (recovery.contains(document.activeElement)) {
       reloadGame.focus({ preventScroll: true });
     }
@@ -949,6 +955,15 @@
         html = chunks.join("");
       } else html = await response.text();
       if (activeNonce !== nonce) return;
+      if (officialPage(item)) {
+        // Only local, script-free information pages get this sandbox. The
+        // publisher's site opens on a deliberate tap in its own normal tab.
+        frame.setAttribute("sandbox", "allow-popups allow-popups-to-escape-sandbox");
+        frame.srcdoc = html.replace(/<head>/i, () => `<head><base href="${source.href}">`);
+        playerSurface.append(frame);
+        rememberItem(item);
+        return;
+      }
       // This paired Google Sites bootstrap is only for its original parent.
       html = html.replace(/<script\s+src=(["'])(?:https?:)?\/\/www\.google\.com\/jsapi\1>\s*<\/script>\s*<script>\s*window\.parent\.maeExportApis_\(\);\s*<\/script>/gi, "");
       html = html.replace(/(<script\b[^>]*>\s*)window\.parent\.maeExportApis_\(\);(\s*<\/script>)/g, "$1try { window.parent.maeExportApis_?.(); } catch (e) {}$2");
@@ -995,7 +1010,7 @@
     fullSite.searchParams.delete("embed");
     fullSite.searchParams.set("play", item.id);
     fullSite.hash = "";
-    openTab.href = fullSite.href;
+    openTab.href = officialPage(item) || fullSite.href;
     if (!dialog.open) {
       let opener = document.activeElement;
       // Forward recreates catalog buttons before reopening the player.
@@ -1095,7 +1110,7 @@
     } else if (frame.hasAttribute("srcdoc")) finishLoading();
   }
   frame.addEventListener("load", onFrameLoad);
-  frame.setAttribute("sandbox", "allow-scripts allow-forms allow-pointer-lock allow-modals allow-popups allow-presentation allow-downloads");
+  frame.setAttribute("sandbox", gameSandbox);
   frame.setAttribute("referrerpolicy", "no-referrer");
   tabs.forEach(tab => {
     tab.addEventListener("click", () => {

@@ -356,7 +356,7 @@ def main():
 
     def process(item):
         existing = previous.get(item['id'])
-        if existing and existing.get('type') == 'source-artwork' and (ROOT / existing['image']).exists() and hashlib.sha256((ROOT / existing['image']).read_bytes()).hexdigest() not in GENERIC_IMAGE_HASHES:
+        if existing and existing.get('type') in ('source-artwork', 'arcade-illustration') and (ROOT / existing['image']).exists() and hashlib.sha256((ROOT / existing['image']).read_bytes()).hexdigest() not in GENERIC_IMAGE_HASHES:
             return item['id'], existing
         if not args.offline:
             for _, url, attribution, kind in candidates(item, mapping, folder_images):
