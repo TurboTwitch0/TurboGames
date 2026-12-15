@@ -20853,5 +20853,11 @@
     "type": "arcade-illustration",
     "source": "games/gartic-io.html",
     "attribution": "Original TurboGames illustration for Gartic.io. A rainbow and a sun fill two overlapping speech bubbles. The game opens on its publisher’s website."
+  },
+  "beat-harbor": {
+    "image": "assets/covers/arcade/beat-harbor.svg",
+    "type": "arcade-illustration",
+    "source": "games/beat-harbor.html",
+    "attribution": "Original TurboGames artwork for Beat Harbor."
   }
 }

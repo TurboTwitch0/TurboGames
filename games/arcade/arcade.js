@@ -249,7 +249,9 @@ function createArcade(id, title) {
   const api = { canvas, ctx: context, keys, read, save, stats, controls, show, play, pause,
     announce, tone, run, reduceMotion, w: 1, h: 1,
     get playing() { return view === "playing"; },
-    get sound() { return sound; }
+    get sound() { return sound; },
+    // Music is scheduled on the same clock unlocked by the player's gesture.
+    get audioContext() { return sound ? audio : undefined; }
   };
   return api;
 }

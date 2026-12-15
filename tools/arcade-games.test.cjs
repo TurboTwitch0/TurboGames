@@ -13,7 +13,8 @@ function playGame(id, storage = new Map()) {
     read(key, fallback) { return storage.get(key) ?? fallback; },
     save(key, value) { storage.set(key, structuredClone(value)); },
     stats(...values) { game.hud = values; },
-    play() { game.playing = true; },
+    clock: 0,
+    play() { game.playing = true; game.handlers.resume?.(); },
     show(title, kicker, info, actions) {
       game.playing = false;
       game.title = title;
@@ -29,6 +30,7 @@ function playGame(id, storage = new Map()) {
   const source = fs.readFileSync(path.join(__dirname, "..", "games", "arcade", id + ".js"), "utf8");
   vm.runInNewContext(source, {
     createArcade: name => { assert.equal(name, id); return game; },
+    performance: { now: () => game.clock * 1000 },
     matchMedia: () => ({ matches: false })
   }, { filename: id + ".js" });
   return game;
@@ -198,4 +200,100 @@ test("Stack Shift trims overhangs, repairs narrow floors and resumes each speed 
   assert.equal(saves.get("tower-normal"), 4);
   saves.set("run-normal", { score: 3, speedMode: "normal", stack: [{ level: 3, x: Infinity }] });
   playGame("stack-shift", saves).actions.Endless();
+});
+
+// Keys on each eighth note, with dashes for held notes.
+const performances = [
+  [96,
+    "D.F.J.K.J.F.D...F.K.J.D.K...F...D.J.F.K.D--.K--.J.D.K.F.J--.F...K.J.F.D.F.J.K--.D.F.K.J.D--.K--."],
+  [116,
+    "F..JD.K.J.D.F--.K.FJ..D.F--.K.J.DF.J.KF.J.F.D.KJK--.FDJ.J.K.F--.D.FJ..K.F..JDK..KJ.F.DJ.D---.JK.K.J.FD.FJ--.K.FJFDK.J.F.D.K.F--."],
+  [136,
+    "D.FJK.F.K.J.D.FJK--.JFD.FD.JF.K.D.FK.JF.JK.FD.F.K.FJ.DK.F--.J--.KJD.FKJ.D.F.JKDFJ.KFD.K.F.JD.F.KD--.FJ.KKF.J.FDKJDKF.DJ.K.J.F--.D.FJ.KFDK.J.DF.JFJK.JFD.K--.D--."]
+];
+
+test("Beat Harbor can complete all three charts with perfect holds and saves per-song bests", () => {
+  const saves = new Map();
+  const game = playGame("beat-harbor", saves);
+  game.actions["Play Low Tide"]();
+  for (const [index, [bpm, line]] of performances.entries()) {
+    const step = 30 / bpm;
+    const zero = game.clock + 8 * step;
+    const advance = i => {
+      game.clock = zero + i * step;
+      game.handlers.update();
+    };
+    const count = line.replace(/[.-]/g, "").length;
+    let points = 0;
+    for (let n = 1; n <= count; n++) points += 100 + 2 * Math.min(30, n);
+    for (let i = 0; i < line.length; i++) {
+      advance(i);
+      if (line[i] === ".") continue;
+      const key = "Key" + line[i];
+      game.handlers.key(key);
+      // Browser key repeats must not count as extra notes.
+      game.handlers.key(key);
+      while (line[i + 1] === "-") advance(++i);
+      game.handlers.release(key);
+    }
+    advance(line.length + .1);
+    assert.equal(game.playing, false);
+    assert.equal(game.title, "Perfect run");
+    assert.deepEqual(saves.get("best-" + index), { score: points, accuracy: 100, streak: count });
+    if (index < 2) game.actions["Next track"]();
+  }
+  game.actions.Replay();
+  game.clock += 100;
+  game.handlers.update();
+  assert.equal(game.title, "Song complete");
+  assert.deepEqual(game.hud, ["0 pts", "0 best", "0%"]);
+  const restored = playGame("beat-harbor", saves);
+  assert.ok(restored.actions["Play Moonwake"]);
+  assert.equal(restored.hud[2], "Best " + saves.get("best-2").score);
+});
+
+test("Beat Harbor timing, pause countdown, touch lanes and early release use the song clock", () => {
+  const saves = new Map();
+  const game = playGame("beat-harbor", saves);
+  game.actions.Timing();
+  for (let i = 0; i < 6; i++) game.actions.Later();
+  assert.equal(saves.get("offset"), 180);
+  assert.equal(game.actions.Later, null);
+  game.actions.Done();
+  game.actions["Play Low Tide"]();
+  game.clock = 2.68;
+  game.handlers.down({ x: 25, y: 650, id: 8 });
+  game.handlers.up({ id: 8 });
+  assert.deepEqual(game.hud, ["102 pts", "1 streak", "100%"]);
+  game.handlers.update();
+  game.handlers.pause();
+  game.handlers.clear();
+  game.clock += 30;
+  game.handlers.resume();
+  game.clock += .5;
+  game.handlers.key("ArrowDown");
+  game.handlers.release("ArrowDown");
+  game.handlers.update();
+  assert.equal(game.hud[0], "102 pts");
+  game.clock += .75 + .625;
+  game.handlers.key("ArrowDown");
+  game.handlers.release("ArrowDown");
+  assert.equal(game.hud[0], "206 pts");
+  game.clock += 19 * .625;
+  game.handlers.key("KeyD");
+  game.clock += .2;
+  game.handlers.release("KeyD");
+  assert.equal(game.hud[0], "206 pts");
+  assert.equal(game.hud[1], "0 streak");
+  game.clock += 30;
+  game.handlers.update();
+  assert.match(game.info, /^2 of /);
+  game.actions.Menu();
+  game.actions.Songs();
+  game.actions["Glass Ferry · Medium"]();
+  assert.equal(saves.get("track"), 1);
+  assert.equal(game.hud[2], "4 lanes");
+  game.actions.Timing();
+  game.actions.Reset();
+  assert.equal(saves.get("offset"), 0);
 });

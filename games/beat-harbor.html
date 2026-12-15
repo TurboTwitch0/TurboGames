@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Beat Harbor · TurboGames</title>
+  <link rel="stylesheet" href="arcade/arcade.css">
+  <style>
+    :root { --accent: #ffdc79; --accent-alt: #68f9f3; --sky: #14162c; --bar: #151431; }
+    #actions .track { flex-basis: 100%; }
+    @media (max-height: 410px) {
+      #actions:has(.track) { display: grid; grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-height: 270px) {
+      #panel:has(.track) #info { display: none; }
+    }
+  </style>
+  <script defer src="arcade/arcade.js"></script>
+  <script defer src="arcade/beat-harbor.js"></script>
+</head>
+<body><noscript>Turn on JavaScript to play Beat Harbor.</noscript></body>
+</html>

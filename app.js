@@ -37,7 +37,8 @@
     "glow-circuit",
     "library-source/html5-games/cldrivemady.html",
     "pocket-putt",
-    "stack-shift"
+    "stack-shift",
+    "beat-harbor"
   ].map((id, index) => [id, index]));
   const search = document.querySelector("#search");
   const grid = document.querySelector("#game-grid");

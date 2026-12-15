@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-labelledby="title">
+  <title id="title">Beat Harbor</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#101731"/><stop offset=".32" stop-color="#432973"/>
+      <stop offset=".6" stop-color="#e26389"/><stop offset=".72" stop-color="#ffc379"/>
+      <stop offset=".73" stop-color="#6a407e"/><stop offset="1" stop-color="#121533"/>
+    </linearGradient>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#fff7c3"/><stop offset=".66" stop-color="#ffdc79"/><stop offset="1" stop-color="#ffa15d"/>
+    </linearGradient>
+    <linearGradient id="mint" x2="0" y2="1">
+      <stop stop-color="#f9fffe"/><stop offset=".78" stop-color="#74f9f4"/><stop offset="1" stop-color="#25c1fc"/>
+    </linearGradient>
+    <linearGradient id="beam">
+      <stop stop-color="#ffffd1"/><stop offset="1" stop-color="#fff2ca" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="windows" width="15" height="21" patternUnits="userSpaceOnUse">
+      <rect width="5" height="4" x="3" y="3" fill="#baa4ff"/><rect width="5" height="5" x="10" y="13" fill="#ffc79b"/>
+    </pattern>
+    <path id="city" d="M0 282h36v29h81v-35h33v24h27v-46h27v-9h27v51h13v-24h32v-39h31v67h23v-11h43v-21h21v31h26v-64h34v36h26v66H0Z"/>
+    <g id="chord" fill="none" stroke-width="12" stroke-linecap="round">
+      <path d="M0 0h28" stroke="#50edff"/><path d="M48 0h28" stroke="#ff82c8"/>
+      <path d="M96 0h28" stroke="#ffd165"/><path d="M144 0h28" stroke="#9ffa9b"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h480v480H0z"/>
+  <g fill="#fff5d1">
+    <path d="m43 59 4 13 13 4-13 3-4 14-4-14-13-3 13-4Zm368 20 4 12 11 4-11 3-4 12-3-12-12-3 12-4Z"/>
+    <circle cx="28" cy="126" r="2.6"/><circle cx="86" cy="35" r="3"/>
+    <circle cx="393" cy="30" r="3"/><circle cx="441" cy="132" r="3"/>
+    <circle cx="106" cy="90" r="2.4"/><circle cx="266" cy="203" r="3"/>
+  </g>
+  <circle cx="357" cy="251" r="68" fill="#ffb966" opacity=".3"/>
+  <circle cx="357" cy="251" r="55" fill="url(#gold)"/>
+  <path d="M301 254h111m-109 13h106m-101 12h98" stroke="#e76d88" stroke-width="5"/>
+  <path d="m78 206 216-29v77L78 221Z" fill="url(#beam)"/>
+  <use href="#city" fill="#191932"/><use href="#city" fill="url(#windows)" opacity=".85"/>
+  <path fill="#15142e" d="M0 326h480v24H0z"/>
+  <path d="M22 369h80m-58 14h40m21-23h78m-40 46h58m-98 31h76M17 426h65m272-58h87m-64 13h30m34 20h32" fill="none" stroke="#eb91ad" opacity=".7" stroke-width="6"/>
+  <g fill="#19162f" stroke="#19162f" stroke-linejoin="round" stroke-width="5">
+    <path d="M10 341q38-48 129-11l31 18H9Z"/>
+    <path d="M51 323 64 219h23l15 104Z" fill="#fff1be"/>
+    <path d="M57 250h37l4 26H54ZM48 323h57l-3-25H52Z" fill="#ff577d" stroke="none"/>
+    <path d="M53 221h45m-38 0v-23h31v23Z" fill="#fff694"/>
+    <path d="M50 199 76 177l25 22Z" fill="#ff5d81"/>
+  </g>
+  <path d="M216 298h88l164 182H91Z" fill="#14152f" stroke="#73f6ff" stroke-width="4"/>
+  <path d="M239 298 186 480m76-182 14 182m7-182 87 182" stroke="#715f99" stroke-width="4"/>
+  <g stroke-linecap="round" stroke-width="13">
+    <path d="M200 334h19" stroke="#50edff"/><path d="M278 356h32" stroke="#ffd165"/>
+    <path d="M338 383h29" stroke="#9ffa9b"/><path d="M222 401h35" stroke="#ff82c8"/>
+  </g>
+  <path d="M129 430h295" stroke="#fff9ff" stroke-width="5"/>
+  <use href="#chord" transform="translate(128 451) scale(1.7 1.9)"/>
+  <g text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-weight="900" stroke-linejoin="round" paint-order="stroke" stroke="#19152f" stroke-width="15" transform="translate(19 -5) skewX(-7)">
+    <text x="230" y="104" font-size="97" letter-spacing="-5" fill="url(#gold)">BEAT</text>
+    <text x="244" y="180" font-size="81" letter-spacing="-5" fill="url(#mint)">HARBOR</text>
+  </g>
+</svg>
