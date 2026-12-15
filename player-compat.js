@@ -217,7 +217,7 @@
   function install(kind, initial) {
     const values = Object.create(null);
     for (const [key, value] of Object.entries(initial || {})) if (typeof value === "string") values[key] = value;
-    const emit = () => window.parent.postMessage({ type: "turbogames:storage", kind, nonce: config.nonce, data: { ...values } }, config.parentOrigin);
+    const emit = () => !config.temporary && window.parent.postMessage({ type: "turbogames:storage", kind, nonce: config.nonce, data: { ...values } }, config.parentOrigin);
     const methods = {
       getItem(key) { key = String(key); return Object.hasOwn(values, key) ? values[key] : null; },
       setItem(key, value) { key = String(key); value = String(value); const previous = values[key]; values[key] = value; if (JSON.stringify(values).length > 8 * 1024 * 1024) { if (previous === undefined) delete values[key]; else values[key] = previous; throw new DOMException("Game storage is full", "QuotaExceededError"); } emit(); },

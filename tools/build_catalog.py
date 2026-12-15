@@ -12,8 +12,8 @@ previews=json.loads((ROOT/'cover-thumbnails.json').read_text()) if (ROOT/'cover-
 removed=[x for x in items if '/000_Templates/' in x['source']]
 items=[x for x in items if '/000_Templates/' not in x['source']]
 helper_tag=re.compile(rb'<script data-turbo-local(?: data-[\w-]+="[^"<>]*")* src="([^"<>]+)"></script>')
-ds_core=re.compile(rb"""\b(?:EJS_core\s*=|core\s*:)\s*["'](?:nds|melonds|desmume(?:2015)?)["']""")
-cabinet_core=re.compile(rb"""\b(?:EJS_core\s*=|core\s*:)\s*["'](?:arcade|fbneo)["']""")
+emulator_core=re.compile(rb"""\b(?:EJS_core\s*=|core\s*:)\s*["'](\w+)["']""")
+file_cores={'nes','snes','gba','mgba','nds','segaMD','parallel_n64','psx'}
 helpers={
  b'../../../vendor/games/snes-mouse.js':'snesMouse',
  b'unity-parts.js':'parts',
@@ -42,12 +42,19 @@ for item in items:
  with source.open('rb') as file:header=file.read(32768)
  # Identify the actual support files before launch so the browser can request
  # them alongside the game page, regardless of its age or category.
+ core_match=emulator_core.search(header) if item['category']=='emulator' or b'data-turbo-emulator' in header else None
+ core=core_match[1].decode('ascii') if core_match else None
+ # Never reuse an unavailable launcher or accept a user-provided engine URL.
+ # FBNeo requires an exact archive name, even for a local file.
+ supported=core in file_cores or (core=='arcade' and b'/simpsons.zip"' in header)
+ if item.get('sourceStatus')=='unavailable' and supported:item['fileCore']=core
+ else:item.pop('fileCore',None)
  helper=helper_tag.search(header)
  if helper and helper[1] in helpers:
   item['playerAssets']=helpers[helper[1]]
- elif (item['category']=='emulator' or b'data-turbo-emulator' in header) and ds_core.search(header):
+ elif core in ('nds','melonds','desmume','desmume2015'):
   item['playerAssets']='nds'
- elif (item['category']=='emulator' or b'data-turbo-emulator' in header) and cabinet_core.search(header):
+ elif core in ('arcade','fbneo'):
   item['playerAssets']='cabinet'
  elif (item['source']=='games/'+item['id']+'.html'
        and b'<link rel="stylesheet" href="arcade/arcade.css">' in header

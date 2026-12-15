@@ -80,6 +80,7 @@
   const recovery = document.querySelector("#player-recovery");
   const creatorLink = document.querySelector("#creator-site-link");
   const playAlternate = document.querySelector("#play-alternate");
+  const playLocalFile = document.querySelector("#play-local-file");
   const loading = document.querySelector("#player-loading");
   const feedback = document.querySelector("#action-feedback");
   const pickButton = document.querySelector("#pick-game");
@@ -221,7 +222,7 @@
       // frame with the latest writes and a new nonce, keeping this URL.
       if (dialog.open && frame.hasAttribute("srcdoc")) {
         if (document.activeElement === frame) dialogTitle.focus({ preventScroll: true });
-        loadItem(activeItem);
+        loadItem(activeItem, { playFile: frame.hasAttribute("data-file-player") });
       }
       return;
     }
@@ -252,7 +253,7 @@
       setTimeout(() => { if (activeNonce === nonce) playerStatus.textContent = runtimeIssue; }, 12000);
       return;
     }
-    if (message.type !== "turbogames:storage") return;
+    if (message.type !== "turbogames:storage" || frame.hasAttribute("data-file-player")) return;
     const data = cleanValues(message.data);
     if (JSON.stringify(data).length > 8 * 1024 * 1024) return;
     if (message.kind === "session") sessionSaves.set(activeItem.id, data);
@@ -1116,7 +1117,12 @@
     return { bootstrap: storage + compatibility + input, styles, controls, game };
   }
 
-  async function loadItem(item, { focusOnReady = false } = {}) {
+  function supportsLocalFile(item) {
+    return item?.sourceStatus === "unavailable" && usesEmulator(item)
+      && /^(?:nes|snes|gba|mgba|nds|segaMD|parallel_n64|psx|arcade)$/.test(item.fileCore);
+  }
+  async function loadItem(item, { focusOnReady = false, playFile = false } = {}) {
+    const localCopy = playFile && supportsLocalFile(item);
     focusAfterRestart = focusOnReady;
     focusAfterFullscreen = false;
     flushSave();
@@ -1130,7 +1136,10 @@
     const nonce = activeNonce;
     manualSaveHint = false;
     runtimeIssue = "";
-    const config = { turboGames: 1, nonce, parentOrigin: location.origin, local: readSave(item), session: sessionSaves.get(item.id) || {} };
+    // A personal file might not match the original game or version. Keep
+    // existing saves private and leave them intact, even on a failed boot.
+    const config = { turboGames: 1, nonce, parentOrigin: location.origin, temporary: localCopy,
+      local: localCopy ? {} : readSave(item), session: localCopy ? {} : sessionSaves.get(item.id) || {} };
     // Set srcdoc before insertion: a fresh iframe replaces its initial blank
     // document instead of adding child navigations to the browser Back stack.
     const nextFrame = frame.cloneNode(false);
@@ -1138,13 +1147,14 @@
     nextFrame.removeAttribute("src");
     nextFrame.removeAttribute("name");
     delete nextFrame.dataset.nativeLaunch;
+    nextFrame.toggleAttribute("data-file-player", localCopy);
     nextFrame.addEventListener("load", onFrameLoad);
     frame.remove();
     frame = nextFrame;
     frame.title = item.title;
     // Each launch starts with the standard restrictions, including after a
     // script-free publisher link. Game scripts never inherit popup escape.
-    frame.setAttribute("sandbox", gameSandbox);
+    frame.setAttribute("sandbox", localCopy ? "allow-scripts allow-downloads" : gameSandbox);
     if (recovery.contains(document.activeElement)) {
       reloadGame.focus({ preventScroll: true });
     }
@@ -1159,7 +1169,7 @@
     progress.removeAttribute("value");
     downloadStatus.textContent = item.sourceBytes > 2 * 1024 * 1024 ? `Game page: ${(item.sourceBytes / 1048576).toFixed(1)} MB uncompressed. More files may load.` : "Loading the game page. Some games download more files after opening.";
     launchTimer = setTimeout(() => { if (activeNonce === nonce && !loading.hidden) document.querySelector("#slow-loading").hidden = false; }, 12000);
-    if (item.sourceStatus === "unavailable") {
+    if (item.sourceStatus === "unavailable" && !localCopy) {
       playerStatus.textContent = item.sourceIssue || "This game needs a working source before it can be played.";
       showRecovery(item.sourceIssue || "The original game files are unavailable. Choose another title from the collection.", true);
       return;
@@ -1169,8 +1179,8 @@
     const requestController = loadController;
     const requestTimeout = setTimeout(() => { timedOut = true; requestController.abort(); }, 60000);
     try {
-      const source = new URL(localSource(item), document.baseURI);
-      if (item.directLaunch) {
+      const source = new URL(localCopy ? "games/file-player.html" : localSource(item), document.baseURI);
+      if (!localCopy && item.directLaunch) {
         const response = await fetchGamePage(source, requestController.signal, "HEAD");
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         if (activeNonce !== nonce) return;
@@ -1215,7 +1225,10 @@
         html = chunks.join("");
       } else html = await response.text();
       if (activeNonce !== nonce) return;
-      if (officialPage(item)) {
+      if (localCopy) {
+        if (!html.includes('data-core=""')) throw new Error("File player unavailable");
+        html = html.replace('data-core=""', `data-core="${item.fileCore}"`);
+      } else if (officialPage(item)) {
         // Only local, script-free information pages get this sandbox. The
         // publisher's site opens on a deliberate tap in its own normal tab.
         frame.setAttribute("sandbox", "allow-popups allow-popups-to-escape-sandbox");
@@ -1289,7 +1302,7 @@
       html = doctype ? html.slice(0, doctype[0].length) + bootstrap + html.slice(doctype[0].length) : bootstrap + html;
       frame.srcdoc = html;
       playerSurface.append(frame);
-      rememberItem(item);
+      if (!localCopy) rememberItem(item);
     } catch (error) {
       if (activeNonce === nonce && (timedOut || error.name !== "AbortError")) showRecovery(timedOut ? "The game page took too long to download. Check your connection, then try again or choose a smaller game." : "A file needed to start this game could not be downloaded. Check your connection and try again.");
     } finally { clearTimeout(requestTimeout); }
@@ -1307,15 +1320,18 @@
     const hasCreatorLink = window.TurboSourceRecovery.setCreatorLink(creatorLink, missing ? activeItem?.externalUrl : null);
     const desktopDemo = hasCreatorLink && activeItem.externalKind === "desktop";
     playAlternate.hidden = !missing || !alternateEdition();
+    playLocalFile.hidden = !missing || !supportsLocalFile(activeItem);
     const icon = recovery.querySelector(".recovery-icon");
     icon.replaceChildren(hasCreatorLink ? openTab.querySelector("svg").cloneNode(true) : missing ? "!" : "↻");
     recovery.classList.toggle("has-creator", hasCreatorLink);
     creatorLink.textContent = desktopDemo ? "View desktop demo" : "Open official game page ↗";
     document.querySelector("#recovery-title").textContent = desktopDemo ? "Desktop demo available"
       : hasCreatorLink ? "Play on the official game page"
+      : !playLocalFile.hidden ? "Game source unavailable"
       : !playAlternate.hidden ? "Flash source unavailable"
       : missing ? "This title needs a new source" : "This game couldn't load";
-    document.querySelector("#recovery-description").textContent = message;
+    document.querySelector("#recovery-description").textContent = playLocalFile.hidden ? message
+      : "The original host no longer has a required game file. If you have your own copy, you can play it here without uploading it.";
     document.querySelector("#retry-game").hidden = missing;
     recovery.hidden = false;
   }
@@ -1607,6 +1623,10 @@
   document.querySelector("#close-dialog").addEventListener("click", closePlayer);
   document.querySelector("#cancel-loading").addEventListener("click", closePlayer);
   document.querySelector("#return-to-collection").addEventListener("click", closePlayer);
+  playLocalFile.addEventListener("click", () => {
+    if (recovery.hidden || playLocalFile.hidden || !supportsLocalFile(activeItem)) return;
+    loadItem(activeItem, { playFile: true, focusOnReady: true });
+  });
   playAlternate.addEventListener("click", () => {
     const edition = alternateEdition();
     if (!edition || recovery.hidden || playAlternate.hidden) return;
@@ -1618,9 +1638,14 @@
     openItem(edition, false);
     dialogTitle.focus({ preventScroll: true });
   });
-  document.querySelector("#retry-game").addEventListener("click", () => { if (activeItem) loadItem(activeItem); });
+  document.querySelector("#retry-game").addEventListener("click", () => {
+    if (activeItem) loadItem(activeItem, { playFile: frame.hasAttribute("data-file-player") });
+  });
   reloadGame.addEventListener("click", () => {
-    if (activeItem) loadItem(activeItem, { focusOnReady: recovery.hidden && document.activeElement === reloadGame });
+    if (activeItem) loadItem(activeItem, {
+      playFile: frame.hasAttribute("data-file-player"),
+      focusOnReady: recovery.hidden && document.activeElement === reloadGame
+    });
   });
   reloadGame.addEventListener("blur", () => { focusAfterRestart = false; });
   playerSave.addEventListener("click", async () => {

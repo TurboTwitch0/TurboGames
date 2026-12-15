@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en" data-core="">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob: https://cdn.emulatorjs.org/4.2.3/data/; worker-src blob:; style-src 'unsafe-inline' https://cdn.emulatorjs.org/4.2.3/data/; font-src data:; img-src data: blob: https://cdn.emulatorjs.org/4.2.3/data/; media-src blob: data:; connect-src blob: data: https://cdn.emulatorjs.org/4.2.3/data/ https://cdn.emulatorjs.org/stable/data/version.json">
+  <title>Play your copy</title>
+  <style>
+    :root { color-scheme: dark; font: 500 15px/1.5 system-ui,sans-serif; color: #f3f5fa; background: #0b1018 }
+    body, html, #console { margin: 0; width: 100%; height: 100% }
+    [hidden] { display: none !important }
+    #console:has(#game:empty)::after {
+      content: "Loading emulator…"; position: absolute; inset: 0; display: grid;
+      place-items: center; pointer-events: none; color: #c0ccdc;
+    }
+    #picker { box-sizing: border-box; position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; overflow: auto;
+      text-align: center; padding: 18px; gap: 12px; background: radial-gradient(ellipse at 50% 35%,#1c293d,transparent 70%),#0b1018 }
+    #picker > * { flex: none }
+    #picker > :first-child { margin-top: auto }
+    #picker > :last-child { margin-bottom: auto }
+    .cartridge { color: #d5ff70; width: 58px; height: 58px; filter: drop-shadow(0 4px 16px #b7ee392a) }
+    h1, p { margin: 0; text-wrap: balance }
+    h1 { font-size: clamp(20px,4vw,30px); line-height: 1.2; letter-spacing: -.035em }
+    p { color: #c0ccdc; max-width: 45ch }
+    #note { color: #a7b5cc; font-size: .88em }
+    #status { color: #ffcb90; font-size: .94em }
+    #status:empty { display: none }
+    #picker button { padding: 12px 25px; min-height: 48px; border: 0; border-radius: 14px; font: 800 16px system-ui;
+      cursor: pointer; color:#10151c; background: #d5ff70 }
+    #picker button:hover { background:#e4ff9e }
+    #picker button:focus-visible { outline: 3px solid white; outline-offset: 4px }
+    #picker button:disabled { opacity: .65; cursor: progress }
+    @media(max-height: 340px) {
+      .cartridge { display: none }
+      #picker { gap: 8px; padding: 12px 20px; font-size: 13px }
+      #picker h1 { margin-top: auto; font-size: 21px }
+      #picker p { max-width: 62ch }
+    }
+  </style>
+</head>
+<body>
+  <main id="picker">
+    <svg class="cartridge" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+      <path d="M12 6h35l6 7v42l-3 3H14l-3-3V9Z" fill="#c6ff6210"/>
+      <rect x="18" y="13" width="28" height="22" rx="3"/><path d="M23 51v-8m6 8v-8m6 8v-8m6 8v-8"/>
+      <path fill="currentColor" stroke="none" d="m29 18 10 6-10 6Z"/>
+    </svg>
+    <h1 id="system">Play your copy</h1>
+    <p id="formats"></p>
+    <input id="file" type="file" hidden>
+    <button id="choose" type="button" aria-describedby="formats note">Choose file</button>
+    <p id="status" role="status"></p>
+    <p id="note">Your file stays on this device. The emulator needs an internet connection. Export progress before closing.</p>
+  </main>
+  <div id="console" hidden><div id="game"></div></div>
+  <script>
+  (() => {
+    "use strict";
+    const core = document.documentElement.dataset.core;
+    const systems = {
+      nes: ["NES", "nes"], snes: ["Super Nintendo", "sfc", "smc"],
+      gba: ["Game Boy Advance", "gba"], mgba: ["Game Boy Advance", "gba"],
+      nds: ["Nintendo DS", "nds"], segaMD: ["Sega Genesis", "md", "gen", "bin"],
+      parallel_n64: ["Nintendo 64", "z64", "v64", "n64"],
+      arcade: ["The Simpsons arcade", "zip"], psx: ["PlayStation", "chd", "pbp"]
+    };
+    const picker = document.querySelector("#picker");
+    const stage = document.querySelector("#console");
+    const button = document.querySelector("#choose");
+    const status = document.querySelector("#status");
+    const input = document.querySelector("#file");
+    if (!Object.hasOwn(systems, core) || self === top || self.origin !== "null") {
+      status.textContent = "Open a supported title from the TurboGames library.";
+      button.hidden = true;
+      return;
+    }
+    const [name, ...extensions] = systems[core];
+    document.querySelector("#system").textContent = name;
+    input.accept = extensions.map(ext => "." + ext).join(",");
+    document.querySelector("#formats").textContent = core === "arcade"
+      ? "Choose your original simpsons.zip arcade set. Keep the archive intact."
+      : "Open a single game file (" + input.accept.split(",").join(", ") + ").";
+    button.onclick = () => input.click();
+
+    function matchesFormat(header, ext, size) {
+      const text = (offset, length) => String.fromCharCode(...header.slice(offset, offset + length));
+      if (ext === "nes") return size >= 16400 && text(0, 4) === "NES\x1a";
+      if (ext === "gba") return size >= 192 && header[178] === 0x96;
+      if (ext === "nds") return size >= 512 && header.length >= 64 && header[0] !== 0;
+      if (core === "snes") return size >= 32768 && [0, 512].includes(size % 1024);
+      if (core === "segaMD") return size >= 512 && text(256, 4) === "SEGA";
+      if (core === "parallel_n64") return size >= 4096 && [0x80371240, 0x37804012, 0x40123780].includes(new DataView(header.buffer).getUint32(0));
+      if (ext === "chd") return text(0, 8) === "MComprHD";
+      if (ext === "pbp") return text(0, 4) === "\x00PBP";
+      return ext === "zip" && text(0, 4) === "PK\x03\x04";
+    }
+
+    function start(file) {
+      const engine = "https://cdn.emulatorjs.org/4.2.3/data/";
+      window.EJS_player = "#game";
+      window.EJS_pathtodata = engine;
+      window.EJS_core = core;
+      window.EJS_gameUrl = file;
+      window.EJS_gameName = "My " + name + " game";
+      window.EJS_startOnLoaded = true;
+      // The default English strings are already in the engine.
+      if (navigator.language === "en-US") window.EJS_disableAutoLang = false;
+      window.EJS_disableDatabases = true;
+      window.EJS_disableLocalStorage = true;
+      window.EJS_defaultOptions = {};
+      if (matchMedia("(pointer: coarse)").matches) {
+        window.EJS_defaultOptions["virtual-gamepad"] = "enabled";
+      }
+      if (core === "nds") {
+        window.EJS_defaultOptions.menubarBehavior = "anywhere";
+        window.EJS_defaultOptions.melonds_touch_mode = "Touch";
+      }
+      let running = false;
+      const onStart = window.EJS_onGameStart;
+      window.EJS_onGameStart = () => {
+        running = true;
+        clearTimeout(timeout);
+        onStart?.();
+        if (matchMedia("(pointer: coarse)").matches) {
+          requestAnimationFrame(() => window.EJS_emulator?.menu?.close?.());
+        }
+      };
+      function failed() {
+        if (running) return;
+        clearTimeout(timeout);
+        stage.hidden = true;
+        picker.hidden = false;
+        status.textContent = "The game could not start. Check your connection and file, then try again.";
+        button.disabled = false;
+        button.textContent = "Restart player";
+        button.onclick = () => location.reload();
+      }
+      const timeout = setTimeout(failed, 65000);
+      const loader = document.createElement("script");
+      loader.src = engine + "loader.js";
+      loader.onerror = failed;
+      // Start the two files that loader.js normally requests in sequence.
+      for (const [as, file] of [["style", "emulator.min.css"], ["script", "emulator.min.js"]]) {
+        const hint = document.createElement("link");
+        hint.rel = "preload";
+        hint.as = as;
+        hint.href = engine + file;
+        document.head.append(hint);
+      }
+      picker.hidden = true;
+      stage.hidden = false;
+      document.head.append(loader);
+    }
+    input.addEventListener("change", async () => {
+      const file = input.files[0];
+      input.value = "";
+      if (!file || button.disabled) return;
+      button.disabled = true;
+      status.textContent = "";
+      try {
+        const ext = file.name.split(".").pop().toLowerCase();
+        if (file.size > (core === "psx" ? 768 : core === "nds" ? 512 : 128) * 1048576) {
+          throw new Error("That file is too large for this system.");
+        }
+        if (!extensions.includes(ext) || !matchesFormat(new Uint8Array(await file.slice(0, 512).arrayBuffer()), ext, file.size)) {
+          throw new Error("That file doesn’t match the selected system. Check the format and try again.");
+        }
+        // The emulator only sees a generic name. FBNeo identifies sets by name.
+        start(new File([file], core === "arcade" ? "simpsons.zip" : "game." + ext, { type: "application/octet-stream" }));
+      } catch (error) {
+        status.textContent = error.name === "Error" ? error.message : "Could not read this file. Choose it again.";
+        button.disabled = false;
+      }
+    });
+  })();
+  </script>
+</body>
+</html>
