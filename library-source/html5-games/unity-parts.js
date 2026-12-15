@@ -1,8 +1,8 @@
 /* Assemble existing Unity files using the HTTP cache. CacheStorage is unavailable
    inside an isolated player, even on browsers that support it on the main site. */
-async function loadUnityParts(files, progress) {
-  const controller = new AbortController();
+async function loadUnityParts(files, progress, controller = new AbortController()) {
   const parts = files.map(({ count = 1 }) => new Array(count));
+  const types = files.map(({ path, type }) => type || (path.endsWith(".wasm") ? "application/wasm" : ""));
   const queue = files.flatMap(({ path, count, start = 1 }, file) =>
     Array.from({ length: count ?? 1 }, (_, index) => ({
       url: count == null ? path : path.includes("{part}")
@@ -22,6 +22,12 @@ async function loadUnityParts(files, progress) {
       }
       const blob = await response.blob();
       if (!blob.size) throw new Error("A Unity game file was empty.");
+      // Some CDNs return plain WebAssembly even for .br, .gz and .unityweb
+      // names. Only label those bytes as WASM if the binary header agrees.
+      if (!index && !types[file] && blob.size >= 4 && /wasm\.(br|gz|unityweb)$/i.test(files[file].path)) {
+        const magic = new DataView(await blob.slice(0, 4).arrayBuffer()).getUint32(0);
+        if (magic === 0x0061736d) types[file] = "application/wasm";
+      }
       parts[file][index] = blob;
       bytes += blob.size;
       progress?.(++completed, queue.length, bytes);
@@ -37,15 +43,15 @@ async function loadUnityParts(files, progress) {
     throw error;
   }
   return parts.map((chunks, index) => URL.createObjectURL(new Blob(chunks, {
-    type: files[index].type || (files[index].path.endsWith(".wasm") ? "application/wasm" : "application/octet-stream")
+    type: types[index] || "application/octet-stream"
   })));
 }
 
-async function downloadUnityBuild(files, status) {
+async function downloadUnityBuild(files, status, controller) {
   try {
     const urls = await loadUnityParts(files, (complete, total, bytes) => {
       status.textContent = "Loading " + complete + " of " + total + " files · " + (bytes / 1048576).toFixed(1) + " MB";
-    });
+    }, controller);
     status.textContent = "Starting game…";
     return urls;
   } catch (error) {
@@ -56,7 +62,7 @@ async function downloadUnityBuild(files, status) {
 
 // An early SDK callback is insufficient if the actual Unity build still
 // needs several files. Wait for both the loader script and the data.
-async function prepareUnityBuild(script, build, status, ready) {
+async function prepareUnityBuild(script, build, status, ready, controller) {
   const loader = new Promise((resolve, reject) => {
     script.onload = resolve;
     script.onerror = () => reject(new Error("Unity loader failed to download."));
@@ -64,8 +70,9 @@ async function prepareUnityBuild(script, build, status, ready) {
   try {
     const [data] = await Promise.all([build, loader]);
     status.hidden = true;
-    ready(data);
+    await ready(data);
   } catch (error) {
+    controller?.abort();
     status.hidden = false;
     status.textContent = "A game file couldn’t load. Use Restart game to try again.";
     console.error(error);
@@ -101,4 +108,75 @@ function createUnityStartup() {
     ready(callback) { start = callback; return launch(); },
     request() { requested = true; return launch(); }
   };
+}
+
+// These builds already specify their file counts. Start the engine loader and
+// the asset queue together. No size probes, extra byte arrays or polling.
+function startSplitUnity({ loader, data, code, framework, config = {}, fit = false }) {
+  const status = document.getElementById("loading-text");
+  const canvas = document.getElementById("unity-canvas");
+  const script = document.createElement("script");
+  const controller = new AbortController();
+  const files = [data, code];
+  if (framework) files.push({ path: framework, type: "application/javascript" });
+  const build = downloadUnityBuild(files, status, controller);
+
+  if (fit) {
+    // Letterbox the original 16:9 stage, including after phone rotation.
+    Object.assign(canvas.parentElement.style, {
+      position: "absolute", inset: "0", margin: "auto",
+      width: "min(100vw, 177.77778vh)", height: "min(100vh, 56.25vw)"
+    });
+    Object.assign(canvas.style, { width: "100%", height: "100%" });
+  }
+  status.setAttribute("role", "status");
+  Object.assign(status.style, {
+    position: "fixed", inset: "auto 0 7%", width: "fit-content", maxWidth: "90%",
+    margin: "auto", padding: "10px 16px", zIndex: 3, background: "#101828eb",
+    color: "white", font: "600 15px/1.4 system-ui, sans-serif", borderRadius: "12px",
+    textAlign: "center", pointerEvents: "none"
+  });
+
+  const started = prepareUnityBuild(script, build, status, async ([dataUrl, codeUrl, frameworkUrl]) => {
+    status.hidden = false;
+    const options = {
+      streamingAssetsUrl: "StreamingAssets", companyName: "", productName: "", productVersion: "",
+      ...config, dataUrl, codeUrl, frameworkUrl: frameworkUrl || config.frameworkUrl
+    };
+    window.gameInstance = await createUnityInstance(canvas, options, progress => {
+      status.textContent = "Starting game · " + Math.round(100 * progress) + "%";
+    });
+    status.remove();
+  }, controller);
+  script.src = loader;
+  document.head.appendChild(script);
+  // The initialized engine has consumed these files. Release their temporary
+  // URLs instead of keeping another copy alive until the player closes.
+  return started.finally(async () => {
+    const urls = await build.catch(() => []);
+    for (const url of urls) URL.revokeObjectURL(url);
+  });
+}
+
+// Two Unity integrations register a popup listener after SDK initialization.
+// Their bundled local-mode SDK exposes no popup events. Leave the live SDK,
+// initialization failures and all ad requests and results unchanged.
+function supportLocalUnityPopupEvents() {
+  const source = new URL("cg-sdk.js", document.baseURI);
+  function attach(event) {
+    const script = event.target;
+    if (script.tagName !== "SCRIPT" || script.src.split("?")[0] !== source.href) return;
+    document.removeEventListener("load", attach, true);
+    const sdk = window.CrazyGames?.SDK;
+    if (typeof sdk?.init !== "function") return;
+    const init = sdk.init;
+    sdk.init = async function (...args) {
+      const result = await init.apply(this, args);
+      if (this.environment === "local" && this.ad && !this.ad.addAdblockPopupListener) {
+        this.ad.addAdblockPopupListener = () => {};
+      }
+      return result;
+    };
+  }
+  document.addEventListener("load", attach, true);
 }

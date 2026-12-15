@@ -1,0 +1,120 @@
+// Verify the actual build files and running instance inside TurboGames.
+// Use TURBO_CHECK_ALL=1 for the larger set of network and GPU-heavy tests.
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { chromium, devices } = require("playwright");
+const site = new URL(process.env.TURBO_TEST_URL || "http://127.0.0.1:8002/");
+const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
+const output = process.env.TURBO_ARTIFACT_DIR;
+const usual = ["cltownscraper", "clbasketballsuperstars", "clSkyRiders", "clagesofconflict",
+  "clbaldisbasicsremaster", "clprocessortycoon", "clboomslingers"];
+
+function getBuild(name) {
+  const file = path.join(__dirname, "../library-source/html5-games", name + ".html");
+  const html = fs.readFileSync(file, "utf8");
+  const paths = [];
+  for (const [, uri, n] of html.matchAll(/(?:data|code):\s*\{ path: "([^"]+)"(?:, count: (\d+))? \}/g)) {
+    if (n) for (let i = 1; i <= Number(n); i++) paths.push(uri + ".part" + i);
+    else paths.push(uri);
+  }
+  assert.ok(paths.length >= 2, "Expected an existing Unity build in " + file);
+  return paths;
+}
+
+async function check(browser, name) {
+  const phone = name === "clagesofconflict";
+  const page = await browser.newPage(phone ? {
+    ...devices["Pixel 7"], viewport: { width: 844, height: 390 }, deviceScaleFactor: 1
+  } : { viewport: { width: 1140, height: 814 } });
+  page.setDefaultTimeout(72000);
+  const errors = [], requests = [], warnings = [];
+  const expected = getBuild(name);
+  const start = Date.now();
+  page.on("pageerror", error => errors.push(error.message.slice(0, 125)));
+  page.on("dialog", async dialog => { errors.push(dialog.message().slice(0,125)); await dialog.dismiss(); });
+  page.on("console", msg => {
+    if (/wasm streaming compile failed|falling back to ArrayBuffer instantiation/i.test(msg.text())) {
+      errors.push(msg.text().slice(0, 140));
+    }
+  });
+  page.on("response", response => {
+    if (response.status() >= 400) warnings.push(response.url().split("?")[0].slice(-85));
+  });
+  page.on("request", r => {
+    const uri = decodeURIComponent(new URL(r.url()).pathname);
+    if (uri.includes("/Build/") && /\.part\d+$/.test(uri)) requests.push([r.method(), uri.slice(uri.lastIndexOf("/Build/") + 1)]);
+  });
+
+  async function ready() {
+    const frame = await (await page.waitForSelector("#game-frame[srcdoc]")).contentFrame();
+    await frame.waitForFunction(() => self.gameInstance?.Module
+      || document.querySelector("#loading-text")?.textContent.includes("Restart game"));
+    assert.ok(await frame.evaluate(() => Boolean(self.gameInstance?.Module)), "Unity did not initialize");
+    await frame.locator("#loading-text").waitFor({ state: "detached" });
+    assert.equal(await frame.evaluate(() => self.origin), "null");
+    return frame;
+  }
+  try {
+    const url = new URL(site);
+    url.searchParams.set("play", "library-source/html5-games/" + name + ".html");
+    await page.goto(url.href, { waitUntil: "domcontentloaded" });
+    const frame = await ready();
+    const elapsed = Date.now() - start;
+    await page.waitForTimeout(2450);
+    assert.deepEqual(requests.filter(([method]) => method !== "GET"), []);
+    assert.deepEqual(requests.map(([, uri]) => uri).sort(), expected.filter(s => /\.part\d+$/.test(s)).sort());
+    const canvas = frame.locator("#unity-canvas");
+    const b = await canvas.boundingBox();
+    assert.ok(b.width > 200 && b.height > 110);
+    if (name === "cltownscraper") {
+      await frame.waitForFunction(() => location.hash.length > 4);
+      const code = await frame.evaluate(() => location.hash);
+      await page.mouse.click(b.x + b.width * .39, b.y + b.height * .60, { delay: 145 });
+      await frame.waitForFunction(old => location.hash !== old && location.hash === localStorage.getItem("townscraper:town"), code);
+      const saved = await frame.evaluate(() => location.hash);
+      await page.locator("#reload-game").click();
+      const next = await ready();
+      await page.waitForTimeout(2200);
+      assert.equal(await next.evaluate(() => location.hash), saved, "The edited town should be restored");
+    }
+    if (phone) {
+      for (const [width, height] of [[390, 844], [844, 390]]) {
+        await page.setViewportSize({ width, height });
+        await page.waitForTimeout(400);
+        const size = await canvas.boundingBox();
+        const max = await page.locator("#game-frame").boundingBox();
+        assert.ok(size.width <= max.width + 1 && size.height <= max.height + 1);
+        assert.ok(Math.abs(size.width / size.height - 16 / 9) < .02);
+      }
+    }
+    assert.deepEqual(errors, []);
+    assert.doesNotMatch(await page.locator("#player-status").innerText(), /loading error/i);
+    console.log("PASS", name, elapsed, "ms", requests.length, "parts", warnings);
+  } catch (error) {
+    console.error("FAIL", name, error.message.slice(0, 165), errors.slice(0, 3), warnings.slice(0, 3));
+    process.exitCode = 1;
+  } finally {
+    if (output) {
+      fs.mkdirSync(output, { recursive: true });
+      await page.screenshot({ path: path.join(output, site.hostname + "-" + name + ".jpg") }).catch(() => {});
+    }
+    await page.close();
+  }
+}
+
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROME_EXE || "/usr/bin/chromium",
+    args: ["--no-sandbox", "--disable-dev-shm-usage", "--enable-unsafe-swiftshader"],
+    ...(proxy ? { proxy: { server: proxy, bypass: "localhost,127.0.0.1" } } : {})
+  });
+  try {
+    const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, "../catalog.js"), "utf8").split(" = ")[1].trim().slice(0, -1));
+    const all = () => catalog.filter(item => item.source.startsWith("library-source/html5-games/")
+      && fs.readFileSync(path.join(__dirname, "..", item.source), "utf8").includes("startSplitUnity({"))
+      .map(item => path.basename(item.source, ".html"));
+    const games = process.argv.length > 2 ? process.argv.slice(2) : process.env.TURBO_CHECK_ALL ? all() : usual;
+    for (const name of games) await check(browser, name);
+  } finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });

@@ -1,30 +1,13 @@
-<Module>
-
-
-<!-- Ultimate Game Stash file--> 
-<!-- For the regularly updating doc go to https://docs.google.com/document/d/1_FmH3BlSBQI7FGgAQL59-ZPe8eCxs35wel6JUyVaG8Q/ -->
-
-
-</style><style type="text/css">#button {
-  display:none;
-}
-.imgb_vis {
-  animation: imgb-animation 7s linear;
-}
-@keyframes imgb-animation {
-  10% {
-    transform: translateX(0);
-  }
-  20% {
-    transform: translateX(100px);
-  }
-  90% {
-    transform: translateX(100px);
-  }
-  100% {
-    transform: translateX(0);
-  }
-}</style></head><body class="dark" dir="ltr"><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-MENBM6GSNY"></script><script>function gtag(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],gtag("js",new Date),gtag("config","G-MENBM6GSNY")</script>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bank Robbery 2</title>
+  <link href="https://cdn.jsdelivr.net/gh/linkd1/g@e079e474647ea113968cdc140ca97380be6409af/BANKROBBERY2/TemplateData/style.css" rel="stylesheet">
+  <script data-turbo-local src="unity-parts.js"></script>
+</head>
+<body class="dark" dir="ltr"><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-MENBM6GSNY"></script><script>function gtag(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],gtag("js",new Date),gtag("config","G-MENBM6GSNY")</script>
 <div class="unity-desktop" id="unity-container">
     <canvas id="unity-canvas"></canvas>
 </div>
@@ -32,9 +15,10 @@
     <div id="unity-loading-bar">
         <div id="unity-logo"></div>
         <div id="unity-progress-bar-empty">
-            <div id="unity-progress-bar-full" style="width: 23.5423%;"></div>
+            <div id="unity-progress-bar-full" style="width: 0"></div>
         </div>
         <div class="spinner"></div>
+        <div role="status" id="loading-text" style="color:white;background:#101828;font:16px system-ui;padding:8px">Loading…</div>
     </div>
 </div>
 <script src="https://cdn.jsdelivr.net/gh/st39/sdk@main/api.js"></script>
@@ -65,65 +49,6 @@
                             (gameState.loadingProgress.unityProgress * 0.5);
         const progressBarFull = document.querySelector("#unity-progress-bar-full");
         progressBarFull.style.width = `${totalProgress * 100}%`;
-    }
-
-    async function mergeUnityWebFilesWithProgress(baseUrl, filePrefix, totalParts, extension) {
-        const partUrls = [];
-        for (let i = 1; i <= totalParts; i++) {
-            partUrls.push(`${baseUrl}/${filePrefix}${i}.${extension}`);
-        }
-
-        const buffers = [];
-        let totalDownloaded = 0;
-        let totalSize = 0;
-
-        // Вычисляем общий размер файлов
-        for (let i = 0; i < totalParts; i++) {
-            const response = await fetch(partUrls[i], { method: "HEAD" });
-            const contentLength = response.headers.get("Content-Length");
-            if (contentLength) {
-                totalSize += parseInt(contentLength, 10);
-            }
-        }
-
-        for (let i = 0; i < totalParts; i++) {
-            const response = await fetch(partUrls[i]);
-            if (!response.body) {
-                throw new Error(`Streaming not supported for file: ${partUrls[i]}`);
-            }
-
-            const reader = response.body.getReader();
-            const partBuffer = [];
-
-            while (true) {
-                const { done, value } = await reader.read();
-                if (done) break;
-
-                partBuffer.push(value);
-                totalDownloaded += value.length;
-
-                gameState.loadingProgress.dataFilesProgress = totalDownloaded / totalSize;
-                updateTotalProgress();
-            }
-
-            buffers.push(new Uint8Array(partBuffer.reduce((acc, chunk) => acc + chunk.length, 0)));
-            let offset = 0;
-            for (const chunk of partBuffer) {
-                buffers[i].set(chunk, offset);
-                offset += chunk.length;
-            }
-        }
-
-        const totalLength = buffers.reduce((acc, buffer) => acc + buffer.byteLength, 0);
-        const combinedBuffer = new Uint8Array(totalLength);
-        let offset = 0;
-
-        buffers.forEach((buffer) => {
-            combinedBuffer.set(new Uint8Array(buffer), offset);
-            offset += buffer.byteLength;
-        });
-
-        return combinedBuffer;
     }
 
     const hideFullScreenButton = "";
@@ -161,11 +86,14 @@
     canvas.addEventListener("touchstart", () => { window.focus() });
     canvas.addEventListener("pointerdown", () => { window.focus() });
 
-    async function initializeGame() {
-        try {
-            const dataBuffer = await mergeUnityWebFilesWithProgress(buildUrl, "br", 2, "data.js");
-            const dataBlobUrl = URL.createObjectURL(new Blob([dataBuffer], { type: "application/octet-stream" }));
-
+    function initializeGame() {
+        const script = document.createElement("script");
+        const status = document.getElementById("loading-text");
+        const build = loadUnityParts([{ path: buildUrl + "/br{part}.data.js", count: 2 }], (done, total) => {
+            gameState.loadingProgress.dataFilesProgress = done / total;
+            updateTotalProgress();
+        });
+        const started = prepareUnityBuild(script, build, status, async ([dataBlobUrl]) => {
             const config = {
                 dataUrl: dataBlobUrl,
                 frameworkUrl: "https://cdn.jsdelivr.net/gh/linkd1/g@e079e474647ea113968cdc140ca97380be6409af/BANKROBBERY2/Build/BankRobbery2.framework.js.unityweb",
@@ -175,29 +103,18 @@
                 productName: "BankRobbery2",
                 productVersion: "1.0",
             };
-
-            const script = document.createElement("script");
-            script.src = loaderUrl;
-            script.onload = () => {
-                createUnityInstance(canvas, config, (progress) => {
-                    // Обновляем прогресс загрузки Unity
-                    gameState.loadingProgress.unityProgress = progress;
-                    updateTotalProgress();
-                }).then((unityInstance) => {
-                    gameState.instance = unityInstance;
-                    myGameInstance = unityInstance;
-                    gameState.isInitialized = true;
-                    loadingCover.style.display = "none";
-                }).catch((message) => {
-                    console.error("Unity initialization error:", message);
-                    alert(message);
-                });
-            };
-            document.body.appendChild(script);
-        } catch (error) {
-            console.error("Game initialization failed:", error);
-            alert("Failed to initialize game: " + error.message);
-        }
+            const unityInstance = await createUnityInstance(canvas, config, progress => {
+                gameState.loadingProgress.unityProgress = progress;
+                updateTotalProgress();
+            });
+            gameState.instance = unityInstance;
+            window.myGameInstance = unityInstance;
+            gameState.isInitialized = true;
+            loadingCover.style.display = "none";
+        });
+        script.src = loaderUrl;
+        document.body.appendChild(script);
+        return started;
     }
 
     function waitForGameInitialization() {
@@ -629,17 +546,6 @@
 
     function StaticRBTDeactivate() {
     }
-
-    document.body.appendChild(script);
 </script>
-
-
-</body></html>
-</script><link href="https://cdn.jsdelivr.net/gh/linkd1/g@e079e474647ea113968cdc140ca97380be6409af/BANKROBBERY2/TemplateData/style.css" rel="stylesheet">
-    <meta charset="utf-8">
-    <meta content="text/html; charset=utf-8" http-equiv="Content-Type">
-    <meta content="width=device-width, initial-scale=1.0, user-scalable=no" name="viewport">
-	<title></title>
-
-    
-<style type="text/css" id="operaUserStyle">
+</body>
+</html>

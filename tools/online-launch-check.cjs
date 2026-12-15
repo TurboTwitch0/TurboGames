@@ -4,6 +4,8 @@ const assert = require("node:assert/strict");
 const site = new URL(process.env.TURBO_TEST_URL || "http://127.0.0.1:8002/");
 const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
 const games = [
+  ["Bank Robbery", "https://www.crazygames.com/game/bank-robbery", /Bank Robbery/i],
+  ["clbankrobbery1", "https://www.crazygames.com/game/bank-robbery", /Bank Robbery/i],
   ["clbridgerace", "https://www.crazygames.com/game/bridge-race", /Bridge Race/i],
   ["clantarttycoon", "https://poki.com/en/g/ant-art-tycoon", /Ant Art Tycoon/i],
   ["cldreadheadparkour", "https://poki.com/en/g/dreadhead-parkour", /Dreadhead Parkour/i],

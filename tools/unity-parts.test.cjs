@@ -117,3 +117,89 @@ test("Unity waits for both data and script and reports failed script downloads",
   assert.match(status.textContent, /Restart game/);
   assert.equal(seen.length, 1);
 });
+
+test("Unity detects raw WebAssembly in compressed-looking files without mislabelling compressed contents", async () => {
+  const files = ["A.wasm.gz", "A.wasm.unityweb", "wasm.br", "compressed.wasm.gz", "game.data.br"];
+  const player = loader(async url => new Response(Uint8Array.from(
+    url.startsWith("compressed") ? [31, 139, 8, 0] : [0, 97, 115, 109, 1, 0, 0, 0]
+  )));
+  const result = await player.loadUnityParts(files.map(path => ({ path })));
+  assert.deepEqual(Array.from(result, blob => blob.type), [
+    "application/wasm", "application/wasm", "application/wasm",
+    "application/octet-stream", "application/octet-stream"
+  ]);
+});
+
+function unityPage(fetch) {
+  const player = loader(fetch);
+  const status = { style: {}, setAttribute() {}, remove() { this.removed = true; } };
+  const canvas = { style: {}, parentElement: { style: {} } };
+  const script = {};
+  const released = [];
+  player.document = {
+    head: { appendChild(element) { assert.equal(element, script); } },
+    createElement: () => script,
+    getElementById: id => id === "loading-text" ? status : canvas
+  };
+  player.window = {};
+  player.URL.revokeObjectURL = url => released.push(url);
+  return { player, status, canvas, script, released };
+}
+
+const sample = {
+  loader: "Build/game.loader.js",
+  data: { path: "Build/game.data", count: 2 },
+  code: { path: "Build/game.wasm", count: 2 },
+  framework: "Build/game.framework.js",
+  fit: true, config: { companyName: "Example" }
+};
+
+test("Unity fetches each file once while the loader starts, retaining files only through initialization", async () => {
+  const requested = [];
+  const { player, status, canvas, script, released } = unityPage(async (url, opts) => {
+    assert.equal(opts.method ?? "GET", "GET");
+    requested.push(url);
+    return new Response(url);
+  });
+  const result = { Module: {} };
+  player.createUnityInstance = async (node, config, progress) => {
+    assert.equal(node, canvas);
+    assert.equal(config.companyName, "Example");
+    assert.equal(config.frameworkUrl.type, "application/javascript");
+    assert.equal(config.codeUrl.type, "application/wasm");
+    assert.equal(await config.dataUrl.text(), "Build/game.data.part1Build/game.data.part2");
+    progress(.25);
+    assert.match(status.textContent, /25%/);
+    assert.equal(released.length, 0);
+    return result;
+  };
+  const ready = player.startSplitUnity(sample);
+  assert.equal(script.src, sample.loader);
+  assert.equal(requested.length, 4);
+  script.onload();
+  await ready;
+  assert.equal(new Set(requested).size, 5);
+  assert.equal(requested.length, 5);
+  assert.equal(player.window.gameInstance, result);
+  assert.equal(released.length, 3);
+  assert.equal(status.removed, true);
+  assert.equal(canvas.style.width, "100%");
+});
+
+test("a broken loader aborts the parallel requests and a rejected engine leaves the retry action visible", async () => {
+  const { player, script, status } = unityPage((url, { signal }) =>
+    new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason))));
+  const ready = player.startSplitUnity(sample);
+  script.onerror();
+  await ready;
+  assert.match(status.textContent, /Restart game/);
+  assert.equal(status.hidden, false);
+  const broken = unityPage(async () => new Response("body"));
+  broken.player.createUnityInstance = () => Promise.reject(new Error("test engine failure"));
+  const initialized = broken.player.startSplitUnity(sample);
+  broken.script.onload();
+  await initialized;
+  assert.match(broken.status.textContent, /Restart game/);
+  assert.equal(broken.status.hidden, false);
+  assert.equal(broken.released.length, 3);
+});

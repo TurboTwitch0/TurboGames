@@ -4,7 +4,7 @@ TurboGames is a static, searchable library with **3,105 games and apps**, square
 
 [Realmz.io](https://turbogames.vercel.app/?play=realmz-io) has a local, script-free introduction and a link to the official multiplayer game by FuturePear Studios. The link opens in a separate tab so the game can run on its own site. Saved, Recent and shared links point back to its TurboGames page. Test with `node tools/official-launch-check.cjs` and set `TURBO_CHECK_PUBLISHER=1` to include the live site handoff.
 
-**Online** cards point to a game that opens in its own tab. Bridge Race opens on CrazyGames, Dreadhead Parkour and Ant Art Tycoon open on Poki, and Cell to Singularity opens on its developer’s site. TurboGames keeps the same catalog links, Saved and Recent. Game progress on another site belongs to that site. BFDI Branches has a separately labeled desktop demo because its browser files are unavailable.
+**Online** cards point to a game that opens in its own tab. Bridge Race and both original Bank Robbery listings open on CrazyGames, Dreadhead Parkour and Ant Art Tycoon open on Poki, and Cell to Singularity opens on its developer’s site. TurboGames keeps the same catalog links, Saved and Recent. Game progress on another site belongs to that site. BFDI Branches has a separately labeled desktop demo because its browser files are unavailable.
 
 Run `node tools/online-launch-check.cjs` to check the pages and external destinations. Run `node tools/official-launch-check.cjs` for the Realmz.io link, library controls and sandbox. Both commands use the local site on port 8002 by default or `TURBO_TEST_URL` for a hosted release.
 
@@ -46,6 +46,8 @@ The compatibility layer fixes modern Unity's relative StreamingAssets resolution
 Flash launchers with a literal movie URL start downloading the SWF alongside Ruffle. Content-hashed Ruffle bundles are cacheable for a year. The player fits older stages to the space available on phones, in landscape and in fullscreen. Run `node tools/flash-stage-check.cjs` against the development server on port 8002 to check six movies, or set `TURBO_FLASH_FULL=1` for the full group of restored launchers. The test checks dimensions, metadata and duplicate requests. Checking play still requires game input.
 
 Split Unity builds in `library-source/html5-games` can load `unity-parts.js` before the asset base with `data-turbo-local`. The helper uses a queue of four requests, checks each response and assembles files in order. Run `node --test tools/unity-parts.test.cjs` to exercise assembly and failed downloads.
+
+`startSplitUnity` accepts a loader path, file descriptors for data and code, and the original Unity configuration. Set `count` on a descriptor for numbered pieces. Omit it for an ordinary file. The loader and assets start together. The player releases the temporary file URLs after initialization. Use `node tools/split-unity-check.cjs` to check the real game files, an edit and restart in Townscraper, and phone rotation in Ages of Conflict. `TURBO_CHECK_ALL=1` runs the full group and downloads considerably more data.
 
 Games in `srcdoc` frames sometimes reload their own page after changing a setting. TurboGames checks the active frame and nonce, flushes pending saves and restarts the frame with current storage. The browser stays on the same player link. Run `node tools/launch-feedback-check.cjs` for the storage, focus and history checks.
 

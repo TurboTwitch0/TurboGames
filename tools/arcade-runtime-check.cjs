@@ -40,24 +40,49 @@ const cases = {
     await f.waitForFunction(() => startedClips.some(([ms, state]) => ms === 107 && state === "running"));
     await f.waitForFunction(() => startedClips.some(([ms]) => ms === 477));
   },
-  async clbaconmaydie({ f, click, key, wait }) {
+  async clbaconmaydie({ f, page, click, key, wait }) {
     await f.locator("#canvas").waitFor();
-    // The intro can take longer than the asset downloads on software WebGL.
-    await f.waitForFunction(() => startedClips.some(([ms, state, loop]) => ms === 15360 && state === "running" && loop));
-    await wait(3200);
-    const countTaps = () => f.evaluate(() => startedClips.filter(([ms]) => ms === 67).length);
-    const initial = await countTaps();
-    for (let i = 0; i < 4 && await countTaps() === initial; i++) {
-      await click(.444, .855);
-      await wait(1100);
+    // GameMaker draws both buttons in WebGL. Observe the actual white and
+    // green target before clicking, even if the intro takes extra frames.
+    async function buttonAt(x, y) {
+      const box = await page.locator("#game-frame").boundingBox();
+      const clip = { x: Math.round(box.x + x * box.width) - 40, y: Math.round(box.y + y * box.height) - 40,
+        width: 80, height: 80 };
+      for (let attempt = 0; attempt < 30; attempt++) {
+        const screenshot = await page.screenshot({ clip });
+        const shown = await page.evaluate(async image => {
+          const bytes = Uint8Array.from(atob(image), char => char.charCodeAt(0));
+          const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+          const c = new OffscreenCanvas(80, 80).getContext("2d");
+          c.drawImage(bitmap, 0, 0);
+          bitmap.close();
+          const data = c.getImageData(0, 0, 80, 80).data;
+          let white = 0, green = 0;
+          for (let i = 0; i < data.length; i += 4) {
+            const [r, g, b] = [data[i], data[i + 1], data[i + 2]];
+            if (Math.min(r, g, b) > 232) white++;
+            if (g > 135 && g > r && g > b + 85) green++;
+          }
+          return white > 850 && green > 140;
+        }, screenshot.toString("base64"));
+        if (shown) {
+          await wait(600);
+          return click(x, y);
+        }
+        await wait(420);
+      }
+      assert.fail("Timed out waiting for a game button at " + x + ", " + y);
     }
-    assert.ok(await countTaps() > initial, "Start game accepted the pointer");
-    await wait(3200);
-    await click(.50, .52);
-    await wait(5100);
-    await key("ArrowRight");
-    await key("ArrowLeft");
-    await f.waitForFunction(() => startedClips.some(([ms, state]) => ms === 170 && state === "running"));
+    await buttonAt(.444, .855);
+    await buttonAt(.50, .52);
+    await f.waitForFunction(() => startedClips.some(([ms, state, loop]) => ms === 15360 && state === "running" && loop));
+    for (let i = 0; i < 10; i++) {
+      await wait(800);
+      await key("ArrowRight");
+      await key("ArrowLeft");
+      if (await f.evaluate(() => startedClips.some(([ms, state]) => ms === 170 && state === "running"))) return;
+    }
+    assert.fail("Gameplay did not produce a running 170 ms movement sound");
   },
   async clcookieclicker({ f, page, wait }) {
     const historyLength = await page.evaluate(() => history.length);

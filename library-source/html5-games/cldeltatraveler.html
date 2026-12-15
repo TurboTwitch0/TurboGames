@@ -6,6 +6,8 @@
 <!doctype html>
 <html lang="en-us">
   <head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script data-turbo-local src="unity-parts.js"></script>
     <base
       href="https://cdn.jsdelivr.net/gh/bubblfan/web-port@main/deltatraveler/"
     />
@@ -24,6 +26,8 @@
       }
       #unity-canvas {
         display: block;
+        width: 100%;
+        height: 100%;
         background: #1f1f20;
       }
     </style>
@@ -43,119 +47,30 @@
     </div>
     <canvas id="unity-canvas" tabindex="-1"></canvas>
 
-    <script src="Build/DELTAWEBGL.loader.js"></script>
     <script>
-      const canvas = document.querySelector("#unity-canvas");
-
-      function resizeCanvas() {
-        canvas.style.width = window.innerWidth + "px";
-        canvas.style.height = window.innerHeight + "px";
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-        canvas.style.position = "fixed";
-
-        // For mobile viewport scaling
-        let meta = document.querySelector("meta[name=viewport]");
-        if (!meta) {
-          meta = document.createElement("meta");
-          meta.name = "viewport";
-          document.head.appendChild(meta);
-        }
-        meta.content =
-          "width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes";
+      // This build can reset its render target to 640×480 when a scene loads.
+      // Only resize if needed so a stable scene keeps the same drawing buffer.
+      const canvas = document.getElementById("unity-canvas");
+      function sizeCanvas() {
+        if (canvas.width !== innerWidth) canvas.width = innerWidth;
+        if (canvas.height !== innerHeight) canvas.height = innerHeight;
       }
-
-      window.addEventListener("resize", resizeCanvas);
-      window.addEventListener("load", resizeCanvas);
-
-      const loadingText = document.querySelector("#loading-text");
-      let totalBytes = 244510000;
-      let loadedBytes = 0;
-
-      function formatSize(bytes) {
-        if (bytes > 1024 * 1024 * 1024)
-          return (bytes / (1024 * 1024 * 1024)).toFixed(2) + " GB";
-        if (bytes > 1024 * 1024)
-          return (bytes / (1024 * 1024)).toFixed(2) + " MB";
-        if (bytes > 1024) return (bytes / 1024).toFixed(2) + " KB";
-        return bytes + " B";
-      }
-
-      async function getSize(url) {
-        try {
-          const res = await fetch(url, { method: "HEAD" });
-          return parseInt(res.headers.get("Content-Length") || "0", 10);
-        } catch {
-          return 0;
-        }
-      }
-
-      async function fetchWithProgress(url) {
-        const response = await fetch(url);
-        const reader = response.body.getReader();
-        let chunks = [],
-          received = 0;
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          received += value.length;
-          loadedBytes += value.length;
-          chunks.push(value);
-          const doneText = formatSize(loadedBytes);
-          const totalText = formatSize(totalBytes);
-          const percent =
-            totalBytes > 0
-              ? ((loadedBytes / totalBytes) * 100).toFixed(1)
-              : "?";
-          loadingText.textContent = `LOADING... ${doneText} / ${totalText} (${percent}%)`;
-        }
-        let fullBuffer = new Uint8Array(received);
-        let offset = 0;
-        for (let chunk of chunks) {
-          fullBuffer.set(chunk, offset);
-          offset += chunk.length;
-        }
-        return fullBuffer.buffer;
-      }
-
-      async function mergeFiles(parts) {
-        const buffers = await Promise.all(parts.map(fetchWithProgress));
-        return URL.createObjectURL(new Blob(buffers));
-      }
-
-      function getParts(file, count) {
-        let parts = [];
-        for (let i = 1; i <= count; i++) parts.push(file + ".part" + i);
-        return parts;
-      }
-
-      (async () => {
-        const dataParts = getParts("Build/DELTAWEBGL.data.unityweb", 9);
-        const wasmParts = getParts("Build/DELTAWEBGL.wasm.unityweb", 5);
-        const [dataUrl, wasmUrl] = await Promise.all([
-          mergeFiles(dataParts),
-          mergeFiles(wasmParts),
-        ]);
-        setInterval(() => {
-          resizeCanvas();
-        }, 1000);
-
-        createUnityInstance(canvas, {
-          arguments: [],
-          dataUrl: dataUrl,
+      sizeCanvas();
+      addEventListener("resize", sizeCanvas);
+      setInterval(sizeCanvas, 1000);
+      startSplitUnity({
+        loader: "Build/DELTAWEBGL.loader.js",
+        data: { path: "Build/DELTAWEBGL.data.unityweb", count: 9 },
+        code: { path: "Build/DELTAWEBGL.wasm.unityweb", count: 5 },
+        config: {
           frameworkUrl: "Build/DELTAWEBGL.framework.js.unityweb",
-          codeUrl: wasmUrl,
-          streamingAssetsUrl: "StreamingAssets",
           companyName: "RynoGG",
           productName: "DELTATRAVELER",
           productVersion: "3.0.12.0111",
-          // optional: set fullscreen scaling mode
-          matchWebGLToCanvasSize: true,
-        }).then(() => {
-          loadingText.remove();
-          resizeCanvas();
-        });
-      })();
+          arguments: [],
+          matchWebGLToCanvasSize: true
+        }
+      }).then(sizeCanvas);
     </script>
   </body>
 </html>
