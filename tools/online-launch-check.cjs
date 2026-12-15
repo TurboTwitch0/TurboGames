@@ -4,6 +4,14 @@ const assert = require("node:assert/strict");
 const site = new URL(process.env.TURBO_TEST_URL || "http://127.0.0.1:8002/");
 const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
 const games = [
+  ["clfnfasdf", "https://gamaverse.com/fnf-asdfs-endless-muffin-time-official-game/", /Asdf.*Endless Muffin Time/i],
+  ["clfnfironlung", "https://gamaverse.com/fnf-vs-iron-lung-game/", /Iron Lung/i],
+  ["clfnfcorrosion", "https://gamaverse.com/fnf-corrosion-v2-phineas-and-ferb-game/", /Corrosion/i],
+  ["clblackjackhhhh", "https://showcase.codethislab.com/games/blackjack/", /Blackjack/i],
+  ["cldubstep", "https://yandex.com/games/app/crazy-crash-landing-377234", /Crazy Crash Landing/i],
+  ["clqtrewired", "https://gamaverse.com/fnf-vs-qt-rewired-game/", /QT.*Rewired/i],
+  ["clfnfcandycarrier", "https://gamaverse.com/fnf-x-the-amazing-digital-circus-candy-carrier-chaos-game/", /Candy Carrier Chaos/i],
+  ["clfnfrhythmicrev", "https://gamaverse.com/fnf-rhythmic-revolution-game/", /Rhythmic Revolution/i],
   ["clintellisphere", "https://stylemistake.itch.io/intellisphere", /Intellisphere/i],
   ["clgranny2", "https://yandex.com/games/app/granny-vs-grandpa-online-389848", /Granny (?:vs Grandpa )?Online/i],
   ["cltanktrouble", "https://tanktrouble.com/", /Tank ?Trouble/i, "flash"],
