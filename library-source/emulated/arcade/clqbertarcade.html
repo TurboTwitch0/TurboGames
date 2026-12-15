@@ -74,9 +74,6 @@
       <button id="startButton">PLAY</button>
     </div>
     <script>
-      alert(
-        "Known issue: this arcade game is intentionally rotated. To fix this, enter the graphics settings and change the video rotation to 90 deg.",
-      );
       document.getElementById("game").style.display = "none";
       function startGame() {
         document.getElementById("game").style.display = "block";
@@ -85,7 +82,7 @@
         EJS_core = "arcade";
         EJS_color = "#000000";
         EJS_startOnLoaded = true;
-        EJS_pathtodata = "https://cdn.jsdelivr.net/gh/bubblfan/emu@master/";
+        EJS_pathtodata = "https://cdn.jsdelivr.net/gh/ap-math-class/emu@master/";
         EJS_gameUrl =
           "https://cdn.jsdelivr.net/gh/ap-math-class/exams@main/mame/qbert.zip";
         loadGame();
@@ -96,7 +93,7 @@
       function loadGame() {
         var script = document.createElement("script");
         script.src =
-          "https://cdn.jsdelivr.net/gh/bubblfan/emu@master/loader.js";
+          "https://cdn.jsdelivr.net/gh/ap-math-class/emu@master/loader.js";
         document.body.appendChild(script);
         var script = document.createElement("script");
         script.src =

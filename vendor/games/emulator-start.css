@@ -62,7 +62,7 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
 .emulator-intro .game-keys { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 14px; color: #bdc8d6; }
 .emulator-intro .game-key { display: inline-flex; gap: 6px; align-items: center; }
 .emulator-intro kbd { color: white; background: #202d40; border: 1px solid #46556a; padding: 3px 6px; border-radius: 6px; font: 700 12px/1.25 system-ui, sans-serif; }
-.emulator-intro .touch-hint { display: none; }
+.emulator-intro .touch-hint { display: none; max-width: 35ch; text-align: center; text-wrap: balance; }
 .download-size { color: #c4d3e7; font-size: 14px; font-weight: 600; }
 .emulator-intro:has(.download-size) { row-gap: clamp(6px, 1.9vh, 16px); }
 @media (pointer: coarse) {
@@ -124,3 +124,41 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
   cursor: pointer;
 }
 .emulator-download button:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+
+/* All three supported cabinet builds use Start, Select, Fast and Slow, in
+   that order. The earliest one provides no class names for specific buttons. */
+@media (pointer: coarse) {
+  .cabinet-keys > .ejs_virtualGamepad_button {
+    margin-top: -5px;
+    height: 44px !important;
+    line-height: 42px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    touch-action: none;
+  }
+  .ejs_parent:has(.ejs_menu_bar:not(.ejs_menu_bar_hidden)) .cabinet-keys {
+    visibility: hidden;
+  }
+}
+/* Keep the utility keys below each thumb, clear of the 4:3 game area. */
+@media (pointer: coarse) and (min-width: 540px) and (min-height: 180px) and (min-aspect-ratio: 11/5) {
+  .ejs_virtualGamepad_parent .ejs_virtualGamepad_bottom.cabinet-keys {
+    position: fixed;
+    inset: auto 6px 6px;
+    margin: 0;
+    height: 44px;
+    width: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    pointer-events: none;
+  }
+  .cabinet-keys > .ejs_virtualGamepad_button {
+    position: static;
+    margin: 0;
+    width: clamp(44px, 8vw, 60px);
+    pointer-events: auto;
+  }
+  .cabinet-keys > :nth-child(2) { order: -1; }
+  .cabinet-keys > :nth-child(3) { margin-left: auto; }
+}

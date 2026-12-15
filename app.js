@@ -160,7 +160,16 @@
   let manualSaveHint = false;
   const localArcade = item => item.playerAssets === "arcade" || item.id === "orbit-breaker" || item.id === "little-match";
   const usesEmulator = item => item?.category === "emulator" || item?.emulatorLauncher;
-  const manualSaveMessage = () => usesEmulator(activeItem) ? "Use the game's Save / Export controls to keep emulator progress." : "Some game data lasts only for this session. Use an in-game Save / Export option if available.";
+  function manualSaveMessage() {
+    if (activeItem?.playerAssets === "cabinet") {
+      const start = matchMedia("(pointer: coarse)").matches
+        ? "Tap Select to insert a coin, then Start."
+        : "Press V to insert a coin, then Enter to start.";
+      return start + " Use Save / Export to keep progress.";
+    }
+    return usesEmulator(activeItem) ? "Use the game's Save / Export controls to keep emulator progress."
+      : "Some game data lasts only for this session. Use an in-game Save / Export option if available.";
+  }
   let feedbackTimer;
   let pickedItem;
   const featuredGames = [
@@ -945,11 +954,13 @@
     shareLink.value = link.href;
   }
   function prepareEmulator(item, html, escapeAttribute) {
+    const coinOp = item.playerAssets === "cabinet";
     // A third-party tab-title and key redirect script is unrelated to the
     // emulator. Remove only the known append block, keeping the loader intact.
     html = html.replace(/var\s+script\s*=\s*document\.createElement\("script"\);\s*script\.src\s*=\s*"https:\/\/cdn\.jsdelivr\.net\/gh\/a456pur\/seraph@ae2fcc6d6a9cd051654fcc0519080db1f79cf2a7\/storage\/js\/cloak\.js";\s*document\.body\.appendChild\(script\);/g, "");
     const css = new URL("vendor/games/emulator-start.css", document.baseURI);
     const stylusOnly = html.includes("data-turbo-stylus");
+    const snesMouse = html.includes("data-turbo-snes-mouse");
     const button = '<button id="startButton">PLAY</button>';
     if (html.includes(button)) {
       const cover = escapeAttribute(new URL(coverSource(item), document.baseURI).href);
@@ -973,12 +984,16 @@
             }, { once: true });
           <\/script>
           <img class="game-cover" src="${cover}" alt="" fetchpriority="low">
-          ${stylusOnly ? '<span class="stylus-hint">Click or tap the lower screen to play.</span>' : `<span class="game-keys">
+          ${stylusOnly ? '<span class="stylus-hint">Click or tap the lower screen to play.</span>'
+            : snesMouse ? `<span class="game-keys">Move the glove onto Mario and click to start.</span>
+              <span class="touch-hint">Slide to move the glove. Tap when it points at Mario. Hold, then drag to draw.</span>`
+            : `<span class="game-keys">
+            ${coinOp ? '<span class="game-key"><kbd>V</kbd>Insert coin</span>' : ""}
             <span class="game-key"><kbd>Enter</kbd>Start</span>
             <span class="game-key"><kbd>← ↑ ↓ →</kbd>Move</span>
             <span class="game-key"><kbd>Z X</kbd>Action</span>
           </span>
-          <span class="touch-hint">Use the on-screen controls to play.</span>`}
+          <span class="touch-hint">${coinOp ? "Tap Select to insert a coin, then Start." : "Use the on-screen controls to play."}</span>`}
           ${sizeHint}
         </div>`);
     }
@@ -995,14 +1010,20 @@
         html = html.replace(merge, () => '(window.downloadEmulatorGame || mergeFiles)(parts, updateLoadingProgress, ' + archive + ')');
       }
     }
+    if (coinOp && !html.includes(css.href) && matchMedia("(pointer: coarse)").matches) {
+      html = html.replace(/<head\b[^>]*>/i, head => head + `<link rel="stylesheet" href="${css.href}">`);
+    }
     // This engine version loads its own JS, then CSS, serially. Preload those
     // exact files together, without requesting any game data ahead of Play.
     const dataPath = html.match(/\bEJS_pathtodata\s*=\s*["'](https:\/\/cdn\.jsdelivr\.net\/gh\/[\w.@/-]+)["']/)?.[1];
     if (!dataPath) return html;
     const engine = dataPath.endsWith("/") ? dataPath : dataPath + "/";
     const defaults = {};
-    if (matchMedia("(pointer: coarse)").matches && !html.includes("virtual-gamepad")) {
-      defaults["virtual-gamepad"] = stylusOnly ? "disabled" : "enabled";
+    if (matchMedia("(pointer: coarse)").matches) {
+      if (!html.includes("virtual-gamepad")) defaults["virtual-gamepad"] = stylusOnly ? "disabled" : "enabled";
+      // The default downward-movement trigger opens the menu mid-stroke.
+      // The other mode ignores touch events and still provides a menu button.
+      if (stylusOnly || snesMouse || item.playerAssets === "nds") defaults.menubarBehavior = "anywhere";
     }
     // Relative mouse mode captures the pointer. DS games need absolute
     // coordinates so that the stylus lands on the item under the cursor.
@@ -1049,6 +1070,8 @@
   // actual location in the downloaded page too, in case their versions differ.
   const playerHelpers = new Map([
     ["nds", "vendor/games/nds-input.js"],
+    ["cabinet", "vendor/games/cabinet-controls.js"],
+    ["snesMouse", "vendor/games/snes-mouse.js"],
     ["parts", "library-source/html5-games/unity-parts.js"],
     ["construct", "vendor/games/construct-paths.js"],
     ["playables", "vendor/games/playables-host.js"],
@@ -1079,7 +1102,8 @@
     if (officialPage(item)) return {};
     const arcade = item.playerAssets === "arcade" && /^[a-z0-9-]+$/.test(item.id)
       && item.source === "games/" + item.id + ".html";
-    const helper = playerHelpers.get(item.playerAssets);
+    const cabinet = item.playerAssets === "cabinet";
+    const helper = (!cabinet || matchMedia("(pointer: coarse)").matches) && playerHelpers.get(item.playerAssets);
     const [storage, compatibility, styles, controls, game, support] = await Promise.all([
       playerAsset("vendor/indexeddb/indexeddb.js", signal),
       playerAsset("player-compat.js", signal),
@@ -1088,8 +1112,8 @@
       arcade && playerAsset("games/arcade/" + item.id + ".js", signal),
       helper && playerAsset(helper, signal)
     ]);
-    const ds = usesEmulator(item) && item.playerAssets === "nds";
-    return { bootstrap: storage + compatibility + (ds ? support : ""), styles, controls, game };
+    const input = support && usesEmulator(item) && (cabinet || item.playerAssets === "nds") ? support : "";
+    return { bootstrap: storage + compatibility + input, styles, controls, game };
   }
 
   async function loadItem(item, { focusOnReady = false } = {}) {

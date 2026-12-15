@@ -75,6 +75,8 @@ async function check(browser, touch) {
         const image = await createImageBitmap(blob);
         const ctx = new OffscreenCanvas(80, 60).getContext("2d");
         ctx.drawImage(image, 0, 0, 80, 60);
+        const name = new OffscreenCanvas(256, 192).getContext("2d");
+        name.drawImage(image, 0, 0, 256, 192);
         image.close();
         const pixels = ctx.getImageData(0, 0, 80, 60).data;
         let orange = 0, middle = 0, bottom = 0, green = 0;
@@ -91,7 +93,19 @@ async function check(browser, touch) {
         // The publisher logo is orange too, but has no third button.
         if (orange > 550 && middle > 85 && bottom > 120) return "profiles";
         if (orange > 570 && middle < 65) return "menu";
-        if (orange < 100 && green > 300) return "keyboard";
+        if (orange < 100 && green > 300) {
+          // The centered name replaces "Enter Name". At DS resolution the
+          // two letters span 15px, a single letter 8px and the prompt 74px.
+          const field = name.getImageData(64, 18, 128, 15).data;
+          let left = 128, right = 0;
+          for (let i = 0; i < field.length; i += 4) {
+            if (Math.min(field[i], field[i + 1], field[i + 2]) < 155) continue;
+            left = Math.min(left, i / 4 % 128);
+            right = Math.max(right, i / 4 % 128);
+          }
+          if (right - left >= 10 && right - left <= 21) return "named";
+          return "keyboard";
+        }
         return "intro";
       }, png.toString("base64"));
     }
@@ -111,8 +125,10 @@ async function check(browser, touch) {
     await waitFor("profiles", 69000);
     await press(.5, .30);
     await waitFor("keyboard");
-    await press(.27, .665);
-    await press(.47, .665);
+    // Select G, then D. The uppercase and lowercase layouts differ.
+    await press(.46, .567);
+    await press(.31, .567);
+    await waitFor("named", 5000);
     // The check mark is in the last 6% of the display.
     await press(.91, .94);
     await waitFor("menu", 25000);

@@ -58,6 +58,10 @@ On Nintendo DS games, click or tap the lower screen to use the stylus. Drag on t
 
 The original host removed both Flash listings of Bejeweled Twist. Each offers **Play DS edition** without changing the original address or merging saves. Choosing it changes the player link and Recent entry to the Nintendo DS edition. Run `node tools/nds-input-check.cjs` to check both Flash links, mouse and phone input, the DS name screen, the lower confirmation button and return to the collection.
 
+For arcade cabinets, press V to insert a coin and Enter to start. Touch players use Select and Start. On wide phones these buttons sit below the joystick, with Fast and Slow on the opposite side. `node tools/cabinet-controls-check.cjs` checks the display ratio and controls on Q*bert, Journey and both Space Invaders ’95 entries.
+
+Mario Paint selects the SNES Mouse by default. Point the glove at Mario and click to start. On a phone, slide your finger to move, tap to click, or hold for a moment and drag to draw. Run `node tools/snes-mouse-check.cjs` to enter the paint screen and check the stroke and release with real touch input.
+
 The standard EmulatorJS Play screen uses the existing local cover and displays keyboard or touch guidance. Supported launchers preload the engine scripts and CSS together unless Data Saver is on. The game file is requested after Play on these launchers. Touch devices default to an on-screen pad when the launcher has no explicit settings. Existing preferences take priority.
 
 Multi-part emulator launchers keep the original file names, part numbers and archive types. The loader fetches up to three parts at a time and reassembles them in order. On Data Saver and 2G connections it fetches one at a time. If a download fails, the player offers a retry before starting the emulator. See `reports/emulator-source-check.json` for additional links that returned 404 on both a metadata request and a file request.

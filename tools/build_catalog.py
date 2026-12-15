@@ -13,7 +13,9 @@ removed=[x for x in items if '/000_Templates/' in x['source']]
 items=[x for x in items if '/000_Templates/' not in x['source']]
 helper_tag=re.compile(rb'<script data-turbo-local(?: data-[\w-]+="[^"<>]*")* src="([^"<>]+)"></script>')
 ds_core=re.compile(rb"""\b(?:EJS_core\s*=|core\s*:)\s*["'](?:nds|melonds|desmume(?:2015)?)["']""")
+cabinet_core=re.compile(rb"""\b(?:EJS_core\s*=|core\s*:)\s*["'](?:arcade|fbneo)["']""")
 helpers={
+ b'../../../vendor/games/snes-mouse.js':'snesMouse',
  b'unity-parts.js':'parts',
  b'../../vendor/games/construct-paths.js':'construct',
  b'../../vendor/games/playables-host.js':'playables',
@@ -45,6 +47,8 @@ for item in items:
   item['playerAssets']=helpers[helper[1]]
  elif (item['category']=='emulator' or b'data-turbo-emulator' in header) and ds_core.search(header):
   item['playerAssets']='nds'
+ elif (item['category']=='emulator' or b'data-turbo-emulator' in header) and cabinet_core.search(header):
+  item['playerAssets']='cabinet'
  elif (item['source']=='games/'+item['id']+'.html'
        and b'<link rel="stylesheet" href="arcade/arcade.css">' in header
        and b'<script defer src="arcade/arcade.js"></script>' in header
