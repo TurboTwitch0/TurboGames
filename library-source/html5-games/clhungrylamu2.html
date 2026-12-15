@@ -6,6 +6,7 @@
 <!DOCTYPE html>
 <html lang="en-us">
   <head>
+    <script data-turbo-local src="unity-parts.js"></script>
     <base href="https://cdn.jsdelivr.net/gh/clever-portal/useless@main/hungry-lamu-2/">
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
@@ -55,82 +56,32 @@
   </head>
   <body>
 <div id="loading-text"
-    style="color: white; font-size: 48px; font-family: cursive; text-align: center; margin-top: 20px;"> LOADING...
+    style="color: white; font-size: clamp(16px, 3vw, 28px); font-family: system-ui, sans-serif; text-align: center; margin-top: 20px;"> LOADING...
   </div>
     <canvas id="unity-canvas"></canvas>
     <script src="Build/WebGL.loader.js"></script>
     <script>
-    var loadingText = document.querySelector("#loading-text");
-    let totalBytes = 0;
-    let loadedBytes = 0;
-
-    async function fetchWithProgress(url) {
-      const response = await fetch(url);
-      const reader = response.body.getReader();
-      let chunks = [];
-      let received = 0;
-      while (true) {
-        const {
-          done,
-          value
-        } = await reader.read();
-        if (done) break;
-        received += value.length;
-        loadedBytes += value.length;
-        chunks.push(value);
-        let mbDone = (loadedBytes / (1024 * 1024)).toFixed(2);
-        let mbTotal = '112.88';
-        loadingText.textContent = `LOADING... ${mbDone} MB / ${mbTotal} MB`;
-      }
-      let fullBuffer = new Uint8Array(received);
-      let offset = 0;
-      for (let chunk of chunks) {
-        fullBuffer.set(chunk, offset);
-        offset += chunk.length;
-      }
-      return fullBuffer.buffer;
-    }
-
-    async function mergeFiles(fileParts, cacheKey) {
-      const cache = await caches.open("gash-cache");
-      const cachedResponse = await cache.match(cacheKey);
-      if (cachedResponse) {
-        const blob = await cachedResponse.blob();
-        return URL.createObjectURL(blob);
-      }
-      const buffers = await Promise.all(
-        fileParts.map(part => fetchWithProgress(part))
-      );
-      const mergedBlob = new Blob(buffers);
-      const response = new Response(mergedBlob);
-      await cache.put(cacheKey, response);
-      return URL.createObjectURL(mergedBlob);
-    }
-
-    function getParts(file, start, end) {
-      let parts = [];
-      for (let i = start; i <= end; i++) {
-        parts.push(file + ".part" + i);
-      }
-      return parts;
-    }
     (async () => {
-      const [dataUrl, wasmUrl] = await Promise.all([
-        mergeFiles(getParts("Build/WebGL.data.gz", 1, 5), "WebGL.data.gz"),
-        mergeFiles(getParts("Build/WebGL.wasm.gz", 1, 2), "WebGL.wasm.gz")
-      ]);
-      let thegamecanvas = document.querySelector("#unity-canvas");
-      let buildUrl = "Build"
-      createUnityInstance(thegamecanvas, {
-        dataUrl: dataUrl,
-        frameworkUrl: "Build/WebGL.framework.js.gz",
+      const loadingText = document.querySelector("#loading-text");
+      // These files are already decoded, despite the .gz suffix. The CDN
+      // serves the framework as application/gzip, which cannot run as JS.
+      const [dataUrl, wasmUrl, frameworkUrl] = await downloadUnityBuild([
+          { path: "Build/WebGL.data.gz", count: 5 },
+          { path: "Build/WebGL.wasm.gz", count: 2, type: "application/wasm" },
+          { path: "https://cdn.jsdelivr.net/gh/clever-portal/useless@1af9de080eb8e49569ef55682ee452f6b7ab1078/hungry-lamu-2/Build/WebGL.framework.js.gz", type: "text/javascript" }
+      ], loadingText);
+      const canvas = document.querySelector("#unity-canvas");
+      createUnityInstance(canvas, {
+        dataUrl,
+        frameworkUrl,
         codeUrl: wasmUrl,
         streamingAssetsUrl: "StreamingAssets",
         companyName: "kulu",
         productName: "Hungry Lamu 2",
         productVersion: "0.1",
-      }).then((unityInstance) => {
-        loadingText.remove();
+      }).then(() => loadingText.remove()).catch(error => {
+        loadingText.textContent = "Couldn’t start Hungry Lamu 2. Use Restart game to try again.";
+        console.error(error);
       });
     })();
     </script>

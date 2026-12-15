@@ -968,13 +968,39 @@
       html = html.replace(/<script\s+src=(["'])(?:https?:)?\/\/www\.google\.com\/jsapi\1>\s*<\/script>\s*<script>\s*window\.parent\.maeExportApis_\(\);\s*<\/script>/gi, "");
       html = html.replace(/(<script\b[^>]*>\s*)window\.parent\.maeExportApis_\(\);(\s*<\/script>)/g, "$1try { window.parent.maeExportApis_?.(); } catch (e) {}$2");
       const ruffleRuntime = new URL("vendor/ruffle/ruffle.js", document.baseURI).href;
-      html = html.replace(/(<script\b[^>]*\bsrc\s*=\s*["'])([^"']+)(["'][^>]*>)/gi, (tag, before, url, after) => /(?:@ruffle-rs\/ruffle|ruffle(?:\.min)?\.js(?:[?#]|$))/.test(url) ? before + ruffleRuntime + after : tag);
+      html = html.replace(/(<script\b[^>]*\bsrc\s*=\s*["'])([^"']+)(["'][^>]*>)/gi, (tag, before, url, after) => {
+        if (/(?:@ruffle-rs\/ruffle|ruffle(?:\.min)?\.js(?:[?#]|$))/.test(url)) return before + ruffleRuntime + after;
+        // These local helpers precede the creator's asset base in the launcher.
+        if (/\bdata-turbo-local\b/i.test(before)) return before + new URL(url, source).href + after;
+        return tag;
+      });
       const configuredBase = html.match(/<base\b[^>]*\bhref\s*=\s*["']([^"']+)["']/i)?.[1];
       const base = configuredBase ? new URL(configuredBase, source).href : source.href;
       const escapeAttribute = value => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+      let flashHead = "";
+      let flashConfig = "";
+      if (item.category === "flash") {
+        // Fetch the movie while Ruffle compiles. Match only a literal file
+        // used by the launcher, never an arbitrary link in the page.
+        const movie = html.match(/\b(?:SWF_URL\s*=\s*|player\.load\(\s*)(["'])([^"'\n<>]+?\.swf)\1/i);
+        if (movie) {
+          try {
+            const url = new URL(movie[2], base);
+            if ((url.protocol === "https:" || url.origin === location.origin) && !url.username && !url.password) {
+              flashHead = `<link rel="preload" as="fetch" crossorigin="anonymous" href="${escapeAttribute(url.href)}">`;
+            }
+          } catch { /* Let the launcher handle unusual paths. */ }
+        }
+        // The old 5.5:3 wrapper crops the space available to taller movies.
+        // Ruffle knows each movie's actual stage ratio, including on rotation.
+        if (html.includes("5.5 / 3") && html.includes('id="flash-container"')) {
+          flashHead += "<style>#flash-container{width:100%!important;height:100%!important}.black-box{display:none!important}</style>";
+          flashConfig = 'letterbox:"on",scale:"showAll",';
+        }
+      }
       const serialized = JSON.stringify(config).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
       const rufflePath = JSON.stringify(new URL("vendor/ruffle/", document.baseURI).href);
-      const bootstrap = `<base href="${escapeAttribute(base)}"><script>window.__TURBOGAMES_CONFIG__=${serialized};window.RufflePlayer=window.RufflePlayer||{};window.RufflePlayer.config={...(window.RufflePlayer.config||{}),publicPath:${rufflePath}};<\/script><script src="${escapeAttribute(new URL("vendor/indexeddb/indexeddb.js", document.baseURI).href)}"><\/script><script src="${escapeAttribute(new URL("player-compat.js", document.baseURI).href)}"><\/script>`;
+      const bootstrap = `<base href="${escapeAttribute(base)}">${flashHead}<script>window.__TURBOGAMES_CONFIG__=${serialized};window.RufflePlayer=window.RufflePlayer||{};window.RufflePlayer.config={...(window.RufflePlayer.config||{}),${flashConfig}publicPath:${rufflePath}};<\/script><script src="${escapeAttribute(new URL("vendor/indexeddb/indexeddb.js", document.baseURI).href)}"><\/script><script src="${escapeAttribute(new URL("player-compat.js", document.baseURI).href)}"><\/script>`;
       const doctype = html.match(/^\uFEFF?\s*<!doctype[^>]*>/i);
       html = doctype ? html.slice(0, doctype[0].length) + bootstrap + html.slice(doctype[0].length) : bootstrap + html;
       frame.srcdoc = html;

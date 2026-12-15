@@ -13,7 +13,7 @@ import subprocess
 import sys
 import time
 from urllib.error import HTTPError
-from urllib.parse import quote, urljoin, urlsplit, urlunsplit
+from urllib.parse import quote, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 from audit_library import Resources, audit
 
@@ -95,11 +95,11 @@ def collect_remote_urls(root, items):
             parser.feed(source)
         except Exception:
             continue
-        base = urljoin("https://turbogames.local/" + item["source"], parser.base or "")
+        document = "https://turbogames.local/" + item["source"]
         for resource in parser.resources:
             if resource["tag"] not in ("script", "iframe", "object", "embed"):
                 continue
-            url = urljoin(base, resource["url"])
+            url = parser.resolve(document, resource)
             if urlsplit(url).hostname != "turbogames.local":
                 add(url, item["source"], resource["tag"])
         for match in CONFIG_URL.finditer(source):

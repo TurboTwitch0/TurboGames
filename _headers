@@ -10,6 +10,19 @@
 /vendor/*
   Access-Control-Allow-Origin: *
 
+# Only immutable, content-hashed Ruffle builds use long-lived caching.
+/vendor/ruffle/172de42e6619eac8f371.wasm
+  Cache-Control: public, max-age=31536000, immutable
+
+/vendor/ruffle/878d548199cddef07035.wasm
+  Cache-Control: public, max-age=31536000, immutable
+
+/vendor/ruffle/core.ruffle.16d61072ac7fdc4d5013.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/vendor/ruffle/core.ruffle.994eeef0a471a88cd0e3.js
+  Cache-Control: public, max-age=31536000, immutable
+
 /library-source/*
   Access-Control-Allow-Origin: *
 

@@ -48,6 +48,17 @@ class DailyRefreshChecks(unittest.TestCase):
     def check_url(self, path, deadline=None):
         return refresh.check_remote((self.base + path, [{"source": "fixture.html", "kind": "script"}]), 2, deadline or time.monotonic() + 5)
 
+    def test_local_helper_precedes_remote_asset_base(self):
+        parser = refresh.Resources()
+        parser.feed('<script data-turbo-local src="unity-parts.js"></script>'
+                    '<base href="https://assets.example/game/">'
+                    '<script src="Build/game.loader.js"></script>')
+        document = "https://turbogames.local/library-source/html5-games/title.html"
+        self.assertEqual([parser.resolve(document, r) for r in parser.resources], [
+            "https://turbogames.local/library-source/html5-games/unity-parts.js",
+            "https://assets.example/game/Build/game.loader.js"
+        ])
+
     def test_success_is_rechecked_instead_of_cached(self):
         before = SourceHandler.calls["/fresh.js"]
         self.assertEqual(self.check_url("/fresh.js")["result"], "reachable")

@@ -45,6 +45,22 @@
       ]
     },
     {
+      "source": "/vendor/ruffle/172de42e6619eac8f371.wasm",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
+      "source": "/vendor/ruffle/878d548199cddef07035.wasm",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
+      "source": "/vendor/ruffle/core.ruffle.16d61072ac7fdc4d5013.js",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
+      "source": "/vendor/ruffle/core.ruffle.994eeef0a471a88cd0e3.js",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
       "source": "/library-source/:path*",
       "headers": [
         {

@@ -29,10 +29,17 @@ class Resources(HTMLParser):
             rel=set(attrs.get('rel','').lower().split())
             optional=tag in {'img','track','audio'} or (tag=='link' and bool(rel & OPTIONAL_REL))
             if tag=='link' and not (rel & {'stylesheet','modulepreload','preload'}): optional=True
-            self.resources.append({'tag':tag,'attribute':attr,'url':attrs[attr],'optional':optional})
+            resource={'tag':tag,'attribute':attr,'url':attrs[attr],'optional':optional}
+            if tag=='script' and 'data-turbo-local' in attrs: resource['local']=True
+            self.resources.append(resource)
         if tag=='meta' and attrs.get('http-equiv','').lower()=='refresh':
             self.resources.append({'tag':'meta-refresh','attribute':'content','url':attrs.get('content',''),'optional':False})
     handle_startendtag=handle_starttag
+
+    def resolve(self, document, resource):
+        # In the player, marked helper scripts resolve beside the launcher.
+        base = document if resource.get('local') else urljoin(document, self.base or '')
+        return urljoin(base, resource['url'].strip())
 
 def audit(root):
     all_files=sorted((root/'library-source').rglob('*'))
@@ -61,13 +68,12 @@ def audit(root):
             except Exception as e: issues.append({'kind':'parse-error','detail':str(e)})
         required_missing=[]; optional_missing=[]; external=[]
         document='https://turbogames.local/'+rel
-        base=urljoin(document,parser.base) if parser.base else document
         for item in parser.resources:
             raw=item['url'].strip()
             if raw.startswith(('data:','blob:','javascript:','#','about:')):continue
             if item['tag']=='meta-refresh':
                 issues.append({'kind':'redirect','value':raw});continue
-            try:u=urlsplit(urljoin(base,raw))
+            try:u=urlsplit(parser.resolve(document,item))
             except ValueError:
                 issues.append({'kind':'invalid-resource-url','value':raw});continue
             if u.scheme not in {'http','https'}:

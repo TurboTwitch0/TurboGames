@@ -20,10 +20,10 @@ for item in catalog:
     source=p.read_text(errors='replace');parser=Resources()
     try:parser.feed(source)
     except Exception:continue
-    base=urllib.parse.urljoin('https://turbogames.local/'+item['source'],parser.base or '')
+    document='https://turbogames.local/'+item['source']
     for r in parser.resources:
         if r['tag'] not in ('script','iframe'):continue
-        url=urllib.parse.urljoin(base,r['url'])
+        url=parser.resolve(document,r)
         if 'turbogames.local' not in url:add(url,item['source'],r['tag'])
     for match in re.finditer(r'''\b(dataUrl|codeUrl|frameworkUrl|wasmCodeUrl|wasmFrameworkUrl|EJS_gameUrl|SWF_URL)\s*[:=]\s*(["'])(https?://(?:\\.|(?!\2)[^\\])*)\2''',source):
         url=match[3].replace("\\\'", "\'").replace("\\/", "/")
