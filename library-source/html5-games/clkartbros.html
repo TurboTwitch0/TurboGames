@@ -7,8 +7,9 @@
 
 
 <html lang="en-us">
-<base href="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@main/kart%20bros/">
 <head>
+  <script data-turbo-local src="unity-parts.js"></script>
+  <base href="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@main/kart%20bros/">
   <meta charset="utf-8">
   <title>KART BROS! - Free Online .io Kart Racing Game</title> 
   <link rel="shortcut icon" href="TemplateData/favicon.ico">
@@ -135,7 +136,8 @@
     #unity-loading-bar {
       background: #000;
       position: absolute;
-      top: 60%;
+      top: 50%;
+      transform: translateY(-50%);
       align-items: center;
       justify-content: center;
       z-index: 15;
@@ -397,43 +399,51 @@
 
   <!-- AdinPlay Ads Snippet Integration -->
   <script>
-    window.aiptag = window.aiptag || {
-      cmd: []
-    };
+    // These tags are configured for kartbros.io. They assume access to the
+    // publisher's origin and throw inside an isolated game frame. Elsewhere
+    // keep the game's existing unavailable-provider path in ShowVideo.
+    const kartPublisher = ["https://kartbros.io", "https://www.kartbros.io"].includes(window.origin);
+    // The Unity display callback appends to this queue even when offline.
+    window.aiptag = window.aiptag || { cmd: [] };
     aiptag.cmd.display = aiptag.cmd.display || [];
-    aiptag.cmd.player = aiptag.cmd.player || [];
+    if (kartPublisher) {
+      aiptag.cmd.player = aiptag.cmd.player || [];
 
-    // CMP tool settings
-    aiptag.cmp = {
-      show: true,
-      button: true,
-      buttonText: "Privacy settings",
-      buttonPosition: "bottom-left"
-    };
+      // CMP tool settings
+      aiptag.cmp = {
+        show: true,
+        button: true,
+        buttonText: "Privacy settings",
+        buttonPosition: "bottom-left"
+      };
 
-    // Initialize the video ad player
-    aiptag.cmd.player.push(function() {
-      aiptag.adplayer = new aipPlayer({
-        AD_WIDTH: 960,
-        AD_HEIGHT: 540,
-        AD_DISPLAY: 'default', // default, fullscreen, fill, center, modal-center
-        LOADING_TEXT: 'loading advertisement',
-        PREROLL_ELEM: function() {
-          return document.getElementById('videoad');
-        },
-        AIP_COMPLETE: function(state) {
-          console.log("Video Ad Completed: " + state);
-          if (typeof SendEvent === "function") {
-            SendEvent("event", "aip_video_completed", {
-              state: state
-            });
+      // Initialize the video ad player
+      aiptag.cmd.player.push(function() {
+        aiptag.adplayer = new aipPlayer({
+          AD_WIDTH: 960,
+          AD_HEIGHT: 540,
+          AD_DISPLAY: 'default', // default, fullscreen, fill, center, modal-center
+          LOADING_TEXT: 'loading advertisement',
+          PREROLL_ELEM: function() {
+            return document.getElementById('videoad');
+          },
+          AIP_COMPLETE: function(state) {
+            console.log("Video Ad Completed: " + state);
+            if (typeof SendEvent === "function") {
+              SendEvent("event", "aip_video_completed", {
+                state: state
+              });
+            }
+            if (typeof completeVideoAd === "function") {
+              completeVideoAd(false);
+            }
           }
-          if (typeof completeVideoAd === "function") {
-            completeVideoAd(false);
-          }
-        }
+        });
       });
-    });
+      const ad = document.createElement("script");
+      ad.src = "https://api.adinplay.com/libs/aiptag/pub/SSK/kartbros.io/tag.min.js";
+      document.head.appendChild(ad);
+    }
   </script>
   <script>
     (function() {
@@ -465,11 +475,14 @@
       }
     })();
   </script>
-  <script async src="//api.adinplay.com/libs/aiptag/pub/SSK/kartbros.io/tag.min.js"></script>
   <!-- End AdinPlay Snippet -->
   <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-1BSXC3Y865"></script>
   <script>
+    if (kartPublisher) {
+      const analytics = document.createElement("script");
+      analytics.src = "https://www.googletagmanager.com/gtag/js?id=G-1BSXC3Y865";
+      document.head.appendChild(analytics);
+    }
     window.dataLayer = window.dataLayer || [];
 
     function gtag() {
@@ -499,6 +512,7 @@
 
     // Status update function that records session activity
     function updateStatus(fromEvent = false) {
+      if (!kartPublisher) return;
       const req = new XMLHttpRequest();
       var aStr = "recordsession.php?s=" + sid;
       if (fromEvent == true) aStr = aStr + "&e=1"
@@ -507,6 +521,7 @@
     }
 
     function SendEvent(theEvent, theAction, theParms = '') {
+      if (!kartPublisher) return;
       if (theParms == '') {
         gtag(theEvent, theAction);
       } else {
@@ -691,13 +706,7 @@
   <div class="game-section">
     <canvas id="unity-canvas" tabindex="-1" onblur="window.focus(); window.scrollTo(0, 0);"></canvas>
 
-    <!-- <div id="unity-loading-bar">
-        <div id="loading-text">YOUR BROS GAME IS LOADING</div>
-        <div id="unity-progress-bar-empty">
-          <div id="unity-progress-bar-full"></div>
-        </div>
-      </div> -->
-
+    <div id="loading-text">Loading game…</div>
     <div id="unity-loading-bar">
       <center>
         <img src="TemplateData/kart_wheel.png" class="spinning-wheel" alt="Spinning kart wheel loading indicator">
@@ -839,7 +848,7 @@
       <a href="https://twitter.com/bluewizardgames"><img src="https://zuckvmusk.com/img/twitter.png" alt="Twitter"></a>
       <a href="https://www.instagram.com/bluewizardgames/"><img src="https://zuckvmusk.com/img/instagram.png" alt="Instagram"></a>
       <a href="https://www.youtube.com/bluewizarddigital"><img src="https://zuckvmusk.com/img/youtube.png" alt="Youtube"></a>
-      <a href="/cdn-cgi/l/email-protection#650c0b030a2507091000120c1f0417014b060a08"><img src="https://zuckvmusk.com/img/email.png" alt="Email"></a>
+      <a href="mailto:info@bluewizard.com"><img src="https://zuckvmusk.com/img/email.png" alt="Email"></a>
     </div>
 
     <!-- Ad containers moved out of info-section to be in global scope -->
@@ -854,7 +863,6 @@
   </div>
 
   <!-- Scripts -->
-  <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
   <script src="TemplateData/pleaserotate.min.js"></script>
   <script>
   // Wait for DOM to be fully loaded
@@ -889,90 +897,22 @@
       updateBannerVisibility();
     }
 
-    // Split file loading function
-    async function loadSplitData(baseUrl, parts) {
-      const chunks = [];
-      let totalSize = 0;
-      
-      for (let i = 1; i <= parts; i++) {
-        try {
-          const response = await fetch(`${baseUrl}.part${i}`);
-          if (!response.ok) {
-            throw new Error(`Failed to load ${baseUrl}.part${i}`);
-          }
-          const chunk = await response.arrayBuffer();
-          chunks.push(chunk);
-          totalSize += chunk.byteLength;
-          console.log(`Loaded part ${i}/${parts} of ${baseUrl} (${chunk.byteLength} bytes)`);
-        } catch (error) {
-          console.error(`Error loading part ${i}:`, error);
-          throw error;
-        }
-      }
-
-      // Merge all chunks into a single ArrayBuffer
-      const merged = new Uint8Array(totalSize);
-      let offset = 0;
-      
-      for (const chunk of chunks) {
-        merged.set(new Uint8Array(chunk), offset);
-        offset += chunk.byteLength;
-      }
-      
-      console.log(`Merged ${parts} parts into ${totalSize} bytes`);
-      
-      const mergedBlob = new Blob([merged.buffer]);
-      return URL.createObjectURL(mergedBlob);
-    }
-
-    var buildUrl = "Build";
-    var loaderUrl = buildUrl + "/50aae8885f8128746acbcf303169f06d.loader.js";
-    var config = {
-      arguments: [],
-      dataUrl: buildUrl + "/8a36ffb7a14f6fd1cee9540e7a27ad5d.data.unityweb",
-      frameworkUrl: buildUrl + "/fa2ee6ed0d928fb054a06955bee03cec.framework.js.unityweb",
-      codeUrl: buildUrl + "/dddaa5fa4402a195b575e42611368142.wasm.unityweb",
-      streamingAssetsUrl: "StreamingAssets",
-      companyName: "BlueWizard",
-      productName: "KART BROS!",
-      productVersion: "1.43",
-      showBanner: unityShowBanner,
-    };
-
     loadingBar.style.display = "block";
-
-    // Load BOTH split files (adjust the number 2 to match your actual part count)
-    Promise.all([
-      loadSplitData(buildUrl + "/8a36ffb7a14f6fd1cee9540e7a27ad5d.data.unityweb", 2),
-      loadSplitData(buildUrl + "/dddaa5fa4402a195b575e42611368142.wasm.unityweb", 2)
-    ])
-    .then(([dataUrl, wasmUrl]) => {
-      config.dataUrl = dataUrl;
-      config.codeUrl = wasmUrl;
-      
-      console.log("All split files loaded and merged successfully");
-      
-      let script = document.createElement("script");
-      script.src = loaderUrl;
-      script.onload = () => {
-        createUnityInstance(canvas, config, (progress) => {
-          console.log(`Unity loading: ${Math.round(progress * 100)}%`);
-        }).then((unityInstance) => {
-          window.unityInstance = unityInstance;
-          loadingBar.style.display = "none";
-          
-          URL.revokeObjectURL(dataUrl);
-          URL.revokeObjectURL(wasmUrl);
-        }).catch((message) => {
-          console.error("Unity instance creation failed:", message);
-          alert(message);
-        });
-      };
-      document.body.appendChild(script);
-    })
-    .catch((error) => {
-      console.error("Failed to load split files:", error);
-      alert("Failed to load game files: " + error.message);
+    startSplitUnity({
+      loader: "Build/50aae8885f8128746acbcf303169f06d.loader.js",
+      data: { path: "Build/8a36ffb7a14f6fd1cee9540e7a27ad5d.data.unityweb", count: 2 },
+      code: { path: "Build/dddaa5fa4402a195b575e42611368142.wasm.unityweb", count: 2 },
+      config: {
+        arguments: [],
+        frameworkUrl: "Build/fa2ee6ed0d928fb054a06955bee03cec.framework.js.unityweb",
+        companyName: "BlueWizard",
+        productName: "KART BROS!",
+        productVersion: "1.43",
+        showBanner: unityShowBanner
+      }
+    }).then(() => {
+      window.unityInstance = window.gameInstance;
+      loadingBar.style.display = "none";
     });
   });
 </script>

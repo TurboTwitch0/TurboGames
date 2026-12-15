@@ -28,6 +28,8 @@ Use `node --test tools/arcade-games.test.cjs tools/luma-relay.test.cjs` to test 
 
 ## Reliability and loading
 
+Kart Bros runs Quick Play in the site player. Use the arrow keys or WASD to steer and Space to use a power-up. Its four build files download together with progress and a retry for an interrupted part. Publisher-specific tags run only on the publisher’s domain. Run `node tools/split-unity-check.cjs clkartbros` to check the launcher.
+
 In Mari0, use A and D to move, Space to jump and Shift to run. Select two players with the right arrow before pressing Enter. The second player uses the arrow keys, J to jump and K to run when no controller is connected. On a touchscreen, use Start and the on-screen controls, then tap the level to place a portal. Run `node tools/mari0-check.cjs` for real two-player and phone input checks.
 
 Melee opens the web port in a separate tab. It requires WebGPU and your own US 1.02 disc image in ISO or GCM format.

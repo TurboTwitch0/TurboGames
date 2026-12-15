@@ -4,6 +4,7 @@ const assert = require("node:assert/strict");
 const site = new URL(process.env.TURBO_TEST_URL || "http://127.0.0.1:8002/");
 const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
 const games = [
+  ["clkimjonguntilepuzzle", "https://www.y8.com/games/kim_jong_un_tile_puzzle", /Kim Jong Un Tile Puzzle/i],
   ["slope", "https://www.y8.com/games/slope", /Slope/i, "games"],
   ["cldontyoulectureme", "https://thirtydollar.website/", /Thirty Dollar Website/i],
   ["clmonkeymart", "https://poki.com/en/g/monkey-mart", /Monkey Mart/i],

@@ -9,7 +9,7 @@ const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
 const output = process.env.TURBO_ARTIFACT_DIR;
 const usual = ["cltownscraper", "clbasketballsuperstars", "clSkyRiders", "clagesofconflict",
   "clbaldisbasicsremaster", "clprocessortycoon", "clboomslingers", "clcheeserolling",
-  "clgranny22", "clultrakill", "clsurvivorio"];
+  "clgranny22", "clultrakill", "clsurvivorio", "clkartbros"];
 
 function getBuild(name) {
   const file = path.join(__dirname, "../library-source/html5-games", name + ".html");
@@ -87,6 +87,13 @@ async function check(browser, name) {
     // An inline loader can start requests before Playwright attaches to the
     // cross-process frame. Resource Timing records those early downloads too.
     const urls = await frame.evaluate(() => performance.getEntriesByType("resource").map(entry => entry.name));
+    if (name === "clkartbros") {
+      assert.deepEqual(await frame.evaluate(() => ({
+        live: window.unityInstance === window.gameInstance && !window.gameInstance.Module.ABORT,
+        display: Array.isArray(window.aiptag?.cmd?.display)
+      })), { live: true, display: true });
+      assert.ok(!urls.some(url => /adinplay\.com|recordsession\.php|email-decode\.min\.js/.test(url)));
+    }
     const downloads = urls.map(partPath).filter(Boolean);
     assert.deepEqual(downloads.sort(), expected.filter(s => /(?:\.part\d+$|_part\d+\.(?:wasm|data)$)/.test(s)).sort());
     const canvas = frame.locator("#unity-canvas");
