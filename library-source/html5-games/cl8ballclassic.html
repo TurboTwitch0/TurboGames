@@ -4,6 +4,7 @@
 <html>
 
 <head>
+    <script data-turbo-local src="../../vendor/games/playables-host.js"></script>
   <base href="https://cdn.jsdelivr.net/gh/bubbls/youtube-playables@main/8-ball-classic/">
   <meta content="text/html;charset=utf-8" http-equiv="Content-Type">
   <meta content="utf-8" http-equiv="encoding">
@@ -18,7 +19,6 @@
     }
   </style>
 
-  <script src="https://cdn.jsdelivr.net/gh/bubbls/youtube-playables@main/ytgame.js" nonce="2XFlLX0mBCyFgnEmy26FZg"></script>
   <script nonce="2XFlLX0mBCyFgnEmy26FZg">
     ytgame.game.firstFrameReady();
   </script>
@@ -27,6 +27,15 @@
     window.famobi_gameID = "8-ball-billiards-classic";
     window.famobi_gameJS = [
       "assets/src/01phaser.js",
+      function() {
+        // The cue and balls use PIXI's pixel tinting. Request the sprites
+        // with CORS so the sandbox can read them once play begins.
+        const loadImage = Phaser.Loader.prototype.loadImageTag;
+        Phaser.Loader.prototype.loadImageTag = function(file) {
+          this.crossOrigin = "anonymous";
+          return loadImage.call(this, file);
+        };
+      },
       "assets/src/02Ball.js",
       "assets/src/03contactListener.js",
       "assets/src/04billiardPhysics.js",

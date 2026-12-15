@@ -158,7 +158,18 @@ Keep `_headers` in the published root. It includes the Ruffle WASM CORS fix requ
 
 An optional, labeled AdSense display placement is prepared but disabled. See **MONETIZATION.md** for account approval, public ad IDs, consent requirements and activation. No advertising revenue is active until those steps are complete.
 
-### HTML5 player checks
+## HTML5 player checks
+
+The 25 launchers using `vendor/games/playables-host.js` report local readiness,
+follow tab visibility and store game progress in their own TurboGames save.
+The adapter explicitly runs outside the original host environment. It has
+no remote account, leaderboards or ad service. A score stays on this device.
+
+Run `node tools/playables-check.cjs` on port 8002 or set `TURBO_TEST_URL`.
+The browser parks two cars and reloads Parking Rush, breaks a rack in
+two-player 8 Ball Classic, advances in Crossy Road and scores a basket in
+Basketball FRVR. Run `node --test tools/playables-host.test.cjs` to check
+local storage, readiness, pause and audio events offline.
 
 Run `node tools/html5-start-check.cjs` with the local site on port 8002. It
 uses fresh Chromium contexts, checks both Brawl Stars launchers for audio

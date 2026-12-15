@@ -10,6 +10,7 @@
 <html lang="en-us">
 
 <head>
+    <script data-turbo-local src="../../vendor/games/playables-host.js"></script>
   <base href="https://cdn.jsdelivr.net/gh/bubbls/youtube-playables@86ba622d4f23e944352f50b6052fa16f22c5250d/basket-battle/">
   <meta charset="UTF-8">
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
@@ -18,7 +19,6 @@
 
   <title>YT Game Wrapper WebGL Template</title>
   <link rel="stylesheet" href="TemplateData/style.css" nonce="HjWJF8wUoyyM9Kds5vxdMg">
-  <script src="https://cdn.jsdelivr.net/gh/bubbls/youtube-playables@main/ytgame.js" nonce="HjWJF8wUoyyM9Kds5vxdMg">// Load YT Game API code</script>
 </head>
 
 <body>
@@ -199,10 +199,10 @@
     InitUnitySection();
 
     window.onfocus = function() {
-      unityGameInstance.SendMessage("IDFAPreload", "BrowserVisible");
+      unityGameInstance?.SendMessage("IDFAPreload", "BrowserVisible");
     };
     window.onblur = function() {
-      unityGameInstance.SendMessage("IDFAPreload", "BrowserHide");
+      unityGameInstance?.SendMessage("IDFAPreload", "BrowserHide");
     };
 
     // Path 2: Use this path to Load resources (.wasm, .data, .js) that are Zipped and need to be decompressed
