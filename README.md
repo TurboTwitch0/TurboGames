@@ -6,6 +6,12 @@ TurboGames is a static, searchable library with **3,100 games and apps**, square
 
 ## Reliability and loading
 
+Game links and embeds wait to build the hidden game grid, showcase and Recent shelf until the player closes. The current library selection and saved state still apply when returning.
+
+The standard EmulatorJS Play screen uses the existing local cover and displays keyboard or touch guidance. Supported launchers preload the engine scripts and CSS together unless Data Saver is on. The game file is requested after Play on these launchers. Touch devices default to an on-screen pad when the launcher has no explicit settings. Existing preferences take priority.
+
+Run `node tools/emulator-start-check.cjs` to exercise NES Tetris with keyboard and touch, rotate the viewport and check that Saved and Recent appear when the player closes.
+
 **Start here** offers a curated set of existing games with their core files hosted on TurboGames. It combines the existing Orbit Breaker and Little Match with localized classics. Flash still downloads the shared Ruffle emulator on first use; local hosting does not make every game instant.
 
 The compatibility layer fixes modern Unity's relative StreamingAssets resolution inside an opaque player and treats a denied optional Cache API as unavailable, allowing the loader's normal HTTP fallback. It preserves the sandbox and per-game saves. Failed startup scripts report a short, nonblocking message without exposing query values, error text, or stack traces to the parent.

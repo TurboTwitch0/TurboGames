@@ -1,0 +1,98 @@
+/* Verify the real emulator, including first input, in the isolated site player. */
+const assert = require("node:assert/strict");
+const { chromium } = require("playwright");
+const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
+const site = process.env.TURBO_TEST_URL || "http://127.0.0.1:8002/";
+const tetris = "library-source/emulated/nes/cltetris.html";
+
+async function checkLaunch(browser, touch) {
+  const page = await browser.newPage({
+    viewport: touch ? { width: 390, height: 844 } : { width: 1152, height: 800 },
+    hasTouch: touch, isMobile: touch, reducedMotion: "reduce"
+  });
+  try {
+    const errors = [], downloads = [];
+    page.on("pageerror", err => errors.push(err.message));
+    page.on("request", request => downloads.push(request.url()));
+    const url = new URL(site);
+    url.searchParams.set("play", tetris);
+    if (touch) url.searchParams.set("embed", "1");
+    await page.goto(url.href, { waitUntil: "domcontentloaded" });
+    const el = await page.waitForSelector("#game-dialog[open] #game-frame[srcdoc]");
+    const frame = await el.contentFrame();
+    const launch = frame.getByRole("button", { name: "PLAY", exact: true });
+    await launch.waitFor();
+    await frame.waitForFunction(() => !document.getElementById("startButton").disabled);
+    assert.equal(await frame.evaluate(() => self.origin), "null");
+    assert.equal(await page.locator("#game-grid .game-card").count(), 0);
+    assert.equal(await frame.locator(".game-keys").isVisible(), !touch);
+    assert.equal(await frame.locator(".touch-hint").isVisible(), touch);
+    assert.equal(await frame.locator(".game-cover").evaluate(el => el.naturalWidth > 0), true);
+    assert.equal(downloads.some(s => /\.zip|cloak\.js|fonts\.googleapis/.test(s)), false);
+    const preloads = await frame.evaluate(() => [...document.querySelectorAll('link[rel="preload"]')].map(link => link.href));
+    for (const file of ["loader.js", "emulator.min.js", "emulator.min.css"]) {
+      assert.equal(preloads.filter(url => url.endsWith("/" + file)).length, 1, file);
+    }
+    if (touch) await launch.tap();
+    else { await launch.focus(); await page.keyboard.press("Enter"); }
+    await launch.waitFor({ state: "hidden", timeout: 3000 });
+    await frame.waitForFunction(() => window.EJS_emulator?.started, null, { timeout: 50000 });
+    assert.equal(downloads.some(s => /Tetris.*\.zip/.test(s)), true);
+    assert.equal(downloads.some(s => /cloak\.js/.test(s)), false);
+    assert.equal(await frame.locator(".emulator-intro").isVisible(), false);
+    const pad = frame.locator(".ejs_virtualGamepad_button.b_start");
+    const canvas = frame.locator("canvas.ejs_canvas");
+    await canvas.waitFor();
+    await pad.waitFor({ state: touch ? "visible" : "hidden" });
+    const cdp = await page.context().newCDPSession(page);
+    async function pressStart() {
+      if (!touch) return page.keyboard.press("Enter", { delay: 110 });
+      const box = await pad.boundingBox();
+      assert.ok(box && box.y + box.height <= page.viewportSize().height);
+      const touchPoints = [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }];
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints });
+      await page.waitForTimeout(110);
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    }
+    // Advance through the copyright notice, title, mode and level selection.
+    await page.waitForTimeout(3500);
+    const frames = new Set();
+    for (let i = 0; i < 6; i++) {
+      await pressStart();
+      await page.waitForTimeout(680);
+      frames.add((await canvas.screenshot()).toString("base64"));
+    }
+    assert.ok(frames.size >= 3, "Expected visible responses to Start");
+    if (touch) {
+      await page.setViewportSize({ width: 844, height: 390 });
+      await pad.waitFor();
+      await page.waitForTimeout(550);
+      await pressStart();
+    } else {
+      await page.keyboard.down("ArrowDown");
+      await page.waitForTimeout(760);
+      await page.keyboard.up("ArrowDown");
+    }
+    assert.equal(await frame.evaluate(() => Boolean(window.EJS_emulator?.started)), true);
+    await page.locator("#save-active-game").click();
+    await page.waitForSelector('#save-active-game[aria-pressed="true"]');
+    await page.locator("#close-dialog").click();
+    await page.waitForSelector("#game-grid .game-card", { state: "attached" });
+    assert.equal(await page.locator("#saved-count").textContent(), "1");
+    assert.equal(await page.locator(".recent-pick").first().getAttribute("data-recent-id"), tetris);
+    assert.equal(new URL(page.url()).searchParams.has("play"), false);
+    assert.deepEqual(errors, []);
+    console.log(touch ? "Touch + rotation" : "Keyboard", "passed with Tetris, Saved, Recent and deferred cards");
+  } finally { await page.close(); }
+}
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROME_EXE || "/usr/bin/chromium",
+    args: ["--no-sandbox", "--disable-dev-shm-usage", "--enable-unsafe-swiftshader"],
+    ...(proxy ? { proxy: { server: proxy, bypass: "localhost,127.0.0.1" } } : {})
+  });
+  try {
+    await checkLaunch(browser, false);
+    await checkLaunch(browser, true);
+  } finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });

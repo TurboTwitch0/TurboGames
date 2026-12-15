@@ -73,6 +73,10 @@
     return totals;
   }, { all: items.length, popular: 0, starters: items.filter(item => starterIds.has(item.id)).length });
   const parameters = new URLSearchParams(location.search);
+  // A game link or embed opens with the entire library behind a modal. Keep
+  // the library state current but build its cards only when first revealed.
+  const requested = byId.get(parameters.get("play"));
+  let libraryDeferred = Boolean(requested);
   const embedded = parameters.get("embed") === "1" || window.self !== window.top;
   document.documentElement.classList.toggle("is-embedded", embedded);
   const sessionSaves = new Map();
@@ -425,6 +429,7 @@
     return apply();
   }
   function renderRecentShelf() {
+    if (libraryDeferred) return;
     const shelf = document.querySelector("#recent-shelf-grid");
     shelf.replaceChildren();
     const recentItems = recent.map(id => byId.get(id)).filter(item => item && item.sourceStatus !== "unavailable").slice(0, 3);
@@ -666,9 +671,9 @@
     const image = document.createElement("img");
     image.className = "card-image";
     fitCover(image, item);
-    image.src = coverSource(item);
     image.alt = `${item.title} cover`;
     image.loading = document.body.classList.contains("is-browsing") && index < 4 ? "eager" : "lazy";
+    image.src = coverSource(item);
     image.decoding = "async";
     image.width = 400;
     image.height = 400;
@@ -714,6 +719,7 @@
     more.textContent = `Show more (${Math.max(0, visible.length - displayed)} remaining)`;
   }
   function render({ preserveGrid = false } = {}) {
+    if (libraryDeferred) return;
     const pickHadFocus = quickPick.contains(document.activeElement);
     const focusedCard = preserveGrid ? document.activeElement?.closest(".game-card") : null;
     const focusedId = focusedCard?.dataset.gameId;
@@ -861,6 +867,53 @@
     link.searchParams.set("play", item.id);
     shareLink.value = link.href;
   }
+  function prepareEmulator(item, html, escapeAttribute) {
+    // A third-party tab-title and key redirect script is unrelated to the
+    // emulator. Remove only the known append block, keeping the loader intact.
+    html = html.replace(/var\s+script\s*=\s*document\.createElement\("script"\);\s*script\.src\s*=\s*"https:\/\/cdn\.jsdelivr\.net\/gh\/a456pur\/seraph@ae2fcc6d6a9cd051654fcc0519080db1f79cf2a7\/storage\/js\/cloak\.js";\s*document\.body\.appendChild\(script\);/g, "");
+    const button = '<button id="startButton">PLAY</button>';
+    if (html.includes(button)) {
+      const css = new URL("vendor/games/emulator-start.css", document.baseURI);
+      const cover = escapeAttribute(new URL(coverSource(item), document.baseURI).href);
+      html = html.replace(/<link\s+[^>]*href="https:\/\/fonts\.googleapis\.com\/css2\?family=Press\+Start\+2P(?:&amp;|&)display=swap"[^>]*>/i, "");
+      html = html.replace(button, () => `<link rel="stylesheet" href="${css.href}">
+        <div class="emulator-intro">
+          <button id="startButton" aria-label="PLAY" type="button" disabled>Loading…</button>
+          <script>
+            // Wait for the cold frame to become interactive while EmulatorJS loads.
+            window.addEventListener("load", () => {
+              const button = document.getElementById("startButton");
+              setTimeout(() => {
+                button.textContent = "Play";
+                button.disabled = false;
+              }, Math.max(0, 420 - performance.now()));
+            }, { once: true });
+          <\/script>
+          <img class="game-cover" src="${cover}" alt="" fetchpriority="low">
+          <span class="game-keys">
+            <span class="game-key"><kbd>Enter</kbd>Start</span>
+            <span class="game-key"><kbd>← ↑ ↓ →</kbd>Move</span>
+            <span class="game-key"><kbd>Z X</kbd>Action</span>
+          </span>
+          <span class="touch-hint">Use the on-screen controls to play.</span>
+        </div>`);
+    }
+    // This engine version loads its own JS, then CSS, serially. Preload those
+    // exact files together, without requesting any game data ahead of Play.
+    const engine = "https://cdn.jsdelivr.net/gh/bubblfan/emu@master/";
+    if (!html.includes(engine + 'loader.js"') || !html.includes(engine + '"')) return html;
+    if (matchMedia("(pointer: coarse)").matches && !html.includes("EJS_defaultOptions")) {
+      // Desktop-mode tablets still need a gamepad. EmulatorJS applies stored
+      // user preferences before these defaults.
+      html = html.replace(/<head\b[^>]*>/i, head => head + '<script>window.EJS_defaultOptions={"virtual-gamepad":"enabled"};<\/script>');
+    }
+    if (!navigator.connection?.saveData) {
+      const hints = ["loader.js", "emulator.min.js", "emulator.min.css"].map(file =>
+        `<link rel="preload" as="${file.endsWith(".css") ? "style" : "script"}" href="${engine + file}">`).join("");
+      html = html.replace(/<head\b[^>]*>/i, head => head + hints);
+    }
+    return html;
+  }
   async function loadItem(item, { focusOnReady = false } = {}) {
     focusAfterRestart = focusOnReady;
     focusAfterFullscreen = false;
@@ -977,6 +1030,7 @@
       const configuredBase = html.match(/<base\b[^>]*\bhref\s*=\s*["']([^"']+)["']/i)?.[1];
       const base = configuredBase ? new URL(configuredBase, source).href : source.href;
       const escapeAttribute = value => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+      if (item.category === "emulator") html = prepareEmulator(item, html, escapeAttribute);
       let flashHead = "";
       let flashConfig = "";
       if (item.category === "flash") {
@@ -1269,7 +1323,7 @@
       event.currentTarget.src = source;
     }
   });
-  initializeShowcase();
+  if (!libraryDeferred) initializeShowcase();
   if (featuredGames.length) {
     document.querySelector("#hero-save").addEventListener("click", () => toggleFavorite(featuredGames[featuredIndex].item));
     document.querySelector("#hero-play").addEventListener("click", () => openItem(featuredGames[featuredIndex].item));
@@ -1367,7 +1421,12 @@
     playerStatus.textContent = "";
     recovery.hidden = true;
     loading.hidden = true;
-    if (category === "recent") render({ preserveGrid: true });
+    if (libraryDeferred) {
+      libraryDeferred = false;
+      initializeShowcase();
+      renderRecentShelf();
+      render();
+    } else if (category === "recent") render({ preserveGrid: true });
     restorePlayerFocus();
   });
   dialog.addEventListener("cancel", event => {
@@ -1432,7 +1491,6 @@
   updateLibraryCounts();
   renderRecentShelf();
   render();
-  const requested = byId.get(parameters.get("play"));
   if (requested) openItem(requested, false);
   else if (parameters.has("play")) {
     libraryNote.textContent = "That title isn't in this catalog. Search the collection to find another.";
