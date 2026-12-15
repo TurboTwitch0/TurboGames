@@ -18,6 +18,8 @@ helpers={
  b'../../vendor/games/playables-host.js':'playables',
  b'../../vendor/games/local-effects.js':'effects',
  b'../../vendor/games/howler/howler.min.js':'howler',
+ b'../../vendor/games/jquery/jquery-2.1.1.min.js':'jquery2',
+ b'../../vendor/games/jquery/jquery-3.4.1.min.js':'jquery3',
 }
 missing=[]
 for item in items:
@@ -33,7 +35,8 @@ for item in items:
  else:item.pop('sourceBytes',None)
  # Some small launchers also require a normal HTTP document URL. Only
  # navigate directly when the isolated storage bridge is already installed.
- with source.open('rb') as file:header=file.read(8192)
+ # A few Construct exports inline their CSS before referencing the library.
+ with source.open('rb') as file:header=file.read(32768)
  # Identify the actual support files before launch so the browser can request
  # them alongside the game page, regardless of its age or category.
  helper=helper_tag.search(header)

@@ -95,7 +95,7 @@
 	<!-- Pages load faster with scripts at the bottom -->
 	
 	<!-- Construct 2 exported games require jQuery. -->
-	<script src="jquery-3.4.1.min.js"></script>
+	<script data-turbo-local src="../../vendor/games/jquery/jquery-3.4.1.min.js"></script>
 <script>
 (function() {
     // Intercept ALL image creation
@@ -126,6 +126,23 @@
 	
     <!-- The runtime script.  You can rename it, but don't forget to rename the reference here as well.
     This file will have been minified and obfuscated if you enabled "Minify script" during export. -->
+	<script>
+	// This build loads its bundled language pack first, then checks for
+	// updates. Keep the bundled copy when the optional sheet is offline.
+	document.addEventListener("load", function watchLanguage(event) {
+		if (event.target.tagName !== "SCRIPT" || event.target.getAttribute("src") !== "unlockalllevels.js") return;
+		document.removeEventListener("load", watchLanguage, true);
+		const update = window.getTranslations;
+		if (typeof update !== "function") return;
+		window.getTranslations = async function (...args) {
+			try { return await update.apply(this, args); }
+			catch (error) {
+				if (!window.languageJSON?.languages || !window.languageJSON?.data) throw error;
+				return window.languageJSON;
+			}
+		};
+	}, true);
+	</script>
 	<script src="c7runtime.js"></script>
 
     <script>
@@ -191,6 +208,7 @@
             };
         }());
     </script>
-    <script src="https://cdn.jsdelivr.net/gh/Arjun99ab/ovo@main/src/modloaders/modloader.js" id="modloader" type="module" defer></script>
+    <!-- The external mod panel requires VERSION.textureVersion, which this
+         CTLE build does not implement. Keep the native level editor and skins. -->
 </body> 
 </html> 

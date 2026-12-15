@@ -118,13 +118,30 @@
   <!-- Pages load faster with scripts at the bottom -->
 
   <!-- Construct 2 exported games require jQuery. -->
-  <script src="jquery-2.1.1.min.js"></script>
+  <script data-turbo-local src="../../vendor/games/jquery/jquery-2.1.1.min.js"></script>
 
 
 
   <!-- The runtime script.  You can rename it, but don't forget to rename the reference here as well.
     This file will have been minified and obfuscated if you enabled "Minify script" during export. -->
   <script src="c5runtime.js"></script>
+  <script>
+    // The archived distribution plug-in expects a host API. Its bundled
+    // ima3.js is an HTML 404 page. Use the plug-in's own unavailable/resume
+    // callbacks when running standalone, including on subsequent rounds.
+    (() => {
+      const actions = window.cr?.plugins_?.vooxe?.prototype?.acts;
+      if (!actions) return;
+      for (const name of ["InitAds", "ShowBanner", "PlayLog", "CustomLog"]) {
+        const original = actions[name];
+        actions[name] = function (...args) {
+          if (window.gdsdk) return original.apply(this, args);
+          if (name === "InitAds") this.vooxe?.onError?.();
+          this.vooxe?.onResumeGame?.();
+        };
+      }
+    })();
+  </script>
 
   <script>
     // Start the Construct 2 project running on window load.

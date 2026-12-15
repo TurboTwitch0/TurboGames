@@ -1032,7 +1032,9 @@
     ["construct", "vendor/games/construct-paths.js"],
     ["playables", "vendor/games/playables-host.js"],
     ["effects", "vendor/games/local-effects.js"],
-    ["howler", "vendor/games/howler/howler.min.js"]
+    ["howler", "vendor/games/howler/howler.min.js"],
+    ["jquery2", "vendor/games/jquery/jquery-2.1.1.min.js"],
+    ["jquery3", "vendor/games/jquery/jquery-3.4.1.min.js"]
   ]);
   const helperURLs = new Map(Array.from(playerHelpers.values(),
     path => [new URL(path, document.baseURI).href, path]));

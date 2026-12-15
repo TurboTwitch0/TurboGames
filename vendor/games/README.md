@@ -47,3 +47,12 @@ ffmpeg -f lavfi -i anullsrc=r=44100:cl=stereo -t 0.02 -c:a libvorbis -q:a 9 -thr
 
 The setup packet is 3,908 bytes with CRC32 `6d39bf3e`. Only banks with the
 matching setup ID, version, channel count and sample rate are handled.
+
+## Construct 2 dependencies
+
+These legacy exports expect the version of jQuery they shipped with. The
+isolated player loads the original upstream builds on demand. The outer site
+does not execute them. Keep the license next to each matching build.
+
+- [jQuery 2.1.1](https://code.jquery.com/jquery-2.1.1.min.js) uses the MIT license in `jquery/jquery-2.1.1-license.txt`.
+- [jQuery 3.4.1](https://code.jquery.com/jquery-3.4.1.min.js) uses the MIT license in `jquery/jquery-3.4.1-license.txt`.

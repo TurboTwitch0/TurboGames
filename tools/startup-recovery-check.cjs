@@ -133,7 +133,9 @@ const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
       ["clblumgirocket", "vendor/games/construct-paths.js"],
       ["cl8ballclassic", "vendor/games/playables-host.js"],
       ["clgrindcraft", "vendor/games/local-effects.js"],
-      ["clBrawlstars", "vendor/games/howler/howler.min.js"]
+      ["clBrawlstars", "vendor/games/howler/howler.min.js"],
+      ["cldunkshot", "vendor/games/jquery/jquery-2.1.1.min.js"],
+      ["clovofixed", "vendor/games/jquery/jquery-3.4.1.min.js"]
     ]) {
       const stopped = await fixture({[loader]: { count: 1, status: 404 }},
         "?play=library-source/html5-games/" + name + ".html");
