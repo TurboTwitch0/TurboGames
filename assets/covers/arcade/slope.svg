@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-label="Slope, a racing ball on a neon track">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#040e24"/><stop offset=".55" stop-color="#056764"/><stop offset="1" stop-color="#070829"/>
+    </linearGradient>
+    <linearGradient id="track" x2=".25" y2="1">
+      <stop stop-color="#0d202c"/><stop offset=".7" stop-color="#031228"/><stop offset="1" stop-color="#190330"/>
+    </linearGradient>
+    <radialGradient id="glass" cx=".29" cy=".19" r=".82">
+      <stop stop-color="#b2ff9b"/><stop offset=".2" stop-color="#43fa94"/><stop offset=".52" stop-color="#026866"/>
+      <stop offset=".87" stop-color="#0c0a24"/><stop offset="1" stop-color="#2ddd91"/>
+    </radialGradient>
+    <linearGradient id="letters" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#a3ff55"/></linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h480v480H0z"/>
+  <g transform="rotate(-12 230 273)">
+    <path d="m263 211 185-37 119 37v256h-96zM243 213-61 140v280h132z" fill="#0b2132"/>
+    <path fill="#05132a" stroke="#05ad8c" stroke-width="4" d="M-46 392V70l91 34v202l30-13v-94l54-8v143l41-21v-91h32v136l116-39v-91l36-18v77l36-37v-76l51-18v101l39-37V48h76v370z"/>
+    <path d="M-50 114 51 145M-50 174 51 194M-50 241 51 249M393 200l51-16m-51 54 51-21M482 104h74M482 165l74-21M35 317l10 6" fill="none" stroke="#228781" stroke-width="7"/>
+    <path d="m207 227-357 275 747 66-307-341z" fill="url(#track)" stroke="#75ff70" stroke-width="7"/>
+    <path d="m215 227-217 259m225-257-102 273m119-278 53 311m-26-310 164 325M160 264h163m-200 34h235M54 349h350M-47 421h502" fill="none" stroke="#29d98e" stroke-width="3"/>
+    <path d="m313 275 20-32 90 62-32 69z" fill="#bc0f52" stroke="#ff595f" stroke-width="6"/>
+    <path d="m337 280 65 48m-35-57-14 36" stroke="#ffada5" stroke-width="5"/>
+    <ellipse cx="203" cy="412" rx="127" ry="29" fill="#06041b" opacity=".83"/>
+    <path d="m136 455 69-33 60 34-60-12zm-22 51 92-41 80 40-80-14z" fill="#4cff97"/>
+    <g transform="rotate(27 208 320)" stroke="#98ff77" fill="none">
+      <circle cx="208" cy="320" r="98" fill="url(#glass)" stroke-width="8"/>
+      <path d="M122 279q86 68 173 0M118 360q85 65 180 0M188 225q-86 94 0 192m35-193q87 98 8 189" stroke-width="5"/>
+      <path d="M135 314q9-45 44-57" stroke="white" stroke-width="12" stroke-linecap="round"/>
+    </g>
+    <path d="m65 418-51 71 17-46zm-3-7-61 37 40-39zm278 24 22-62 12 28zm51-25 28 7-66 34z" fill="#a6ffa8"/>
+  </g>
+  <g transform="translate(14 -2) rotate(-6 240 110) skewX(-9)" font-family="DejaVu Sans,Arial,sans-serif" text-anchor="middle" font-size="108" font-weight="900" letter-spacing="-4" stroke-linejoin="round">
+    <text x="239" y="157" fill="#056746" stroke="#071329" stroke-width="24">SLOPE</text>
+    <text x="239" y="142" fill="url(#letters)" stroke="#071329" stroke-width="16" paint-order="stroke">SLOPE</text>
+  </g>
+</svg>

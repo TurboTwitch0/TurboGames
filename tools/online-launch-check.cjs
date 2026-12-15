@@ -4,6 +4,10 @@ const assert = require("node:assert/strict");
 const site = new URL(process.env.TURBO_TEST_URL || "http://127.0.0.1:8002/");
 const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
 const games = [
+  ["slope", "https://www.y8.com/games/slope", /Slope/i, "games"],
+  ["cldontyoulectureme", "https://thirtydollar.website/", /Thirty Dollar Website/i],
+  ["clmonkeymart", "https://poki.com/en/g/monkey-mart", /Monkey Mart/i],
+  ["clslopeplus", "https://coweggs.itch.io/slope-plus", /Slope Plus/i],
   ["clfnfdocumic.txtv3", "https://gamaverse.com/fnf-vs-documic-txt-v3-restored-game/", /Documic.*V3/i],
   ["cljourneydownhill", "https://1001games.co.nz/game/down-the-mountain.html", /Down The Mountain/i, "html5-games", /^Journey Downhill$/],
   ["clsnipershot", "https://www.crazygames.com/game/sniper-shot-bullet-time", /Sniper Shot/i],
@@ -48,7 +52,7 @@ const games = [
       const errors = [];
       page.on("pageerror", e => errors.push(e.message));
       for (const [slug, address, expected, folder = "html5-games", heading = expected] of selected) {
-        const id = "library-source/" + folder + "/" + slug + ".html";
+        const id = folder === "games" ? slug : "library-source/" + folder + "/" + slug + ".html";
         const url = new URL(site);
         url.searchParams.set("play", id);
         await page.goto(url.href, { waitUntil: "domcontentloaded" });

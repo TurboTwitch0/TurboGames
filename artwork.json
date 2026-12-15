@@ -20859,5 +20859,11 @@
     "type": "arcade-illustration",
     "source": "games/beat-harbor.html",
     "attribution": "Original TurboGames artwork for Beat Harbor."
+  },
+  "slope": {
+    "image": "assets/covers/arcade/slope.svg",
+    "type": "arcade-illustration",
+    "source": "games/slope.html",
+    "attribution": "Original TurboGames artwork for Slope."
   }
 }

@@ -163,37 +163,38 @@ async function run() {
     }
 
     const officialGames = [
-      { id: 'library-source/html5-games/clmonkeymart.html', url: 'https://poki.com/en/g/monkey-mart', description: /Monkey Mart on Poki/ },
-      { id: 'library-source/html5-games/clslopeplus.html', url: 'https://coweggs.itch.io/slope-plus', description: /Slope Plus/ }
+      { id: 'library-source/html5-games/clmonkeymart.html', url: 'https://poki.com/en/g/monkey-mart', name: 'Monkey Mart' },
+      { id: 'library-source/html5-games/clslopeplus.html', url: 'https://coweggs.itch.io/slope-plus', name: 'Slope Plus' }
     ];
-    const recentBeforeRecovery = await page.evaluate(() => localStorage.getItem('turbogames:recent'));
     const gameRequests = new Set();
     const trackGameRequests = request => gameRequests.add(new URL(request.url()).pathname);
     page.on('request', trackGameRequests);
     for (const game of officialGames) {
       await page.goto(siteURL({ play: game.id }), { waitUntil: 'domcontentloaded' });
-      await page.locator('#player-recovery').waitFor({ state: 'visible' });
-      const officialLink = page.getByRole('link', { name: 'Open official game page ↗' });
+      const frame = page.frameLocator('#game-frame');
+      const officialLink = frame.getByRole('link');
       await officialLink.waitFor({ state: 'visible' });
-      assert.equal(await page.locator('#recovery-title').textContent(), 'Play on the official game page');
-      assert.match(await page.locator('#recovery-description').textContent(), game.description);
+      assert.equal(await page.locator('#player-recovery').isVisible(), false);
+      assert.equal(await frame.locator('h1').textContent(), game.name);
       assert.equal(await officialLink.getAttribute('href'), game.url);
       assert.equal(await officialLink.getAttribute('target'), '_blank');
-      assert.equal(await page.locator('#game-frame').count(), 0);
-      assert.equal(gameRequests.has('/' + game.id), false);
-      assert.equal(await page.locator('#retry-game').isVisible(), false);
+      assert.equal(await frame.locator('script, iframe').count(), 0);
+      assert.equal(await page.locator('#open-game-tab').getAttribute('href'), game.url);
+      await page.waitForFunction(id => JSON.parse(localStorage.getItem('turbogames:recent'))?.[0] === id, game.id);
       await page.locator('#save-active-game').click();
       await page.waitForFunction(() => document.querySelector('#save-active-game').getAttribute('aria-pressed') === 'true');
       await closePlayer();
     }
     page.off('request', trackGameRequests);
-    assert.equal(await page.evaluate(() => localStorage.getItem('turbogames:recent')), recentBeforeRecovery);
-    await page.goto(siteURL({ view: 'saved' }), { waitUntil: 'domcontentloaded' });
-    for (const game of officialGames) {
-      await page.locator('[data-game-id="' + game.id + '"] .card-launch').waitFor({ state: 'visible' });
+    assert.ok(![...gameRequests].some(path => /monkey-mart-mobile|gn-math\/assets/.test(path)));
+    for (const view of ['saved', 'recent']) {
+      await page.goto(siteURL({ view, available: '1' }), { waitUntil: 'domcontentloaded' });
+      for (const game of officialGames) {
+        await page.locator('[data-game-id="' + game.id + '"] .card-launch').waitFor({ state: 'visible' });
+      }
+      await orbitButton().waitFor({ state: 'visible' });
     }
-    await orbitButton().waitFor({ state: 'visible' });
-    checks.push('Monkey Mart and Slope link to their official releases without loading the missing files or changing Recent, and remain saveable');
+    checks.push('Monkey Mart and Slope Plus have script-free official links and appear in Saved and Recent with missing sources hidden');
 
     await page.goto(siteURL({ view: 'apps' }), { waitUntil: 'domcontentloaded' });
     await page.locator('.card-launch').first().waitFor({ state: 'visible' });
