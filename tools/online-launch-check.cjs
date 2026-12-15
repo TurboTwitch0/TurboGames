@@ -4,6 +4,8 @@ const assert = require("node:assert/strict");
 const site = new URL(process.env.TURBO_TEST_URL || "http://127.0.0.1:8002/");
 const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
 const games = [
+  ["clcreepynightfunkin", "https://gamaverse.com/fnf-creepy-night-pasta-game/", /Creepy Night/i],
+  ["clspiralroll", "https://www.miniplay.com/game/spiral-roll", /Spiral Roll/i],
   ["clfnfasdf", "https://gamaverse.com/fnf-asdfs-endless-muffin-time-official-game/", /Asdf.*Endless Muffin Time/i],
   ["clfnfironlung", "https://gamaverse.com/fnf-vs-iron-lung-game/", /Iron Lung/i],
   ["clfnfcorrosion", "https://gamaverse.com/fnf-corrosion-v2-phineas-and-ferb-game/", /Corrosion/i],
