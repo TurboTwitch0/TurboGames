@@ -28,7 +28,8 @@
     "library-source/html5-games/clescaperoad-2.html",
     "library-source/flash/clbloons.html",
     "glow-circuit",
-    "library-source/html5-games/cldrivemady.html"
+    "library-source/html5-games/cldrivemady.html",
+    "pocket-putt"
   ].map((id, index) => [id, index]));
   const search = document.querySelector("#search");
   const grid = document.querySelector("#game-grid");
@@ -917,6 +918,9 @@
               setTimeout(() => {
                 button.textContent = "Play";
                 button.disabled = false;
+                if (document.hasFocus() && document.activeElement === document.body) {
+                  button.focus({ preventScroll: true });
+                }
               }, Math.max(0, 420 - performance.now()));
             }, { once: true });
           <\/script>
@@ -1218,6 +1222,10 @@
     if (focusGame) focusReadyGame(reloadGame);
     else if (enteredFullscreenWhileLoading && document.fullscreenElement === playerSurface) {
       focusReadyGame(fullscreenButton);
+    } else if (!officialPage(activeItem)) {
+      // The title receives focus during initial load. Move it to the ready
+      // frame only if the player hasn't chosen another toolbar action.
+      focusReadyGame(dialogTitle);
     }
   }
   function failNativeStartup(nonce, message) {
@@ -1236,7 +1244,7 @@
       nativeStartupTimer = setTimeout(() => {
         failNativeStartup(nonce, "The game page didn't start. Check your connection and try again.");
       }, nativeReadyGrace);
-    } else if (frame.hasAttribute("srcdoc")) finishLoading();
+    } else if (frame.hasAttribute("srcdoc") && !loading.hidden) finishLoading();
   }
   frame.addEventListener("load", onFrameLoad);
   frame.setAttribute("sandbox", gameSandbox);

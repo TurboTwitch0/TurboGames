@@ -271,7 +271,9 @@ async function run() {
     };
     const activeControl = () => page.evaluate(() => document.activeElement.id);
     await tiles.first().waitFor({ state: 'visible' });
-    assert.equal(await activeControl(), 'save-active-game', 'Opening a game keeps the initial toolbar focus');
+    await focusInGame();
+    await arrowsMoveTiles();
+    report.checks.push('2048 receives arrow keys on first load without a click on the board');
     const fullscreen = page.locator('#fullscreen-button');
     await fullscreen.press('Enter');
     await page.waitForFunction(() => document.fullscreenElement
@@ -314,6 +316,24 @@ async function run() {
     await page.unroute(puzzleSource);
     assert.equal(await activeControl(), 'reload-game', 'A late restart load must not take focus after the user has moved it');
     report.checks.push('2048 responds to arrows as soon as the restarted frame is ready, and Restart respects focus changes while loading');
+
+    let allowInitial;
+    const initialReady = new Promise(resolve => { allowInitial = resolve; });
+    await page.route(puzzleSource, async route => { await initialReady; await route.fallback(); });
+    await page.goto(siteURL({ play: puzzle }), { waitUntil: 'domcontentloaded' });
+    await page.locator('#player-loading').waitFor({ state: 'visible' });
+    assert.equal(await activeControl(), 'dialog-title');
+    const saveControl = page.locator('#save-active-game');
+    const savedBefore = await saveControl.getAttribute('aria-pressed');
+    await page.keyboard.press('Enter');
+    assert.equal(await saveControl.getAttribute('aria-pressed'), savedBefore);
+    await saveControl.focus();
+    allowInitial();
+    await tiles.first().waitFor({ state: 'visible' });
+    await page.locator('#player-loading').waitFor({ state: 'hidden' });
+    await page.unroute(puzzleSource);
+    assert.equal(await activeControl(), 'save-active-game');
+    report.checks.push('Enter while loading leaves Saved alone, and the game respects a deliberate choice of toolbar focus');
 
     const missing = await page.evaluate(() => window.TURBO_CATALOG.find(item => item.sourceStatus === 'unavailable').id);
     await page.goto(siteURL({ play: missing }), { waitUntil: 'domcontentloaded' });

@@ -163,6 +163,11 @@ function createArcade(id, title) {
   }
   function cancel(e) { if (view === "playing") game.up?.(point(e), true); }
   canvas.addEventListener("contextmenu", e => e.preventDefault());
+  // These games use Pointer Events exclusively on the canvas. A native
+  // fling after a quick drag can swallow the next tap on a toolbar button.
+  canvas.addEventListener("touchstart", e => {
+    if (view === "playing" && e.cancelable) e.preventDefault();
+  }, { passive: false });
   canvas.addEventListener("pointerdown", e => {
     if (view !== "playing" || e.button !== 0) return;
     e.preventDefault();

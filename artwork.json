@@ -20805,5 +20805,11 @@
     "type": "arcade-illustration",
     "source": "games/glow-circuit.html",
     "attribution": "Original TurboGames artwork for Glow Circuit."
+  },
+  "pocket-putt": {
+    "image": "assets/covers/arcade/pocket-putt.svg",
+    "type": "arcade-illustration",
+    "source": "games/pocket-putt.html",
+    "attribution": "Original TurboGames artwork for Pocket Putt."
   }
 }

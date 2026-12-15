@@ -23,7 +23,7 @@ site.searchParams.set("view","new");
     await page.goto(site.href, { waitUntil: "domcontentloaded" });
     await page.waitForSelector('[data-category="new"][aria-pressed="true"]');
     const games = await page.locator("#game-grid .game-card").evaluateAll(list => list.map(el => el.dataset.gameId));
-    for (const id of ["realmz-io","glow-circuit","skyline-sprint","pulsar-hockey"]) assert.ok(games.includes(id), id);
+    for (const id of ["realmz-io","glow-circuit","skyline-sprint","pulsar-hockey","pocket-putt"]) assert.ok(games.includes(id), id);
     const frame = page.frameLocator("#game-frame");
     const click = name => frame.getByRole("button", { name, exact:true }).tap();
     const close = async () => {
@@ -67,6 +67,31 @@ site.searchParams.set("view","new");
     assert.match((await hud())[1],/Turn ×/);
     await close();
     console.log("Glow Circuit passed undo, persisted resume, solve, next level and hint");
+
+    await start("Pocket Putt", "Play Mint Coast");
+    await touch("touchStart", [[.35,.36]]);
+    await touch("touchMove", [[.47,.40]]);
+    await touch("touchEnd", []);
+    await click("Undo");
+    assert.equal((await hud())[1], "0 shots");
+    await page.keyboard.press("Space");
+    await click("Next hole");
+    assert.equal((await hud())[0], "Hole 2/6");
+    await click("Line up");
+    await page.keyboard.press("Space");
+    await page.waitForFunction(() =>
+      JSON.parse(JSON.parse(localStorage.getItem("turbogames:save:pocket-putt") || "{}")["pocket-putt:round"] || "{}").stops?.length === 2);
+    await page.setViewportSize({ width: 844, height: 390 });
+    assert.equal((await hud())[1], "1 shot");
+    await close();
+    await page.setViewportSize(small);
+    await start("Pocket Putt", "Resume hole 2");
+    assert.equal((await hud())[1], "1 shot");
+    await frame.getByRole("button", {name:/^Putt /}).tap();
+    await click("Next hole");
+    assert.equal((await hud())[0], "Hole 3/6");
+    await close();
+    console.log("Pocket Putt passed touch drag, undo, two holes, rotation and mid-hole resume");
 
     await start("Skyline Sprint","Race");
     await touch("touchStart",[[.77,.67],[.85,.93]]);

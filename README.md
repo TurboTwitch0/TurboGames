@@ -1,18 +1,21 @@
 # TurboGames
 
-TurboGames is a static, searchable library with **3,103 games and apps**, square cover images, category tabs, and an isolated fullscreen player. No package install or build step is needed.
+TurboGames is a static, searchable library with **3,104 games and apps**, square cover images, category tabs, and an isolated fullscreen player. No package install or build step is needed.
 
 [Realmz.io](https://turbogames.vercel.app/?play=realmz-io) has a local, script-free introduction and a link to the official multiplayer game by FuturePear Studios. The link opens in a separate tab so the game can run on its own site. Saved, Recent and shared links point back to its TurboGames page. Test with `node tools/official-launch-check.cjs` and set `TURBO_CHECK_PUBLISHER=1` to include the live site handoff.
 
 ## New games
 
-[New games](https://turbogames.vercel.app/?view=new) includes Realmz.io and three local arcade games with no remote dependencies. Each local game supports touch and keyboard, pause, mute and per-game progress. Press P to pause and resume.
+[New games](https://turbogames.vercel.app/?view=new) includes Realmz.io and four local arcade games with no remote dependencies. Each local game supports touch and keyboard, pause, mute and per-game progress. Press P to pause and resume.
 
+* **Pocket Putt** has 18 holes across three courses. Pull back and release to putt, or use the arrow keys for angle and power and Space to shoot. H suggests a shot and Z undoes one. The scorecard, current ball position and completed holes survive a reload.
 * **Pulsar Hockey** supports a solo opponent and local two-player matches. Use WASD and the arrow keys or drag each side of the table independently. The first player to five wins.
 * **Skyline Sprint** has three time trials. Use the arrows or drag to steer, collect charge and boost through the next gate. The game saves the best time on each course.
 * **Glow Circuit** has 36 levels. Tap tiles or use the arrow keys and Space to connect all lights. H provides a hint and Z undoes a move. The game resumes your current board.
 
 ## Reliability and loading
+
+Keyboard focus moves to a ready game on first load, restart or fullscreen entry if you have not moved to another control. Enter starts supported emulators from their Play screen. Shift+Tab returns to the player toolbar from the beginning of a game’s tab order.
 
 The grid loads cover art near the viewport and on keyboard focus. It uses
 native lazy loading when IntersectionObserver is unavailable. Search builds

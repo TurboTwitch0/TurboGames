@@ -85,3 +85,53 @@ test("Undo, reset and resume keep Glow Circuit tiles and move counts consistent"
   assert.deepEqual(saves.get("current").masks, initial);
   assert.equal(reloaded.hud[2], "0 turns");
 });
+
+test("Pocket Putt has a par route through all 18 holes at different frame rates", () => {
+  const saves = new Map();
+  const g = playGame("pocket-putt", saves);
+  g.handlers.resize(g.w, g.h);
+  g.actions["Play Mint Coast"]();
+  for (let i = 0; i < 18; i++) {
+    assert.equal(saves.get("round").index, i);
+    const par = Number(g.hud[2].split(" ")[1]);
+    const rate = [30, 60, 120][i % 3];
+    for (let n = 0; n < par && g.playing; n++) {
+      g.handlers.key("KeyH");
+      g.handlers.key("Space");
+      for (let frame = 0; frame < 4 * rate && g.playing; frame++) g.handlers.update(1 / rate);
+    }
+    assert.equal(g.playing, false, "Hole " + (i + 1));
+    assert.ok(saves.get("best")[i] > 0 && saves.get("best")[i] <= par);
+    if (i % 6 === 5) {
+      assert.equal(g.title, "Round complete!");
+      assert.equal(saves.get("round"), null);
+      if (i < 17) g.actions[i === 5 ? "Play Red Mesa" : "Play Moon Bay"]();
+    } else g.actions["Next hole"]();
+  }
+  g.actions.Menu();
+  assert.equal(g.hud[2], "18/18");
+  g.actions.Scorecard();
+  assert.equal(g.title, "Mint Coast");
+});
+
+test("Pocket Putt restores a wet ball to its last lie, persists and undoes the stroke", () => {
+  const saves = new Map();
+  const g = playGame("pocket-putt", saves);
+  g.handlers.resize(g.w, g.h);
+  g.actions["Play Mint Coast"]();
+  const tee = saves.get("round").stops[0];
+  // In portrait the water on the first green is on the left.
+  const target = { x: 79, y: 391, id: 1 };
+  g.handlers.down(target);
+  g.handlers.up(target, false);
+  g.buttons.Putt();
+  for (let frame = 0; frame < 220; frame++) g.handlers.update(1 / 60);
+  assert.match(g.status, /Water/);
+  assert.deepEqual(saves.get("round").stops, [tee, tee]);
+  const resumed = playGame("pocket-putt", saves);
+  resumed.actions["Resume hole 1"]();
+  assert.equal(resumed.hud[1], "1 shot");
+  resumed.buttons.Undo();
+  assert.equal(resumed.hud[1], "0 shots");
+  assert.deepEqual(saves.get("round").stops, [tee]);
+});
