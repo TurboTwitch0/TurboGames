@@ -13,17 +13,57 @@
     <meta property="og:url" content="https://turbogames.vercel.app/" /><meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <title>TurboGames</title>
-    <link rel="stylesheet" href="brand.css" />
-    <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="library.css" />
-    <link rel="stylesheet" href="player-tools.css" />
+    <link rel="stylesheet" data-core href="brand.css" />
+    <link rel="stylesheet" data-core href="styles.css" />
+    <link rel="stylesheet" data-core href="library.css" />
+    <link rel="stylesheet" data-core href="player-tools.css" />
     <link rel="icon" href="assets/brand/turbogames-mark.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="outputs/turbogames-brand-kit/turbogames-mark.png" />
-    <script src="catalog.js" defer></script>
-    <script src="game-categories.js" defer></script>
+    <script src="catalog.js" defer data-provides="TURBO_CATALOG"></script>
+    <script src="game-categories.js" defer data-provides="TurboGameCategories"></script>
     <script src="cover-art.js" defer></script>
-    <script src="source-recovery.js" defer></script>
+    <script src="source-recovery.js" defer data-provides="TurboSourceRecovery"></script>
     <script src="app.js" defer></script>
+    <script>
+      // Keep this recovery path in the document so it can run even when
+      // app.js itself failed. Successful loads need no extra requests.
+      document.addEventListener("DOMContentLoaded", async () => {
+        const started = () => document.documentElement.dataset.libraryStarted;
+        // Chromium can leave an empty stylesheet attached after an HTTP error.
+        const missingStyles = () => [...document.querySelectorAll("link[data-core]")]
+          .filter(link => !link.sheet?.cssRules.length);
+        if (started() && !missingStyles().length) return;
+
+        const notice = document.getElementById("startup-recovery");
+        notice.hidden = false;
+        const missingScripts = () => [...document.querySelectorAll("script[data-provides]")]
+          .filter(script => !window[script.dataset.provides]);
+        function retry(node) {
+          return new Promise(resolve => {
+            // Cloned scripts retain their "already started" flag.
+            const copy = document.createElement(node.localName);
+            for (const attr of node.attributes) copy.setAttribute(attr.name, attr.value);
+            copy.onload = copy.onerror = resolve;
+            node.replaceWith(copy);
+          });
+        }
+        for (const delay of [300, 1100]) {
+          await new Promise(resolve => setTimeout(resolve, delay));
+          await Promise.all([...missingStyles(), ...missingScripts()].map(retry));
+          if (!started() && !missingScripts().length) {
+            document.dispatchEvent(new Event("turbo:dependencies"));
+            if (!started()) await retry(document.querySelector('script[src="app.js"]'));
+          }
+          if (started() && !missingStyles().length) {
+            notice.hidden = true;
+            return;
+          }
+        }
+        notice.querySelector("p").textContent = started()
+          ? "Some styles couldn't load." : "The game library couldn't load. Check your connection and try again.";
+        notice.querySelector("a").hidden = false;
+      }, { once: true });
+    </script>
     <script src="ads-config.js" defer></script>
     <script src="ads.js" defer></script>
   </head>
@@ -144,6 +184,10 @@
             </div>
           </div>
           <div id="filter-summary" class="filter-summary" hidden><div id="active-filters" class="active-filters" aria-label="Active filters"></div><button id="search-all-results" class="text-button" type="button" hidden>Search all titles <svg class="arrow-up-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></button><button id="reset-filters" class="text-button reset-filters" type="button">Reset all</button></div>
+          <div id="startup-recovery" class="empty-state" role="status" hidden>
+            <p>Reconnecting to the library…</p>
+            <a class="text-button" href="" hidden>Reload TurboGames</a>
+          </div>
           <div id="game-grid" class="game-grid"></div>
           <button id="load-more" class="load-more" type="button" hidden>Show more</button>
           <div id="empty-state" class="empty-state" hidden>

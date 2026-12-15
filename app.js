@@ -1,6 +1,13 @@
-(() => {
+(function startLibrary() {
   "use strict";
-  const items = window.TURBO_CATALOG || [];
+  // A deferred script can still execute when an earlier download failed.
+  // Let the page restore the missing dependency before binding any controls.
+  if (!window.TURBO_CATALOG?.length || !window.TurboGameCategories || !window.TurboSourceRecovery) {
+    document.addEventListener("turbo:dependencies", startLibrary, { once: true });
+    return;
+  }
+  document.documentElement.dataset.libraryStarted = "true";
+  const items = window.TURBO_CATALOG;
   const gameCategories = window.TurboGameCategories;
   const allowedGenres = new Set(gameCategories.categories.map(category => category.id));
   const genresById = new Map(items.map(item => [item.id, Array.isArray(item.genreHints) ? item.genreHints.filter(id => allowedGenres.has(id)) : gameCategories.genresFor(item)]));
@@ -988,6 +995,22 @@
     }
     return html;
   }
+  // Retry a transient failure once, only for the local game document. A
+  // permanent error (such as a deleted file) goes straight to recovery.
+  async function fetchGamePage(source, signal, method = "GET") {
+    const options = { method, signal };
+    try {
+      const response = await fetch(source, options);
+      if (![408, 502, 503, 504].includes(response.status)) return response;
+      response.body?.cancel().catch(() => {});
+    } catch (error) {
+      if (signal.aborted || !(error instanceof TypeError)) throw error;
+    }
+    await new Promise(resolve => setTimeout(resolve, 400));
+    if (signal.aborted) throw signal.reason;
+    return fetch(source, options);
+  }
+
   async function loadItem(item, { focusOnReady = false } = {}) {
     focusAfterRestart = focusOnReady;
     focusAfterFullscreen = false;
@@ -1043,7 +1066,7 @@
     try {
       const source = new URL(localSource(item), document.baseURI);
       if (item.directLaunch) {
-        const response = await fetch(source, { method: "HEAD", signal: loadController.signal });
+        const response = await fetchGamePage(source, requestController.signal, "HEAD");
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         if (activeNonce !== nonce) return;
         // Prepared pages install the storage bridge before any game scripts.
@@ -1058,7 +1081,7 @@
         playerSurface.append(frame);
         return;
       }
-      const response = await fetch(source, { signal: loadController.signal });
+      const response = await fetchGamePage(source, requestController.signal);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       let html;
       if (response.body?.getReader) {
