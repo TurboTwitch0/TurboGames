@@ -12,6 +12,14 @@
   } catch { /* A game's own window name is preserved. */ }
   if (window.__TURBOGAMES_COMPAT_NONCE__ === config.nonce) return;
   window.__TURBOGAMES_COMPAT_NONCE__ = config.nonce;
+  // A game may reload its own document (e.g. a language change). Request a
+  // current snapshot before the stale bootstrap can overwrite newer saves.
+  if (!nativeLaunch && config.refreshOnReload && location.href.startsWith("about:srcdoc")
+    && performance.getEntriesByType("navigation")[0]?.type === "reload") {
+    parent.postMessage({ type: "turbogames:reload", nonce: config.nonce }, config.parentOrigin);
+    window.stop();
+    return;
+  }
   // Unity's optional asset cache probes window.caches before it falls back to
   // regular HTTP. The opaque-frame getter throws instead of returning absent.
   // Expose absence only in that denied case; never replace a usable Cache API.
@@ -105,6 +113,10 @@
     try {
       if (!source) throw new Error("No asset source");
       const url = new URL(source, document.baseURI);
+      // Some archived SDKs wrap ad tags in a missing null.html endpoint.
+      // A failed optional ad tag shouldn't move the game under the pointer.
+      if (/\/null\.html$/i.test(url.pathname)
+        && /^\?https:\/\/(?:securepubads\.g\.doubleclick\.net|imasdk\.googleapis\.com|a\.poki\.com\/prebid|c\.amazon-adsystem\.com)\//i.test(url.search)) return;
       if (optionalHosts.test(url.hostname) || /\/gh\/st39\/sdk(?:@|\/)/i.test(url.pathname)
         || /\/prebid(?:\d+(?:\.\d+)*)?(?:\.min)?\.js$/i.test(url.pathname)) return;
       if (/^https?:$/.test(url.protocol)) assetHost = url.hostname;

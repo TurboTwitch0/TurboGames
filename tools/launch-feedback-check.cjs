@@ -56,6 +56,33 @@ const output = process.env.TURBO_REPORT_PATH || 'reports/launch-feedback-check.j
     assert.equal(await page.locator('#player-status').textContent(), '');
     report.checks.push('Real script failures produce a nonblocking warning; Restart clears it and stale nonce reports are rejected');
 
+    // Settings screens often reload the iframe immediately after a write.
+    // Use the public Storage APIs, then reload without waiting for persistence.
+    const historyBefore = await page.evaluate(() => [location.href, history.length]);
+    const oldPlayer = await next.frameElement();
+    await next.evaluate(nonce => parent.postMessage({ type: 'turbogames:reload', nonce }, '*'), oldNonce);
+    await page.waitForTimeout(100);
+    assert.equal(await oldPlayer.evaluate(el => el.isConnected), true, 'Stale requests cannot restart another game');
+    await page.locator('#game-frame').focus();
+    await next.evaluate(() => {
+      localStorage.setItem('first-setting', 'preserved');
+      sessionStorage.setItem('temporary-setting', 'in this tab');
+      document.cookie = 'enabled=1';
+      location.reload();
+    });
+    await page.waitForFunction(old => !old.isConnected, oldPlayer);
+    await page.frameLocator('#game-frame').locator('#board').waitFor();
+    await page.waitForFunction(() => document.querySelector('#player-loading').hidden);
+    const refreshed = await (await page.locator('#game-frame').elementHandle()).contentFrame();
+    const restored = await refreshed.evaluate(() => [
+      localStorage.getItem('first-setting'), sessionStorage.getItem('temporary-setting'),
+      document.cookie.includes('enabled=1'), self.origin
+    ]);
+    assert.deepEqual(restored, ['preserved', 'in this tab', true, 'null']);
+    assert.deepEqual(await page.evaluate(() => [location.href, history.length]), historyBefore);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'game-frame');
+    report.checks.push('In-game reload keeps the latest local, tab and cookie data, player focus and browser history');
+
     const slow = await context.newPage();
     await slow.clock.install();
     await slow.route('**/games/orbit-breaker.html', async route => {

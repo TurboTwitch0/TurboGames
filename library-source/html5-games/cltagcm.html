@@ -265,18 +265,14 @@
     }
 
     function getParameterByName(name) {
-      var regexS = "[\?&]" + name + "=([^&#]*)";
-      var regex = new RegExp(regexS);
-      var results = regex.exec(location.href);
-      if (results !== null) {
-        return decodeURIComponent(results[1].replace(/\+/g, " "));
-      }
-      //Check the parent window
-      var results = regex.exec(window.top.location.href);
-      if (results === null) {
+      const local = new URLSearchParams(location.search).get(name);
+      if (local !== null) return local;
+      // Debug options from an accessible parent are optional in an isolated frame.
+      try {
+        return new URLSearchParams(window.top.location.search).get(name) || "";
+      } catch {
         return "";
       }
-      return decodeURIComponent(results[1].replace(/\+/g, " "));
     }
 
     function getBrowserNameVer() {
@@ -519,6 +515,19 @@
   <!-- Run the game code -->
   <script type="text/javascript" src="html5game/CoolMathTag2.js?GWVZB=1078273260"></script>
   <script>
+    // The optional event adapter reads parent.cmgGameEvent before its
+    // try/catch. Guard that lookup when the browser isolates the frame.
+    document.addEventListener("load", event => {
+      const script = event.target;
+      if (script.tagName !== "SCRIPT" || !script.src.endsWith("/tph_coolmath.js")) return;
+      try { void parent.cmgGameEvent; }
+      catch (error) {
+        if (error.name !== "SecurityError") throw error;
+        for (const key of ["coolmathCallStart", "coolmathCallLevelStart", "coolmathCallLevelRestart"]) {
+          window[key] = function () {};
+        }
+      }
+    }, true);
     window.onload = GameMaker_Init;
   </script>
   <script>

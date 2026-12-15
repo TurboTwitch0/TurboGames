@@ -47,6 +47,10 @@ Flash launchers with a literal movie URL start downloading the SWF alongside Ruf
 
 Split Unity builds in `library-source/html5-games` can load `unity-parts.js` before the asset base with `data-turbo-local`. The helper uses a queue of four requests, checks each response and assembles files in order. Run `node --test tools/unity-parts.test.cjs` to exercise assembly and failed downloads.
 
+Games in `srcdoc` frames sometimes reload their own page after changing a setting. TurboGames checks the active frame and nonce, flushes pending saves and restarts the frame with current storage. The browser stays on the same player link. Run `node tools/launch-feedback-check.cjs` for the storage, focus and history checks.
+
+Run `node tools/arcade-runtime-check.cjs` to exercise Cookie Clicker language selection and save restoration, two-player Tag controls, audio decoding in Grindcraft and Bacon May Die, Crazy Cattle 3D worklets, the first drive in Escape Road 2 and startup of Seek's Cool Deltarune. Set `TURBO_ARTIFACT_DIR` to save screenshots. The two missing sound banks use original synthesized cues in `vendor/games/local-effects.js`. The browser still plays them through each game's audio controls.
+
 Run `node tools/engine-start-check.cjs` to exercise real launches, including a Golf Battle shot with an Android user agent and movement in N-gon. `TURBO_DELAY_LOADER=1` holds the Jailbreak Obby loader until after the five-second fallback. `TURBO_CHECK_ALL=1` includes the additional Unity launchers. Both use the same live game files. A reported engine start confirms initialization, and the check reports the remaining external host warning for Wave Dash separately.
 
 The Unity startup helper coordinates the game loader, external host callback and timeout. It also supports split files numbered before the extension and preloads the largest assets in five launchers while waiting for their host. Rolling Sky uses a single split build. Red vs. Blue and Steal A Brainrot wait for their complete data before starting.

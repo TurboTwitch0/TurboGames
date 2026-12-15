@@ -9,7 +9,8 @@
  
 <head>
     <meta http-equiv="X-UA-Compatible" content="IE=edge" /> 
-    <base href="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@23edae6437a2cded4027d5c487fc9f6362e3ebfd/bacon%20may%20die/"
+    <script data-turbo-local data-effects="arcade" src="../../vendor/games/local-effects.js"></script>
+    <base href="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@23edae6437a2cded4027d5c487fc9f6362e3ebfd/bacon%20may%20die/">
     <meta http-equiv="pragma" content="no-cache" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
@@ -20,12 +21,10 @@
     <title>Bacon May Die by SnoutUp </title>
     <meta name="robots" content="noindex,nofollow" />
     <script src="poki-sdk.js"></script>
-    <script></script>
 
     <script>
         var adsAreDisabled = true;
     </script>
-    <script src="html5game/prebid/ads.js"></script>
     <style>
         html {
             height: 100%;
@@ -103,16 +102,6 @@
             right: 20%;
         }
 
-        img#door {
-            position: fixed;
-            top: 35%;
-            left: 0;
-            right: 0;
-            margin: 0 auto;
-            z-index: 10;
-            display: none;
-        }
-
 
         canvas {
             image-rendering: optimizeSpeed;
@@ -167,7 +156,6 @@
 
         <img class="torch" id="t1" src="html5game/torch.gif" alt=""/>
         <img class="torch" id="t2" src="html5game/torch.gif" alt=""/>
-        <img id="door" alt="" src="html5game/door.png"/>
     </div>
 
     <script>
@@ -231,24 +219,17 @@
 		body.style.backgroundSize = (512 * bgScale) + "px " + (1024 * bgScale) + "px";
 		
 		window.onload = function() {
-			sdk.init().then(() => {
-                setTimeout(gamemaker_start, adsAreDisabled ? 5000 : 1);
-                sdk.setDebug(pokiDebug);   
-				sdk.gameLoadingStart();		
-			}).catch(() => {
-                gamemaker_start();
-			});
-        
+            sdk.init().then(() => {
+                sdk.setDebug(pokiDebug);
+                sdk.gameLoadingStart();
+            }).then(gamemaker_start, gamemaker_start);
+
             canvas.width  = window.innerWidth;
             canvas.height = window.innerHeight;
             canvas.addEventListener('click', function(){
                 window.focus();
             });           
 
-
-			//document.getElementById("door").style.top= (300 * bgScale) + "px";
-			//document.getElementById("door").style.width = (bgScale * 100) +"%";
-			//document.getElementById("door").style.height = (bgScale * 100) +"%";
 		}
 		
 		window.addEventListener('wheel', ev => ev.preventDefault(), { passive: false });

@@ -189,6 +189,15 @@
     if (!activeItem || event.source !== frame.contentWindow) return;
     const message = event.data;
     if (!message || message.nonce !== activeNonce) return;
+    if (message.type === "turbogames:reload") {
+      // A srcdoc reload replays its original embedded save. Start a fresh
+      // frame with the latest writes and a new nonce, keeping this URL.
+      if (dialog.open && frame.hasAttribute("srcdoc")) {
+        if (document.activeElement === frame) dialogTitle.focus({ preventScroll: true });
+        loadItem(activeItem);
+      }
+      return;
+    }
     if (message.type === "turbogames:status" && message.code === "native-document-ready") {
       if (dialog.open && frame.dataset.nativeLaunch === "1" && !loading.hidden) {
         finishLoading();
@@ -1088,7 +1097,9 @@
         if (/\bdata-turbo-local\b/i.test(before)) return before + new URL(url, source).href + after;
         return tag;
       });
-      const configuredBase = html.match(/<base\b[^>]*\bhref\s*=\s*["']([^"']+)["']/i)?.[1];
+      // Match the opening delimiter. An apostrophe inside a double-quoted
+      // asset directory (for example Seek's) is part of the URL.
+      const configuredBase = html.match(/<base\b[^>]*\bhref\s*=\s*(["'])([^"'<>\s][^<>]*?)\1/i)?.[2];
       const base = configuredBase ? new URL(configuredBase, source).href : source.href;
       const escapeAttribute = value => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
       if (item.category === "emulator") html = prepareEmulator(item, html, escapeAttribute);
@@ -1113,6 +1124,7 @@
           flashConfig = 'letterbox:"on",scale:"showAll",';
         }
       }
+      config.refreshOnReload = true;
       const serialized = JSON.stringify(config).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
       const rufflePath = JSON.stringify(new URL("vendor/ruffle/", document.baseURI).href);
       const bootstrap = `<base href="${escapeAttribute(base)}">${flashHead}<script>window.__TURBOGAMES_CONFIG__=${serialized};window.RufflePlayer=window.RufflePlayer||{};window.RufflePlayer.config={...(window.RufflePlayer.config||{}),${flashConfig}publicPath:${rufflePath}};<\/script><script src="${escapeAttribute(new URL("vendor/indexeddb/indexeddb.js", document.baseURI).href)}"><\/script><script src="${escapeAttribute(new URL("player-compat.js", document.baseURI).href)}"><\/script>`;
