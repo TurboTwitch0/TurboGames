@@ -19,6 +19,16 @@
   catch {
     try { Object.defineProperty(window, "caches", { configurable: true, value: undefined }); } catch {}
   }
+  // In an opaque sandbox Chromium exposes a throwing serviceWorker getter.
+  // Make the unavailable API fail feature detection for both property reads
+  // and "serviceWorker" in navigator. Only this isolated realm is affected.
+  try { void navigator.serviceWorker; }
+  catch (error) {
+    const proto = Object.getPrototypeOf(navigator);
+    if (error.name === "SecurityError" && Object.getOwnPropertyDescriptor(proto, "serviceWorker")?.configurable) {
+      delete proto.serviceWorker;
+    }
+  }
   // Legacy Unity loaders often treat merged blob assets as relative paths.
   // Preserve complete asset URLs without changing their relative-path resolver.
   const wrappedUnity = new WeakSet();
@@ -89,7 +99,8 @@
     try {
       if (!source) throw new Error("No asset source");
       const url = new URL(source, document.baseURI);
-      if (optionalHosts.test(url.hostname) || /\/gh\/st39\/sdk(?:@|\/)/i.test(url.pathname)) return;
+      if (optionalHosts.test(url.hostname) || /\/gh\/st39\/sdk(?:@|\/)/i.test(url.pathname)
+        || /\/prebid(?:\d+(?:\.\d+)*)?(?:\.min)?\.js$/i.test(url.pathname)) return;
       if (/^https?:$/.test(url.protocol)) assetHost = url.hostname;
     } catch {}
     runtimeReports++;

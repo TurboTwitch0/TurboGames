@@ -20,13 +20,17 @@ for item in items:
  if cover.get('fit')=='contain':item['imageFit']='contain'
  else:item.pop('imageFit',None)
  source=ROOT/item['source'];size=source.stat().st_size
- if size>2*1024*1024:
-  item['sourceBytes']=size
-  with source.open('rb') as file:prepared=b'data-turbogames-direct' in file.read(8192)
-  if prepared:item['directLaunch']=True
-  else:item.pop('directLaunch',None)
- else:
-  item.pop('sourceBytes',None);item.pop('directLaunch',None)
+ if size>2*1024*1024:item['sourceBytes']=size
+ else:item.pop('sourceBytes',None)
+ # Some small launchers also require a normal HTTP document URL. Only
+ # navigate directly when the isolated storage bridge is already installed.
+ with source.open('rb') as file:header=file.read(8192)
+ if b'data-turbogames-direct' in header:
+  before_base=header.lower().split(b'<base ',1)[0]
+  if b'player-compat.js' not in before_base or b'vendor/indexeddb/indexeddb.js' not in before_base:
+   raise SystemExit('Missing local save bridge before asset base: '+item['source'])
+  item['directLaunch']=True
+ else:item.pop('directLaunch',None)
 if missing:raise SystemExit('Missing image coverage: '+str(missing[:10]))
 # Derive genre hints once at build time instead of repeating every title regex
 # during startup on a phone. Explicit hand-authored genres stay authoritative.

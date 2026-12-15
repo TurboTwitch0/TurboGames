@@ -919,9 +919,9 @@
         const response = await fetch(source, { method: "HEAD", signal: loadController.signal });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         if (activeNonce !== nonce) return;
-        // Prepared large pages install the same isolated storage bridge before
-        // their game scripts. Native navigation avoids copying their embedded
-        // tens of megabytes through fetch/text/replace/srcdoc in this page.
+        // Prepared pages install the storage bridge before any game scripts.
+        // Native navigation also gives URL-sensitive games a real document
+        // address and avoids copying large bundles into srcdoc.
         frame.name = JSON.stringify(config);
         frame.dataset.nativeLaunch = "1";
         frame.src = source.href;

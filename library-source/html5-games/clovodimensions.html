@@ -5,6 +5,7 @@
 <!doctype html>
 <html>
   <head>
+    <base href="https://cdn.jsdelivr.net/gh/bubblfan/ovo-3-dimension@102179bf4242fd237c46c555ba154c2f325d351c/">
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
     <title>OvO Dimensions</title>
@@ -129,6 +130,40 @@
     <script src="https://cdn.jsdelivr.net/gh/bubblfan/ovo-3-dimension@102179bf4242fd237c46c555ba154c2f325d351c/c2runtime.js"></script>
 
     <script>
+      // Use the same pinned build for the project, textures and runtime.
+      // The runtime's old default asset folder no longer serves data.js.
+      CDN_LINK = new URL(".", document.querySelector('script[src$="/c2runtime.js"]').src).href;
+      // Howler embeds an old absolute prefix for sound effects only.
+      const openRequest = XMLHttpRequest.prototype.open;
+      XMLHttpRequest.prototype.open = function (method, url, ...args) {
+        const oldMedia = "https://cdn.jsdelivr.net/gh/genizy/ovo-3-dimension/media/";
+        if (typeof url === "string" && url.startsWith(oldMedia)) {
+          url = CDN_LINK + "media/" + url.slice(oldMedia.length);
+        }
+        return openRequest.call(this, method, url, ...args);
+      };
+      // Two dependent scripts still point to the obsolete folder. Keep
+      // their original loading order and callbacks, using this build's URLs.
+      (() => {
+        const proto = HTMLScriptElement.prototype;
+        const descriptor = Object.getOwnPropertyDescriptor(proto, "src");
+        const setAttribute = proto.setAttribute;
+        const sdkPath = value => {
+          const match = /^https:\/\/cdn\.jsdelivr\.net\/gh\/genizy\/ovo-3-dimension@[a-f0-9]+\/(poki-sdk(?:-core)?\.js)$/.exec(value);
+          if (!match) return value;
+          if (match[1] === "poki-sdk-core.js") {
+            Object.defineProperty(proto, "src", descriptor);
+            delete proto.setAttribute;
+          }
+          return CDN_LINK + match[1];
+        };
+        Object.defineProperty(proto, "src", {
+          ...descriptor, set(value) { descriptor.set.call(this, sdkPath(value)); }
+        });
+        proto.setAttribute = function (key, value) {
+          return setAttribute.call(this, key, key === "src" ? sdkPath(value) : value);
+        };
+      })();
       // Start the Construct 2 project running on window load.
       jQuery(document).ready(function () {
         // Create new runtime using the c2canvas
