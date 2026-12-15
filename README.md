@@ -24,6 +24,12 @@ Use `node --test tools/arcade-games.test.cjs` to test game rules and saves. With
 
 ## Reliability and loading
 
+Run `node tools/basketball-stars-check.cjs` for a full local two-player match from the catalog. It checks the final score, follows Next to team selection, starts another match and waits for the new clock to run. Set `TURBO_RETURN_TO_MENU=1` to check the Back button instead. Use `TURBO_TEST_URL` to choose a test site and `TURBO_ARTIFACT_DIR` for screenshots.
+
+Opening a game starts the page and its shared support downloads together. For embedded games, the player keeps the local storage scripts in memory for this tab. The catalog build also identifies the shared download helper and the local arcade games’ styles and controls. Only same-origin assets with the expected content type are reused, and code runs inside each isolated frame with that game’s own saves. If the save bridge fails to load, the player offers a retry before play begins.
+
+Run `node tools/startup-recovery-check.cjs` to test interrupted launches and switching between games. `node tools/godot-recovery-check.cjs` checks the one-time engine script retry against a controlled outage and then starts the real game.
+
 Keyboard focus moves to a ready game on first load, restart or fullscreen entry if you have not moved to another control. Enter starts supported emulators from their Play screen. Shift+Tab returns to the player toolbar from the beginning of a game’s tab order.
 
 The grid loads cover art near the viewport and on keyboard focus. It uses

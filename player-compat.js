@@ -131,7 +131,12 @@
   }
   window.addEventListener("error", event => {
     if (event.target && event.target !== window) {
-      if (event.target.tagName === "SCRIPT" && event.target.getAttribute("src")?.trim()) reportStartupError("A game script could not be downloaded.", event.target.src);
+      // Godot launchers report progress and retry their initial engine tag.
+      // A failed second attempt still gets the normal player notice.
+      if (event.target.tagName === "SCRIPT" && !event.target.hasAttribute("data-turbo-godot")
+          && event.target.getAttribute("src")?.trim()) {
+        reportStartupError("A game script could not be downloaded.", event.target.src);
+      }
       return;
     }
     if (!optionalContextError(event)) reportStartupError("The game reported a startup script error.", event.filename || "");

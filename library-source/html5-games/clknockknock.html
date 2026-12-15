@@ -34,8 +34,9 @@
         <div id="status-notice" hidden></div>
     </div>
 
-    <script src="Knock,%20Knock.js"></script>
+    <script data-turbo-godot src="Knock,%20Knock.js"></script>
     <script>
+      readyGodotEngine(() => {
         const GODOT_CONFIG = {
             "args":[],
             "canvasResizePolicy":2,
@@ -60,6 +61,7 @@
             notice.textContent = error.message || String(error);
             notice.hidden = false;
         });
+      });
     </script>
 </body>
 </html>

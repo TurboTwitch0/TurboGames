@@ -25,6 +25,16 @@ for item in items:
  # Some small launchers also require a normal HTTP document URL. Only
  # navigate directly when the isolated storage bridge is already installed.
  with source.open('rb') as file:header=file.read(8192)
+ # Identify the actual support files before launch so the browser can request
+ # them alongside the game page, regardless of its age or category.
+ if b'<script data-turbo-local src="unity-parts.js"></script>' in header:
+  item['playerAssets']='parts'
+ elif (item['source']=='games/'+item['id']+'.html'
+       and b'<link rel="stylesheet" href="arcade/arcade.css">' in header
+       and b'<script defer src="arcade/arcade.js"></script>' in header
+       and ('<script defer src="arcade/'+item['id']+'.js"></script>').encode() in header):
+  item['playerAssets']='arcade'
+ else:item.pop('playerAssets',None)
  # A few historical HTML entries use the same EmulatorJS runtime. Preserve
  # their categories, addresses and existing saves when sharing the launcher.
  if b'data-turbo-emulator' in header:item['emulatorLauncher']=True

@@ -35,9 +35,10 @@
         <div id="status-notice"></div>
     </div>
 
-    <script src="index.js"></script>
+    <script data-turbo-godot src="index.js"></script>
 
     <script>
+      readyGodotEngine(() => {
         const progress = document.getElementById('status-progress');
         const label = document.getElementById('loading-text');
         const engine = new Engine({
@@ -60,6 +61,7 @@
             notice.textContent = error.message || String(error);
             notice.style.display = "block";
         });
+      });
     </script>
 </body>
 </html>

@@ -147,8 +147,9 @@
     <progress id="status-progress"></progress>
     <div id="status-notice"></div>
   </div>
-  <script src="index.js"></script>
+  <script data-turbo-godot src="index.js"></script>
   <script>
+  readyGodotEngine(() => {
     const GODOT_CONFIG = {
       "args": [],
       "canvasResizePolicy": 2,
@@ -267,6 +268,7 @@
         }, displayFailureNotice);
       }
     }());
+  });
   </script>
 </body>
 

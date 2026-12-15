@@ -43,7 +43,8 @@ async function check(browser, name) {
   try {
     const url = new URL(site);
     url.searchParams.set("play", "library-source/html5-games/" + name + ".html");
-    await page.goto(url.href, { waitUntil: "domcontentloaded" });
+    const response = await page.goto(url.href, { waitUntil: "domcontentloaded" });
+    assert.ok(response.ok(), "Site HTTP " + response.status());
     const frame = await (await page.waitForSelector("#game-frame[srcdoc]")).contentFrame();
     await frame.waitForFunction(() => {
       const canvas = document.querySelector("#canvas");

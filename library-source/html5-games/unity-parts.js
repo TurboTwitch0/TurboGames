@@ -72,6 +72,44 @@ async function loadUnityParts(files, progress, controller) {
   return blobs.map(blob => URL.createObjectURL(blob));
 }
 
+// Keep the parser's normal fast path. If the engine script directly before
+// the startup block failed on the network, retry that exact script once.
+function readyGodotEngine(start) {
+  if (typeof Engine === "function") {
+    start();
+    return;
+  }
+  const source = document.currentScript.previousElementSibling;
+  const overlay = document.getElementById("status");
+  const notice = document.getElementById("status-notice");
+  function report(text) {
+    overlay.style.visibility = "visible";
+    notice.hidden = false;
+    notice.style.display = "block";
+    notice.textContent = text;
+  }
+  function failed() {
+    report("The game engine couldn't load. Check your connection and use Restart game to try again.");
+  }
+  if (!source?.matches("script[data-turbo-godot][src]")) {
+    failed();
+    return;
+  }
+  report("Reconnecting to the game…");
+  setTimeout(() => {
+    const retry = document.createElement("script");
+    retry.src = source.src;
+    retry.onerror = failed;
+    retry.onload = () => {
+      if (typeof Engine !== "function") return failed();
+      notice.textContent = "";
+      notice.style.display = "none";
+      start();
+    };
+    document.head.append(retry);
+  }, 500);
+}
+
 // These Godot exports always fetch their original .pck and .wasm names, even
 // when the host only has numbered files. Finish downloading before startGame,
 // then serve only those two exact engine requests from the assembled blobs.

@@ -141,8 +141,9 @@
 		<div id='status-notice' class='godot' style='display: none;'></div>
 	</div>
 
-	<script type='text/javascript' src='Little Runmo - The Game.js'></script>
+	<script data-turbo-godot type='text/javascript' src='Little Runmo - The Game.js'></script>
 	<script type='text/javascript'>//<![CDATA[
+	readyGodotEngine(() => {
 
 		const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"executable":"Little Runmo - The Game","experimentalVK":false,"fileSizes":{"Little Runmo - The Game.pck":116125248,"Little Runmo - The Game.wasm":13788612},"focusCanvas":true,"gdnativeLibs":[]};
 		var engine = new Engine(GODOT_CONFIG);
@@ -250,6 +251,7 @@
 				}, displayFailureNotice);
 			}
 		}());
+	});
 	//]]></script>
 </body>
 </html>

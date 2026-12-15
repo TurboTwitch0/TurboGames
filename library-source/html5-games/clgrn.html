@@ -167,8 +167,9 @@
     <div id='status-notice' class='godot' style='display: none;'></div>
   </div>
 
-  <script type='text/javascript' src='index.js'></script>
+  <script data-turbo-godot type='text/javascript' src='index.js'></script>
   <script type='text/javascript'>
+  readyGodotEngine(() => {
     //<![CDATA[
 
     const GODOT_CONFIG = {
@@ -266,7 +267,7 @@
         setStatusMode('indeterminate');
         startGodotBuild(engine, [
           { path: "index.pck", count: 10, pad: 2 },
-          { path: "index.wasm" }
+          { path: "https://raw.githubusercontent.com/bubbls/UGS-Assets/9cf433220236bb0471ab3a68ec8fe3e0a2799e36/grn/index.wasm", name: "index.wasm" }
         ], {
           'onProgress': function(current, total) {
             if (total > 0) {
@@ -289,6 +290,7 @@
       }
     })();
     //]]>
+  });
   </script>
 </body>
 

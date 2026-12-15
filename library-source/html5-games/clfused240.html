@@ -33,53 +33,55 @@ body{color:white;background-color:black;overflow:hidden;touch-action:none}
 <progress id="status-progress"></progress>
 <div id="status-notice"></div>
 </div>
-<script src="Fused%20240.js"></script>
+<script data-turbo-godot src="Fused%20240.js"></script>
 <script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"Fused 240","experimentalVK":false,"fileSizes":{"Fused 240.pck":235238304,"Fused 240.wasm":52126319},"focusCanvas":true,"gdextensionLibs":[]};
-const engine = new Engine(GODOT_CONFIG);
-(function () {
-    const statusOverlay = document.getElementById('status');
-    const statusProgress = document.getElementById('status-progress');
-    const statusNotice = document.getElementById('status-notice');
-    let initializing = true;
-    let statusMode = '';
-    function setStatusMode(mode) {
-        if (statusMode === mode || !initializing) return;
-        if (mode === 'hidden') { statusOverlay.remove(); initializing = false; return; }
-        statusOverlay.style.visibility = 'visible';
-        statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
-        statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
-        statusMode = mode;
-    }
-    function setStatusNotice(text) {
-        while (statusNotice.lastChild) statusNotice.removeChild(statusNotice.lastChild);
-        text.split('\n').forEach((line) => {
-            statusNotice.appendChild(document.createTextNode(line));
-            statusNotice.appendChild(document.createElement('br'));
-        });
-    }
-    function displayFailureNotice(err) {
-        if (err instanceof Error) setStatusNotice(err.message);
-        else if (typeof err === 'string') setStatusNotice(err);
-        else setStatusNotice('An unknown error occurred.');
-        setStatusMode('notice');
-        initializing = false;
-    }
-    if (Engine.getMissingFeatures({ threads: false }).length !== 0) {
-        displayFailureNotice('Error\nMissing required browser features.');
-    } else {
-        setStatusMode('progress');
-        startGodotBuild(engine, [
-          { path: "Fused 240.pck", count: 12, pad: 2 },
-          { path: "Fused 240.wasm", count: 3 }
-        ], {
-            onProgress(current, total) {
-                statusProgress.max = total;
-                statusProgress.value = current;
-            }
-        }).then(() => setStatusMode('hidden'), displayFailureNotice);
-    }
-}());
+readyGodotEngine(() => {
+  const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"Fused 240","experimentalVK":false,"fileSizes":{"Fused 240.pck":235238304,"Fused 240.wasm":52126319},"focusCanvas":true,"gdextensionLibs":[]};
+  const engine = new Engine(GODOT_CONFIG);
+  (function () {
+      const statusOverlay = document.getElementById('status');
+      const statusProgress = document.getElementById('status-progress');
+      const statusNotice = document.getElementById('status-notice');
+      let initializing = true;
+      let statusMode = '';
+      function setStatusMode(mode) {
+          if (statusMode === mode || !initializing) return;
+          if (mode === 'hidden') { statusOverlay.remove(); initializing = false; return; }
+          statusOverlay.style.visibility = 'visible';
+          statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+          statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+          statusMode = mode;
+      }
+      function setStatusNotice(text) {
+          while (statusNotice.lastChild) statusNotice.removeChild(statusNotice.lastChild);
+          text.split('\n').forEach((line) => {
+              statusNotice.appendChild(document.createTextNode(line));
+              statusNotice.appendChild(document.createElement('br'));
+          });
+      }
+      function displayFailureNotice(err) {
+          if (err instanceof Error) setStatusNotice(err.message);
+          else if (typeof err === 'string') setStatusNotice(err);
+          else setStatusNotice('An unknown error occurred.');
+          setStatusMode('notice');
+          initializing = false;
+      }
+      if (Engine.getMissingFeatures({ threads: false }).length !== 0) {
+          displayFailureNotice('Error\nMissing required browser features.');
+      } else {
+          setStatusMode('progress');
+          startGodotBuild(engine, [
+            { path: "Fused 240.pck", count: 12, pad: 2 },
+            { path: "Fused 240.wasm", count: 3 }
+          ], {
+              onProgress(current, total) {
+                  statusProgress.max = total;
+                  statusProgress.value = current;
+              }
+          }).then(() => setStatusMode('hidden'), displayFailureNotice);
+      }
+  }());
+});
 </script>
 </body>
 </html>

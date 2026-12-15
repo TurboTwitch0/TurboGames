@@ -28,6 +28,13 @@ function getBuild(name) {
   return paths;
 }
 
+function partPath(url) {
+  const uri = decodeURIComponent(new URL(url).pathname);
+  if (!/(?:\.part\d+$|_part\d+\.(?:wasm|data)$)/.test(uri)) return null;
+  const start = uri.lastIndexOf("/Build/");
+  return uri.slice((start === -1 ? uri.lastIndexOf("/") : start) + 1);
+}
+
 async function check(browser, name) {
   const phone = name === "clagesofconflict";
   const page = await browser.newPage(phone ? {
@@ -48,11 +55,8 @@ async function check(browser, name) {
     if (response.status() >= 400) warnings.push(response.url().split("?")[0].slice(-85));
   });
   page.on("request", r => {
-    const uri = decodeURIComponent(new URL(r.url()).pathname);
-    if (/(?:\.part\d+$|_part\d+\.(?:wasm|data)$)/.test(uri)) {
-      const start = uri.lastIndexOf("/Build/");
-      requests.push([r.method(), uri.slice((start === -1 ? uri.lastIndexOf("/") : start) + 1)]);
-    }
+    const uri = partPath(r.url());
+    if (uri) requests.push([r.method(), uri]);
   });
 
   async function ready() {
@@ -80,7 +84,11 @@ async function check(browser, name) {
       assert.ok(await frame.evaluate(() => window.myGameInstance === window.gameInstance));
     }
     assert.deepEqual(requests.filter(([method]) => method !== "GET"), []);
-    assert.deepEqual(requests.map(([, uri]) => uri).sort(), expected.filter(s => /(?:\.part\d+$|_part\d+\.(?:wasm|data)$)/.test(s)).sort());
+    // An inline loader can start requests before Playwright attaches to the
+    // cross-process frame. Resource Timing records those early downloads too.
+    const urls = await frame.evaluate(() => performance.getEntriesByType("resource").map(entry => entry.name));
+    const downloads = urls.map(partPath).filter(Boolean);
+    assert.deepEqual(downloads.sort(), expected.filter(s => /(?:\.part\d+$|_part\d+\.(?:wasm|data)$)/.test(s)).sort());
     const canvas = frame.locator("#unity-canvas");
     const b = await canvas.boundingBox();
     assert.ok(b.width > 200 && b.height > 110);
@@ -139,7 +147,7 @@ async function check(browser, name) {
     }
     assert.deepEqual(errors, []);
     assert.doesNotMatch(await page.locator("#player-status").innerText(), /loading error/i);
-    console.log("PASS", name, elapsed, "ms", requests.length, "parts", warnings);
+    console.log("PASS", name, elapsed, "ms", downloads.length, "parts", warnings);
   } catch (error) {
     console.error("FAIL", name, error.message.slice(0, 165), errors.slice(0, 3), warnings.slice(0, 3));
     process.exitCode = 1;

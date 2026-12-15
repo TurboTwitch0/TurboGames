@@ -98,6 +98,45 @@ const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
     }
     console.log("PASS one retry for temporary game errors and no automatic retry for a missing file");
 
+    // A failed save bridge must never allow play with an empty save store.
+    const support = ["player-compat.js", "vendor/indexeddb/indexeddb.js"];
+    const arcade = ["games/arcade/arcade.css", "games/arcade/arcade.js"];
+    const repair = await fixture({
+      [support[0]]: once, [support[1]]: { abort: true, count: 1 },
+      [arcade[0]]: once, [arcade[1]]: once
+    }, "?view=new");
+    for (const title of ["Beat Harbor", "Pulsar Hockey"]) {
+      await repair.page.getByRole("button", {name: "Open " + title, exact: true}).tap();
+      const frame = repair.page.frameLocator("#game-frame");
+      await frame.locator("#headline").waitFor();
+      assert.equal(await frame.locator("#headline").textContent(), title);
+      assert.equal(await frame.locator("#game").evaluate(() => Boolean(self.__TURBOGAMES_COMPAT_NONCE__)), true);
+      for (const path of [...support, ...arcade]) assert.equal(repair.attempts[path], 2, path);
+      await repair.page.locator("#close-dialog").tap();
+      await repair.page.locator("#game-dialog").waitFor({state: "hidden"});
+    }
+    await repair.finish();
+    console.log("PASS retries the save bridge, styles and controls and reuses them on the next launch");
+
+    const outageGame = await fixture({"player-compat.js": {count: 2}}, "?play=beat-harbor");
+    await outageGame.page.locator("#player-recovery").waitFor();
+    assert.equal(await outageGame.page.locator("#game-frame").count(), 0);
+    assert.equal(outageGame.attempts["player-compat.js"], 2);
+    await outageGame.page.locator("#retry-game").tap();
+    await outageGame.page.frameLocator("#game-frame").locator("#headline").waitFor();
+    assert.equal(outageGame.attempts["player-compat.js"], 3);
+    await outageGame.finish();
+    console.log("PASS failed bridge is not cached and a manual retry restores play");
+
+    const loader = "library-source/html5-games/unity-parts.js";
+    const stopped = await fixture({[loader]: { count: 1, status: 404 }},
+      "?play=library-source/html5-games/clcrazychicken3D.html");
+    await stopped.page.locator("#player-recovery").waitFor();
+    assert.equal(stopped.attempts[loader], 1);
+    assert.equal(await stopped.page.locator("#game-frame").count(), 0);
+    await stopped.finish();
+    console.log("PASS missing shared loader stops before starting the external game");
+
     const closed = await fixture({[game]:once}, "?play=orbit-breaker");
     const response = await closed.firstError;
     assert.equal(response.status(), 503);

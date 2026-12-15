@@ -996,8 +996,8 @@
     }
     return html;
   }
-  // Retry a transient failure once, only for the local game document. A
-  // permanent error (such as a deleted file) goes straight to recovery.
+  // Retry temporary failures once for the local game document and its
+  // shared support files. A missing file goes straight to recovery.
   async function fetchGamePage(source, signal, method = "GET") {
     const options = { method, signal };
     try {
@@ -1010,6 +1010,40 @@
     await new Promise(resolve => setTimeout(resolve, 400));
     if (signal.aborted) throw signal.reason;
     return fetch(source, options);
+  }
+
+  // Only these local support files are reused. Their code still runs in the
+  // isolated frame with a new save store and a fresh nonce on every launch.
+  const playerAssets = new Map();
+  async function playerAsset(path, signal) {
+    if (playerAssets.has(path)) return playerAssets.get(path);
+    const css = path.endsWith(".css");
+    const mime = css ? /^text\/css\b/i : /^(?:application|text)\/(?:x-)?javascript\b/i;
+    const response = await fetchGamePage(new URL(path, document.baseURI), signal);
+    if (!response.ok || new URL(response.url).origin !== location.origin ||
+        !mime.test(response.headers.get("Content-Type") || "")) {
+      throw new Error("Player file unavailable");
+    }
+    const source = await response.text();
+    if (!source.trim() || /<\/(?:script|style)\b/i.test(source)) throw new Error("Invalid player file");
+    const tag = css ? `<style>${source}</style>` : `<script>\n${source}\n<\/script>`;
+    playerAssets.set(path, tag);
+    return tag;
+  }
+
+  async function preparePlayerAssets(item, signal) {
+    if (officialPage(item)) return {};
+    const arcade = item.playerAssets === "arcade" && /^[a-z0-9-]+$/.test(item.id)
+      && item.source === "games/" + item.id + ".html";
+    const [storage, compatibility, parts, styles, controls, game] = await Promise.all([
+      playerAsset("vendor/indexeddb/indexeddb.js", signal),
+      playerAsset("player-compat.js", signal),
+      item.playerAssets === "parts" && playerAsset("library-source/html5-games/unity-parts.js", signal),
+      arcade && playerAsset("games/arcade/arcade.css", signal),
+      arcade && playerAsset("games/arcade/arcade.js", signal),
+      arcade && playerAsset("games/arcade/" + item.id + ".js", signal)
+    ]);
+    return { bootstrap: storage + compatibility, parts, styles, controls, game };
   }
 
   async function loadItem(item, { focusOnReady = false } = {}) {
@@ -1082,7 +1116,12 @@
         playerSurface.append(frame);
         return;
       }
-      const response = await fetchGamePage(source, requestController.signal);
+      // A game must not start without its save bridge. Request known
+      // dependencies with the game document and only retry the file that failed.
+      const signal = requestController.signal;
+      const [response, support] = await Promise.all([
+        fetchGamePage(source, signal), preparePlayerAssets(item, signal)
+      ]);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       let html;
       if (response.body?.getReader) {
@@ -1118,6 +1157,12 @@
       // This paired Google Sites bootstrap is only for its original parent.
       html = html.replace(/<script\s+src=(["'])(?:https?:)?\/\/www\.google\.com\/jsapi\1>\s*<\/script>\s*<script>\s*window\.parent\.maeExportApis_\(\);\s*<\/script>/gi, "");
       html = html.replace(/(<script\b[^>]*>\s*)window\.parent\.maeExportApis_\(\);(\s*<\/script>)/g, "$1try { window.parent.maeExportApis_?.(); } catch (e) {}$2");
+      const partsTag = '<script data-turbo-local src="unity-parts.js"><\/script>';
+      if (html.includes(partsTag)) {
+        const loader = support.parts || await playerAsset("library-source/html5-games/unity-parts.js", signal);
+        if (activeNonce !== nonce) return;
+        html = html.replace(partsTag, () => loader);
+      }
       const ruffleRuntime = new URL("vendor/ruffle/ruffle.js", document.baseURI).href;
       html = html.replace(/(<script\b[^>]*\bsrc\s*=\s*["'])([^"']+)(["'][^>]*>)/gi, (tag, before, url, after) => {
         if (/(?:@ruffle-rs\/ruffle|ruffle(?:\.min)?\.js(?:[?#]|$))/.test(url)) return before + ruffleRuntime + after;
@@ -1152,17 +1197,25 @@
           flashConfig = 'letterbox:"on",scale:"showAll",';
         }
       }
+      if (support.game) {
+        // The standalone HTML still works outside TurboGames. Run the two
+        // deferred scripts in order once the isolated frame has its body.
+        html = html.replace('<link rel="stylesheet" href="arcade/arcade.css">', () => support.styles)
+          .replace('<script defer src="arcade/arcade.js"><\/script>', "")
+          .replace(`<script defer src="arcade/${item.id}.js"><\/script>`, "")
+          .replace("</body>", () => support.controls + support.game + "</body>");
+      }
       config.refreshOnReload = true;
       const serialized = JSON.stringify(config).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
       const rufflePath = JSON.stringify(new URL("vendor/ruffle/", document.baseURI).href);
-      const bootstrap = `<base href="${escapeAttribute(base)}">${flashHead}<script>window.__TURBOGAMES_CONFIG__=${serialized};window.RufflePlayer=window.RufflePlayer||{};window.RufflePlayer.config={...(window.RufflePlayer.config||{}),${flashConfig}publicPath:${rufflePath}};<\/script><script src="${escapeAttribute(new URL("vendor/indexeddb/indexeddb.js", document.baseURI).href)}"><\/script><script src="${escapeAttribute(new URL("player-compat.js", document.baseURI).href)}"><\/script>`;
+      const bootstrap = `<base href="${escapeAttribute(base)}">${flashHead}<script>window.__TURBOGAMES_CONFIG__=${serialized};window.RufflePlayer=window.RufflePlayer||{};window.RufflePlayer.config={...(window.RufflePlayer.config||{}),${flashConfig}publicPath:${rufflePath}};<\/script>${support.bootstrap}`;
       const doctype = html.match(/^\uFEFF?\s*<!doctype[^>]*>/i);
       html = doctype ? html.slice(0, doctype[0].length) + bootstrap + html.slice(doctype[0].length) : bootstrap + html;
       frame.srcdoc = html;
       playerSurface.append(frame);
       rememberItem(item);
     } catch (error) {
-      if (activeNonce === nonce && (timedOut || error.name !== "AbortError")) showRecovery(timedOut ? "The game page took too long to download. Check your connection, then try again or choose a smaller game." : "The game page could not be downloaded. Check your connection and try again.");
+      if (activeNonce === nonce && (timedOut || error.name !== "AbortError")) showRecovery(timedOut ? "The game page took too long to download. Check your connection, then try again or choose a smaller game." : "A file needed to start this game could not be downloaded. Check your connection and try again.");
     } finally { clearTimeout(requestTimeout); }
   }
   function showRecovery(message, missing = false) {
