@@ -14,6 +14,13 @@ TurboGames is a static, searchable library with **3,103 games and apps**, square
 
 ## Reliability and loading
 
+The grid loads cover art near the viewport and on keyboard focus. It uses
+native lazy loading when IntersectionObserver is unavailable. Search builds
+its index in small idle batches while the search box has focus. Pressing
+Enter applies the current query immediately. Run `node tools/cover-loading-check.cjs`
+to check scrolling, Show more, keyboard access and the fallback cover. The
+performance check accepts a comparison commit in `TURBO_BASELINE_REF`.
+
 Game links and embeds wait to build the hidden game grid, showcase and Recent shelf until the player closes. The current library selection and saved state still apply when returning.
 
 The standard EmulatorJS Play screen uses the existing local cover and displays keyboard or touch guidance. Supported launchers preload the engine scripts and CSS together unless Data Saver is on. The game file is requested after Play on these launchers. Touch devices default to an on-screen pad when the launcher has no explicit settings. Existing preferences take priority.

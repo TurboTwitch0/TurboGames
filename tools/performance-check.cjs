@@ -18,7 +18,7 @@ const round = value => Math.round(value * 100) / 100;
 (async () => {
   assert.ok(['127.0.0.1', 'localhost'].includes(new URL(site).hostname), 'This controlled benchmark is local only');
   const scripts = {
-    before: Object.fromEntries(files.map(name => [name, execFileSync('git', ['show', `${baseline}:${name}`], { cwd: root })])),
+    before: Object.fromEntries(files.map(name => [name, execFileSync('git', ['show', `${baseline}:${name}`], { cwd: root, maxBuffer: 8 * 1024 * 1024 })])),
     after: Object.fromEntries(files.map(name => [name, fs.readFileSync(path.join(root, name))]))
   };
   const inventory = mode => JSON.parse(scripts[mode]['catalog.js'].toString('utf8').split(/=(.*)/s)[1].trim().replace(/;$/, '')).map(item => item.id);
@@ -53,7 +53,17 @@ const round = value => Math.round(value * 100) / 100;
         page.on('request', incoming => { requestsStarted++; if (incoming.resourceType() === 'image') imageRequestsStarted++; });
         page.on('pageerror', error => errors.push(error.message));
         await page.addInitScript(() => {
-          window.__turboPerformance = { firstCardsAt: null, longTasks: [] };
+          window.__turboPerformance = { firstCardsAt: null, longTasks: [], searchDurations: [] };
+          document.addEventListener('input', event => {
+            if (event.target.id !== 'search') return;
+            const started = performance.now();
+            const grid = document.querySelector('#game-grid');
+            const change = new MutationObserver(() => {
+              window.__turboPerformance.searchDurations.push(performance.now() - started);
+              change.disconnect();
+            });
+            change.observe(grid, { childList: true });
+          }, true);
           new PerformanceObserver(list => {
             window.__turboPerformance.longTasks.push(...list.getEntries().map(entry => ({ start: entry.startTime, duration: entry.duration })));
           }).observe({ type: 'longtask', buffered: true });
@@ -111,11 +121,14 @@ const round = value => Math.round(value * 100) / 100;
           }));
         }
         assert.deepEqual(errors, [], `${mode}${trial}: parent JavaScript errors`);
+        const durations = await page.evaluate(() => window.__turboPerformance.searchDurations);
+        assert.equal(durations.length, Object.keys(queries).length);
+        snapshot.searchUpdateMs = median(durations);
         report.samples.push({ mode, trial, ...snapshot, queries });
         console.log(JSON.stringify({ mode, trial, fcpMs: round(snapshot.fcpMs), largestLongTaskMs: round(snapshot.largestLongTaskMs), imageEncodedBodyBytes: snapshot.imageEncodedBodyBytes, requestsStarted: snapshot.requestsStarted }));
       } finally { await context.close(); }
     }
-    const metrics = ['fcpMs', 'cardsReadyMs', 'largestLongTaskMs', 'totalLongTaskMs', 'imageEncodedBodyBytes', 'requestsStarted', 'imageRequestsStarted', 'completedResources'];
+    const metrics = ['fcpMs', 'cardsReadyMs', 'searchUpdateMs', 'largestLongTaskMs', 'totalLongTaskMs', 'imageEncodedBodyBytes', 'requestsStarted', 'imageRequestsStarted', 'completedResources'];
     report.medians = Object.fromEntries(['before', 'after'].map(mode => [mode,
       Object.fromEntries(metrics.map(metric => [metric, round(median(report.samples.filter(sample => sample.mode === mode).map(sample => sample[metric])))]))]));
     const first = report.samples[0];
@@ -129,6 +142,7 @@ const round = value => Math.round(value * 100) / 100;
     report.checks.push('Six fresh contexts use the same current page and identical memory-fulfilled script mechanism, with alternating modes and4× CPU slowdown');
     report.checks.push('All original catalog IDs remain available and three sampled query result sets match the baseline');
     report.checks.push('Median completed homepage image bytes750ms after first cards are lower; CPU/FCP timings are recorded without a noise-sensitive pass threshold');
+    report.checks.push('Search update time measures the input event to the first grid update, including the debounce and excluding paints.');
     report.passed = true;
     console.log(JSON.stringify({ passed: true, medians: report.medians, reductionPercent: report.reductionPercent }));
   } catch (error) { report.error = error.stack; throw error; }

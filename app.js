@@ -109,12 +109,14 @@
   let pendingRecent = [];
   const normalize = text => text.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   const searchIndex = new Map();
-  const titleCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+  let titleCollator;
+  const searchGenres = new Map([...genreNames].map(([id, label]) => [id, " " + id + " " + label]));
   function searchEntry(item) {
     let entry = searchIndex.get(item.id);
     if (!entry) {
-      const genres = genresById.get(item.id).flatMap(id => [id, genreNames.get(id)]);
-      const text = normalize([item.title, item.category, ...(item.tags || []), ...genres].join(" "));
+      let fields = item.title + " " + item.category + " " + (item.tags || []).join(" ");
+      for (const id of genresById.get(item.id)) fields += searchGenres.get(id) || "";
+      const text = normalize(fields);
       entry = { text, compact: text.replaceAll(" ", "") };
       searchIndex.set(item.id, entry);
     }
@@ -150,7 +152,6 @@
   const featuredCards = [];
   const featuredDots = [];
 
-  const coverHue = text => [...text].reduce((value, char) => (value * 31 + char.charCodeAt(0)) % 360, 17);
   const localSource = item => item.source.split("/").map(encodeURIComponent).join("/");
   const saveKey = item => `turbogames:save:${item.id}`;
   const cleanValues = input => {
@@ -636,6 +637,7 @@
   }
   function sortMatches(matches, query, terms, compactQuery) {
     if (sort.value !== "recommended") {
+      titleCollator ??= new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
       const direction = sort.value === "title-asc" ? 1 : -1;
       return matches.sort((a, b) => direction * titleCollator.compare(a.title, b.title));
     }
@@ -662,40 +664,70 @@
       || Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
   }
 
-  function createCard(item, index) {
-    const card = document.createElement("article");
-    card.className = `game-card${item.sourceStatus === "unavailable" ? " source-unavailable" : ""}`;
-    card.dataset.gameId = item.id;
-    card.style.setProperty("--card-index", Math.min(index, 9));
-    card.style.setProperty("--cover-hue", coverHue(item.id));
-    const button = document.createElement("button");
-    button.className = "card-launch";
-    button.type = "button";
-    button.setAttribute("aria-label", `Open ${item.title}`);
-    const art = document.createElement("span");
-    art.className = "card-art";
-    const image = document.createElement("img");
-    image.className = "card-image";
-    fitCover(image, item);
-    image.alt = `${item.title} cover`;
-    image.loading = document.body.classList.contains("is-browsing") && index < 4 ? "eager" : "lazy";
-    image.src = coverSource(item);
-    image.decoding = "async";
-    image.width = 400;
-    image.height = 400;
+  // Native lazy loading can still download several screens of artwork at
+  // once. Wait until a card is near the viewport before resolving its image,
+  // including the SVG covers generated on demand. The card always has a size.
+  const coverObserver = typeof IntersectionObserver === "function" ? new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting && entry.target.isConnected) loadCardImage(entry.target);
+    }
+  }, { rootMargin: "280px 0px 380px" }) : null;
+  function loadCardImage(card) {
+    const image = card.querySelector(".card-image");
+    if (!image || image.hasAttribute("src")) return;
+    coverObserver?.unobserve(card);
+    const item = byId.get(card.dataset.gameId);
     image.addEventListener("error", () => {
       fitCover(image);
       image.src = fallbackCover(item);
     }, { once: true });
-    const play = document.createElement("span");
-    play.className = "card-play";
-    play.setAttribute("aria-hidden", "true");
-    play.innerHTML = '<svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="m6 3 11 7L6 17Z"/></svg>';
-    const badge = document.createElement("span");
-    badge.className = "card-category";
-    badge.textContent = item.sourceStatus === "unavailable" ? "Needs source" : officialPage(item) ? "Online" : item.category;
-    if (item.sourceStatus === "unavailable") button.title = item.sourceIssue || "A matching playable source is still needed.";
-    art.append(image, play, badge);
+    image.src = coverSource(item);
+  }
+  grid.addEventListener("focusin", event => {
+    const card = event.target.closest(".game-card");
+    if (card) loadCardImage(card);
+  });
+  grid.addEventListener("click", event => {
+    const button = event.target.closest("button");
+    const card = button?.closest(".game-card");
+    if (!card) return;
+    const item = byId.get(card.dataset.gameId);
+    if (button.classList.contains("save-game")) toggleFavorite(item);
+    else if (button.classList.contains("card-launch")) openItem(item);
+  });
+
+  // Clone the same structure on each search. Titles and URLs are set as
+  // properties below so no catalog content is parsed as markup.
+  const cardTemplate = document.createElement("template");
+  cardTemplate.innerHTML = `
+    <article class="game-card">
+      <button type="button" class="card-launch">
+        <span class="card-art">
+          <img class="card-image" width="400" height="400" loading="lazy" decoding="async" alt="">
+          <span class="card-play" aria-hidden="true"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="m6 3 11 7L6 17Z"/></svg></span>
+          <span class="card-category"></span>
+        </span>
+        <span class="card-name"></span>
+      </button>
+      <button type="button" class="save-game"></button>
+    </article>`;
+  function createCard(item, index) {
+    const card = cardTemplate.content.firstElementChild.cloneNode(true);
+    const button = card.querySelector(".card-launch");
+    const art = card.querySelector(".card-art");
+    const image = card.querySelector(".card-image");
+    const unavailable = item.sourceStatus === "unavailable";
+    card.classList.toggle("source-unavailable", unavailable);
+    card.dataset.gameId = item.id;
+    button.setAttribute("aria-label", `Open ${item.title}`);
+    if (unavailable) button.title = item.sourceIssue || "A matching playable source is still needed.";
+    const eager = index < 4 && document.body.classList.contains("is-browsing");
+    if (eager) image.loading = "eager";
+    image.alt = `${item.title} cover`;
+    fitCover(image, item);
+    if (eager || !coverObserver) loadCardImage(card);
+    else coverObserver.observe(card);
+    card.querySelector(".card-category").textContent = unavailable ? "Needs source" : officialPage(item) ? "Online" : item.category;
     if (item.sourceBytes > 2 * 1024 * 1024) {
       const size = document.createElement("span");
       size.className = "card-size";
@@ -703,23 +735,15 @@
       size.title = `Game page: ${(item.sourceBytes / 1048576).toFixed(1)} MB before compression, plus any additional game assets.`;
       art.append(size);
     }
-    const name = document.createElement("span");
-    name.className = "card-name";
+    const name = card.querySelector(".card-name");
     name.textContent = item.title;
     name.title = item.title;
-    button.append(art, name);
-    button.addEventListener("click", () => openItem(item));
-    const save = document.createElement("button");
-    save.type = "button";
-    save.className = "save-game";
-    updateSaveButton(save, item);
-    save.addEventListener("click", () => toggleFavorite(item));
-    card.append(button, save);
+    updateSaveButton(card.querySelector(".save-game"), item);
     return card;
   }
   function appendCards(start) {
     const fragment = document.createDocumentFragment();
-    visible.slice(start, displayed).forEach((item, index) => fragment.append(createCard(item, index)));
+    visible.slice(start, displayed).forEach((item, index) => fragment.append(createCard(item, start + index)));
     grid.append(fragment);
     more.hidden = displayed >= visible.length;
     more.textContent = `Show more (${Math.max(0, visible.length - displayed)} remaining)`;
@@ -748,6 +772,7 @@
     displayed = preserveGrid ? previousLimit : 96;
     const focusedResult = focusedId ? visible.findIndex(item => item.id === focusedId) : -1;
     if (focusedResult >= displayed) displayed = Math.ceil((focusedResult + 1) / 96) * 96;
+    coverObserver?.disconnect();
     grid.replaceChildren();
     count.textContent = `${visible.length.toLocaleString()} ${visible.length === 1 ? "item" : "items"} · ${categoryNames[category]}${genre !== "all" ? ` · ${genreNames.get(genre)}` : ""}`;
     updateMobileFilterSummary();
@@ -1228,16 +1253,28 @@
   });
   function applySearch() {
     clearTimeout(searchTimer);
-    if (category === "popular" && search.value.trim()) category = "all";
-    updateTabs();
+    if (category === "popular" && search.value.trim()) {
+      category = "all";
+      updateTabs();
+    }
     writeFilters();
     render();
   }
+  // Build in small idle slices while the user gets ready to type. Direct
+  // links and browsers without idle callbacks still index during lookup.
+  let warmIndex = 0;
+  function warmSearch(deadline) {
+    if (document.activeElement !== search || searchIndex.size === items.length) return;
+    const limit = Math.min(warmIndex + 200, items.length);
+    while (warmIndex < limit && deadline.timeRemaining() > 2) searchEntry(items[warmIndex++]);
+    if (warmIndex < items.length) window.requestIdleCallback(warmSearch);
+  }
+  search.addEventListener("focus", () => window.requestIdleCallback?.(warmSearch));
   search.addEventListener("input", () => {
     document.querySelector("#clear-query").hidden = !search.value;
     dismissPick();
     clearTimeout(searchTimer);
-    searchTimer = setTimeout(applySearch, 120);
+    searchTimer = setTimeout(applySearch, search.value.trim().length > 1 ? 55 : 85);
   });
   search.addEventListener("keydown", event => {
     if (event.key !== "Enter" || event.isComposing || event.repeat || !search.value.trim()) return;
@@ -1322,8 +1359,10 @@
   pickButton.addEventListener("click", () => {
     clearTimeout(searchTimer);
     // A click may arrive during the search debounce; pick from the current input.
-    if (category === "popular" && search.value.trim()) category = "all";
-    updateTabs();
+    if (category === "popular" && search.value.trim()) {
+      category = "all";
+      updateTabs();
+    }
     writeFilters();
     render();
     chooseQuickPick();
