@@ -1,0 +1,89 @@
+// Test the real, isolated Godot frame, including its engine and game data.
+// TURBO_CHECK_ALL=1 includes large downloads. Pass specific slugs to narrow it.
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { chromium } = require("playwright");
+const site = new URL(process.env.TURBO_TEST_URL || "http://127.0.0.1:8002/");
+const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
+const output = process.env.TURBO_ARTIFACT_DIR;
+const games = {
+  clcrazychicken3D: 5, clslotornot: 3, clsiloshowdow: 4, cltelephonetrouble: 3,
+  clswitchblade: 3, cltowerwizard: 6, clgrn: 11, classesmentexaminationque: 9,
+  clhellron: 2, clportal2d: 2, clkillover: 2, cllittlerunmo: 7, clletitconsume: 4,
+  clfused240: 15, clknockknock: 22, clfnfgodot: 23
+};
+
+async function check(browser, name) {
+  assert.ok(Object.hasOwn(games, name), "Unknown game " + name);
+  const page = await browser.newPage({ viewport: { width: 1200, height: 820 } });
+  page.setDefaultTimeout(90000);
+  const errors = [];
+  const downloads = new Set();
+  const start = Date.now();
+  await page.addInitScript(() => {
+    if (!self.Worklet) return;
+    const original = Worklet.prototype.addModule;
+    window.loadedWorklets = [];
+    Worklet.prototype.addModule = async function (name, ...options) {
+      const result = await original.call(this, name, ...options);
+      loadedWorklets.push(String(name));
+      return result;
+    };
+  });
+  page.on("pageerror", error => errors.push(error.message.slice(0, 150)));
+  page.on("dialog", async dialog => { errors.push(dialog.message().slice(0, 140)); await dialog.dismiss(); });
+  page.on("response", response => {
+    const url = new URL(response.url());
+    if (/\.(pck|wasm)(\.br)?(\.part\d+)?$/.test(url.pathname) && response.ok()) {
+      downloads.add(url.href);
+    }
+  });
+
+  try {
+    const url = new URL(site);
+    url.searchParams.set("play", "library-source/html5-games/" + name + ".html");
+    await page.goto(url.href, { waitUntil: "domcontentloaded" });
+    const frame = await (await page.waitForSelector("#game-frame[srcdoc]")).contentFrame();
+    await frame.waitForFunction(() => {
+      const canvas = document.querySelector("#canvas");
+      const busy = document.querySelectorAll("#status-progress, #status-indeterminate, #loading");
+      return document.querySelector("#status-notice")?.innerText.trim() ||
+        (canvas?.width > 300 && canvas.height > 150 && [...busy].every(el => !el.getClientRects().length));
+    });
+    assert.equal(await frame.evaluate(() => document.querySelector("#status-notice")?.innerText.trim() || ""), "");
+    const elapsed = Date.now() - start;
+    await frame.locator("#canvas").waitFor({ state: "visible" });
+    await page.waitForTimeout(2500);
+    assert.equal(await frame.evaluate(() => self.origin), "null");
+    assert.equal(downloads.size, games[name], "Unexpected game or engine files " + [...downloads].join(", "));
+    if (["clletitconsume", "clfused240", "clknockknock"].includes(name)) {
+      const modules = await frame.evaluate(() => loadedWorklets);
+      assert.ok(modules.some(url => url.endsWith(".audio.worklet.js")), "Audio processor missing");
+    }
+    assert.deepEqual(errors, []);
+    console.log("PASS", name, elapsed, "ms", downloads.size, "files");
+  } finally {
+    if (output) {
+      fs.mkdirSync(output, { recursive: true });
+      await page.screenshot({ path: path.join(output, site.hostname + "-" + name + ".jpg") }).catch(() => {});
+    }
+    await page.close();
+  }
+}
+
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROME_EXE || "/usr/bin/chromium",
+    args: ["--no-sandbox", "--disable-dev-shm-usage", "--enable-unsafe-swiftshader"],
+    ...(proxy ? { proxy: { server: proxy, bypass: "localhost,127.0.0.1" } } : {})
+  });
+  try {
+    const list = process.argv.length > 2 ? process.argv.slice(2) : process.env.TURBO_CHECK_ALL
+      ? Object.keys(games) : ["clcrazychicken3D", "cltowerwizard", "clportal2d", "clkillover"];
+    for (const name of list) {
+      try { await check(browser, name); }
+      catch (error) { console.error("FAIL", name, error); process.exitCode = 1; }
+    }
+  } finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });

@@ -284,3 +284,71 @@ test("continued server errors stop after one retry", async () => {
   await assert.rejects(player.loadUnityParts([{ path: "test" }]), /HTTP 502/);
   assert.equal(calls, 2);
 });
+
+function godotLoader(fetch) {
+  const sandbox = {
+    fetch, window: { fetch }, document: { baseURI: "https://assets.example/test/" },
+    URL, Response, AbortController, setTimeout, Blob
+  };
+  vm.runInNewContext(source, sandbox);
+  return sandbox;
+}
+
+test("Godot gets the original file names at startup and other fetches pass through", async () => {
+  const requested = [];
+  const progress = [];
+  const original = async (request, options) => {
+    requested.push([request, options.method || "GET"]);
+    return new Response(String(request).split("/").pop());
+  };
+  const player = godotLoader(original);
+  const files = [
+    { path: "Test Pack.pck", count: 2, pad: 2 },
+    { path: "https://host.example/build.wasm", name: "Test Pack.wasm" }
+  ];
+  const engine = {
+    async startGame({ canvas, onProgress }) {
+      assert.equal(canvas, "test");
+      const data = await player.window.fetch(new Request("https://assets.example/test/Test%20Pack.pck"));
+      assert.equal(await data.text(), "Test Pack.pck.part01Test Pack.pck.part02");
+      assert.equal(data.headers.get("Content-Length"), "40");
+      const code = await player.window.fetch("Test Pack.wasm");
+      assert.equal(code.headers.get("Content-Type"), "application/wasm");
+      assert.equal(await code.text(), "build.wasm");
+      await player.window.fetch("/other/Test Pack.wasm", {});
+      await player.window.fetch("Test Pack.wasm", { method: "POST" });
+      onProgress(0, 0);
+      onProgress(6, 12);
+      onProgress(12, 12);
+      return "started";
+    }
+  };
+  assert.equal(await player.startGodotBuild(engine, files, {
+    canvas: "test", onProgress: (...args) => progress.push(args)
+  }), "started");
+  assert.deepEqual(requested, [
+    ["Test Pack.pck.part01", "GET"], ["Test Pack.pck.part02", "GET"],
+    ["https://host.example/build.wasm", "GET"], ["/other/Test Pack.wasm", "GET"],
+    ["Test Pack.wasm", "POST"]
+  ]);
+  assert.deepEqual(progress, [[1, 4], [2, 4], [3, 4], [3, 4], [3.5, 4], [4, 4]]);
+  assert.equal(player.window.fetch, original);
+});
+
+test("Godot restores fetch after a rejected start and won't start with missing parts", async () => {
+  const original = async path => path === "broken" ? new Response(null, { status: 404 }) : new Response("ok");
+  const player = godotLoader(original);
+  let starts = 0;
+  const engine = {
+    async startGame() {
+      starts++;
+      assert.notEqual(player.window.fetch, original);
+      throw new Error("failed during initialization");
+    }
+  };
+  await assert.rejects(player.startGodotBuild(engine, [{ path: "game" }], {}), /failed during initialization/);
+  assert.equal(player.window.fetch, original);
+  await assert.rejects(player.startGodotBuild(engine, [{ path: "broken" }], {}), /404/);
+  assert.equal(starts, 1);
+  assert.equal(player.window.fetch, original);
+});

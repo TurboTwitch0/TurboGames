@@ -5,7 +5,8 @@
 
 
 <!DOCTYPE html>
-<base href="https://cdn.jsdelivr.net/gh/Stinkalistic/SWAGgames@main/portal2d/">
+<script data-turbo-local src="unity-parts.js"></script>
+  <base href="https://cdn.jsdelivr.net/gh/Stinkalistic/SWAGgames@main/portal2d/">
 <html xmlns='http://www.w3.org/1999/xhtml' lang='' xml:lang=''>
 <head>
 	<meta charset='utf-8' />
@@ -228,7 +229,10 @@
 				displayFailureNotice('WebGL not available');
 			} else {
 				setStatusMode('indeterminate');
-				engine.startGame({
+				startGodotBuild(engine, [
+				  { path: "https://raw.githubusercontent.com/Stinkalistic/SWAGgames/306ee31f39333e7f7e0be7eaef8991ef3746bbe9/portal2d/index.pck", name: "index.pck" },
+				  { path: "https://raw.githubusercontent.com/Stinkalistic/SWAGgames/306ee31f39333e7f7e0be7eaef8991ef3746bbe9/portal2d/index.wasm", name: "index.wasm" }
+				], {
 					'onProgress': function (current, total) {
 						if (total > 0) {
 							statusProgressInner.style.width = current/total * 100 + '%';

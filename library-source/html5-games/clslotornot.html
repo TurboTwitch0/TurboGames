@@ -6,8 +6,9 @@
 
 
 <html lang="en">
-<base href="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@3fd4770c44c7de90d99d09b31d8cc0d4fb1ebcb5/slot%20or%20not/">
 <head>
+  <script data-turbo-local src="unity-parts.js"></script>
+  <base href="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@3fd4770c44c7de90d99d09b31d8cc0d4fb1ebcb5/slot%20or%20not/">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
   <title>Slot or Not</title>
@@ -146,7 +147,6 @@
     <progress id="status-progress"></progress>
     <div id="status-notice"></div>
   </div>
-  <script src="main.js"></script>
   <script src="index.js"></script>
   <script>
     const GODOT_CONFIG = {
@@ -249,7 +249,10 @@
         }
       } else {
         setStatusMode('progress');
-        engine.startGame({
+        startGodotBuild(engine, [
+          { path: "index.pck" },
+          { path: "index.wasm", count: 2 }
+        ], {
           'onProgress': function(current, total) {
             if (current > 0 && total > 0) {
               statusProgress.value = current;

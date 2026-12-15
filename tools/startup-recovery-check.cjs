@@ -64,6 +64,17 @@ const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
       console.log("PASS startup", Object.keys(failures).join(" + ") || "healthy first request");
     }
 
+    const retired = "library-source/html5-games/clsolarsandbox.html";
+    const missing = await fixture({}, "?play=" + encodeURIComponent(retired));
+    await missing.page.locator("#player-recovery").waitFor();
+    assert.match(await missing.page.locator("#recovery-description").innerText(), /ended support/);
+    assert.equal(missing.attempts[retired], undefined);
+    assert.equal(await missing.page.locator("#retry-game").isVisible(), false);
+    await missing.page.locator("#return-to-collection").tap();
+    await missing.page.locator("#game-dialog").waitFor({ state: "hidden" });
+    await missing.finish();
+    console.log("PASS retired game skips the download and returns to the collection");
+
     const outage = {"catalog.js": {count:3}};
     const broken = await fixture(outage, "?play=orbit-breaker");
     const reload = broken.page.locator("#startup-recovery a");

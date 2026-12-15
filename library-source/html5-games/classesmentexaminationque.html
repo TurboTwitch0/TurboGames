@@ -7,8 +7,9 @@
 
 
 <html xmlns='http://www.w3.org/1999/xhtml' lang='' xml:lang=''>
-<base href="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@15e85c42612500024c1cb8743f7f0e79fbc6ccbd/examination%20or%20smth/">
 <head>
+  <script data-turbo-local src="unity-parts.js"></script>
+  <base href="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@15e85c42612500024c1cb8743f7f0e79fbc6ccbd/examination%20or%20smth/">
   <meta charset='utf-8' /> 
   <meta name='viewport' content='width=device-width, user-scalable=no' />
   <title>Reality</title>
@@ -169,7 +170,6 @@
   </div>
 
   <script type='text/javascript' src='index.js'></script>
-  <script type='text/javascript' src='godotmerge.js'></script>
   <script type='text/javascript'>
     //<![CDATA[
 
@@ -267,7 +267,10 @@
         displayFailureNotice('WebGL not available');
       } else {
         setStatusMode('indeterminate');
-        engine.startGame({
+        startGodotBuild(engine, [
+          { path: "index.pck", count: 8 },
+          { path: "index.wasm" }
+        ], {
           'onProgress': function(current, total) {
             if (total > 0) {
               statusProgressInner.style.width = current / total * 100 + '%';

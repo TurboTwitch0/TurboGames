@@ -4,8 +4,9 @@
 
 <!DOCTYPE html>
 <html lang="en">
-<base href="https://cdn.jsdelivr.net/gh/Stinkalistic/UGS@main/MISC/killover/">
-	<head>
+<head>
+  <script data-turbo-local src="unity-parts.js"></script>
+  <base href="https://cdn.jsdelivr.net/gh/Stinkalistic/UGS@main/MISC/killover/">
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 		<title>KILLOVER</title>
@@ -202,7 +203,10 @@ const engine = new Engine(GODOT_CONFIG);
 		}
 	} else {
 		setStatusMode('progress');
-		engine.startGame({
+		startGodotBuild(engine, [
+		  { path: "https://raw.githubusercontent.com/Stinkalistic/UGS/bc13cc7651ca3e238d734ba1e37964c3b8607071/MISC/killover/index.pck", name: "index.pck" },
+		  { path: "https://raw.githubusercontent.com/Stinkalistic/UGS/bc13cc7651ca3e238d734ba1e37964c3b8607071/MISC/killover/index.wasm.br", name: "index.wasm.br" }
+		], {
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
 					statusProgress.value = current;

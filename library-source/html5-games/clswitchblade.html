@@ -6,8 +6,9 @@
 
 
 <html lang="en">
-<base href="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@f3c53772170e859bbd9af0cd42e4a2e2701a20af/switchblade/">
 <head>
+  <script data-turbo-local src="unity-parts.js"></script>
+  <base href="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@f3c53772170e859bbd9af0cd42e4a2e2701a20af/switchblade/">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
   <title>Switchblade</title>
@@ -109,7 +110,6 @@
     <div id="status-notice"></div>
   </div>
   <script src="index.js"></script>
-  <script src="main.js"></script>
   <script>
     const GODOT_CONFIG = {
       "args": [],
@@ -204,7 +204,10 @@
         }
       } else {
         setStatusMode('progress');
-        engine.startGame({
+        startGodotBuild(engine, [
+          { path: "index.pck" },
+          { path: "index.wasm", count: 2 }
+        ], {
           'onProgress': function(current, total) {
             if (current > 0 && total > 0) {
               statusProgress.value = current;

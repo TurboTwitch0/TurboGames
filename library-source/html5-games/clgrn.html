@@ -6,8 +6,9 @@
 
 
 <html xmlns='http://www.w3.org/1999/xhtml' lang='' xml:lang=''>
-<base href="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@main/grn/">
 <head>
+  <script data-turbo-local src="unity-parts.js"></script>
+  <base href="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@main/grn/">
   <meta charset='utf-8' />
   <meta name='viewport' content='width=device-width, user-scalable=no' />
   <link id='-gd-engine-icon' rel='icon' type='image/png' href='favicon.png' />
@@ -167,7 +168,6 @@
   </div>
 
   <script type='text/javascript' src='index.js'></script>
-    <script type='text/javascript' src='merge.js'></script>
   <script type='text/javascript'>
     //<![CDATA[
 
@@ -264,7 +264,10 @@
         displayFailureNotice('WebGL not available');
       } else {
         setStatusMode('indeterminate');
-        engine.startGame({
+        startGodotBuild(engine, [
+          { path: "index.pck", count: 10, pad: 2 },
+          { path: "index.wasm" }
+        ], {
           'onProgress': function(current, total) {
             if (total > 0) {
               statusProgressInner.style.width = current / total * 100 + '%';

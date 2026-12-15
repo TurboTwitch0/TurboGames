@@ -1,6 +1,6 @@
-/* Assemble existing Unity files using the HTTP cache. CacheStorage is unavailable
-   inside an isolated player, even on browsers that support it on the main site. */
-async function loadUnityParts(files, progress, controller = new AbortController()) {
+/* The original Unity helper URL is also used by Godot launchers. Both engines
+   can reuse the browser HTTP cache, even when isolated from CacheStorage. */
+async function loadGameBlobs(files, progress, controller = new AbortController()) {
   const parts = files.map(({ count = 1 }) => new Array(count));
   const types = files.map(({ path, type }) => type || (path.endsWith(".wasm") ? "application/wasm" : ""));
   const queue = files.flatMap(({ path, count, start = 1, pad = 0 }, file) =>
@@ -23,7 +23,7 @@ async function loadUnityParts(files, progress, controller = new AbortController(
       const response = await fetch(url, { signal });
       if (!response.ok || /^text\/html\b/i.test(response.headers.get("Content-Type") || "")) {
         if (!retry || ![408, 502, 503, 504].includes(response.status)) {
-          throw new Error("Could not download a Unity game file (HTTP " + response.status + ").");
+          throw new Error("Could not download a game file (HTTP " + response.status + ").");
         }
         response.body?.cancel().catch(() => {});
       } else {
@@ -41,7 +41,7 @@ async function loadUnityParts(files, progress, controller = new AbortController(
     while (next < queue.length && !controller.signal.aborted) {
       const { url, file, index } = queue[next++];
       const blob = await getPart(url);
-      if (!blob.size) throw new Error("A Unity game file was empty.");
+      if (!blob.size) throw new Error("A game file was empty.");
       // Some CDNs return plain WebAssembly even for .br, .gz and .unityweb
       // names. Only label those bytes as WASM if the binary header agrees.
       if (!index && !types[file] && blob.size >= 4 && /wasm\.(br|gz|unityweb)$/i.test(files[file].path)) {
@@ -62,9 +62,49 @@ async function loadUnityParts(files, progress, controller = new AbortController(
     controller.abort();
     throw error;
   }
-  return parts.map((chunks, index) => URL.createObjectURL(new Blob(chunks, {
+  return parts.map((chunks, index) => new Blob(chunks, {
     type: types[index] || "application/octet-stream"
-  })));
+  }));
+}
+
+async function loadUnityParts(files, progress, controller) {
+  const blobs = await loadGameBlobs(files, progress, controller);
+  return blobs.map(blob => URL.createObjectURL(blob));
+}
+
+// These Godot exports always fetch their original .pck and .wasm names, even
+// when the host only has numbered files. Finish downloading before startGame,
+// then serve only those two exact engine requests from the assembled blobs.
+async function startGodotBuild(engine, files, options) {
+  const blobs = await loadGameBlobs(files, (loaded, total) => {
+    options.onProgress?.(loaded, total + 1);
+  });
+  const assets = new Map(files.map((file, index) => [
+    new URL(file.name || file.path, document.baseURI).href, blobs[index]
+  ]));
+  const original = window.fetch;
+  function fetchBuild(input, init) {
+    const url = new URL(input?.url || input, document.baseURI);
+    const blob = assets.get(url.href);
+    if (!blob || (init?.method || input?.method || "GET") !== "GET") {
+      return original.call(window, input, init);
+    }
+    return Promise.resolve(new Response(blob, { headers: { "Content-Length": String(blob.size) } }));
+  }
+  const total = files.reduce((sum, file) => sum + (file.count ?? 1), 0);
+  window.fetch = fetchBuild;
+  try {
+    return await engine.startGame({
+      ...options,
+      onProgress(current, size) {
+        const portion = size > 0 ? Math.min(current / size, 1) : 0;
+        options.onProgress?.(total + portion, total + 1);
+      }
+    });
+  } finally {
+    if (window.fetch === fetchBuild) window.fetch = original;
+    assets.clear();
+  }
 }
 
 async function downloadUnityBuild(files, status, controller) {

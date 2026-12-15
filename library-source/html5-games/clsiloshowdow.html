@@ -7,8 +7,9 @@
 
 
 <html xmlns='http://www.w3.org/1999/xhtml' lang='' xml:lang=''>
-<base href="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@5a10e4807bce6070b5f3f7f18c1eed34230cddf2/silohuette%20showdown/">
 <head>
+  <script data-turbo-local src="unity-parts.js"></script>
+  <base href="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@5a10e4807bce6070b5f3f7f18c1eed34230cddf2/silohuette%20showdown/">
   <meta charset='utf-8' />
   <meta name='viewport' content='width=device-width, user-scalable=no' />
   <title>Silhouette Showdown</title>
@@ -170,7 +171,6 @@
   </div>
 
   <script type='text/javascript' src='SilhoutteShowdownV090.js'></script>
-  <script type='text/javascript' src='godotmerge.js'></script>
   <script type='text/javascript'>
     //<![CDATA[
 
@@ -268,7 +268,10 @@
         displayFailureNotice('WebGL not available');
       } else {
         setStatusMode('indeterminate');
-        engine.startGame({
+        startGodotBuild(engine, [
+          { path: "SilhoutteShowdownV090.pck", count: 3 },
+          { path: "SilhoutteShowdownV090.wasm" }
+        ], {
           'onProgress': function(current, total) {
             if (total > 0) {
               statusProgressInner.style.width = current / total * 100 + '%';
