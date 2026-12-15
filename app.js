@@ -79,6 +79,7 @@
   const libraryRecoveryWarning = "Some saved library data couldn’t be read and has been kept for recovery. New changes to that collection last for this tab.";
   const recovery = document.querySelector("#player-recovery");
   const creatorLink = document.querySelector("#creator-site-link");
+  const playAlternate = document.querySelector("#play-alternate");
   const loading = document.querySelector("#player-loading");
   const feedback = document.querySelector("#action-feedback");
   const pickButton = document.querySelector("#pick-game");
@@ -940,6 +941,7 @@
     // emulator. Remove only the known append block, keeping the loader intact.
     html = html.replace(/var\s+script\s*=\s*document\.createElement\("script"\);\s*script\.src\s*=\s*"https:\/\/cdn\.jsdelivr\.net\/gh\/a456pur\/seraph@ae2fcc6d6a9cd051654fcc0519080db1f79cf2a7\/storage\/js\/cloak\.js";\s*document\.body\.appendChild\(script\);/g, "");
     const css = new URL("vendor/games/emulator-start.css", document.baseURI);
+    const stylusOnly = html.includes("data-turbo-stylus");
     const button = '<button id="startButton">PLAY</button>';
     if (html.includes(button)) {
       const cover = escapeAttribute(new URL(coverSource(item), document.baseURI).href);
@@ -963,12 +965,12 @@
             }, { once: true });
           <\/script>
           <img class="game-cover" src="${cover}" alt="" fetchpriority="low">
-          <span class="game-keys">
+          ${stylusOnly ? '<span class="stylus-hint">Click or tap the lower screen to play.</span>' : `<span class="game-keys">
             <span class="game-key"><kbd>Enter</kbd>Start</span>
             <span class="game-key"><kbd>← ↑ ↓ →</kbd>Move</span>
             <span class="game-key"><kbd>Z X</kbd>Action</span>
           </span>
-          <span class="touch-hint">Use the on-screen controls to play.</span>
+          <span class="touch-hint">Use the on-screen controls to play.</span>`}
           ${sizeHint}
         </div>`);
     }
@@ -990,13 +992,23 @@
     const dataPath = html.match(/\bEJS_pathtodata\s*=\s*["'](https:\/\/cdn\.jsdelivr\.net\/gh\/[\w.@/-]+)["']/)?.[1];
     if (!dataPath) return html;
     const engine = dataPath.endsWith("/") ? dataPath : dataPath + "/";
+    const defaults = {};
     if (matchMedia("(pointer: coarse)").matches && !html.includes("virtual-gamepad")) {
-      // Retain game-specific sync and performance options. EmulatorJS
-      // applies the player's stored preferences before these defaults.
+      defaults["virtual-gamepad"] = stylusOnly ? "disabled" : "enabled";
+    }
+    // Relative mouse mode captures the pointer. DS games need absolute
+    // coordinates so that the stylus lands on the item under the cursor.
+    if (item.playerAssets === "nds") {
+      defaults.melonds_touch_mode = "Touch";
+      defaults.desmume_pointer_type = "touch";
+    }
+    if (Object.keys(defaults).length) {
+      // Keep explicit settings in the launcher and the player's own overrides.
+      const json = JSON.stringify(defaults);
       if (html.includes("EJS_defaultOptions")) {
-        html = html.replace(/\bEJS_defaultOptions\s*=\s*\{/, match => match + '"virtual-gamepad":"enabled",');
+        html = html.replace(/\bEJS_defaultOptions\s*=\s*\{/, match => match + json.slice(1, -1) + ",");
       } else {
-        html = html.replace(/<head\b[^>]*>/i, head => head + '<script>window.EJS_defaultOptions={"virtual-gamepad":"enabled"};<\/script>');
+        html = html.replace(/<head\b[^>]*>/i, head => head + `<script>window.EJS_defaultOptions=${json};<\/script>`);
       }
     }
     if (html.includes(engine + "loader.js") && !navigator.connection?.saveData) {
@@ -1028,6 +1040,7 @@
   // Only a listed script can be requested by catalog metadata. Confirm its
   // actual location in the downloaded page too, in case their versions differ.
   const playerHelpers = new Map([
+    ["nds", "vendor/games/nds-input.js"],
     ["parts", "library-source/html5-games/unity-parts.js"],
     ["construct", "vendor/games/construct-paths.js"],
     ["playables", "vendor/games/playables-host.js"],
@@ -1059,7 +1072,7 @@
     const arcade = item.playerAssets === "arcade" && /^[a-z0-9-]+$/.test(item.id)
       && item.source === "games/" + item.id + ".html";
     const helper = playerHelpers.get(item.playerAssets);
-    const [storage, compatibility, styles, controls, game] = await Promise.all([
+    const [storage, compatibility, styles, controls, game, support] = await Promise.all([
       playerAsset("vendor/indexeddb/indexeddb.js", signal),
       playerAsset("player-compat.js", signal),
       arcade && playerAsset("games/arcade/arcade.css", signal),
@@ -1067,7 +1080,8 @@
       arcade && playerAsset("games/arcade/" + item.id + ".js", signal),
       helper && playerAsset(helper, signal)
     ]);
-    return { bootstrap: storage + compatibility, styles, controls, game };
+    const ds = usesEmulator(item) && item.playerAssets === "nds";
+    return { bootstrap: storage + compatibility + (ds ? support : ""), styles, controls, game };
   }
 
   async function loadItem(item, { focusOnReady = false } = {}) {
@@ -1247,6 +1261,10 @@
       if (activeNonce === nonce && (timedOut || error.name !== "AbortError")) showRecovery(timedOut ? "The game page took too long to download. Check your connection, then try again or choose a smaller game." : "A file needed to start this game could not be downloaded. Check your connection and try again.");
     } finally { clearTimeout(requestTimeout); }
   }
+  function alternateEdition() {
+    const edition = byId.get(activeItem?.alternateId);
+    return edition && edition.sourceStatus !== "unavailable" && edition.playerAssets === "nds" ? edition : null;
+  }
   function showRecovery(message, missing = false) {
     focusAfterRestart = false;
     clearTimeout(launchTimer);
@@ -1255,12 +1273,14 @@
     playerStatus.textContent = "";
     const hasCreatorLink = window.TurboSourceRecovery.setCreatorLink(creatorLink, missing ? activeItem?.externalUrl : null);
     const desktopDemo = hasCreatorLink && activeItem.externalKind === "desktop";
+    playAlternate.hidden = !missing || !alternateEdition();
     const icon = recovery.querySelector(".recovery-icon");
     icon.replaceChildren(hasCreatorLink ? openTab.querySelector("svg").cloneNode(true) : missing ? "!" : "↻");
     recovery.classList.toggle("has-creator", hasCreatorLink);
     creatorLink.textContent = desktopDemo ? "View desktop demo" : "Open official game page ↗";
     document.querySelector("#recovery-title").textContent = desktopDemo ? "Desktop demo available"
       : hasCreatorLink ? "Play on the official game page"
+      : !playAlternate.hidden ? "Flash source unavailable"
       : missing ? "This title needs a new source" : "This game couldn't load";
     document.querySelector("#recovery-description").textContent = message;
     document.querySelector("#retry-game").hidden = missing;
@@ -1554,6 +1574,17 @@
   document.querySelector("#close-dialog").addEventListener("click", closePlayer);
   document.querySelector("#cancel-loading").addEventListener("click", closePlayer);
   document.querySelector("#return-to-collection").addEventListener("click", closePlayer);
+  playAlternate.addEventListener("click", () => {
+    const edition = alternateEdition();
+    if (!edition || recovery.hidden || playAlternate.hidden) return;
+    // Replace the failed launch. Closing the new game returns directly to
+    // the same collection, while saves and shared links use the new ID.
+    const url = new URL(location.href);
+    url.searchParams.set("play", edition.id);
+    history.replaceState(history.state, "", url);
+    openItem(edition, false);
+    dialogTitle.focus({ preventScroll: true });
+  });
   document.querySelector("#retry-game").addEventListener("click", () => { if (activeItem) loadItem(activeItem); });
   reloadGame.addEventListener("click", () => {
     if (activeItem) loadItem(activeItem, { focusOnReady: recovery.hidden && document.activeElement === reloadGame });

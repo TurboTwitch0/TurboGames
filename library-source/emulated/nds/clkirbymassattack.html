@@ -2,7 +2,7 @@
   <!-- Ultimate Game Stash file-->
   <!-- For the regularly updating doc go to https://docs.google.com/document/d/1_FmH3BlSBQI7FGgAQL59-ZPe8eCxs35wel6JUyVaG8Q/ -->
 
-  <head>
+  <head data-turbo-stylus>
     <script src="//www.google.com/jsapi"></script>
     <script>
       window.parent.maeExportApis_();
@@ -74,7 +74,6 @@
       <button id="startButton">PLAY</button>
     </div>
     <script>
-    alert("This game only supports touch screen controls. It is recommended to use either a physical mouse or a device with a touch screen. Dismiss this message to continue.");
       document.getElementById("game").style.display = "none";
       function startGame() {
         document.getElementById("game").style.display = "block";

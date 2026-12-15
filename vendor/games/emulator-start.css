@@ -75,7 +75,7 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
   #startButton { grid-area: 1 / 2; align-self: end; }
   .emulator-intro:has(.download-size) .game-cover { grid-row: 1 / span 3; }
   .download-size { grid-area: 3 / 2; }
-  .emulator-intro .game-keys, .emulator-intro .touch-hint { grid-area: 2 / 2; max-width: 58vw; align-self: start; }
+  .emulator-intro .game-keys, .emulator-intro .touch-hint, .emulator-intro .stylus-hint { grid-area: 2 / 2; max-width: 58vw; align-self: start; }
 }
 @media (max-height: 185px), (max-height: 250px) and (max-width: 469px) {
   .emulator-intro .game-cover { display: none; }

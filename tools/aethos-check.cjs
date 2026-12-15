@@ -20,14 +20,17 @@ async function menu(page, canvas) {
     ctx.drawImage(image, 0, 0, 60, 40);
     image.close();
     const pixels = ctx.getImageData(0, 0, 60, 40).data;
-    let yellow = 0, purple = 0, red = 0;
+    let yellow = 0, purple = 0, red = 0, white = 0;
     for (let i = 0; i < pixels.length; i += 4) {
       const [r, g, b] = [pixels[i], pixels[i + 1], pixels[i + 2]];
+      if (Math.min(r, g, b) >= 206) white++;
       if (r > 178 && g > 125 && b < 132 && r > g) yellow++;
       if (r > 140 && b > 150 && g < 165 && b > g + 50) purple++;
       if (r > 94 && g < 65 && b > 36) red++;
     }
-    return yellow > 950 ? "main" : purple > 950 ? "options" : red > 1300 ? "tracks" : "";
+    // The background arrives before the selectable menu text. On slow
+    // frames, pressing Up during that transition starts Freeplay instead.
+    return yellow > 950 && white > 40 ? "main" : purple > 950 ? "options" : red > 1300 ? "tracks" : "";
   }, png.toString("base64"));
 }
 

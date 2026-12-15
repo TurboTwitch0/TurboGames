@@ -12,6 +12,7 @@ previews=json.loads((ROOT/'cover-thumbnails.json').read_text()) if (ROOT/'cover-
 removed=[x for x in items if '/000_Templates/' in x['source']]
 items=[x for x in items if '/000_Templates/' not in x['source']]
 helper_tag=re.compile(rb'<script data-turbo-local(?: data-[\w-]+="[^"<>]*")* src="([^"<>]+)"></script>')
+ds_core=re.compile(rb"""\b(?:EJS_core\s*=|core\s*:)\s*["'](?:nds|melonds|desmume(?:2015)?)["']""")
 helpers={
  b'unity-parts.js':'parts',
  b'../../vendor/games/construct-paths.js':'construct',
@@ -42,6 +43,8 @@ for item in items:
  helper=helper_tag.search(header)
  if helper and helper[1] in helpers:
   item['playerAssets']=helpers[helper[1]]
+ elif (item['category']=='emulator' or b'data-turbo-emulator' in header) and ds_core.search(header):
+  item['playerAssets']='nds'
  elif (item['source']=='games/'+item['id']+'.html'
        and b'<link rel="stylesheet" href="arcade/arcade.css">' in header
        and b'<script defer src="arcade/arcade.js"></script>' in header

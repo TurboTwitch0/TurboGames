@@ -5,7 +5,7 @@
 <!-- For the regularly updating doc go to https://docs.google.com/document/d/1_FmH3BlSBQI7FGgAQL59-ZPe8eCxs35wel6JUyVaG8Q/ -->
 
 
-  <head>
+  <head data-turbo-stylus>
     <script>
       window.gameconfig = {
         name: "about:blank",
@@ -16,7 +16,6 @@
       };
     </script>
     <script>
-    alert("Note: sometimes this game can lag a slight bit. If this is encountered, it is strongly recommended to go into the emulator settings and turn off vsync.")
       function mergeFiles(fileParts, cb) {
         return new Promise((resolve, reject) => {
           let buffers = [];
