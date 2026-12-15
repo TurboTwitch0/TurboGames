@@ -25,6 +25,10 @@ for item in items:
  # Some small launchers also require a normal HTTP document URL. Only
  # navigate directly when the isolated storage bridge is already installed.
  with source.open('rb') as file:header=file.read(8192)
+ # A few historical HTML entries use the same EmulatorJS runtime. Preserve
+ # their categories, addresses and existing saves when sharing the launcher.
+ if b'data-turbo-emulator' in header:item['emulatorLauncher']=True
+ else:item.pop('emulatorLauncher',None)
  if b'data-turbogames-direct' in header:
   before_base=header.lower().split(b'<base ',1)[0]
   if b'player-compat.js' not in before_base or b'vendor/indexeddb/indexeddb.js' not in before_base:

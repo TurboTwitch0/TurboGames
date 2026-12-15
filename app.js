@@ -149,7 +149,8 @@
   const nativeReadyGrace = 1500;
   let runtimeIssue = "";
   let manualSaveHint = false;
-  const manualSaveMessage = () => activeItem?.category === "emulator" ? "Use the game's Save / Export controls to keep emulator progress." : "Some game data lasts only for this session. Use an in-game Save / Export option if available.";
+  const usesEmulator = item => item?.category === "emulator" || item?.emulatorLauncher;
+  const manualSaveMessage = () => usesEmulator(activeItem) ? "Use the game's Save / Export controls to keep emulator progress." : "Some game data lasts only for this session. Use an in-game Save / Export option if available.";
   let feedbackTimer;
   let pickedItem;
   const featuredGames = [
@@ -924,6 +925,8 @@
     const button = '<button id="startButton">PLAY</button>';
     if (html.includes(button)) {
       const cover = escapeAttribute(new URL(coverSource(item), document.baseURI).href);
+      const megabytes = html.slice(0, 1024).match(/data-download-mb="(\d{1,4})"/)?.[1];
+      const sizeHint = megabytes ? `<span class="download-size">${megabytes} MB download</span>` : "";
       html = html.replace(/<link\s+[^>]*href="https:\/\/fonts\.googleapis\.com\/css2\?family=Press\+Start\+2P(?:&amp;|&)display=swap"[^>]*>/i, "");
       html = html.replace(button, () => `<link rel="stylesheet" href="${css.href}">
         <div class="emulator-intro">
@@ -948,6 +951,7 @@
             <span class="game-key"><kbd>Z X</kbd>Action</span>
           </span>
           <span class="touch-hint">Use the on-screen controls to play.</span>
+          ${sizeHint}
         </div>`);
     }
     // Keep each launcher’s URL generation, padding, archive name and core.
@@ -1102,7 +1106,7 @@
       const configuredBase = html.match(/<base\b[^>]*\bhref\s*=\s*(["'])([^"'<>\s][^<>]*?)\1/i)?.[2];
       const base = configuredBase ? new URL(configuredBase, source).href : source.href;
       const escapeAttribute = value => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-      if (item.category === "emulator") html = prepareEmulator(item, html, escapeAttribute);
+      if (usesEmulator(item)) html = prepareEmulator(item, html, escapeAttribute);
       let flashHead = "";
       let flashConfig = "";
       if (item.category === "flash") {

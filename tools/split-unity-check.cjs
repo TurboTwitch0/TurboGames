@@ -70,12 +70,26 @@ async function check(browser, name) {
     if (name === "cltownscraper") {
       await frame.waitForFunction(() => location.hash.length > 4);
       const code = await frame.evaluate(() => location.hash);
-      await page.mouse.click(b.x + b.width * .39, b.y + b.height * .60, { delay: 145 });
-      await frame.waitForFunction(old => location.hash !== old && location.hash === localStorage.getItem("townscraper:town"), code);
+      // The town layout is generated per run. A click off the buildable
+      // grid only moves the cursor, so try another tile if nothing changed.
+      const changed = old => location.hash !== old && location.hash === localStorage.getItem("townscraper:town");
+      for (const [x, y] of [[.51, .58], [.43, .49], [.59, .54]]) {
+        const bounds = await canvas.boundingBox();
+        await page.mouse.click(bounds.x + bounds.width * x, bounds.y + bounds.height * y, { delay: 145 });
+        try {
+          await frame.waitForFunction(changed, code, { timeout: 4000 });
+          break;
+        } catch (e) {
+          if (e.name !== "TimeoutError") throw e;
+        }
+      }
+      assert.ok(await frame.evaluate(changed, code), "Building a tile must change and store the town code");
       const saved = await frame.evaluate(() => location.hash);
       await page.locator("#reload-game").click();
       const next = await ready();
-      await page.waitForTimeout(2200);
+      // Wait through the title animation: the bootstrap sets the hash
+      // before the engine reads it and starts rebuilding the town.
+      await page.waitForTimeout(6500);
       assert.equal(await next.evaluate(() => location.hash), saved, "The edited town should be restored");
     }
     if (phone) {

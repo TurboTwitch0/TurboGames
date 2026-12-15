@@ -31,3 +31,19 @@ outside game hosts blocked: actual tile moves in 2048, start/rotate/pause in
 Hextris, and local SWF/Ruffle activation. The local Block Blast build is also checked for successful Unity initialization
 with all outside hosts blocked. Settled Flash menu screenshots were
 also reviewed; runtime metadata alone is not a full game playthrough.
+
+## Jet Rush audio compatibility
+
+`jet-vorbis.js` remuxes the four single-sample FMOD banks that the legacy
+Unity loader sends to Web Audio. The browser receives the original Vorbis
+packets inside an Ogg stream. No audio clips are stored in the script.
+The identification and setup packets were generated locally with libvorbis
+1.3.7, distributed under the terms in `libvorbis-LICENSE.txt`. To reproduce
+them, take the first and third Vorbis packets from the following output.
+
+```sh
+ffmpeg -f lavfi -i anullsrc=r=44100:cl=stereo -t 0.02 -c:a libvorbis -q:a 9 -threads 1 -f ogg sample.ogg
+```
+
+The setup packet is 3,908 bytes with CRC32 `6d39bf3e`. Only banks with the
+matching setup ID, version, channel count and sample rate are handled.

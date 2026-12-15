@@ -63,6 +63,8 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
 .emulator-intro .game-key { display: inline-flex; gap: 6px; align-items: center; }
 .emulator-intro kbd { color: white; background: #202d40; border: 1px solid #46556a; padding: 3px 6px; border-radius: 6px; font: 700 12px/1.25 system-ui, sans-serif; }
 .emulator-intro .touch-hint { display: none; }
+.download-size { color: #c4d3e7; font-size: 14px; font-weight: 600; }
+.emulator-intro:has(.download-size) { row-gap: clamp(6px, 1.9vh, 16px); }
 @media (pointer: coarse) {
   .emulator-intro .touch-hint { display: block; color: #bdc8d6; }
   .emulator-intro .game-keys { display: none; }
@@ -71,6 +73,8 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
   .emulator-intro { grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 12px 6vw; }
   .emulator-intro .game-cover { grid-row: 1 / span 2; width: min(24vw, 58vh); }
   #startButton { grid-area: 1 / 2; align-self: end; }
+  .emulator-intro:has(.download-size) .game-cover { grid-row: 1 / span 3; }
+  .download-size { grid-area: 3 / 2; }
   .emulator-intro .game-keys, .emulator-intro .touch-hint { grid-area: 2 / 2; max-width: 58vw; align-self: start; }
 }
 @media (max-height: 185px), (max-height: 250px) and (max-width: 469px) {

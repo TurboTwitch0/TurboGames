@@ -37,7 +37,9 @@ Multi-part emulator launchers keep the original file names, part numbers and arc
 
 Run `node tools/emulator-download-check.cjs` to check console and arcade downloads, touch controls, missing-source handling and a local interrupted-download retry.
 
-Run `node tools/emulator-start-check.cjs` to exercise NES Tetris with keyboard and touch, rotate the viewport and check that Saved and Recent appear when the player closes.
+Run `node tools/emulator-start-check.cjs` to exercise NES Tetris with keyboard and touch, rotate the viewport and check that Saved and Recent appear when the player closes. The same check covers the three historical HTML entries that use EmulatorJS. It starts Glory Hunters and verifies that the two larger downloads wait for Play. Set `TURBO_LARGE_GAMES=1` to download both archives and start the games as well (about 680 MB total).
+
+Jet Rush needs a normal HTTP document URL to parse its domain. Its isolated page includes the save bridge and a compatibility script for four sound clips. Run `node tools/jet-rush-check.cjs` to test flight, rotation, sound decoding, the results screen and a restart on desktop and touch layouts.
 
 **Start here** offers a curated set of existing games with their core files hosted on TurboGames. It combines the existing Orbit Breaker and Little Match with localized classics. Flash still downloads the shared Ruffle emulator on first use; local hosting does not make every game instant.
 

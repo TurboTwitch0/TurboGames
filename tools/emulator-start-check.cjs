@@ -107,6 +107,57 @@ async function checkLaunch(browser, touch) {
     console.log(touch ? "Touch + rotation" : "Keyboard", "passed with Tetris, Saved, Recent and deferred cards");
   } finally { await page.close(); }
 }
+async function checkLibraryLaunchers(browser) {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: "reduce"
+  });
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  const requests = [];
+  page.on("request", r => requests.push(r.url()));
+  try {
+    for (const [slug, size] of [["clpokeblack2", 154], ["clmedalofhonor", 526], ["clgloryhunters", 0]]) {
+      const url = new URL(site);
+      url.searchParams.set("play", "library-source/html5-games/" + slug + ".html");
+      await page.goto(url.href, { waitUntil: "domcontentloaded" });
+      const frame = await (await page.waitForSelector("#game-frame[srcdoc]")).contentFrame();
+      const start = frame.locator("#startButton");
+      await frame.waitForFunction(() => document.getElementById("startButton")?.disabled === false);
+      const label = frame.locator(".download-size");
+      assert.equal(await label.count(), size ? 1 : 0);
+      assert.equal(await frame.evaluate(() => self.origin), "null");
+      assert.equal(await frame.evaluate(() => EJS_defaultOptions["virtual-gamepad"]), "enabled");
+      await frame.locator(".game-cover").waitFor();
+      for (const [width, height] of [[390, 844], [844, 390], [320, 568]]) {
+        await page.setViewportSize({ width, height });
+        await page.waitForTimeout(180);
+        if (size) assert.equal(await label.innerText(), size + " MB download");
+        for (const control of size ? [start, label] : [start]) {
+          const fits = await control.evaluate(el => {
+            const r = el.getBoundingClientRect();
+            return r.width > 0 && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth;
+          });
+          assert.ok(fits, slug + " at " + width);
+        }
+      }
+      assert.ok(!requests.some(s => /cloak\.js|\/genizy\/emu|\.zip(?:$|\?)|\.gb$|google\.com\/jsapi/i.test(s)));
+      // The large archives are opt-in. Keep real input and full startup
+      // coverage for the small Game Boy title on normal test runs.
+      if (!size || process.env.TURBO_LARGE_GAMES === "1") {
+        await start.tap();
+        await frame.waitForFunction(() => window.EJS_emulator?.started, null, { timeout: size ? 240000 : 50000 });
+        await frame.locator("canvas.ejs_canvas").waitFor();
+        await frame.locator(".ejs_virtualGamepad_button.b_start").waitFor();
+        await frame.locator(".ejs_virtualGamepad_button.b_start").tap();
+        assert.ok(!await frame.locator(".emulator-intro").isVisible());
+        console.log("Touch launch and controls", slug);
+      } else console.log("Verified size, deferred download and touch layout", slug);
+      requests.length = 0;
+    }
+    assert.deepEqual(errors, []);
+  } finally { await page.close(); }
+}
+
 (async () => {
   const browser = await chromium.launch({
     executablePath: process.env.CHROME_EXE || "/usr/bin/chromium",
@@ -116,5 +167,6 @@ async function checkLaunch(browser, touch) {
   try {
     await checkLaunch(browser, false);
     await checkLaunch(browser, true);
+    await checkLibraryLaunchers(browser);
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
