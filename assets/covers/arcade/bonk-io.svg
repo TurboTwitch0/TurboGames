@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-label="Bonk.io – two spheres collide in an arena">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#1b2482"/><stop offset=".5" stop-color="#119dda"/><stop offset="1" stop-color="#98fffd"/></linearGradient>
+    <radialGradient id="red" cx=".38" cy=".26" r=".75"><stop stop-color="#ffdc9a"/><stop offset=".35" stop-color="#ff6c58"/><stop offset=".77" stop-color="#f12751"/><stop offset="1" stop-color="#8a184b"/></radialGradient>
+    <radialGradient id="aqua" cx=".6" cy=".25" r=".76"><stop stop-color="white"/><stop offset=".39" stop-color="#49fff5"/><stop offset=".77" stop-color="#0eb6e9"/><stop offset="1" stop-color="#0567c7"/></radialGradient>
+    <g id="spark" fill="#ffed8d"><path d="m0-23 5 17 15 6-15 5-5 19-5-19-15-5 15-6Z"/></g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h480v480H0z"/>
+  <path fill="#e4ffff" opacity=".19" d="M227 282 0 73v76Zm-7-43L43 0h72Zm41-13L342 0h87Zm-18 17L480 58v79ZM95 337 0 311v56Zm182-12 203-28v67Z"/>
+  <path d="M-22 356q270 132 531-13v160H-22Z" fill="#36426c"/>
+  <path d="M-22 356q270 132 531-13" fill="none" stroke="#f1f5ff" stroke-width="17" stroke-dasharray="11 9"/>
+  <path d="M0 413q234 90 480-7v87H0Z" fill="#101939"/>
+  <g transform="rotate(-5 240 103)" font-family="Arial Black,DejaVu Sans,sans-serif" font-size="95" font-weight="900" text-anchor="middle" stroke-linejoin="round" paint-order="stroke">
+    <text x="240" y="132" fill="#061842" stroke="#061842" stroke-width="20" textLength="395" lengthAdjust="spacingAndGlyphs">BONK.IO</text>
+    <text x="240" y="120" fill="#fff9c6" stroke="#111743" stroke-width="14" textLength="395" lengthAdjust="spacingAndGlyphs">BONK.IO</text>
+  </g>
+  <path d="m241 236-56-67 26 74-72-6 53 48-53 66 81-28-15 68 42-46 47 46-9-70 65 26-51-54 54-74-71 24 26-85Z" fill="#ffbd19" stroke="#f87925" stroke-width="8" stroke-linejoin="round"/>
+  <path d="m247 264-32-49 10 42-55 2 44 37-25 27 48-17-4 44 27-47 39 23-26-36 43-45-46 22 5-49Z" fill="#fffcd4"/>
+  <path d="m-14 151 146 47 11 118-151-36zm510 109-145 6-17 98 164 36z" fill="#dcffff" opacity=".56"/>
+  <g stroke="#171b47" stroke-width="10"><circle cx="142" cy="257" r="77" fill="url(#red)"/><circle cx="341" cy="307" r="77" fill="url(#aqua)"/></g>
+  <g fill="white" opacity=".93">
+    <ellipse cx="112" cy="219" rx="22" ry="11" transform="rotate(-34 112 219)"/>
+    <ellipse cx="365" cy="266" rx="22" ry="11" transform="rotate(32 365 266)"/>
+    <circle cx="142" cy="206" r="6"/><circle cx="337" cy="256" r="6"/>
+  </g>
+  <path fill="#ff9725" stroke="#141848" stroke-width="8" d="m-18 320 209 59-14 55-192-51zm512 57-164 25 11 54 165-20z"/>
+  <path d="m-9 330 188 55-4 15-188-54zm506 62-155 19 2 14 155-17z" fill="#fff3a5"/>
+  <use href="#spark" x="56" y="147"/><use href="#spark" x="415" y="188"/><use href="#spark" x="261" y="413"/>
+</svg>

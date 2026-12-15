@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-label="Gartic.io – speech bubbles with a rainbow and smiling sun">
+  <defs>
+    <linearGradient id="sky" x2=".3" y2="1"><stop stop-color="#ff9952"/><stop offset=".46" stop-color="#fb5376"/><stop offset="1" stop-color="#972bb1"/></linearGradient>
+    <pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="4" fill="#fff"/><circle cx="23" cy="23" r="4" fill="#fff"/></pattern>
+    <path id="cloud" d="M-60 13q-12-37 24-39 10-41 47-30 23 7 25 32 37-1 29 33c-3 14-14 19-30 19h-65q-25 0-30-15Z"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h480v480H0z"/>
+  <path fill="url(#dots)" opacity=".23" d="M0 0h480v480H0z"/>
+  <path d="M10 318h459L354 289l126-89v-55l-142 72 42-93-115 80-71-97 10 95L1 139v24l98 76-99 4Z" fill="#fff3b5" opacity=".21"/>
+  <g transform="rotate(-5 242 110)" text-anchor="middle" font-size="95" font-family="DejaVu Sans,sans-serif" font-weight="900" stroke-linejoin="round" paint-order="stroke">
+    <text x="234" y="133" stroke="#52205f" stroke-width="24" fill="#6e1693" textLength="395" lengthAdjust="spacingAndGlyphs">Gartic.io</text>
+    <text x="236" y="121" stroke="#2e225e" stroke-width="14" fill="#fff9e3" textLength="395" lengthAdjust="spacingAndGlyphs">Gartic.io</text>
+  </g>
+  <g stroke="#31194d" stroke-linecap="round" stroke-linejoin="round" stroke-width="10">
+    <path d="M59 195q0-34 46-34h160q31 0 31 34v105q0 34-42 34h-92l-69 49 5-50q-46-6-44-41Z" fill="#fff8e6"/>
+    <g transform="rotate(-6 171 268)">
+      <path d="M86 277a86 86 0 0 1 172 0" fill="none" stroke="#ff586b" stroke-width="17"/>
+      <path d="M102 277a70 70 0 0 1 140 0" stroke="#ffb42d" stroke-width="16" fill="none"/>
+      <path d="M118 277a54 54 0 0 1 108 0" stroke="#18d5ad" stroke-width="16" fill="none"/>
+      <path d="M134 277a38 38 0 0 1 76 0" stroke="#4f8cf9" stroke-width="16" fill="none"/>
+      <use href="#cloud" transform="translate(111 282) scale(.62)" fill="#d4efff"/>
+      <use href="#cloud" transform="translate(236 282) scale(.62)" fill="#d4efff"/>
+    </g>
+    <path d="M212 277q3-36 47-36h124q43 0 43 40v75q-1 33-31 37l4 53-54-48h-93q-44-2-43-42Z" fill="#73dff6"/>
+    <g transform="translate(319 320)">
+      <g stroke-width="9">
+        <path d="M0-62v12m0 100v13m-62-63h12m100 0h12m-106-44 9 9m70 70 9 9m-88 0 9-9m70-70 9-9" fill="none"/>
+        <circle r="42" fill="#ffda4b"/>
+      </g>
+      <path d="M-17-13v6m34-6v6M-18 9q18 24 36 0" fill="none" stroke-width="7"/>
+    </g>
+    <path d="m377 142 11 20 23 4-18 16 3 22-20-12-20 11 5-23-16-16 22-2ZM140 394l9 15 18 1-13 14 1 18-16-10-16 8 5-17-12-14 18 1Z" fill="#ffdc56" stroke-width="7"/>
+  </g>
+</svg>

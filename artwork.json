@@ -20817,5 +20817,41 @@
     "type": "arcade-illustration",
     "source": "games/stack-shift.html",
     "attribution": "Original TurboGames artwork for Stack Shift."
+  },
+  "bonk-io": {
+    "image": "assets/covers/arcade/bonk-io.svg",
+    "type": "arcade-illustration",
+    "source": "games/bonk-io.html",
+    "attribution": "Original TurboGames illustration for Bonk.io. Two bouncing spheres collide over a stadium. The game opens on its publisher’s website."
+  },
+  "skribbl-io": {
+    "image": "assets/covers/arcade/skribbl-io.svg",
+    "type": "arcade-illustration",
+    "source": "games/skribbl-io.html",
+    "attribution": "Original TurboGames illustration for skribbl.io. A doodle races across ruled paper beneath a pencil. The game opens on its publisher’s website."
+  },
+  "splix-io": {
+    "image": "assets/covers/arcade/splix-io.svg",
+    "type": "arcade-illustration",
+    "source": "games/splix-io.html",
+    "attribution": "Original TurboGames illustration for Splix.io. Mint and pink trails wind across a tiled board. The game opens on its publisher’s website."
+  },
+  "gobattle-io": {
+    "image": "assets/covers/arcade/gobattle-io.svg",
+    "type": "arcade-illustration",
+    "source": "games/gobattle-io.html",
+    "attribution": "Original TurboGames illustration for GoBattle.io. A pixel castle stands above a green valley. The game opens on its publisher’s website."
+  },
+  "hexanaut-io": {
+    "image": "assets/covers/arcade/hexanaut-io.svg",
+    "type": "arcade-illustration",
+    "source": "games/hexanaut-io.html",
+    "attribution": "Original TurboGames illustration for Hexanaut.io. A glowing trail weaves between islands of hexagons. The game opens on its publisher’s website."
+  },
+  "gartic-io": {
+    "image": "assets/covers/arcade/gartic-io.svg",
+    "type": "arcade-illustration",
+    "source": "games/gartic-io.html",
+    "attribution": "Original TurboGames illustration for Gartic.io. A rainbow and a sun fill two overlapping speech bubbles. The game opens on its publisher’s website."
   }
 }

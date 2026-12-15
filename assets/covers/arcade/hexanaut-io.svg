@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-label="Hexanaut.io – a trail of light across an island of hexagons">
+  <defs>
+    <radialGradient id="space" cy=".38" r=".75"><stop stop-color="#143b76"/><stop offset=".6" stop-color="#132754"/><stop offset="1" stop-color="#0d102f"/></radialGradient>
+    <linearGradient id="ocean" x2="0" y2="1"><stop stop-color="#88ffff"/><stop offset="1" stop-color="#197ad8"/></linearGradient>
+    <linearGradient id="lava" x2="0" y2="1"><stop stop-color="#fff592"/><stop offset="1" stop-color="#ff8a32"/></linearGradient>
+    <linearGradient id="helmet" x2=".4" y2="1"><stop stop-color="#fff"/><stop offset=".7" stop-color="#d5e3f7"/><stop offset="1" stop-color="#7882c7"/></linearGradient>
+    <linearGradient id="glass" x2=".8" y2=".7"><stop stop-color="#00ffd9"/><stop offset=".35" stop-color="#076fb4"/><stop offset="1" stop-color="#101343"/></linearGradient>
+    <pattern id="grid" width="84" height="48.5" patternUnits="userSpaceOnUse">
+      <path d="M-14 0 0-24.25h28L42 0 28 24.25H0ZM28 24.25 42 0h28l14 24.25L70 48.5H42ZM-14 48.5 0 24.25h28L42 48.5 28 72.75H0ZM70 0l14-24.25h28L126 0l-14 24.25H84ZM70 48.5l14-24.25h28L126 48.5l-14 24.25H84Z" stroke="#0a224d" stroke-width="3" fill="none"/>
+    </pattern>
+    <g id="star"><path fill="#f3fdff" d="m0-13 3 10 9 3-9 3-3 10-3-10-9-3 9-3Z"/></g>
+    <g id="orb">
+      <path d="M-38 0-20-33h40L38 0 20 33h-40Z" fill="#403682" stroke="#0f0d39" stroke-width="6"/>
+      <path d="M-33-6-17-33h34L34-6 17 24h-34Z" fill="url(#lava)" stroke="#fffbba" stroke-width="4"/>
+      <path d="m2-27-17 22h10l-5 17 22-23H1l8-16Z" fill="#f27521"/>
+    </g>
+  </defs>
+  <rect width="480" height="480" fill="url(#space)"/>
+  <g transform="rotate(-13 240 236)">
+    <path fill="#1a4687" d="M0 140h480v240H0z"/>
+    <path fill="url(#ocean)" d="M-78 48.5H28L42 73h28l14 24h28l14 24h28l14 25h28l14 24h28l14 24h28l14 24-14 24-28 1-14 24h-28l-14 24h-28l-14 24h-28l-14 25H84l-14 24H-64Z"/>
+    <path fill="url(#lava)" d="M564 145H420l-14 25h-28l-14 24 14 24-14 24-28 1-14 24h-28l-14 24 14 24-14 25h-28l-14 24 14 24h28l14 24h84l14-24h172Z"/>
+    <rect x="-80" y="34" width="644" height="394" fill="url(#grid)" opacity=".79"/>
+    <path d="M-30 315h86l42-73H182l42-72H308l42-73H434" fill="none" stroke="#083668" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-30 315h86l42-73H182l42-72H308l42-73H434" fill="none" stroke="#a9ffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <use href="#orb" x="55" y="313"/><use href="#orb" x="350" y="93"/>
+  </g>
+  <g transform="translate(255 211) rotate(12)" stroke="#161444" stroke-width="9" stroke-linejoin="round">
+    <path d="M-58 68q60-56 110-1l13 40h-135Z" fill="url(#helmet)"/>
+    <path d="M-68 38q-41 7-30-35t29-13m154-27 2-51" fill="#88abdd"/>
+    <circle cx="88" cy="-96" r="11" fill="#ffba4a"/>
+    <circle r="86" fill="url(#helmet)"/>
+    <rect x="-69" y="-55" width="128" height="96" rx="46" fill="url(#glass)"/>
+    <path d="m-42-18 25-22m-10 31L8-40" stroke="#cefaff" stroke-width="9" stroke-linecap="round"/>
+    <rect x="63" y="-26" width="33" height="53" rx="13" fill="#ffad3e"/>
+    <path d="M-42 60q32 7 60-2" stroke-width="6" fill="none"/>
+  </g>
+  <use href="#star" x="108" y="92"/><use href="#star" x="402" y="176"/><use href="#star" x="237" y="65"/>
+  <text x="237" y="370" font-family="DejaVu Sans,sans-serif" font-size="74" font-weight="900" text-anchor="middle" stroke-linejoin="round" stroke="#0b0e32" stroke-width="18" fill="#edffff" paint-order="stroke" textLength="418" lengthAdjust="spacingAndGlyphs">Hexanaut.io</text>
+</svg>

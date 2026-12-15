@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-label="Splix.io – two colorful trails cross an isometric game board">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#361678"/><stop offset=".55" stop-color="#140e3c"/><stop offset="1" stop-color="#281851"/></linearGradient>
+    <linearGradient id="a" x2="0" y2="1"><stop stop-color="#8af9ef"/><stop offset="1" stop-color="#06bcbb"/></linearGradient>
+    <linearGradient id="b" x2="1" y2="1"><stop stop-color="#fc3f96"/><stop offset="1" stop-color="#a81198"/></linearGradient>
+    <pattern id="tiles" patternUnits="userSpaceOnUse" width="40" height="40"><rect width="40" height="40" fill="none" stroke="#160c4a" stroke-width="3"/></pattern>
+    <g id="board">
+      <rect width="440" height="440" fill="#543695" rx="10"/>
+      <path d="M0 0h240v120H120v160H0Z" fill="url(#b)"/>
+      <path d="M120 440v-80h120v-80h120V120h80v320Z" fill="url(#a)"/>
+      <path d="M0 320h80v80h80v40H0Z" fill="#f5a32a"/>
+      <path d="M240 40h80v200H160v-40h120V80h-40Z" fill="#ff83bb"/>
+      <path d="M200 400v-80H80V160h160v40H120v80h120v120Z" fill="#8bffeb"/>
+      <rect width="440" height="440" fill="url(#tiles)" stroke="#b998ff" stroke-width="4"/>
+    </g>
+    <g id="block">
+      <path d="m0-23 40 23-40 23-40-23Z" fill="#fff"/>
+      <path d="M-40 0 0 23v36l-40-24Z" fill="#30c9c2"/>
+      <path d="M40 0 0 23v36l40-24Z" fill="#079aaf"/>
+    </g>
+    <filter id="shine" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="12"/></filter>
+  </defs>
+  <rect width="480" height="480" fill="url(#sky)"/>
+  <path d="M0 208 240 81l240 127v78L240 418 0 286Z" fill="#33245c"/>
+  <use href="#board" transform="translate(240 12) scale(1.08 .59) rotate(45)"/>
+  <g fill="#d9ffff"><circle cx="109" cy="50" r="4"/><circle cx="57" cy="369" r="6"/><circle cx="361" cy="44" r="4"/><circle cx="427" cy="371" r="3"/></g>
+  <circle cx="268" cy="164" r="43" fill="#33fffe" opacity=".56" filter="url(#shine)"/>
+  <use href="#block" x="269" y="120"/>
+  <g transform="translate(209 148)">
+    <path d="m0-23 40 23-40 23-40-23Z" fill="#ffd3e5"/>
+    <path d="M-40 0 0 23v36l-40-24Z" fill="#fa4fa0"/>
+    <path d="M40 0 0 23v36l40-24Z" fill="#be206e"/>
+  </g>
+  <path d="M208 109V80m-23 38-25-22m143 17 30-18m-52 10 7-30" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+  <g transform="rotate(-4 240 332)" font-family="DejaVu Sans,sans-serif" font-size="91" font-style="italic" font-weight="900" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">
+    <text x="234" y="366" textLength="394" lengthAdjust="spacingAndGlyphs" fill="#fe3a97" stroke="#120934" stroke-width="26">SPLIX.IO</text>
+    <text x="238" y="354" textLength="394" lengthAdjust="spacingAndGlyphs" fill="#f7fffd" stroke="#180937" stroke-width="14">SPLIX.IO</text>
+  </g>
+</svg>
