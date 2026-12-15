@@ -56,7 +56,7 @@
   const officialPage = item => item.launchMode === "official" && creatorPage(item);
   const recoveryPage = item => item.sourceStatus === "unavailable" && creatorPage(item);
   function externalLabel(item) {
-    if (officialPage(item)) return "Online";
+    if (officialPage(item)) return item.externalKind === "disc" ? "Disc required" : "Online";
     if (recoveryPage(item)) return item.externalKind === "desktop" ? "Desktop demo" : "Official site";
     return "";
   }

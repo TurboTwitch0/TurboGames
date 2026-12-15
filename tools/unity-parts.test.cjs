@@ -143,9 +143,11 @@ test("Unity detects raw WebAssembly in compressed-looking files without mislabel
 
 function unityPage(fetch) {
   const player = loader(fetch);
+  // A failed loader script retries after a short delay in a real browser.
+  player.setTimeout = fn => fn();
   const status = { style: {}, setAttribute() {}, remove() { this.removed = true; } };
   const canvas = { style: {}, parentElement: { style: {} } };
-  const script = {};
+  const script = { dataset: {} };
   const released = [];
   player.document = {
     head: { appendChild(element) { assert.equal(element, script); } },
@@ -197,10 +199,35 @@ test("Unity fetches each file once while the loader starts, retaining files only
   assert.equal(canvas.style.width, "100%");
 });
 
+test("a temporary Unity loader error reuses completed assets and initializes once", async () => {
+  let downloads = 0, starts = 0;
+  const { player, script, status, released } = unityPage(async () => {
+    downloads++;
+    return new Response("asset");
+  });
+  const retry = {};
+  player.createUnityInstance = async () => { starts++; return { Module: {} }; };
+  const started = player.startSplitUnity(sample);
+  player.document.createElement = () => retry;
+  player.document.head.appendChild = tag => assert.equal(tag, retry);
+  script.onerror();
+  assert.equal(retry.src, sample.loader);
+  assert.equal(retry.dataset?.turboUnityLoader, undefined);
+  retry.onload();
+  await started;
+  assert.equal(downloads, 5);
+  assert.equal(starts, 1);
+  assert.equal(status.removed, true);
+  assert.equal(released.length, 3);
+});
+
 test("a broken loader aborts the parallel requests and a rejected engine leaves the retry action visible", async () => {
   const { player, script, status } = unityPage((url, { signal }) =>
     new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason))));
   const ready = player.startSplitUnity(sample);
+  const firstFailure = script.onerror;
+  firstFailure();
+  assert.notEqual(script.onerror, firstFailure);
   script.onerror();
   await ready;
   assert.match(status.textContent, /Restart game/);

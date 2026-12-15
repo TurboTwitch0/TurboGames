@@ -6,108 +6,33 @@
 <meta charset="utf-8"/>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/larpinguser/digoutv2@main/kez9ojmwwmezl4ajmczxabtkysg7ue25_brotli/style.css"/>
-<!-- Yandex Games SDK -->
-<script src="https://cdn.jsdelivr.net/gh/larpinguser/digoutv2@main/kez9ojmwwmezl4ajmczxabtkysg7ue25_brotli/sdk.js"></script>
+<title>Dig out of Prison</title>
+<script data-turbo-local src="unity-parts.js"></script>
+<base href="https://cdn.jsdelivr.net/gh/larpinguser/digoutv2@main/kez9ojmwwmezl4ajmczxabtkysg7ue25_brotli/">
 <style>
-canvas:focus {
-outline: none;
-}
-
-html, body {
-        padding: 0;
-        margin: 0;
-        overflow: hidden;
-        -webkit-touch-callout: none;
-        -webkit-user-select: none;
-        -khtml-user-select: none;
-        -moz-user-select: none;
-        -ms-user-select: none;
-        user-select: none;
-        -webkit-tap-highlight-color: rgba(0,0,0,0);
-        height: 100%;
-    }
+  html, body, #unity-container, #unity-canvas {
+    width: 100%; height: 100%; display: block; margin: 0; overflow: hidden; background: #0c1221;
+  }
+  #unity-canvas { outline: none; touch-action: none; }
 </style>
-<!-- Additional head modules -->
 </head>
-<body class="dark">
-<div id="unity-container" class="unity-desktop">
-<canvas id="unity-canvas" tabindex="-1"></canvas>
+<body>
+<div id="unity-container">
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
 </div>
-<div id="loading-cover" style="display:none;">
-<div id="unity-loading-bar">
-<div id="unity-logo"><img src="https://cdn.jsdelivr.net/gh/larpinguser/digoutv2@main/kez9ojmwwmezl4ajmczxabtkysg7ue25_brotli/Images/logo.png"/></div>
-<div id="unity-progress-bar-empty" style="display: none;">
-<div id="unity-progress-bar-full"></div>
-</div>
-<div class="spinner"></div>
-</div>
-</div>
-<!-- Additional body modules -->
+<div id="loading-text">Loading game…</div>
 <script>
-const hideFullScreenButton = "";
-const buildUrl = "https://cdn.jsdelivr.net/gh/larpinguser/digoutv2@main/kez9ojmwwmezl4ajmczxabtkysg7ue25_brotli/Build";
-const loaderUrl = buildUrl + "/ca98492c4e603014560541ecf62d8174.loader.js";
-const config = {
-dataUrl: "",
-frameworkUrl: buildUrl + "/a25d3e539f772ceb6e8712015eceb9e4.framework.js",
-codeUrl: "",
-streamingAssetsUrl: "StreamingAssets",
-companyName: "polar men",
-productName: "Dig out of Prison",
-productVersion: "0.1"
-};
-
-const dataParts = [
-        buildUrl + "/a4e4e4588738c16ec10d71d22926ae68.data.br.part1",
-        buildUrl + "/a4e4e4588738c16ec10d71d22926ae68.data.br.part2"
-    ];
-    const wasmParts = [
-        buildUrl + "/7596a49439dcfec08e5215bed2a9eec3.wasm.br.part1",
-        buildUrl + "/7596a49439dcfec08e5215bed2a9eec3.wasm.br.part2"
-    ];
-
-    async function mergeAndGetUrl(urls) {
-        const buffers = await Promise.all(urls.map(url => fetch(url).then(r => r.arrayBuffer())));
-        const blob = new Blob(buffers);
-        return URL.createObjectURL(blob);
-    }
-
-    const container = document.querySelector("#unity-container");
+    const buildUrl = "Build";
     const canvas = document.querySelector("#unity-canvas");
-    const loadingCover = document.querySelector("#loading-cover");
-    const progressBarEmpty = document.querySelector("#unity-progress-bar-empty");
-    const progressBarFull = document.querySelector("#unity-progress-bar-full");
-    const spinner = document.querySelector('.spinner');
-
-    const canFullscreen = (function () {
-        for (const key of [
-            'exitFullscreen',
-            'webkitExitFullscreen',
-            'webkitCancelFullScreen',
-            'mozCancelFullScreen',
-            'msExitFullscreen',
-        ]) {
-            if (key in document) {
-                return true;
-            }
-        }
-        return false;
-    }());
-
-    if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-        container.className = "unity-mobile";
-        
-    }
-
-    loadingCover.style.display = "";
-
-    let StartUnityInstance;
     let ygGameInstance = null;
-    let ysdk = null;
+    // The WebGL bridge reads environment.i18n.lang during startup even
+    // outside the portal. Supply the browser locale without enabling any
+    // account, purchase, advertising or cloud services.
+    const language = (navigator.language || "en").split("-")[0].toLowerCase();
+    const browserInfo = { environment: { i18n: { lang: language } }, features: {} };
+    let ysdk = browserInfo;
     let initYSDK = false;
     let initGame = false;
-    let syncInit = false;
     let isVisibility = true;
     let isPausedGame = false;
     const NO_DATA = 'no data';
@@ -169,7 +94,7 @@ const dataParts = [
     }
 
     function SetVisibility(visibility) {
-        if (ysdk !== null && initGame === true && isVisibility !== visibility) {
+        if (ysdk !== browserInfo && initGame === true && isVisibility !== visibility) {
             isVisibility = visibility;
             if (!visibility) {
                 YG2Instance('SetFocusWindowGame', 'false');
@@ -190,40 +115,10 @@ const dataParts = [
         YG2Instance('SetPauseGame', 'false');
     };
 
-    const script = document.createElement("script");
-    script.src = loaderUrl;
-    script.onload = () => {
-        StartUnityInstance = async function () {
-            config.dataUrl = await mergeAndGetUrl(dataParts);
-            config.codeUrl = await mergeAndGetUrl(wasmParts);
-
-            createUnityInstance(canvas, config, (progress) => {
-                spinner.style.display = "none";
-                progressBarEmpty.style.display = "";
-                const adjustedProgress = Math.max(progress, 0.05);
-                progressBarFull.style.width = `${100 * adjustedProgress}%`;
-            }).then((unityInstance) => {
-                ygGameInstance = unityInstance;
-                loadingCover.style.background = "";
-                loadingCover.style.display = "none";
-            }).catch((message) => {
-                console.error(message);
-            });
-        };
-        
-        InstallBlurFocusBlocker();
-        InitYSDK();
-        
-        if (IsLocalHost() || syncInit)
-            StartUnityInstance_IfUnloaded();
-    };
-
-    function StartUnityInstance_IfUnloaded() {
-        if (spinner.style.display !== "none")
-            StartUnityInstance();
-    }
-
-    function IsLocalHost() {
+    function isStandalone() {
+        // This build ships without the portal SDK. Use its standalone branch
+        // even when opened from the library's sandboxed iframe.
+        if (typeof window.YaGames?.init !== "function") return true;
         try {
             if (window.top !== window) {
                 return false;
@@ -279,7 +174,7 @@ const dataParts = [
 
     async function InitYSDK() {
         try {
-            if (IsLocalHost()) return;
+            if (isStandalone()) return;
 
             ysdk = await YaGames.init();
             ysdk.on('game_api_pause', PauseCallback);
@@ -311,8 +206,6 @@ initYSDK = true;
             console.error('CRASH Initialization SDK: ', e);
         }
 
-        if (!IsLocalHost() && !syncInit)
-            StartUnityInstance_IfUnloaded();
     }
 
     function InitGame() {
@@ -324,8 +217,21 @@ initYSDK = true;
         }, 100);
     }
 LogStyledMessage('[PluginYG2 v2.007] [Build: 145] [Platform: YandexGames]');
-var cloudSaves = NO_DATA;
+// Use the same one-element save format as the cloud bridge. The library
+// isolates localStorage per game, including when the player is reopened.
+const saveKey = "digOutOfPrison.save";
+function readLocalSave() {
+    try { return localStorage.getItem(saveKey) || NO_DATA; }
+    catch { return NO_DATA; }
+}
+var cloudSaves = readLocalSave();
 function SaveCloud(jsonData, flush) {
+if (ysdk === browserInfo) {
+    cloudSaves = JSON.stringify([jsonData]);
+    try { localStorage.setItem(saveKey, cloudSaves); }
+    catch (error) { console.warn("Local save unavailable", error); }
+    return;
+}
 if (player == null) {
 console.error('CRASH Save Cloud: ', 'Didnt have time to load');
 return;
@@ -340,8 +246,8 @@ console.error('CRASH Save Cloud: ', e.message);
 }
 function LoadCloud() {
 return new Promise((resolve) => {
-if (ysdk == null) {
-Final(NO_DATA);
+if (ysdk === browserInfo) {
+Final(cloudSaves);
 return;
 }
 try {
@@ -369,6 +275,7 @@ function Final(res) {
 });
 }
 function StickyAdActivity(show) {
+if (!ysdk.adv) return;
 try {
 ysdk.adv.getBannerAdvStatus().then(({ stickyAdvIsShowing, reason }) => {
 if (stickyAdvIsShowing) {
@@ -388,6 +295,10 @@ console.error('CRASH StickyAdv activity: ', e.message);
 }
 }
 function RewardedAdvShow(id) {
+if (!ysdk.adv) {
+    YG2Instance('ErrorRewardedAdv');
+    return;
+}
 try {
 ysdk.adv.showRewardedVideo(
 {
@@ -418,7 +329,7 @@ console.error('CRASH Rewarded Adv Show: ', err.message);
 var reviewData = 'false';
 function InitReview() {
 return new Promise((resolve) => {
-if (ysdk == null) {
+if (ysdk === browserInfo) {
 resolve('false');
 return;
 }
@@ -440,6 +351,7 @@ resolve('false');
 });
 }
 function Review() {
+if (!ysdk.feedback) return;
 try {
 ysdk.feedback.canReview()
 .then(({ value, reason }) => {
@@ -470,7 +382,7 @@ FocusGame();
 var statsSaves = NO_DATA;
 function GetStats() {
 return new Promise((resolve) => {
-if (ysdk == null) {
+if (ysdk === browserInfo) {
 Final(NO_DATA);
 return;
 }
@@ -496,7 +408,7 @@ function Final(res) {
 });
 }
 function SetStats(jsonStats) {
-if (ysdk == null || player == null) {
+if (ysdk === browserInfo || player == null) {
 console.error('SetStats: Error initialization');
 return;
 }
@@ -511,7 +423,7 @@ let payments = null;
 function InitPayments(sendback) {
 return new Promise((resolve) => {
 try {
-if (ysdk == null) {
+if (ysdk === browserInfo) {
 Final(NO_DATA);
 return;
 }
@@ -650,7 +562,7 @@ if (onPurchaseSuccess)
 let nowFullAdOpen = false;
 function InterAdvShow() {
 try {
-if (ysdk == null){
+if (ysdk === browserInfo){
 LogStyledMessage('Cancel InterAdvShow: SDK is not initialized');
 return;
 }
@@ -697,7 +609,7 @@ catch (e) {
 var gameLabelData = 'false';
 function InitGameLabel() {
 return new Promise((resolve) => {
-if (ysdk == null) {
+if (ysdk === browserInfo) {
 resolve('false');
 return;
 }
@@ -719,6 +631,7 @@ resolve('false');
 });
 }
 function GameLabelShowDialog() {
+if (!ysdk.shortcut) return;
 try {
 ysdk.shortcut.showPrompt()
 .then(result => {
@@ -741,7 +654,7 @@ FocusGame();
 let flasgsData = NO_DATA;
 function GetFlags() {
 return new Promise((resolve) => {
-if (ysdk == null) {
+if (ysdk === browserInfo) {
 Final(NO_DATA);
 return;
 }
@@ -776,11 +689,17 @@ for (let key in flags) {
     }
 });
 }
-var environmentData = NO_DATA;
+const mobileBrowser = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+const browserEnvironment = JSON.stringify({
+    language, browserLang: navigator.language, platform: navigator.platform,
+    isMobile: mobileBrowser, isDesktop: !mobileBrowser,
+    deviceType: mobileBrowser ? "mobile" : "desktop"
+});
+var environmentData = browserEnvironment;
 function RequestingEnvironmentData() {
 return new Promise((resolve) => {
-if (ysdk == null) {
-Final(NO_DATA);
+if (ysdk === browserInfo) {
+Final(browserEnvironment);
 return;
 }
 try {
@@ -832,12 +751,12 @@ let jsonEnvir = {
     }
 });
 }
-var playerData = NO_DATA;
+var playerData = NotAuthorized(false);
 let player = null;
 async function InitPlayer() {
 return new Promise(async (resolve) => {
 try {
-if (!ysdk)
+if (ysdk === browserInfo)
 return Final(NotAuthorized(false));
 
 player = await ysdk.getPlayer();
@@ -877,7 +796,7 @@ let authJson = {
 return JSON.stringify(authJson);
 }
 function OpenAuthDialog() {
-if (ysdk !== null) {
+if (ysdk !== browserInfo) {
 try {
 ysdk.auth.openAuthDialog().then(() => {
 InitPlayer()
@@ -892,7 +811,17 @@ LogStyledMessage('CRASH Open Auth Dialog: ', e.message);
 }
 }
 
-document.body.appendChild(script);
+InstallBlurFocusBlocker();
+startSplitUnity({
+    loader: buildUrl + "/ca98492c4e603014560541ecf62d8174.loader.js",
+    data: { path: buildUrl + "/a4e4e4588738c16ec10d71d22926ae68.data.br", count: 2 },
+    code: { path: buildUrl + "/7596a49439dcfec08e5215bed2a9eec3.wasm.br", count: 2 },
+    config: {
+        frameworkUrl: buildUrl + "/a25d3e539f772ceb6e8712015eceb9e4.framework.js",
+        companyName: "polar men", productName: "Dig out of Prison", productVersion: "0.1"
+    },
+    hostReady: InitYSDK()
+}).then(() => { ygGameInstance = window.gameInstance; });
 </script>
 </body>
 </html>

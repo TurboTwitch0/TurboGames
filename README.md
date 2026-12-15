@@ -26,13 +26,17 @@ Use `node --test tools/arcade-games.test.cjs` to test game rules and saves. With
 
 ## Reliability and loading
 
+In Mari0, use A and D to move, Space to jump and Shift to run. Select two players with the right arrow before pressing Enter. The second player uses the arrow keys, J to jump and K to run when no controller is connected. On a touchscreen, use Start and the on-screen controls, then tap the level to place a portal. Run `node tools/mari0-check.cjs` for real two-player and phone input checks.
+
+Melee opens the web port in a separate tab. It requires WebGPU and your own US 1.02 disc image in ISO or GCM format.
+
 Run `node tools/basketball-stars-check.cjs` for a full local two-player match from the catalog. It checks the final score, follows Next to team selection, starts another match and waits for the new clock to run. Set `TURBO_RETURN_TO_MENU=1` to check the Back button instead. Use `TURBO_TEST_URL` to choose a test site and `TURBO_ARTIFACT_DIR` for screenshots.
 
 Opening a game starts the page and its shared support downloads together. For embedded games, the player keeps the local storage scripts in memory for this tab. The catalog build also identifies the shared download helper and the local arcade games’ styles and controls. Only same-origin assets with the expected content type are reused, and code runs inside each isolated frame with that game’s own saves. If the save bridge fails to load, the player offers a retry before play begins.
 
 The 23 Construct 2 exports use local copies of their original jQuery versions. Run `node tools/construct2-check.cjs` to check the actual engine advances, each page gets the intended library in its isolated frame and the outer site stays independent. Pass launcher stems such as `cldunkshot clovofixed` for a smaller run or set `TURBO_TOUCH=1` for a landscape phone viewport.
 
-Five launchers with long chains of classic scripts opt in to ordered retries via `data-turbo-ordered` on their asset base. One failed script can retry once before its dependents run, up to six retries per launch. If a required script is still missing, the player stops that launch and offers Try again. Mr. Mine also retries dropped images in place to keep its progress counter accurate. Run `node tools/ordered-scripts-check.cjs` locally to check the request order and the restart path.
+Seven launchers with long chains of classic scripts opt in to ordered retries via `data-turbo-ordered` on their asset base. One failed script can retry once before its dependents run, up to six retries per launch. If a required script is still missing, the player stops that launch and offers Try again. Mr. Mine also retries dropped images in place to keep its progress counter accurate. Run `node tools/ordered-scripts-check.cjs` locally to check the request order and the restart path.
 
 Run `node tools/startup-recovery-check.cjs` to test interrupted launches and switching between games. `node tools/godot-recovery-check.cjs` checks the one-time engine script retry against a controlled outage and then starts the real game.
 
@@ -63,7 +67,7 @@ The compatibility layer fixes modern Unity's relative StreamingAssets resolution
 
 Flash launchers with a literal movie URL start downloading the SWF alongside Ruffle. Content-hashed Ruffle bundles are cacheable for a year. The player fits older stages to the space available on phones, in landscape and in fullscreen. Run `node tools/flash-stage-check.cjs` against the development server on port 8002 to check six movies, or set `TURBO_FLASH_FULL=1` for the full group of restored launchers. The test checks dimensions, metadata and duplicate requests. Checking play still requires game input.
 
-Split Unity builds in `library-source/html5-games` can load `unity-parts.js` before the asset base with `data-turbo-local`. The helper uses a queue of four requests, checks each response and assembles files in order. Connection drops and temporary gateway errors retry the affected file once. Permanent failures cancel the queue and offer a restart. Run `node --test tools/unity-parts.test.cjs` to exercise assembly and failed downloads.
+Split Unity builds in `library-source/html5-games` can load `unity-parts.js` before the asset base with `data-turbo-local`. The helper uses a queue of four requests, checks each response and assembles files in order. Connection drops and temporary gateway errors retry the affected file once. A failed loader script in a split build can retry once while the other files finish downloading. Run `node tools/unity-input-check.cjs` to interrupt the loader and test the Dig Out of Prison tutorial and mouse control in a browser. Permanent failures cancel the queue and offer a restart. Run `node --test tools/unity-parts.test.cjs` to exercise assembly and failed downloads.
 
 The same file exports `startGodotBuild` for Godot games with split or relocated files. The `path` field identifies the download, and the optional `name` field identifies the original name the engine requests. Only those exact asset URLs are served from the assembled files during startup. The wrapper restores the original fetch function even when startup fails. Keep the base URL at the game's asset directory so that Godot can load its audio processors.
 

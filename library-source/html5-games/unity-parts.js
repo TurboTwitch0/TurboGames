@@ -162,8 +162,21 @@ async function downloadUnityBuild(files, status, controller) {
 // needs several files. Wait for both the loader script and the data.
 async function prepareUnityBuild(script, build, status, ready, controller) {
   const loader = new Promise((resolve, reject) => {
+    const failed = () => reject(new Error("Unity loader failed to download."));
     script.onload = resolve;
-    script.onerror = () => reject(new Error("Unity loader failed to download."));
+    script.onerror = () => {
+      // The split loader owns this script. A failed script download does not
+      // invalidate the data files which may already be in memory.
+      if (!script.dataset?.turboUnityLoader || !script.src) return failed();
+      setTimeout(() => {
+        if (controller?.signal.aborted) return failed();
+        const retry = document.createElement("script");
+        retry.onload = resolve;
+        retry.onerror = failed;
+        retry.src = script.src;
+        document.head.appendChild(retry);
+      }, 480);
+    };
   });
   try {
     const [data] = await Promise.all([build, loader]);
@@ -214,6 +227,7 @@ function startSplitUnity({ loader, data, code, framework, config = {}, fit = fal
   const status = document.getElementById("loading-text");
   const canvas = document.getElementById("unity-canvas");
   const script = document.createElement("script");
+  script.dataset.turboUnityLoader = "1";
   const controller = new AbortController();
   const files = [data, code];
   if (framework) files.push({ path: framework, type: "application/javascript" });

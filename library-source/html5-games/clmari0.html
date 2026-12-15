@@ -1,104 +1,290 @@
 <!doctype html>
-<html lang="en-us">
+<html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Mari0</title>
-  <base href="https://cdn.jsdelivr.net/gh/deformed-steve/The-Cheese-Stash@main/games/mari0/">
+  <!-- Stabyourself.net • LÖVE web port hosted by Tanner Rogalsky -->
+  <base href="https://tannerrogalsky.com/mari0/" data-turbo-ordered="../">
   <style>
-    html, body {
-      margin: 0; padding: 0;
-      width: 100%; height: 100%;
-      overflow: hidden;
-      background-color: #000;
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #080b16; }
+    body { display: grid; place-items: center; color: #fff; font: 600 16px system-ui, sans-serif; }
+    #status { padding: 1rem; text-align: center; }
+    #canvas {
+      width: min(100vw, calc(100vh * 25 / 14)) !important;
+      height: auto !important;
+      max-height: 100%;
+      image-rendering: pixelated;
     }
-    canvas {
-      position: absolute;
-      top: 0; left: 0;
-      width: 100vw; height: 100vh;
-      display: block;
+    [hidden] { display: none !important; }
+    #keys {
+      position: fixed; bottom: 5px; text-align: center; color: #e7edff;
+      background: #080b16db; font: 500 12px/1.5 system-ui; padding: 4px 12px; border-radius: 9px;
+      pointer-events: none;
     }
-    #canvas { display: none; z-index: 10; }
-    #loadingCanvas { z-index: 20; background: #000; }
+    #pad {
+      --size: clamp(36px, min(9vw, 15vh), 55px);
+      position: fixed; inset: 0; pointer-events: none; user-select: none;
+      -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+    }
+    #pad button {
+      display: grid; place-items: center; min-width: var(--size); height: var(--size);
+      color: #f3f6ff; border: 1px solid #9bb8eb88; border-radius: 28%;
+      background: #16203bda; box-shadow: inset 0 -3px 0 #04091b80;
+      padding: 0; font: 700 clamp(11px, 2.3vw, 15px)/1 system-ui, sans-serif;
+      touch-action: none; pointer-events: auto;
+    }
+    #pad .dir { font: bold calc(.48 * var(--size))/1 system-ui; }
+    #pad .jump { background: #3cccb3; color: #061c2c; border-color: #a1fff2; }
+    #pad button.held, #pad button:active { background: #ffdd6c; color: #171122; box-shadow: none; }
+    #pad .movement, #pad .actions, #pad .options { position: absolute; display: grid; gap: 3px; }
+    .movement, .actions { bottom: 8px; }
+    .movement { left: 7px; grid-template-columns: repeat(3, var(--size)); }
+    .movement > :first-child { grid-column: 2; }
+    .movement > :nth-child(2) { grid-column: 1; }
+    .actions { right: 8px; grid-template-columns: repeat(2, var(--size)); }
+    .options { top: 6px; right: 7px; grid-auto-flow: column; }
+    #pad .options button { border-radius: 10px; padding: 0 8px; height: max(33px, var(--size) * .8); font-size: 12px; }
+    #pad #portal { color: #81e3ff; }
+    #pad #portal[aria-pressed="true"] { color: #ffbe76; }
+    #pad button#portal:active { color: #171122; }
+    .touch canvas { touch-action: none; }
+    @media (max-aspect-ratio: 1/1) {
+      body.touch { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; }
+      #pad {
+        --size: clamp(36px, min(15vw, 12vh, (100vh - 56vw - 27px) / 3), 58px);
+        position: relative; inset: auto;
+        width: min(100%, 550px); height: min(calc(var(--size) * 4 + 24px), calc(100vh - 56vw - 8px));
+        min-height: calc(var(--size) * 3 + 19px); flex: none;
+      }
+      .options { left: 7px; right: 7px; grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (aspect-ratio > 1/1) and (max-aspect-ratio: 5/2) {
+      #pad .options { top: 15%; }
+      #pad button:not(.held) { opacity: .76; }
+    }
   </style>
 </head>
 <body>
-
-  <canvas id="loadingCanvas"></canvas>
-  <canvas id="canvas" oncontextmenu="event.preventDefault()"></canvas>
-
-  <script>
-alert("Due to a bug, the game may get stuck at loading. If this happens, please refresh the page and try again.");
-    const canvas = document.getElementById("canvas");
-    const loadingCanvas = document.getElementById("loadingCanvas");
-    const ctx = loadingCanvas.getContext("2d");
-
-    function resize() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      loadingCanvas.width = window.innerWidth;
-      loadingCanvas.height = window.innerHeight;
-      drawStatus(Module.lastStatus || "Initializing...");
-    }
-
-    function drawStatus(text) {
-      if (!ctx) return;
-      ctx.fillStyle = "black";
-      ctx.fillRect(0, 0, loadingCanvas.width, loadingCanvas.height);
-      ctx.fillStyle = "white";
-      ctx.font = "20px Monospace";
-      ctx.textAlign = "center";
-      ctx.fillText(text, loadingCanvas.width / 2, loadingCanvas.height / 2);
-    }
-
-var Module = {
-  arguments: ["./"],
-  canvas: canvas,
-  lastStatus: "",
-  totalDependencies: 0,
-  remainingDependencies: 0,
-  didSyncFS: false,
-
-  locateFile: function (path) {
-    const base = "https://cdn.jsdelivr.net/gh/deformed-steve/The-Cheese-Stash@main/games/mari0/";
-    return base + path.replace(/^undefined/, "");
-  },
-
-  setStatus: function (text) {
-    Module.lastStatus = text;
-    console.log("Status:", text);
-    if (text) drawStatus(text);
-  },
-
-  monitorRunDependencies: function (left) {
-    this.remainingDependencies = left;
-    this.totalDependencies = Math.max(this.totalDependencies, left);
-
-    if (left === 0) {
-      FS.syncfs(true, function (err) {
-        if (err) {
-          console.error("FS sync failed", err);
-          return;
-        }
-
-        Module.didSyncFS = true;
-        Module.callMain(Module.arguments);
-        loadingCanvas.style.display = "none";
-        canvas.style.display = "block";
-      });
-    } else {
-      this.setStatus(`Loading assets: ${this.totalDependencies - left}/${this.totalDependencies}`);
-    }
+  <div id="status" role="status">Loading Mari0…</div>
+  <canvas id="canvas" width="800" height="448" hidden aria-label="Mari0" oncontextmenu="event.preventDefault()"></canvas>
+  <div id="keys" hidden>1P · WASD, Space to jump, Shift to run &nbsp; 2P · Arrows, J to jump, K to run</div>
+  <div id="pad" role="group" aria-label="Game controls" hidden>
+    <div class="movement">
+      <button data-key="w" class="dir" aria-label="Up">↑</button>
+      <button data-key="a" class="dir" aria-label="Left">←</button>
+      <button data-key="s" class="dir" aria-label="Down">↓</button>
+      <button data-key="d" class="dir" aria-label="Right">→</button>
+    </div>
+    <div class="actions">
+      <button data-key="r" aria-label="Reset portals">Reset</button>
+      <button data-key="e">Use</button>
+      <button data-key="Shift">Run</button>
+      <button data-key=" " class="jump">Jump</button>
+    </div>
+    <div class="options">
+      <button data-key="Escape" aria-label="Pause or go back">Back</button>
+      <button id="portal" aria-pressed="false" aria-label="Switch portal color">Blue portal</button>
+      <button data-key="Enter">Start</button>
+    </div>
+  </div>
+  <!-- The port expects a physical controller for every extra player.
+       Supply keyboard pads only for empty slots during a game. Keep the
+       menus, connected controllers and saved input bindings untouched. -->
+  <script type="text/plain" id="keyboard-pads">
+do
+  local getPads = love.joystick.getJoysticks
+  local down = love.keyboard.isDown
+  local mappings = {
+    { "left", "right", "up", "down", "j", "l", "k", "i", "u", "o" },
+    { "f", "h", "t", "g", "z", "c", "x", "v", "b", "n" },
+    { "kp4", "kp6", "kp8", "kp5", "kp1", "kp3", "kp2", "kp0", "kp7", "kp9" }
   }
-};
-
-
-Module.preRun = Module.preRun || [];
-
-
+  local pads = {}
+  for index, keys in ipairs(mappings) do
+    local pad = {}
+    function pad:getID() return -index end
+    function pad:getHat()
+      if down(keys[1]) then return "l" end
+      if down(keys[2]) then return "r" end
+      if down(keys[3]) then return "u" end
+      if down(keys[4]) then return "d" end
+      return "c"
+    end
+    function pad:isDown(button)
+      return keys[button + 4] and down(keys[button + 4]) or false
+    end
+    function pad:getAxis(axis)
+      if axis == 5 then return (down(keys[2]) and 1 or 0) - (down(keys[1]) and 1 or 0) end
+      if axis == 4 then return (down(keys[4]) and 1 or 0) - (down(keys[3]) and 1 or 0) end
+      return 0
+    end
+    pads[index] = pad
+  end
+  function love.joystick.getJoysticks()
+    local list = getPads()
+    if gamestate == "game" then
+      for index = 1, math.min(#pads, (players or 1) - 1) do
+        if not list[index] then list[index] = pads[index] end
+      end
+    end
+    return list
+  end
+  local function forward(previous, action)
+    return function(key, ...)
+      if gamestate == "game" and not editormode and not keyprompt then
+        local list = love.joystick.getJoysticks()
+        for index, keys in ipairs(mappings) do
+          if list[index] == pads[index] then
+            for k = 5, #keys do
+              if keys[k] == key then action(index, k - 4) end
+            end
+          end
+        end
+      end
+      return previous(key, ...)
+    end
+  end
+  love.keypressed = forward(love.keypressed, function(i, b) game_joystickpressed(i, b) end)
+  love.keyreleased = forward(love.keyreleased, function(i, b) game_joystickreleased(i, b) end)
+end
   </script>
+  <script>
+    function enableControls(canvas) {
+      if (!navigator.maxTouchPoints && !matchMedia("(pointer: coarse)").matches) {
+        const hint = document.getElementById("keys");
+        const hide = () => { hint.hidden = true; };
+        hint.hidden = false;
+        window.addEventListener("keydown", hide, { once: true });
+        window.addEventListener("pointerdown", hide, { once: true });
+        setTimeout(hide, 15000);
+        return;
+      }
+      const pad = document.getElementById("pad");
+      const portal = document.getElementById("portal");
+      document.body.classList.add("touch");
+      pad.hidden = false;
+      const pointers = new Map();
+      const codes = { " ": ["Space", 32], Shift: ["ShiftLeft", 16], Enter: ["Enter", 13], Escape: ["Escape", 27] };
+      function send(button, down) {
+        const key = button.dataset.key;
+        const [code, keyCode] = codes[key] || ["Key" + key.toUpperCase(), key.toUpperCase().charCodeAt(0)];
+        button.classList.toggle("held", down);
+        canvas.dispatchEvent(new KeyboardEvent(down ? "keydown" : "keyup", {
+          key, code, keyCode, which: keyCode, bubbles: true, cancelable: true
+        }));
+      }
+      function release(id) {
+        const button = pointers.get(id);
+        pointers.delete(id);
+        if (button && ![...pointers.values()].includes(button)) send(button, false);
+      }
+      function press(id, button) {
+        if (pointers.get(id) === button) return;
+        release(id);
+        if (button?.dataset.key) {
+          if (![...pointers.values()].includes(button)) send(button, true);
+          pointers.set(id, button);
+        }
+      }
+      pad.addEventListener("pointerdown", event => {
+        const button = event.target.closest("[data-key]");
+        if (!button) return;
+        event.preventDefault();
+        button.setPointerCapture(event.pointerId);
+        press(event.pointerId, button);
+      });
+      pad.addEventListener("pointermove", event => {
+        if (!event.target.hasPointerCapture(event.pointerId)) return;
+        press(event.pointerId, document.elementFromPoint(event.clientX, event.clientY)?.closest("[data-key]"));
+      });
+      for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+        pad.addEventListener(type, event => release(event.pointerId));
+      }
+      const releaseAll = () => { for (const id of pointers.keys()) release(id); };
+      window.addEventListener("blur", releaseAll);
+      window.addEventListener("resize", releaseAll);
+      document.addEventListener("visibilitychange", releaseAll);
+      portal.addEventListener("click", () => {
+        const orange = portal.getAttribute("aria-pressed") !== "true";
+        portal.setAttribute("aria-pressed", String(orange));
+        portal.textContent = orange ? "Orange portal" : "Blue portal";
+      });
+      // LÖVE uses left and right mouse clicks at the current aim position.
+      canvas.addEventListener("pointerdown", event => {
+        if (event.pointerType !== "touch") return;
+        event.preventDefault();
+        const button = portal.getAttribute("aria-pressed") === "true" ? 2 : 0;
+        for (const type of ["mousemove", "mousedown", "mouseup"]) {
+          canvas.dispatchEvent(new MouseEvent(type, { button, clientX: event.clientX,
+            clientY: event.clientY, bubbles: true, cancelable: true }));
+        }
+      });
+      for (const type of ["touchstart", "touchmove", "touchend"]) {
+        document.addEventListener(type, event => {
+          if (event.target === canvas || pad.contains(event.target)) event.stopPropagation();
+        }, { capture: true, passive: true });
+      }
+    }
 
-  <script src="game.js"></script>
-  <script async src="love.js"></script>
-
+    // The data package and filesystem restoration can finish in either order.
+    // The dependency count can reach zero more than once during startup.
+    var Module = (() => {
+      const canvas = document.getElementById("canvas");
+      const status = document.getElementById("status");
+      let runtimeReady = false;
+      let started = false;
+      let total = 0;
+      function startIfReady() {
+        if (started || !runtimeReady || !Module.didSyncFS || Module.remainingDependencies) return;
+        if (!Module.expectedDataFileDownloads ||
+            Module.finishedDataFileDownloads !== Module.expectedDataFileDownloads) return;
+        started = true;
+        status.hidden = true;
+        canvas.hidden = false;
+        // Only the in-memory boot script is changed. Save files live on a
+        // different mount and are managed by the game's normal sync hook.
+        const main = FS.readFile("/main.lua", { encoding: "utf8" });
+        FS.writeFile("/main.lua", main + "\n" + document.getElementById("keyboard-pads").textContent);
+        enableControls(canvas);
+        Module.callMain(Module.arguments);
+      }
+      window.addEventListener("keydown", event => {
+        if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.code)) event.preventDefault();
+      });
+      return {
+        arguments: ["./"],
+        canvas,
+        didSyncFS: false,
+        remainingDependencies: 0,
+        onRuntimeInitialized() {
+          runtimeReady = true;
+          startIfReady();
+        },
+        locateFile(file) {
+          // The memory initializer sits alongside the shared engine.
+          return new URL(file === "love.js.mem" ? "../love.js.mem" : file, document.baseURI).href;
+        },
+        setStatus(message) {
+          if (message) status.textContent = message;
+          else startIfReady();
+        },
+        monitorRunDependencies(left) {
+          Module.remainingDependencies = left;
+          total = Math.max(total, left);
+          if (left) status.textContent = "Preparing Mari0… " + (total - left) + " / " + total;
+          else startIfReady();
+        },
+        onAbort() {
+          if (started) return;
+          status.textContent = "Mari0 couldn't load. Please try again.";
+          window.dispatchEvent(new Event("turbogames:missing-assets"));
+        }
+      };
+    })();
+  </script>
+  <script src="game.js" data-turbo-required></script>
+  <script src="../love.js" data-turbo-required></script>
 </body>
 </html>

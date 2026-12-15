@@ -52,16 +52,26 @@ async function check(browser, game) {
     await wait(() => window.jQuery && window.cr_getC2Runtime?.() &&
       (cr_getC2Runtime().tickcount ?? window.engineFrames) > 3);
     const first = await frame.evaluate(() => cr_getC2Runtime().tickcount ?? window.engineFrames);
-    await wait(before => (cr_getC2Runtime().tickcount ?? window.engineFrames) > before + 8, first);
-    const state = await frame.evaluate(() => {
+    if (name === "clovofixed") {
+      await wait(() => cr_getC2Runtime().running_layout?.name === "Main Menu" && window.languageJSON?.languages);
+    }
+    await wait(before => {
+      // Some games swap canvases or hide them while leaving the preloader.
+      const canvas = document.getElementById("c2canvas");
+      return (cr_getC2Runtime().tickcount ?? window.engineFrames) > before + 8
+        && canvas?.clientWidth > 85 && canvas.clientHeight > 90;
+    }, first);
+    const snapshot = await wait(() => {
       const engine = cr_getC2Runtime();
       const canvas = document.getElementById("c2canvas");
+      if (!canvas?.clientWidth || !canvas.clientHeight) return false;
       return {
         jquery: jQuery.fn.jquery, ticks: engine.tickcount ?? window.engineFrames, layout: engine.running_layout?.name,
         width: canvas.clientWidth, height: canvas.clientHeight, origin: self.origin,
         bundled: !!window.languageJSON?.languages, zone: typeof window.moment?.tz?.guess
       };
     });
+    const state = await snapshot.jsonValue();
     assert.equal(state.origin, "null");
     assert.equal(state.jquery, version);
     assert.ok(state.width > 85 && state.height > 90, JSON.stringify(state));

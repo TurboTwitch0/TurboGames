@@ -9,6 +9,7 @@
 <html>
 
 <head lang="en">
+	<base href="https://gorescript.github.io/classic/play/" data-turbo-ordered="./">
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,7 +20,7 @@
 	<meta property="og:description"
 		content="Fast-paced '90s-style first-person shooter with an abstract 2.5D-meets-voxels aesthetic, made entirely in JavaScript / WebGL." />
 	<title>gorescript</title>
-	<link href="https://cdn.jsdelivr.net/gh/6xgungmaster/loc@main/css/font-awesome.min.css" type="text/css"
+	<link href="css/font-awesome.min.css" type="text/css"
 		rel="stylesheet">
 	<style>
 		body {
@@ -106,18 +107,18 @@
 
 <body>
 	<div class="news-box">
-		<div class="social-media"> <a href="https://joe.com"
+		<div class="social-media"> <a href="https://twitter.com/gorescript" rel="noopener noreferrer"
 				target="_blank"><span class="media-icon fa fa-twitter"></span></a> <a
-				href=""
+				href="https://www.facebook.com/gorescript" rel="noopener noreferrer"
 				target="_blank"><span class="media-icon fa fa-facebook-square"></span></a> <a
-				href=""
+				href="https://gorescript.tumblr.com" rel="noopener noreferrer"
 				target="_blank"><span class="media-icon fa fa-tumblr-square"></span></a> <a
-				href=""
+				href="https://youtube.com/c/gorescript" rel="noopener noreferrer"
 				target="_blank"><span class="media-icon fa fa-youtube-square"></span></a> </div> <a
 			class="custom-map-link" onclick="GAME.customMap()">load custom map</a>
 	</div> <input id="customMapInput" type="file" accept=".js, .json" onchange="GAME.customMap()">
-	<script src="https://cdn.jsdelivr.net/gh/6xgungmaster/loc@main/gorescript-deps.min.js"></script>
-	<script src="https://cdn.jsdelivr.net/gh/6xgungmaster/loc@main/gorescript.min.js"></script>
+	<script src="gorescript-deps.min.js" data-turbo-required></script>
+	<script src="gorescript.min.js" data-turbo-required></script>
 </body>
 
 </html>

@@ -4,6 +4,10 @@ const assert = require("node:assert/strict");
 const site = new URL(process.env.TURBO_TEST_URL || "http://127.0.0.1:8002/");
 const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
 const games = [
+  ["clfnfdocumic.txtv3", "https://gamaverse.com/fnf-vs-documic-txt-v3-restored-game/", /Documic.*V3/i],
+  ["cljourneydownhill", "https://1001games.co.nz/game/down-the-mountain.html", /Down The Mountain/i, "html5-games", /^Journey Downhill$/],
+  ["clsnipershot", "https://www.crazygames.com/game/sniper-shot-bullet-time", /Sniper Shot/i],
+  ["clmelee", "https://nikhilunni.github.io/melee/", /Melee/i],
   ["clcreepynightfunkin", "https://gamaverse.com/fnf-creepy-night-pasta-game/", /Creepy Night/i],
   ["clspiralroll", "https://www.miniplay.com/game/spiral-roll", /Spiral Roll/i],
   ["clfnfasdf", "https://gamaverse.com/fnf-asdfs-endless-muffin-time-official-game/", /Asdf.*Endless Muffin Time/i],
@@ -43,7 +47,7 @@ const games = [
       const page = await browser.newPage({ viewport: { width, height }, isMobile: phone, hasTouch: phone, reducedMotion: "reduce" });
       const errors = [];
       page.on("pageerror", e => errors.push(e.message));
-      for (const [slug, address, expected, folder = "html5-games"] of selected) {
+      for (const [slug, address, expected, folder = "html5-games", heading = expected] of selected) {
         const id = "library-source/" + folder + "/" + slug + ".html";
         const url = new URL(site);
         url.searchParams.set("play", id);
@@ -51,6 +55,9 @@ const games = [
         await page.locator("#game-dialog[open]").waitFor();
         await page.locator("#player-loading").waitFor({ state: "hidden" });
         const desktop = slug === "clBFDIBranches";
+        if (slug === "clmelee") {
+          assert.equal(await page.locator("#player-category").textContent(), "Disc required");
+        }
         const frame = page.frameLocator("#game-frame");
         const link = desktop ? page.locator("#creator-site-link") : frame.locator("a");
         await link.waitFor();
@@ -66,7 +73,7 @@ const games = [
         } else {
           assert.equal(await frame.locator("script, iframe").count(), 0);
           assert.equal(await page.locator("#game-frame").getAttribute("sandbox"), "allow-popups allow-popups-to-escape-sandbox");
-          assert.match(await frame.locator("h1").textContent(), expected);
+          assert.match(await frame.locator("h1").textContent(), heading);
           assert.ok(await frame.locator("img").evaluate(img => img.complete && img.naturalWidth > 0));
           const fit = await link.evaluate(a => ({
             overflow: document.documentElement.scrollWidth - innerWidth,

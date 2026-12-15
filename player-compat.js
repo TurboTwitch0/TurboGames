@@ -43,6 +43,28 @@
     const proto = Object.getPrototypeOf(navigator);
     if (Object.getOwnPropertyDescriptor(proto, "wakeLock")?.configurable) delete proto.wakeLock;
   }
+  // Some exports always request raw mouse movement, even on platforms
+  // supporting only standard pointer lock. Retry just that unsupported option.
+  // Keep the browser's normal gesture, permission and sandbox checks intact.
+  const lock = Element.prototype.requestPointerLock;
+  if (typeof lock === "function") {
+    let rawUnsupported = false;
+    const pending = new WeakMap();
+    Element.prototype.requestPointerLock = function (...args) {
+      if (!args[0]?.unadjustedMovement) return lock.apply(this, args);
+      // Unity can request the same lock twice in one click handler.
+      if (pending.has(this)) return pending.get(this);
+      const result = rawUnsupported ? lock.call(this) : lock.apply(this, args);
+      if (typeof result?.catch !== "function") return result;
+      const request = result.catch(error => {
+        if (rawUnsupported || error?.name !== "NotSupportedError") throw error;
+        rawUnsupported = true;
+        return lock.call(this);
+      }).finally(() => pending.delete(this));
+      pending.set(this, request);
+      return request;
+    };
+  }
   // Legacy Unity loaders often treat merged blob assets as relative paths.
   // Preserve complete asset URLs without changing their relative-path resolver.
   const wrappedUnity = new WeakSet();
@@ -170,7 +192,7 @@
       // Godot launchers report progress and retry their initial engine tag.
       // A failed second attempt still gets the normal player notice.
       if (event.target.tagName === "SCRIPT" && !event.target.hasAttribute("data-turbo-godot")
-          && event.target.getAttribute("src")?.trim()) {
+          && !event.target.hasAttribute("data-turbo-unity-loader") && event.target.getAttribute("src")?.trim()) {
         if (event.isTrusted && recoverOrderedScript(event.target)) return;
         reportStartupError("A game script could not be downloaded.", event.target.src);
       }
