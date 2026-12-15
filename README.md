@@ -148,6 +148,16 @@ Keep `_headers` in the published root. It includes the Ruffle WASM CORS fix requ
 
 An optional, labeled AdSense display placement is prepared but disabled. See **MONETIZATION.md** for account approval, public ad IDs, consent requirements and activation. No advertising revenue is active until those steps are complete.
 
+### HTML5 player checks
+
+Run `node tools/html5-start-check.cjs` with the local site on port 8002. It
+uses fresh Chromium contexts, checks both Brawl Stars launchers for audio
+and Unity initialization, eats candies in the original Candy Box launcher,
+and checks that Construct games start their workers and display a canvas.
+Set `TURBO_CHECK_ALL=1` for the extended set or `TURBO_TEST_URL` for a
+deployed site. The test uses the real downloads and requires network access.
+A visible canvas alone does not verify every level or control.
+
 ## Images and repaired sources
 
 Generic covers now use crisp, genre-themed vector artwork with larger, wrapped

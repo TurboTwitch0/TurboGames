@@ -10,6 +10,7 @@
     <meta charset="UTF-8">
 	<title>Super Momos Crushers</title>
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
+	<script data-turbo-local data-pathfinding="1" src="../../vendor/games/construct-paths.js"></script>
 	<base href="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@main/momos-crusher/">
 	<!-- Made with Construct, the game and app creator :: https://www.construct.net -->
 	<meta name="generator" content="Scirra Construct"> 
@@ -47,19 +48,21 @@ if (location.protocol.substr(0, 4) === "file")
 		</div>
 	</noscript>
   <script>
-    (function() {
-        const OriginalWorker = window.Worker;
-        window.Worker = function(scriptURL, options) {
-            if (typeof scriptURL === 'string' && scriptURL.includes('waker.js')) {
-                const blobCode = `importScripts("${scriptURL}");`;
-                const blob = new Blob([blobCode], { type: 'application/javascript' });
-                const blobURL = URL.createObjectURL(blob);
-                return new OriginalWorker(blobURL, options);
-            }
-            return new OriginalWorker(scriptURL, options);
-        };
-    })();
-</script>
+    // This export also launches a standalone multiplayer wake-up worker.
+    const WorkerBase = window.Worker;
+    window.Worker = class extends WorkerBase {
+      constructor(url, options) {
+        const target = new URL(url, document.baseURI).href;
+        if (target === new URL("wakerpr.js", document.baseURI).href) {
+          const source = "importScripts(" + JSON.stringify(target) + ");";
+          const blob = URL.createObjectURL(new Blob([source], { type: "text/javascript" }));
+          try { super(blob, options); } finally { URL.revokeObjectURL(blob); }
+        } else {
+          super(url, options);
+        }
+      }
+    };
+  </script>
 	<script src="scripts/modernjscheck.js"></script>
 	<script src="scripts/supportcheck.js"></script>
 	<script src="scripts/offlineclient.js" type="module"></script> 

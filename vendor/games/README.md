@@ -18,6 +18,9 @@ startup requests to outside CDNs. It adds no new game or replacement identity.
   launchers. Their game content and credits are unchanged. Flash still loads the
   shared local Ruffle runtime; first use and the game's own preloader can take
   longer than loading the small launcher page.
+- `howler/` supplies the missing Howler audio library for both Brawl Stars
+  launchers. Version 2.2.4 comes from the official npm release, with the MIT
+  license in `LICENSE.md`.
 
 Each directory's `PROVENANCE.json` records exact URLs, sizes and SHA-256 hashes.
 Source artwork, game and trademark rights remain with their creators; these

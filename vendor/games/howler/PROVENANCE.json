@@ -1,0 +1,20 @@
+{
+  "game": "Brawlstars and Brawl Stars (REMAKE)",
+  "purpose": "Audio dependency used by the two Unity launchers. The previous third-party URL was removed.",
+  "package": "https://registry.npmjs.org/howler/-/howler-2.2.4.tgz",
+  "files": [
+    {
+      "path": "howler.min.js",
+      "url": "https://cdn.jsdelivr.net/npm/howler@2.2.4/dist/howler.min.js",
+      "bytes": 36173,
+      "sha256": "736c339444c88baad593e24afdf1d6e8f574019b4e37a110ecb453ff745ffd41"
+    },
+    {
+      "path": "LICENSE.md",
+      "url": "https://cdn.jsdelivr.net/npm/howler@2.2.4/LICENSE.md",
+      "bytes": 1088,
+      "sha256": "0ad5aef7beeb552832fe01db1c46933f948dfe5da35017bd0efa0006ffd2ced9"
+    }
+  ],
+  "rights": "Howler.js 2.2.4 by James Simpson and GoldFire Studios, Inc. MIT license included."
+}
