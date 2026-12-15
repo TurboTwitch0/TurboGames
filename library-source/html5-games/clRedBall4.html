@@ -1,4 +1,5 @@
 <!DOCTYPE html><html lang="en-us"><head>
+<script data-turbo-local src="unity-parts.js"></script>
 <base href="https://cdn.jsdelivr.net/gh/greeniYT/y@main/rdbal/">   
 <meta charset="utf-8">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
@@ -108,7 +109,7 @@
             FocusGame();
         });
 
-        let StartUnityInstance;
+        const unityStartup = createUnityStartup();
         let myGameInstance = null;
         let ysdk = null;
         let player = null;
@@ -120,7 +121,7 @@
         const script = document.createElement("script");
         script.src = loaderUrl;
         script.onload = () => {
-            StartUnityInstance = function () {
+            unityStartup.ready(() => {
                 createUnityInstance(canvas, config, (progress) => {
                     spinner.style.display = "none";
                     progressBarEmpty.style.display = "";
@@ -131,14 +132,13 @@
                 }).catch((message) => {
                     console.error(message);
                 });
-            };
+            });
             if (LocalHost())
                 StartUnityInstance_IfUnloaded();
         };
 
         function StartUnityInstance_IfUnloaded() {
-            if (spinner.style.display !== "none")
-                StartUnityInstance();
+            unityStartup.request();
         }
 
         function LocalHost() {
@@ -148,13 +148,7 @@
             else return false;
         }
 
-        setTimeout(()=> {
-            InitYSDK();
-        }, 2000);
-      
-        async function InitYSDK() {
-            StartUnityInstance_IfUnloaded();
-        }
+        StartUnityInstance_IfUnloaded();
 
         function StaticRBTDeactivate() {
         }

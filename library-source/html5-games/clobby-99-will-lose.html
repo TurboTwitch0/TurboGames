@@ -9,6 +9,7 @@
 
 <html lang="en-us">
 <head>
+<script data-turbo-local src="unity-parts.js"></script>
 <meta charset="utf-8"/>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
@@ -117,7 +118,8 @@
             FocusGame();
         });
 
-        let StartUnityInstance;
+        preloadUnityBuild(config);
+        const unityStartup = createUnityStartup();
         let myGameInstance = null;
         let ysdk = null;
         let player = null;
@@ -129,7 +131,7 @@
         const script = document.createElement("script");
         script.src = loaderUrl;
         script.onload = () => {
-            StartUnityInstance = function () {
+            unityStartup.ready(() => {
                 createUnityInstance(canvas, config, (progress) => {
                     spinner.style.display = "none";
                     progressBarEmpty.style.display = "";
@@ -140,14 +142,13 @@
                 }).catch((message) => {
                     console.error(message);
                 });
-            };
+            });
             if (LocalHost())
                 StartUnityInstance_IfUnloaded();
         };
 
         function StartUnityInstance_IfUnloaded() {
-            if (spinner.style.display !== "none")
-                StartUnityInstance();
+            unityStartup.request();
         }
 
         function LocalHost() {
@@ -159,7 +160,8 @@
 
         setTimeout(StartUnityInstance_IfUnloaded, 5000);
 
-        InitYSDK();
+        if (typeof YaGames === "undefined") StartUnityInstance_IfUnloaded();
+        else InitYSDK();
         async function InitYSDK() {
             try {
                 if (LocalHost()) return;

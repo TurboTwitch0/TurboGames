@@ -7,7 +7,8 @@
 
 <head>
     <title>Granny Creepy House Unblocked - GNHUSTGames</title>
-    <meta name="description" content="Step into the eerie world of Granny's Creepy House game, where survival is your only hope. Navigate through the labyrinthine halls of Granny's haunted abode, solve puzzles, and avoid traps to escape her clutches. Can you outwit Granny and uncover the secrets of her sinister home, or will you become another victim of her twisted game? Play now and experience spine-chilling thrills!">
+    <script data-turbo-local src="unity-parts.js"></script>
+<meta name="description" content="Step into the eerie world of Granny's Creepy House game, where survival is your only hope. Navigate through the labyrinthine halls of Granny's haunted abode, solve puzzles, and avoid traps to escape her clutches. Can you outwit Granny and uncover the secrets of her sinister home, or will you become another victim of her twisted game? Play now and experience spine-chilling thrills!">
     <meta charset="utf-8" />
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
@@ -41,21 +42,6 @@
 </head>
 
 <body class="dark">
-    <script>
-        function checkScreenSize() {
-            var hiddenBlock = document.querySelector('#logo');
-            if (window.innerWidth > 1200) {
-                hiddenBlock.style.display = "block";
-            } else {
-                hiddenBlock.style.display = "none";
-            }
-        }
-
-        window.addEventListener('load', checkScreenSize);
-        window.addEventListener('resize', checkScreenSize);
-      
-        checkScreenSize();
-    </script>
 
     <div id="unity-container" class="unity-desktop">
         <canvas id="unity-canvas" tabindex="-1"></canvas>
@@ -138,7 +124,7 @@
             FocusGame();
         });
 
-        let StartUnityInstance;
+        const unityStartup = createUnityStartup();
         let myGameInstance = null;
         let ysdk = null;
         let player = null;
@@ -150,7 +136,7 @@
         const script = document.createElement("script");
         script.src = loaderUrl;
         script.onload = () => {
-            StartUnityInstance = function() {
+            unityStartup.ready(() => {
                 createUnityInstance(canvas, config, (progress) => {
                     spinner.style.display = "none";
                     progressBarEmpty.style.display = "";
@@ -161,14 +147,13 @@
                 }).catch((message) => {
                     console.error(message);
                 });
-            };
+            });
             if (LocalHost())
                 StartUnityInstance_IfUnloaded();
         };
 
         function StartUnityInstance_IfUnloaded() {
-            if (spinner.style.display !== "none")
-                StartUnityInstance();
+            unityStartup.request();
         }
 
         function LocalHost() {
@@ -180,7 +165,8 @@
 
         setTimeout(StartUnityInstance_IfUnloaded, 5000);
 
-        InitYSDK();
+        if (typeof YaGames === "undefined") StartUnityInstance_IfUnloaded();
+        else InitYSDK();
         async function InitYSDK() {
             try {
                 if (LocalHost()) return;

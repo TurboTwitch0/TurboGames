@@ -10,6 +10,7 @@
 
 <html lang="en-us">
 <head>
+<script data-turbo-local src="unity-parts.js"></script>
 <meta charset="utf-8"/>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
@@ -145,7 +146,7 @@
             });
         }
 
-        let StartUnityInstance;
+        const unityStartup = createUnityStartup();
         let myGameInstance = null;
         let ysdk = null;
         let player = null;
@@ -157,7 +158,7 @@
             const script = document.createElement("script");
             script.src = loaderUrl;
             script.onload = () => {
-                StartUnityInstance = function () {
+                unityStartup.ready(() => {
                     createUnityInstance(canvas, config, (progress) => {
                         spinner.style.display = "none";
                         progressBarEmpty.style.display = "";
@@ -168,8 +169,8 @@
                     }).catch((message) => {
                         console.error("Unity yükleme hatası:", message);
                     });
-                };
-                StartUnityInstance();
+                });
+                StartUnityInstance_IfUnloaded();
             };
             document.body.appendChild(script);
         } catch (error) {
@@ -177,8 +178,7 @@
         }
 
         function StartUnityInstance_IfUnloaded() {
-            if (spinner.style.display !== "none")
-                StartUnityInstance();
+            unityStartup.request();
         }
 
         function LocalHost() {
@@ -188,7 +188,8 @@
             else return false;
         }
 
-        InitYSDK();
+        if (typeof YaGames === "undefined") StartUnityInstance_IfUnloaded();
+        else InitYSDK();
         async function InitYSDK() {
             try {
                 if (LocalHost()) return;
@@ -857,7 +858,6 @@ function OpenAuthDialog() {
 }
 
 
-        document.body.appendChild(script);
     </script>
 </body>
 </html>

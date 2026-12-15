@@ -2,6 +2,7 @@
 
 <html lang="en-us">
 <head>
+<script data-turbo-local src="unity-parts.js"></script>
 <base href="https://cdn.jsdelivr.net/gh/greeniYT/y@main/ssd/app-289347.games.s3.yandex.net/289347/xqu68l7r3oaeazg49u5zqfqy20mssmlm_brotli/" target="_blank">
 
 <meta charset="utf-8"/>
@@ -10,7 +11,6 @@
 <link rel="stylesheet" href="./style.css"/>
 <!-- Additional head modules -->
 <!-- Yandex Games SDK -->
-<script src="/sdk.js"></script>
 <style>
         /* Убираем выделение по нажатию клавиш */
         canvas:focus {
@@ -92,8 +92,6 @@
 
         // Фоновое изображение при загрузке игры. При сборке билда код меняется взависимости от настроек проекта.
         
-        canvas.style.background = "url('background.jpg') center / cover";
-
         loadingCover.style.display = "";
 
         // Выключаем появление меню при правом клике мыши
@@ -112,7 +110,7 @@
             FocusGame();
         });
 
-        let StartUnityInstance;
+        const unityStartup = createUnityStartup();
         let myGameInstance = null;
         let ysdk = null;
         let player = null;
@@ -124,7 +122,7 @@
         const script = document.createElement("script");
         script.src = loaderUrl;
         script.onload = () => {
-            StartUnityInstance = function () {
+            unityStartup.ready(() => {
                 createUnityInstance(canvas, config, (progress) => {
                     spinner.style.display = "none";
                     progressBarEmpty.style.display = "";
@@ -135,14 +133,13 @@
                 }).catch((message) => {
                     console.error(message);
                 });
-            };
+            });
             if (LocalHost())
                 StartUnityInstance_IfUnloaded();
         };
 
         function StartUnityInstance_IfUnloaded() {
-            if (spinner.style.display !== "none")
-                StartUnityInstance();
+            unityStartup.request();
         }
 
         function LocalHost() {
@@ -154,7 +151,8 @@
 
         setTimeout(StartUnityInstance_IfUnloaded, 5000);
 
-        InitYSDK();
+        if (typeof YaGames === "undefined") StartUnityInstance_IfUnloaded();
+        else InitYSDK();
         async function InitYSDK() {
             try {
                 if (LocalHost()) return;

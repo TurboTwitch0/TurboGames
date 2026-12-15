@@ -15,7 +15,6 @@
     <style></style>
     <title>Golf Battle</title>
     <script src="playcanvas-stable.max.js"></script>
-	<script src="/adinLoader.js"></script>
 </head>
 <body>
 <div id="rotate">
@@ -160,6 +159,7 @@
 	{
 		if(APP != null)
 		{			
+			URL.revokeObjectURL(CONFIG_FILENAME);
 			onGameLoad();
 			clearInterval(hiloStart);          
 			hiloStart = setInterval(empezarJuego,timeToStartGame);
@@ -203,10 +203,9 @@
             'preferWebGl2': false
         };
         SCRIPTS = [ 24083896, 24083894, 24083893, 24083863, 24083851, 24083854, 24083902, 24083895, 24083857, 24083888, 24083890, 24083840, 24083836, 24083849, 24083838, 24083834, 24083839, 24083873, 24083891, 24083837, 24083845, 24083850, 24083853, 24083883, 24083860, 24083898, 24083867, 24083862, 25776538, 26122328, 26142160, 26167452, 26178244, 26186658, 26482598, 26520106, 26546696, 26547627 ];
-        if(isMobile.any())
-            CONFIG_FILENAME = "config_mobile.json";
-        else
-            CONFIG_FILENAME = "config.json";
+        // The shared build includes touch support. The separate mobile
+        // manifest is missing and leaves the canvas with no assets.
+        var CONFIG_FILENAME = "config.json";
         INPUT_SETTINGS = {
             useKeyboard: true,
             useMouse: true,
@@ -320,48 +319,24 @@
         
         
  </script>
-<script src="__start__.js"></script>    
+<script>
+  async function loadGolfBattle() {
+    const response = await fetch(CONFIG_FILENAME);
+    if (!response.ok) throw new Error("Golf Battle configuration failed to load.");
+    const config = await response.json();
+    const snow = config.assets?.["25776424"]?.file;
+    if (snow?.url === "files/assets/25776424/1/nieve%20text.PNG") {
+      snow.url += ".png";
+    }
+    CONFIG_FILENAME = URL.createObjectURL(new Blob([JSON.stringify(config)], { type: "application/json" }));
+    loadjscssfile("__start__.js", "js");
+  }
+  loadGolfBattle().catch(error => {
+    clearInterval(hiloStart);
+    document.getElementById("rotate").textContent = "Couldn’t load Golf Battle. Use Restart game to try again.";
+    console.error(error);
+  });
+</script>
 
-  <script type="text/javascript">
-      window.SDK_OPTIONS = {
-        gameId: "w0ij1igcyt8yd96ppelksxcwulp0inye",
-        onEvent: function (a) {
-                  switch (a.name) {
-            case "SDK_GAME_PAUSE":
-               break;
-            case "SDK_GAME_START":
-               break;
-            case "SDK_READY":
-               break;
-          }
-        },
-      };
-      (function (a, b, c) {
-        var d = a.getElementsByTagName(b)[0];
-        a.getElementById(c) ||
-          ((a = a.createElement(b)),
-          (a.id = c),
-          (a.src = "https://lablockedgames.com/gamemo.js"),
-          d.parentNode.insertBefore(a, d));
-      })(document, "script", "gamemonetize-sdk");  
-
-setTimeout(function() {
-    sdk.showBanner();
-}, 5000);
-     
-     window.setInterval(function(){
-sdk.showBanner();
-}, 60000);
-    </script>
-		<script>
-       if (typeof getAdinDomain !== 'undefined') {
-           const bodyTag = document.getElementsByTagName('body')[0];
-
-           let addAdinPreroll = document.createElement('script');
-            addAdinPreroll.src = getAdinDomain;
-            bodyTag.appendChild(addAdinPreroll);
-        }
-  </script>
-<script defer src="https://static.cloudflareinsights.com/beacon.min.js/vcd15cbe7772f49c399c6a5babf22c1241717689176015" integrity="sha512-ZpsOmlRQV6y907TI0dKBHq9Md29nnaEIPlkf84rnaERnq6zvWvPUqr2ft8M1aS28oN72PdrCzSjY4U6VaAw1EQ==" data-cf-beacon='{"version":"2024.11.0","token":"c6798a31abb441ca9eb2f6e4299c3336","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>

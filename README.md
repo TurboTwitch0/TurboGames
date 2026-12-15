@@ -47,6 +47,10 @@ Flash launchers with a literal movie URL start downloading the SWF alongside Ruf
 
 Split Unity builds in `library-source/html5-games` can load `unity-parts.js` before the asset base with `data-turbo-local`. The helper uses a queue of four requests, checks each response and assembles files in order. Run `node --test tools/unity-parts.test.cjs` to exercise assembly and failed downloads.
 
+Run `node tools/engine-start-check.cjs` to exercise real launches, including a Golf Battle shot with an Android user agent and movement in N-gon. `TURBO_DELAY_LOADER=1` holds the Jailbreak Obby loader until after the five-second fallback. `TURBO_CHECK_ALL=1` includes the additional Unity launchers. Both use the same live game files. A reported engine start confirms initialization, and the check reports the remaining external host warning for Wave Dash separately.
+
+The Unity startup helper coordinates the game loader, external host callback and timeout. It also supports split files numbered before the extension and preloads the largest assets in five launchers while waiting for their host. Rolling Sky uses a single split build. Red vs. Blue and Steal A Brainrot wait for their complete data before starting.
+
 Run `node tools/isolated-games-check.cjs` to check representative Construct, Scratch and rhythm games for a visible canvas, sandbox isolation and a working per-game storage connection.
 
 The player also navigates directly for small launchers that need a normal HTTP document URL. The catalog build checks for both local save scripts before any remote asset base. The same sandbox restrictions apply to both launch paths. In a frame where Chromium denies service worker access, optional offline support detects an unavailable API. The two Scratch Geometry Dash exports use a local SVG geometry helper that creates no nested frame and loads no external artwork.

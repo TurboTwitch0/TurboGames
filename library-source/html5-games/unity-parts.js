@@ -5,7 +5,9 @@ async function loadUnityParts(files, progress) {
   const parts = files.map(({ count = 1 }) => new Array(count));
   const queue = files.flatMap(({ path, count, start = 1 }, file) =>
     Array.from({ length: count ?? 1 }, (_, index) => ({
-      url: count == null ? path : path + ".part" + (index + start), file, index
+      url: count == null ? path : path.includes("{part}")
+        ? path.replace("{part}", index + start) : path + ".part" + (index + start),
+      file, index
     })));
   let next = 0;
   let completed = 0;
@@ -50,4 +52,53 @@ async function downloadUnityBuild(files, status) {
     status.textContent = "A game file couldn’t load. Use Restart game to try again.";
     throw error;
   }
+}
+
+// An early SDK callback is insufficient if the actual Unity build still
+// needs several files. Wait for both the loader script and the data.
+async function prepareUnityBuild(script, build, status, ready) {
+  const loader = new Promise((resolve, reject) => {
+    script.onload = resolve;
+    script.onerror = () => reject(new Error("Unity loader failed to download."));
+  });
+  try {
+    const [data] = await Promise.all([build, loader]);
+    status.hidden = true;
+    ready(data);
+  } catch (error) {
+    status.hidden = false;
+    status.textContent = "A game file couldn’t load. Use Restart game to try again.";
+    console.error(error);
+  }
+}
+
+// Fetch independent engine assets while the host SDK starts. Use the same
+// cross-origin mode and exact URLs as the Unity loader so it reuses them.
+function preloadUnityBuild(config) {
+  for (const url of [config.frameworkUrl, config.codeUrl, config.dataUrl]) {
+    if (!url) continue;
+    const link = document.createElement("link");
+    link.rel = "preload";
+    link.as = "fetch";
+    link.crossOrigin = "anonymous";
+    link.href = url;
+    document.head.append(link);
+  }
+}
+
+// The loader, the optional host SDK and its timeout can finish in any
+// order. A spinner is a progress indicator, not an initialization lock.
+function createUnityStartup() {
+  let start;
+  let requested = false;
+  let started = false;
+  function launch() {
+    if (started || !start || !requested) return;
+    started = true;
+    return start();
+  }
+  return {
+    ready(callback) { start = callback; return launch(); },
+    request() { requested = true; return launch(); }
+  };
 }

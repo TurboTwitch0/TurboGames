@@ -2,7 +2,8 @@
 <html lang="en-us">
 
 <head>
-    <meta charset="utf-8" >
+    <script data-turbo-local src="unity-parts.js"></script>
+<meta charset="utf-8" >
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" >
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" >
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/eheheh-6/hex@main/style.css" > <!-- Yandex Games SDK -->
@@ -39,6 +40,7 @@
                 <div id="unity-progress-bar-full"></div>
             </div>
             <div class="spinner"></div>
+      <div id="build-status" role="status" style="position:fixed;bottom:8%;left:50%;transform:translateX(-50%);padding:8px 14px;border-radius:8px;background:#101625ed;color:white;text-align:center;font:600 14px system-ui">Loading game…</div>
         </div>
     </div>
     <!-- Removed duplicated Unity bootstrap; full game/Yandex bootstrap follows. -->
@@ -46,7 +48,6 @@
         const buildUrl = "https://cdn.jsdelivr.net/gh/eheheh-6/hex@main/Build";
         const loaderUrl = buildUrl + "/Final.loader.js";
         const config = {
-            dataUrl: buildUrl + "/Final.data.unityweb",
             frameworkUrl: buildUrl + "/Final.framework.js.unityweb",
             codeUrl: buildUrl + "/Final.wasm.unityweb",
             streamingAssetsUrl: "StreamingAssets",
@@ -85,7 +86,8 @@
         window.addEventListener('touchstart', () => {
             FocusGame();
         });
-        let StartUnityInstance;
+        preloadUnityBuild(config);
+        const unityStartup = createUnityStartup();
         let myGameInstance = null;
         let ysdk = null;
         let player = null;
@@ -95,8 +97,13 @@
         let nowFullAdOpen = false;
         const script = document.createElement("script");
         script.src = loaderUrl;
-        script.onload = () => {
-            StartUnityInstance = function() {
+        const statusElement = document.getElementById("build-status");
+        const build = downloadUnityBuild([
+            { path: buildUrl + "/Final_part{part}.data.unityweb", count: 2 }
+        ], statusElement);
+        prepareUnityBuild(script, build, statusElement, ([dataUrl]) => {
+            config.dataUrl = dataUrl;
+            unityStartup.ready(() => {
                 createUnityInstance(canvas, config, (progress) => {
                     spinner.style.display = "none";
                     progressBarEmpty.style.display = "";
@@ -107,13 +114,13 @@
                 }).catch((message) => {
                     console.error(message);
                 });
-            };
-            if (LocalHost()) // Delete when setting up: Load Game Run 
+            });
+            if (LocalHost())
                 StartUnityInstance_IfUnloaded();
-        };
+        });
 
         function StartUnityInstance_IfUnloaded() {
-            if (spinner.style.display !== "none") StartUnityInstance();
+            unityStartup.request();
         }
 
         function LocalHost() {
@@ -122,7 +129,8 @@
             else return false;
         }
         setTimeout(StartUnityInstance_IfUnloaded, 5000);
-        InitYSDK();
+        if (typeof YaGames === "undefined") StartUnityInstance_IfUnloaded();
+        else InitYSDK();
         async function InitYSDK() {
             try {
                 if (LocalHost()) return;

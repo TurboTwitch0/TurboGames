@@ -62,3 +62,58 @@ test("a successful HTTP response must still contain game data", async () => {
     await assert.rejects(player.loadUnityParts([{ path: "x", count: 1 }]), /empty|download/);
   }
 });
+
+test("Unity starts once whether the SDK, loader or timeout finishes first", () => {
+  const { createUnityStartup } = loader();
+  for (const order of ["loader-first", "request-first"]) {
+    let launches = 0;
+    const startup = createUnityStartup();
+    const start = () => { launches++; startup.request(); };
+    if (order === "loader-first") {
+      startup.ready(start);
+      assert.equal(launches, 0);
+      startup.request();
+    } else {
+      startup.request();
+      startup.request();
+      assert.equal(launches, 0);
+      startup.ready(start);
+    }
+    startup.request();
+    startup.ready(start);
+    assert.equal(launches, 1);
+  }
+});
+
+test("Unity multipart URLs support a part number before the file extension", async () => {
+  const requests = [];
+  const player = loader(async url => {
+    requests.push(url);
+    await delay(url.includes("part1") ? 10 : 1);
+    return new Response(url.includes("part1") ? "a" : "b");
+  });
+  const [data] = await player.loadUnityParts([{ path: "Final_part{part}.data.unityweb", count: 2 }]);
+  assert.deepEqual(requests, ["Final_part1.data.unityweb", "Final_part2.data.unityweb"]);
+  assert.equal(await data.text(), "ab");
+});
+
+test("Unity waits for both data and script and reports failed script downloads", async () => {
+  const player = loader();
+  const script = {}, status = {}, seen = [];
+  let finish;
+  const build = new Promise(resolve => { finish = resolve; });
+  const started = player.prepareUnityBuild(script, build, status, urls => seen.push(urls));
+  script.onload();
+  await delay(1);
+  assert.deepEqual(seen, []);
+  finish(["blob:game"]);
+  await started;
+  assert.equal(status.hidden, true);
+  assert.deepEqual(seen, [["blob:game"]]);
+  const failed = player.prepareUnityBuild(script, build, status, () => seen.push("wrong"));
+  script.onerror();
+  await failed;
+  assert.equal(status.hidden, false);
+  assert.match(status.textContent, /Restart game/);
+  assert.equal(seen.length, 1);
+});

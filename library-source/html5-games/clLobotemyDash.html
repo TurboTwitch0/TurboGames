@@ -3,7 +3,8 @@
 <html lang="en-us">
 
 <head>
-    <base href="https://cdn.jsdelivr.net/gh/marty-games/mga-unity@main/lobotomy-dash-platformer/">
+    <script data-turbo-local src="unity-parts.js"></script>
+<base href="https://cdn.jsdelivr.net/gh/Entraptadoeztechnology/unity-games2@85e95181f54b47088d8675d46ee3ee0e45be64fb/lobotomy-dash-platformer/">
     <meta charset="utf-8" />
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <title>Lobotomy Dash Platformer</title>
@@ -59,7 +60,7 @@
         const config = {
             dataUrl: buildUrl + "/MEGA.data.unityweb",
             frameworkUrl: buildUrl + "/MEGA.framework.js.unityweb",
-            codeUrl: buildUrl + "/MEGA.wasm.unityweb",
+            codeUrl: "https://raw.githubusercontent.com/Entraptadoeztechnology/unity-games2/85e95181f54b47088d8675d46ee3ee0e45be64fb/lobotomy-dash-platformer/Build/MEGA.wasm.unityweb",
             streamingAssetsUrl: "StreamingAssets",
             companyName: "BigMonkey",
             productName: "FIRE IN THE HOLE",
@@ -115,7 +116,7 @@
             FocusGame();
         });
 
-        let StartUnityInstance;
+        const unityStartup = createUnityStartup();
         let myGameInstance = null;
         let ysdk = null;
         let player = null;
@@ -127,7 +128,7 @@
         const script = document.createElement("script");
         script.src = loaderUrl;
         script.onload = () => {
-            StartUnityInstance = function() {
+            unityStartup.ready(() => {
                 createUnityInstance(canvas, config, (progress) => {
                     spinner.style.display = "none";
                     progressBarEmpty.style.display = "";
@@ -138,14 +139,13 @@
                 }).catch((message) => {
                     console.error(message);
                 });
-            };
+            });
             if (LocalHost())
                 StartUnityInstance_IfUnloaded();
         };
 
         function StartUnityInstance_IfUnloaded() {
-            if (spinner.style.display !== "none")
-                StartUnityInstance();
+            unityStartup.request();
         }
 
         function LocalHost() {
@@ -155,9 +155,8 @@
             else return false;
         }
 
-        setTimeout(StartUnityInstance_IfUnloaded, 5000);
+        StartUnityInstance_IfUnloaded();
 
-        //InitYSDK();
         async function InitYSDK() {
             try {
                 if (LocalHost()) return;

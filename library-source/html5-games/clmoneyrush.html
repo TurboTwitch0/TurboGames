@@ -5,7 +5,8 @@
 
 <html lang="en-us">
   <head>
-    <base
+    <script data-turbo-local src="unity-parts.js"></script>
+<base
       href="https://cdn.jsdelivr.net/gh/bubblfan/brainrot@main/money-rush/"
     />
     <meta charset="utf-8" />
@@ -16,7 +17,6 @@
     />
     <link rel="stylesheet" href="./style.css" />
     <!-- Yandex Games SDK -->
-    <script src="https://cdn.jsdelivr.net/gh/gn-math/assets@main/yandex-sdk.js?lol"></script>
     <style>
       /* Убираем выделение по нажатию клавиш */
       canvas:focus {
@@ -107,7 +107,7 @@
 
       loadingCover.style.display = "";
 
-      let StartUnityInstance;
+      const unityStartup = createUnityStartup();
       let ygGameInstance = null;
       let ysdk = null;
       let initYSDK = false;
@@ -148,7 +148,7 @@
       const script = document.createElement("script");
       script.src = loaderUrl;
       script.onload = () => {
-        StartUnityInstance = function () {
+        unityStartup.ready(() => {
           createUnityInstance(canvas, config, (progress) => {
             spinner.style.display = "none";
             progressBarEmpty.style.display = "";
@@ -162,13 +162,13 @@
             .catch((message) => {
               console.error(message);
             });
-        };
+        });
 
-        StartUnityInstance();
+        StartUnityInstance_IfUnloaded();
       };
 
       function StartUnityInstance_IfUnloaded() {
-        if (spinner.style.display !== "none") StartUnityInstance();
+          unityStartup.request();
       }
 
       function IsLocalHost() {
@@ -209,7 +209,8 @@
         );
       }
 
-      InitYSDK();
+      if (typeof YaGames === "undefined") StartUnityInstance_IfUnloaded();
+      else InitYSDK();
       async function InitYSDK() {
         try {
           if (IsLocalHost()) return;
