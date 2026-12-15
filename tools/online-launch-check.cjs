@@ -4,6 +4,10 @@ const assert = require("node:assert/strict");
 const site = new URL(process.env.TURBO_TEST_URL || "http://127.0.0.1:8002/");
 const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
 const games = [
+  ["cltanktrouble", "https://tanktrouble.com/", /Tank ?Trouble/i, "flash"],
+  ["clyohohoio", "https://yohoho.io/", /YoHoHo\.io/i],
+  ["clmakesureitsclosed", "https://corpsepile.itch.io/make-sure-its-closed", /Make Sure It['’]?s Closed/i],
+  ["clprismarine", "https://prismarinejs.github.io/prismarine-web-client/", /Prismarine(?: Web)? Client/i],
   ["Bank Robbery", "https://www.crazygames.com/game/bank-robbery", /Bank Robbery/i],
   ["clbankrobbery1", "https://www.crazygames.com/game/bank-robbery", /Bank Robbery/i],
   ["clbridgerace", "https://www.crazygames.com/game/bridge-race", /Bridge Race/i],
@@ -24,8 +28,8 @@ const games = [
       const page = await browser.newPage({ viewport: { width, height }, isMobile: phone, hasTouch: phone, reducedMotion: "reduce" });
       const errors = [];
       page.on("pageerror", e => errors.push(e.message));
-      for (const [slug, address, expected] of games) {
-        const id = "library-source/html5-games/" + slug + ".html";
+      for (const [slug, address, expected, folder = "html5-games"] of games) {
+        const id = "library-source/" + folder + "/" + slug + ".html";
         const url = new URL(site);
         url.searchParams.set("play", id);
         await page.goto(url.href, { waitUntil: "domcontentloaded" });
