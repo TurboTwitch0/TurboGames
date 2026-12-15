@@ -158,6 +158,7 @@
   const nativeReadyGrace = 1500;
   let runtimeIssue = "";
   let manualSaveHint = false;
+  const localArcade = item => item.playerAssets === "arcade" || item.id === "orbit-breaker" || item.id === "little-match";
   const usesEmulator = item => item?.category === "emulator" || item?.emulatorLauncher;
   const manualSaveMessage = () => usesEmulator(activeItem) ? "Use the game's Save / Export controls to keep emulator progress." : "Some game data lasts only for this session. Use an in-game Save / Export option if available.";
   let feedbackTimer;
@@ -199,6 +200,13 @@
     if (!activeItem || event.source !== frame.contentWindow) return;
     const message = event.data;
     if (!message || message.nonce !== activeNonce) return;
+    if (message.type === "turbogames:escape") {
+      // Only the focused local games opt in. Preserve the first Escape for
+      // browser fullscreen and keep other games' own pause/menu shortcuts.
+      if (localArcade(activeItem) && dialog.open && document.activeElement === frame
+          && !document.fullscreenElement && playerShare.hidden && recovery.hidden) closePlayer();
+      return;
+    }
     if (message.type === "turbogames:reload") {
       // A srcdoc reload replays its original embedded save. Start a fresh
       // frame with the latest writes and a new nonce, keeping this URL.
@@ -1248,6 +1256,7 @@
           .replace(`<script defer src="arcade/${item.id}.js"><\/script>`, "")
           .replace("</body>", () => support.controls + support.game + "</body>");
       }
+      if (localArcade(item)) config.closeOnEscape = true;
       config.refreshOnReload = true;
       const serialized = JSON.stringify(config).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
       const rufflePath = JSON.stringify(new URL("vendor/ruffle/", document.baseURI).href);

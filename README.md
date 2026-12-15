@@ -43,7 +43,7 @@ Use `node tools/aethos-check.cjs` to open Options, return to Freeplay and verify
 
 Run `node tools/startup-recovery-check.cjs` to test interrupted launches and switching between games. `node tools/godot-recovery-check.cjs` checks the one-time engine script retry against a controlled outage and then starts the real game.
 
-Keyboard focus moves to a ready game on first load, restart or fullscreen entry if you have not moved to another control. Enter starts supported emulators from their Play screen. Shift+Tab returns to the player toolbar from the beginning of a game’s tab order.
+Keyboard focus moves to a ready game on first load, restart or fullscreen entry if you have not moved to another control. Enter starts supported emulators from their Play screen. Shift+Tab returns to the player toolbar from the beginning of a game’s tab order. Press Escape in Orbit Breaker, Little Match or one of the local arcade games to return to your collection. Other games keep their own menu shortcuts.
 
 The grid loads cover art near the viewport and on keyboard focus. It uses
 native lazy loading when IntersectionObserver is unavailable. Search builds

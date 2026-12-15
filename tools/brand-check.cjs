@@ -144,6 +144,9 @@ async function run() {
     await delayed.release();
     await board().waitFor({ state: 'visible' });
     await page.locator('#player-loading').waitFor({ state: 'hidden' });
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'game-frame');
+    await page.keyboard.press('Shift+Escape');
+    assert.equal(await page.evaluate(() => document.querySelector('#game-dialog').open), true);
     await closePlayer();
     checks.push('Slash focuses search with visible feedback; Tab and Enter launch Orbit Breaker; Escape closes the player');
     checks.push('The loading treatment stays visible during a held local source request and hides when the game is ready');

@@ -272,8 +272,10 @@ async function run() {
     const activeControl = () => page.evaluate(() => document.activeElement.id);
     await tiles.first().waitFor({ state: 'visible' });
     await focusInGame();
+    await page.keyboard.press('Escape');
     await arrowsMoveTiles();
-    report.checks.push('2048 receives arrow keys on first load without a click on the board');
+    assert.equal(await activeControl(), 'game-frame');
+    report.checks.push('2048 keeps in-game Escape and responds to arrow keys without a click on the board');
     const fullscreen = page.locator('#fullscreen-button');
     await fullscreen.press('Enter');
     await page.waitForFunction(() => document.fullscreenElement

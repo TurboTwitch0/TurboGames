@@ -5,6 +5,25 @@ const { chromium, request } = require('playwright');
 const site = process.env.TURBO_TEST_URL || 'http://127.0.0.1:8002/';
 const output = process.env.TURBO_REPORT_PATH || 'reports/launch-feedback-check.json';
 
+async function checkActions(page, panel) {
+  const initial = page.viewportSize();
+  for (const [width, height] of [[320, 568], [568, 320], [768, 332], [844, 390]]) {
+    await page.setViewportSize({ width, height });
+    const problems = await page.locator(panel).evaluate(container => {
+      const bounds = container.getBoundingClientRect();
+      return [...container.querySelectorAll('button, a')].filter(el => {
+        if (!el.offsetHeight) return false;
+        const rect = el.getBoundingClientRect();
+        const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+        return !el.contains(hit) || rect.height < 44 || rect.top < bounds.top
+          || rect.bottom > bounds.bottom || rect.left < bounds.left || rect.right > bounds.right;
+      }).map(el => el.id);
+    });
+    assert.deepEqual(problems, [], panel + ' controls must fit and respond at ' + width + 'x' + height);
+  }
+  await page.setViewportSize(initial);
+}
+
 (async () => {
   const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
   let api;
@@ -95,6 +114,7 @@ const output = process.env.TURBO_REPORT_PATH || 'reports/launch-feedback-check.j
     assert.equal(await slow.locator('#slow-loading').isVisible(), true);
     assert.equal(await slow.locator('#launch-progress').getAttribute('value'), null, 'Unknown download sizes must not show a fabricated percentage');
     assert.match(await slow.locator('#loading-new-tab').getAttribute('href'), /play=orbit-breaker/);
+    await checkActions(slow, '#player-loading');
     await slow.locator('#cancel-loading').click();
     await slow.waitForFunction(() => !document.querySelector('#game-dialog').open);
     releases.splice(0).forEach(resolve => resolve());
@@ -107,8 +127,10 @@ const output = process.env.TURBO_REPORT_PATH || 'reports/launch-feedback-check.j
     assert.match(await slow.locator('#recovery-description').textContent(), /took too long/);
     releases.splice(0).forEach(resolve => resolve());
     await slow.unroute('**/games/orbit-breaker.html');
+    await checkActions(slow, '#player-recovery');
     await slow.locator('#retry-game').click();
     await slow.frameLocator('#game-frame').locator('#board').waitFor();
+    report.checks.push('Loading and recovery choices stay visible and tappable on narrow and landscape screens');
     report.checks.push('A 60-second game-page timeout offers recovery and Retry launches the real original game');
 
     await page.goto(new URL('?view=all&q=Colorbox%20Mustard', site).href, { waitUntil: 'domcontentloaded' });
