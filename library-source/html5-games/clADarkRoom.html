@@ -7,6 +7,7 @@
 <html itemscope itemtype="https://schema.org/CreativeWork">
 <head>
 	<meta charset="UTF-8"/>
+	<base href="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/">
 	<!--  
 		A Dark Room (v1.4)
 		==================
@@ -24,76 +25,143 @@
 	<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.10.1/jquery.min.js"></script>
 	<script>
 		if(!window.jQuery) {
-			document.write('<script src="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/lib/jquery.min.js"><\/script>')
+			document.write('<script src="lib/jquery.min.js"><\/script>')
 		}
 	</script>
-	<script src="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/lib/jquery.color-2.1.2.min.js"></script>
-	<script src="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/lib/jquery.event.move.js"></script>
-	<script src="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/lib/jquery.event.swipe.js"></script>
-	<script src="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/lib/base64.js"></script>
-	<script src="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/lib/translate.js"></script>
+	<script src="lib/jquery.color-2.1.2.min.js"></script>
+	<script src="lib/jquery.event.move.js"></script>
+	<script src="lib/jquery.event.swipe.js"></script>
+	<script src="lib/base64.js"></script>
+	<script src="lib/translate.js"></script>
 	
-	<script src="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/lang/langs.js"></script>
+	<script src="lang/langs.js"></script>
 	
 	<script>
-		// try to read "lang" param's from url
-		var lang = decodeURIComponent((new RegExp('[?|&]lang=' + '([^&;]+?)(&|#|;|$)').exec(location.search)||[,""])[1].replace(/\+/g, '%20'))||null;
-		// if no language requested, try to read it from local storage
-		if(!lang){
-			try {
-				lang = localStorage.lang;
-			} catch(e) {}
+		var lang = new URLSearchParams(location.search).get('lang');
+		if (!lang) {
+			try { lang = localStorage.lang; } catch (error) {}
 		}
-		// if a language different than english requested, load all translations
-		if(lang && lang != 'en'){
-			document.write('<script src="lang/'+lang+'https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/lang/el/strings.js"><\/script>');
-			document.write('<link rel="stylesheet" type="text/css" href="lang/'+lang+'https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/css/main.css" \/>');
+		function supportedLanguage(code) {
+			return typeof langs !== "undefined" && Object.prototype.hasOwnProperty.call(langs, code);
+		}
+		if (!supportedLanguage(lang)) lang = 'en';
+		document.documentElement.lang = lang.replace('_', '-');
+		if (lang !== 'en') {
+			document.write('<script src="lang/'+lang+'/strings.js"><\/script>');
+			document.write('<link rel="stylesheet" href="lang/'+lang+'/main.css">');
 		}
 	</script>
 	
-	<script src="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/script/Button.js"></script>
-	<script src="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/script/audioLibrary.js"></script>
-	<script src="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/script/audio.js"></script>
-	<script src="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/script/engine.js"></script>
-	<script src="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/script/state_manager.js"></script>
-	<script src="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/script/header.js"></script>
-	<script src="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/script/notifications.js"></script>
-	<script src="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/script/events.js"></script>
-	<script src="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/script/room.js"></script>
-	<script src="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/script/outside.js"></script>
-	<script src="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/script/world.js"></script>
-	<script src="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/script/path.js"></script>
-	<script src="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/script/ship.js"></script>
-  <script src="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/script/space.js"></script>
-  <script src="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/script/fabricator.js"></script>
-	<script src="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/script/prestige.js"></script>
-	<script src="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/script/scoring.js"></script>
+	<script src="script/Button.js"></script>
+	<script src="script/audioLibrary.js"></script>
+	<script src="script/audio.js"></script>
+	<script src="script/engine.js"></script>
+	<script src="script/state_manager.js"></script>
+	<script src="script/header.js"></script>
+	<script src="script/notifications.js"></script>
+	<script src="script/events.js"></script>
+	<script src="script/room.js"></script>
+	<script src="script/outside.js"></script>
+	<script src="script/world.js"></script>
+	<script src="script/path.js"></script>
+	<script src="script/ship.js"></script>
+  <script src="script/space.js"></script>
+  <script src="script/fabricator.js"></script>
+	<script src="script/prestige.js"></script>
+	<script src="script/scoring.js"></script>
 	<!-- Event modules -->
-	<script src="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/script/events/global.js"></script>
-	<script src="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/script/events/room.js"></script>
-	<script src="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/script/events/outside.js"></script>
-	<script src="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/script/events/encounters.js"></script>
-  <script src="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/script/events/setpieces.js"></script>
-  <script src="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/script/events/marketing.js"></script>
-	<script src="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/script/events/executioner.js"></script>
+	<script src="script/events/global.js"></script>
+	<script src="script/events/room.js"></script>
+	<script src="script/events/outside.js"></script>
+	<script src="script/events/encounters.js"></script>
+  <script src="script/events/setpieces.js"></script>
+  <script src="script/events/marketing.js"></script>
+	<script src="script/events/executioner.js"></script>
 	
 	<script type='text/javascript'>
 		var oldIE = false;
+		// The isolated player has an about:srcdoc URL. Use the same pinned
+		// release as the scripts for sound, and the player reload for languages.
+		const loadAudio = AudioEngine.loadAudioFile;
+		AudioEngine.loadAudioFile = function (src) {
+			// Skip the speculative preload of every future scene before the
+			// audio engine is initialized. Game calls still use its buffer cache.
+			if (!this._audioContext) return Promise.resolve();
+			return loadAudio.call(this, new URL(src, document.baseURI).href).catch(error => {
+				console.warn("Could not load sound", src, error);
+				return this._audioContext.createBuffer(1, 1, this._audioContext.sampleRate);
+			});
+		};
+		Engine.switchLanguage = function (item) {
+			const code = item.dataset.language || item.value;
+			if (!supportedLanguage(code) || code === lang) return;
+			Engine.saveGame();
+			localStorage.lang = code;
+			location.reload();
+		};
+
+		// The standalone mobile warning links to native apps. Here we can
+		// provide a scrollable playfield and the missing movement keys.
+		if (navigator.maxTouchPoints) Engine.isMobile = () => false;
+		$(function () {
+			const menu = document.querySelector(".menu");
+			if (!navigator.maxTouchPoints || !menu) return;
+			const languages = menu.querySelector(".customSelect");
+			if (languages) {
+				const select = document.createElement("select");
+				select.setAttribute("aria-label", "Language");
+				for (const [code, label] of Object.entries(langs)) {
+					select.add(new Option(label, code, false, code === lang));
+				}
+				select.onchange = () => Engine.switchLanguage(select);
+				languages.replaceWith(select);
+			}
+
+			const settings = document.createElement("details");
+			settings.id = "room-settings";
+			settings.innerHTML = "<summary>Menu</summary>";
+			menu.replaceWith(settings);
+			settings.append(menu);
+
+			// The map uses a key press per move. The flight stage also needs
+			// releases, even when a finger slides off or the tab loses focus.
+			const pad = document.createElement("div");
+			pad.id = "room-pad";
+			const pressed = new Map();
+			function release(id) {
+				if (!pressed.has(id)) return;
+				Engine.keyUp({ which: pressed.get(id) });
+				pressed.delete(id);
+			}
+			for (const [i, arrow] of ["←", "↑", "→", "↓"].entries()) {
+				const button = document.createElement("button");
+				button.textContent = arrow;
+				button.onpointerdown = e => {
+					button.setPointerCapture(e.pointerId);
+					pressed.set(e.pointerId, 37 + i);
+					Engine.keyDown({ which: 37 + i });
+				};
+				button.onlostpointercapture = e => release(e.pointerId);
+				pad.append(button);
+			}
+			window.addEventListener("blur", () => pressed.forEach((key, id) => release(id)));
+			document.body.append(pad);
+		});
 	</script>
 	<!--[if lt IE 9]> 
 		<script type="text/javascript">oldIE = true;</script> 
 	<![endif]-->
 	
-	<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/css/main.css" />
-	<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/css/room.css" />
-	<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/css/outside.css" />
-	<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/css/path.css" />
-	<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/css/world.css" />
-	<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/css/ship.css" />
-  <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/css/space.css" />
-  <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/css/fabricator.css" />
+	<link rel="stylesheet" type="text/css" href="css/main.css" />
+	<link rel="stylesheet" type="text/css" href="css/room.css" />
+	<link rel="stylesheet" type="text/css" href="css/outside.css" />
+	<link rel="stylesheet" type="text/css" href="css/path.css" />
+	<link rel="stylesheet" type="text/css" href="css/world.css" />
+	<link rel="stylesheet" type="text/css" href="css/ship.css" />
+  <link rel="stylesheet" type="text/css" href="css/space.css" />
+  <link rel="stylesheet" type="text/css" href="css/fabricator.css" />
 	
-	<script src="https://cdn.jsdelivr.net/gh/doublespeakgames/adarkroom@e1c67e5f6fd3b06314c2e12e75994c56cfe63e2d/script/localization.js"></script>
+	<script src="script/localization.js"></script>
 	<!-- Google tag (gtag.js) -->
 	<script async src="https://www.googletagmanager.com/gtag/js?id=G-606P6J79WH"></script> 
 	<script>
@@ -104,6 +172,95 @@
 		gtag('config', 'G-606P6J79WH');
 	</script>
 	
+	<style>
+		body { background-color: white; }
+		@media (max-width: 939px) {
+			div#wrapper {
+				box-sizing: border-box;
+				width: 100%;
+				max-width: 724px;
+				padding: 106px 12px 90px;
+			}
+			div#notifications {
+				top: 12px;
+				left: 12px;
+				right: 12px;
+				width: auto;
+				height: 82px;
+			}
+			div#content { overflow-x: auto; }
+			div#outerSlider { width: 700px; }
+			.eventPanel {
+				position: fixed;
+				box-sizing: border-box;
+				left: 50%;
+				transform: translateX(-50%);
+				top: min(10vh, 85px);
+				width: 380px;
+				max-width: calc(100vw - 32px);
+				max-height: 80vh;
+				overflow-y: auto;
+				border-color: currentColor;
+				box-shadow: 0 0 0 100vmax rgba(127,127,127,.4), 4px 4px currentColor;
+			}
+			.eventPanel::before, .eventPanel::after { display: none; }
+			.eventPanel .eventTitle { top: 0; }
+			.eventPanel .button { margin-bottom: 8px; }
+			.menu {
+				bottom: 0;
+				right: 0;
+				padding: 6px 8px 6px 44px;
+				background-color: inherit;
+			}
+			.menu span.menuBtn { padding-block: 4px; }
+			a.logo { z-index: 11; }
+		}
+		span.customSelect { position: relative; }
+		span.customSelectOptions { position: static; }
+		.customSelectOptions > ul:hover {
+			max-height: min(680px, 85vh);
+			overflow-y: auto;
+			background: Canvas;
+			color: CanvasText;
+		}
+		#room-settings, #room-pad { background-color: inherit; }
+		#room-settings { position: fixed; right: 10px; bottom: 6px; z-index: 12; }
+		#room-settings summary {
+			padding: 10px 12px;
+			cursor: pointer;
+			background-color: inherit;
+			border: 1px solid;
+		}
+		#room-settings .menu {
+			color: inherit;
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			align-items: center;
+			position: absolute;
+			right: 0;
+			bottom: calc(100% + 4px);
+			overflow: auto;
+			width: min(260px, 80vw);
+			max-height: 68vh;
+			padding: 8px;
+			background-color: inherit;
+			border: 1px solid;
+		}
+		#room-settings .menu > * { padding: 10px 4px; margin: 0; }
+		#room-settings select { grid-column: 1 / -1; font: inherit; }
+		#room-pad { display: none; position: fixed; bottom: 6px; left: 54px; z-index: 11; }
+		body:has(#worldPanel, #spacePanel) #room-pad { display: flex; }
+		#room-pad button {
+			touch-action: none;
+			font: 22px serif;
+			color: inherit;
+			background-color: inherit;
+			border: 1px solid;
+			width: min(44px, 13vw);
+			height: 44px;
+		}
+		#room-pad button:active { filter: invert(1); }
+	</style>
 </head>
 <body>
 	<div id="wrapper">
