@@ -198,6 +198,7 @@
       var animationCallbacks = [];
 
       function animate(time) {
+        if (!initializing) return;
         animationCallbacks.forEach(callback => callback(time));
         requestAnimationFrame(animate);
       }

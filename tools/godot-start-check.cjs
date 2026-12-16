@@ -34,6 +34,18 @@ async function check(browser, name) {
       return first ? route.abort("connectionreset") : route.continue();
     });
   }
+  // The Godot 3 templates run a separate frame loop for the loading
+  // spinner. It should stop as soon as the game replaces that screen.
+  if (name === "cl20smallmazes") {
+    await page.addInitScript(() => {
+      const request = requestAnimationFrame;
+      window.spinnerFrames = 0;
+      window.requestAnimationFrame = function (callback) {
+        if (callback.name === "animate" && String(callback).includes("animationCallbacks")) spinnerFrames++;
+        return request.call(window, callback);
+      };
+    });
+  }
   const start = Date.now();
   await page.addInitScript(() => {
     if (!self.Worklet) return;
@@ -71,7 +83,12 @@ async function check(browser, name) {
     assert.equal(await frame.evaluate(() => document.querySelector("#status-notice")?.innerText.trim() || ""), "");
     const elapsed = Date.now() - start;
     await frame.locator("#canvas").waitFor({ state: "visible" });
+    const spin = await frame.evaluate(() => window.spinnerFrames);
     await page.waitForTimeout(2500);
+    if (name === "cl20smallmazes") {
+      assert.ok(spin > 0, "Loading animation never ran");
+      assert.equal(await frame.evaluate(() => window.spinnerFrames), spin, "Spinner still running in game");
+    }
     assert.equal(await frame.evaluate(() => self.origin), "null");
     assert.equal(downloads.size, games[name], "Unexpected game or engine files " + [...downloads].join(", "));
     if (["cldbsniper", "clcrazycattle3d", "clletitconsume", "clfused240", "clknockknock"].includes(name)) {
