@@ -11,9 +11,12 @@ async function checkLaunch(browser, touch) {
     hasTouch: touch, isMobile: touch, reducedMotion: "reduce"
   });
   try {
-    const errors = [], downloads = [];
+    const errors = [], downloads = [], cartridge = [];
     page.on("pageerror", err => errors.push(err.message));
-    page.on("request", request => downloads.push(request.url()));
+    page.on("request", request => {
+      downloads.push(request.url());
+      if (/Tetris.*\.zip/.test(request.url())) cartridge.push(request.method());
+    });
     const url = new URL(site);
     url.searchParams.set("play", tetris);
     if (touch) url.searchParams.set("embed", "1");
@@ -37,7 +40,7 @@ async function checkLaunch(browser, touch) {
     else { await launch.focus(); await page.keyboard.press("Enter"); }
     await launch.waitFor({ state: "hidden", timeout: 3000 });
     await frame.waitForFunction(() => window.EJS_emulator?.started, null, { timeout: 50000 });
-    assert.equal(downloads.some(s => /Tetris.*\.zip/.test(s)), true);
+    assert.deepEqual(cartridge, ["GET"], "A fresh frame needs only the cartridge itself");
     assert.equal(downloads.some(s => /cloak\.js/.test(s)), false);
     assert.equal(await frame.locator(".emulator-intro").isVisible(), false);
     const pad = frame.locator(".ejs_virtualGamepad_button.b_start");

@@ -77,6 +77,38 @@
     };
   }
   if (config.emulator) {
+    // The sandbox has a new in-memory database on each launch. In 4.2.0
+    // the HEAD request only validates an old ROM cache entry, which cannot
+    // exist here. The engine still owns decompression, saves and controls.
+    function prepareCartridge(engine) {
+      const url = engine.config?.gameUrl;
+      if (!databaseDenied || !window.TurboIDB || engine.ejs_version !== "4.2.0"
+          || !engine.config?.startOnLoad || engine.failedToStart
+          || typeof url !== "string" || !url.startsWith("https://cdn.jsdelivr.net/gh/")
+          || url !== window.EJS_gameUrl || /[?#]/.test(url)
+          || typeof engine.downloadFile !== "function" || engine.downloadFile.length !== 4) return;
+      const download = engine.downloadFile;
+      const network = navigator.connection;
+      const parallel = !network?.saveData && !/2g$/.test(network?.effectiveType || "")
+        && !(navigator.deviceMemory <= 2)
+        && /^(?:gba|gb|nes|snes|n64|parallel_n64|segaMD|segaGG|segaMS|atari2600)$/.test(engine.config.system);
+      let progress;
+      // For cartridge systems overlap the transfer with core compilation,
+      // after Play. Keep large disc images and constrained connections serial.
+      const file = parallel && download.call(engine, url, value => progress?.(value), true,
+        { method: "GET", responseType: "arraybuffer" });
+      engine.downloadFile = function (source, update, absolute, options) {
+        if (source === url && absolute) {
+          if (options?.method === "HEAD") return Promise.resolve({ headers: {} });
+          if (options?.method === "GET" && options.responseType === "arraybuffer") {
+            engine.downloadFile = download;
+            progress = update;
+            if (file) return file;
+          }
+        }
+        return download.apply(this, arguments);
+      };
+    }
     // EmulatorJS briefly opens its menu across Start and Select on phones.
     // Leave its normal menu toggle and game-specific start hooks in place.
     window.EJS_ready = () => {
@@ -99,6 +131,7 @@
       }
       if (engine.textElem) observer.observe(engine.textElem, { childList: true });
       checkFailure();
+      prepareCartridge(engine);
       engine.on?.("start", () => {
         observer.disconnect();
         clearControls();
