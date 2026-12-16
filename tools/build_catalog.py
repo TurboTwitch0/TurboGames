@@ -17,6 +17,7 @@ file_cores={'nes','snes','gba','mgba','nds','segaMD','parallel_n64','psx'}
 helpers={
  b'../../../vendor/games/snes-mouse.js':'snesMouse',
  b'unity-parts.js':'parts',
+ b'clickteam-archive.js':'clickteam',
  b'../../vendor/games/construct-paths.js':'construct',
  b'../../vendor/games/playables-host.js':'playables',
  b'../../vendor/games/local-effects.js':'effects',

@@ -51,7 +51,7 @@ async function check(browser, phone, slug) {
       const source = await frame.evaluate(() => document.baseURI);
       assert.ok(loaded.length <= 4 && loaded.every(s => s.startsWith(source + "audio/")), loaded);
       await frame.waitForFunction(() => JSON.parse(localStorage.gameState).game.fire.value === 3);
-      await save("burning");
+      if (!phone) await save("burning");
       if (phone) {
         await press(frame.locator("summary"));
         await press(frame.locator(".lightsOff"));
@@ -86,7 +86,9 @@ async function check(browser, phone, slug) {
       await save("translated");
     } else {
       await frame.waitForFunction(() => window.cg?.z?.complete && cg.z.naturalWidth && cg.ctx);
-      await save("intro");
+      // Taking a mobile screenshot can briefly route the next touch to
+      // the outer iframe instead of the game. Capture after touch checks.
+      if (!phone) await save("intro");
       await press(frame.locator("canvas"));
       await frame.waitForFunction(() => !!cg.player, null, { timeout: 3000 });
       const rect = await player.boundingBox();
@@ -106,9 +108,10 @@ async function check(browser, phone, slug) {
         Math.abs(cg.player.y / innerHeight - .56) < .01, null, {timeout:2500});
       await page.keyboard.press("Space");
       await frame.waitForFunction(() => cg.paused);
-      await save("paused");
+      if (!phone) await save("paused");
       await press(frame.locator("canvas"));
       await frame.waitForFunction(() => !cg.paused && cg.player);
+      if (phone) await save("playing");
     }
     assert.deepEqual(errors, []);
     console.log("PASS", slug, phone ? "touch" : "mouse");

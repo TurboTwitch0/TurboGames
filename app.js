@@ -1087,6 +1087,7 @@
     ["cabinet", "vendor/games/cabinet-controls.js"],
     ["snesMouse", "vendor/games/snes-mouse.js"],
     ["parts", "library-source/html5-games/unity-parts.js"],
+    ["clickteam", "library-source/html5-games/clickteam-archive.js"],
     ["construct", "vendor/games/construct-paths.js"],
     ["playables", "vendor/games/playables-host.js"],
     ["effects", "vendor/games/local-effects.js"],
@@ -1125,7 +1126,7 @@
     const cabinet = item.playerAssets === "cabinet";
     const touch = matchMedia("(pointer: coarse)").matches;
     const helper = (!cabinet || touch) && playerHelpers.get(item.playerAssets);
-    const [storage, compatibility, styles, controls, game, support, save, pad] = await Promise.all([
+    const [storage, compatibility, styles, controls, game, support, save, pad, viewport] = await Promise.all([
       playerAsset("vendor/indexeddb/indexeddb.js", signal),
       playerAsset("player-compat.js", signal),
       arcade && playerAsset("games/arcade/arcade.css", signal),
@@ -1133,10 +1134,11 @@
       arcade && playerAsset("games/arcade/" + item.id + ".js", signal),
       helper && playerAsset(helper, signal),
       profileScript("vendor/games/godot-saves.js", "userfs", item.userFiles, signal),
-      profileScript("vendor/games/touch-pad.js", "pad", touch && item.touchPad, signal)
+      profileScript("vendor/games/touch-pad.js", "pad", touch && item.touchPad, signal),
+      item.playerAssets === "clickteam" && import("./vendor/games/canvas-player.mjs")
     ]);
     const input = support && usesEmulator(item) && (cabinet || item.playerAssets === "nds") ? support : "";
-    return { bootstrap: storage + compatibility + save + pad + input, styles, controls, game, touch };
+    return { bootstrap: storage + compatibility + save + pad + input, styles, controls, game, touch, viewport };
   }
 
   function supportsLocalFile(item) {
@@ -1328,7 +1330,12 @@
       const doctype = html.match(/^\uFEFF?\s*<!doctype[^>]*>/i);
       html = doctype ? html.slice(0, doctype[0].length) + bootstrap + html.slice(doctype[0].length) : bootstrap + html;
       frame.srcdoc = html;
-      playerSurface.append(frame);
+      if (support.viewport) {
+        support.viewport.mountCanvasPlayer(playerSurface, frame, item.source, nonce,
+          support.touch || navigator.maxTouchPoints > 0, signal);
+      } else {
+        playerSurface.append(frame);
+      }
       if (!localCopy) rememberItem(item);
     } catch (error) {
       if (activeNonce === nonce && (timedOut || error.name !== "AbortError")) showRecovery(timedOut ? "The game page took too long to download. Check your connection, then try again or choose a smaller game." : "A file needed to start this game could not be downloaded. Check your connection and try again.");
@@ -1458,7 +1465,7 @@
     focusAfterRestart = false;
     focusAfterFullscreen = false;
     if (focusGame) focusReadyGame(reloadGame);
-    else if (enteredFullscreenWhileLoading && document.fullscreenElement === playerSurface) {
+    else if (enteredFullscreenWhileLoading && (document.fullscreenElement === playerSurface || frame.closest(".canvas-player"))) {
       focusReadyGame(fullscreenButton);
     } else if (!officialPage(activeItem)) {
       // The title receives focus during initial load. Move it to the ready
@@ -1802,8 +1809,14 @@
     fullscreenButton.querySelector("path").setAttribute("d", expanded
       ? "M4 9h5V4M15 4v5h5M20 15h-5v5M9 20v-5H4"
       : "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5");
-    if (!expanded && event.target === playerSurface && dialog.open && document.activeElement === frame) {
-      fullscreenButton.focus({ preventScroll: true });
+    if (!expanded && event.target === playerSurface && dialog.open) {
+      // Clickteam suspends the simulation and even scene loading on blur.
+      if (frame.closest(".canvas-player")) {
+        if (loading.hidden) focusReadyGame(fullscreenButton);
+        else focusAfterFullscreen = document.activeElement === fullscreenButton;
+      } else if (document.activeElement === frame) {
+        fullscreenButton.focus({ preventScroll: true });
+      }
     }
   });
   document.addEventListener("keydown", event => {
