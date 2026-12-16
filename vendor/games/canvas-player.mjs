@@ -7,6 +7,8 @@ const keys = {
   clfnaf4halloween: ["Enter", "Control", "Shift", "w", "a", "s", "d"],
   clfnafps: ["Enter", "Shift", "w", "a", "s", "d"],
   clteod: ["Enter"],
+  cljumbomario: ["Enter", "Shift", "z", "x", "ArrowUp", "ArrowLeft", "ArrowDown", "ArrowRight"],
+  clsonicandfallingstar: ["a", "z", "x", "ArrowUp", "ArrowLeft", "ArrowDown", "ArrowRight"],
   cliwbtg: ["Enter", "Shift", "z", "r", "ArrowUp", "ArrowLeft", "ArrowDown", "ArrowRight"]
 };
 
@@ -118,6 +120,8 @@ function addKeys(stage, frame, slug, nonce, signal) {
     button.dataset.key = key;
     button.textContent = ({Control:"Ctrl", ArrowLeft:"←", ArrowRight:"→", ArrowUp:"↑", ArrowDown:"↓"})[key] ||
       (key.length === 1 ? key.toUpperCase() : key);
+    const start = slug === "clsonicandfallingstar" && key === "a";
+    if (start) button.textContent = "Start";
     if (key.startsWith("Arrow")) button.setAttribute("aria-label", key.slice(5));
     button.onpointerdown = event => {
       event.preventDefault();
@@ -133,7 +137,7 @@ function addKeys(stage, frame, slug, nonce, signal) {
     button.onlostpointercapture = event => {
       if (!pressed.get(event.pointerId)?.timer) release(event.pointerId);
     };
-    const movement = /^[wasd]$|^Arrow/.test(key);
+    const movement = !start && /^[wasd]$|^Arrow/.test(key);
     root.getElementById(movement ? "move" : "actions").append(button);
   }
   const toggle = root.getElementById("toggle");

@@ -12,7 +12,10 @@ function loader(fetch) {
     window:{}, document:{}
   };
   vm.runInNewContext(script, context);
-  return context;
+  return { ...context, clickteamParts(base, progress) {
+    const download = context.clickteamFiles(base, progress);
+    return n => download('resources.zip.part' + n);
+  } };
 }
 
 // Classic ZIP with an in-part index, a local header split over a boundary,
@@ -124,7 +127,7 @@ test("retry transient failures, but never mirror generic denials, HTML or missin
       calls.push(String(url));
       return new Response("Game unavailable", {status});
     }).clickteamParts(base);
-    await assert.rejects(load(7), /Could not read part 7/);
+    await assert.rejects(load(7), /Could not read resources\.zip\.part7/);
     assert.deepEqual(calls,[base+"resources.zip.part7"]);
   }
 });
@@ -143,4 +146,28 @@ test("only a jsDelivr package size response uses the matching public revision", 
     base+"resources.zip.part9",
     "https://raw.githubusercontent.com/example/project/" + ref + "/game/resources.zip.part9"
   ]);
+});
+
+test("loose Clickteam resources use the authored index, including multi-digit block numbers", async () => {
+  const { indexClickteamResources } = loader();
+  const files = [];
+  const header = Buffer.alloc(2+33*4);
+  header.writeUInt16LE(33);
+  const index = await indexClickteamResources("game.cch", async file => {
+    files.push(file);
+    return new Blob([header]);
+  });
+  assert.deepEqual(files, ["resources/game.cch"]);
+  assert.equal(index.assets.size,34);
+  for (const name of ["game.cch","game.cc1","game.cc33","M0002.png","0045.mp3"]) {
+    assert(index.accepts(name),name);
+  }
+  for (const name of ["game.cc0","game.cc34","other.cc1","../a.mp3","x.ogg?query","https://example.org/a.png"]) {
+    assert(!index.accepts(name),name);
+  }
+  await index.read("game.cc33");
+  assert.equal(files[1],"resources/game.cc33");
+  header.writeUInt16LE(34);
+  await assert.rejects(indexClickteamResources("game.cch", async () => new Blob([header])),
+    /Invalid Clickteam file list/);
 });

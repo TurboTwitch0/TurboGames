@@ -15,16 +15,15 @@ function clickteamQueue(max) {
   };
 }
 
-function clickteamParts(base, onProgress) {
+function clickteamFiles(base, onProgress, parallel = 4) {
   const cache = new Map();
-  const transfer = clickteamQueue(4);
+  const transfer = clickteamQueue(parallel);
   const source = new URL(base);
   const repo = source.hostname === "cdn.jsdelivr.net" &&
     source.pathname.match(/^\/gh\/([\w.-]+)\/([\w.-]+)(?:@(main|latest|[a-f\d]{40}))?(\/[^?#]*\/)$/);
   let bytes = 0;
 
-  async function get(number) {
-    const file = "resources.zip.part" + number;
+  async function get(file) {
     const url = new URL(file, base);
     let response;
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -64,12 +63,59 @@ function clickteamParts(base, onProgress) {
       }
       await new Promise(resolve => setTimeout(resolve, 450));
     }
-    throw new Error("Could not read part " + number + " (HTTP " + response.status + ")");
+    throw new Error("Could not read " + file + " (HTTP " + response.status + ")");
   }
-  return number => {
-    if (!cache.has(number)) cache.set(number, transfer(() => get(number)));
-    return cache.get(number);
+  return file => {
+    if (!cache.has(file)) cache.set(file, transfer(() => get(file)));
+    return cache.get(file);
   };
+}
+
+// Non-archived exports ship a short .cch file with a count followed
+// by a 32-bit length per block. The runtime always needs every block,
+// but normally fetches them one at a time (33 for The Falling Star).
+async function indexClickteamResources(entry, download, preload) {
+  const data = new DataView(await (await download("resources/" + entry)).arrayBuffer());
+  const count = data.getUint16(0, true);
+  if (!count || count > 256 || data.byteLength !== 2 + count * 4) {
+    throw new Error("Invalid Clickteam file list");
+  }
+  const assets = new Map([[entry, true]]);
+  for (let i=1; i<=count; i++) assets.set(entry.slice(0,-1) + i, true);
+  function read(name) {
+    // The single MPEG frame in these sounds cannot be decoded by Chromium.
+    // The publisher also supplies the same effects in Vorbis.
+    if (entry === "drweedgaster.cch" && ["0012.mp3","0187.mp3"].includes(name) &&
+        document.createElement("audio").canPlayType('audio/ogg; codecs="vorbis"')) {
+      name = name.replace(/\.mp3$/, ".ogg");
+    }
+    const file = download("resources/" + name);
+    if (preload) warmClickteamScene(entry, name, download);
+    return file;
+  }
+  // Only the sound and image files use URLs outside the index. Keep
+  // unrelated requests, including absolute links, on the native path.
+  const accepts = name => assets.has(name) || /^[\w.-]+\.(?:png|mp3|ogg|wav)$/i.test(name);
+  return {assets, read, accepts};
+}
+
+// The legacy renderer waits for a few images/sounds at a time. Fetch a
+// short distance ahead only in continuous runs observed on the first
+// screen. Skip sparse sound IDs and all assets for the later levels.
+function warmClickteamScene(entry, name, download) {
+  const sheets = { "john.cch":251, "drweedgaster.cch":333 };
+  if (!Object.hasOwn(sheets, entry)) return;
+  const image = /^M(\d{4})\.png$/.exec(name);
+  const sound = entry === "john.cch" && /^(\d{4})\.mp3$/.exec(name);
+  if (!image && !sound) return;
+  const start = Number((image || sound)[1]);
+  const last = Math.min(start + 12, image ? sheets[entry] : 363);
+  for (let i=start+1; i<=last; i++) {
+    if (sound && [29,30,55,58,65,246].includes(i)) continue;
+    const id = String(i).padStart(4,"0");
+    const file = image ? "M" + id + ".png" : id + ".mp3";
+    download("resources/" + file).catch(() => {});
+  }
 }
 
 // All of these exports use classic ZIP, equally sized chunks except the
@@ -153,7 +199,7 @@ async function indexClickteam(count, part) {
   return {assets, read};
 }
 
-async function attachClickteamFiles({ assets, read }, fail) {
+async function attachClickteamFiles({ assets, read, accepts = name => assets.has(name) }, fail) {
   const urls = new Map();
   const ready = new Map();
   const get = name => {
@@ -169,7 +215,7 @@ async function attachClickteamFiles({ assets, read }, fail) {
   function nameOf(value) {
     if (typeof value !== "string" || !value.startsWith("resources/")) return;
     const name = value.slice(10);
-    return assets.has(name) ? name : undefined;
+    return accepts(name) ? name : undefined;
   }
   await Promise.all(Array.from(assets.keys()).filter(name => /\.cc(?:h|\d+)$/i.test(name)).map(get));
 
@@ -225,7 +271,7 @@ async function attachClickteamFiles({ assets, read }, fail) {
   }
 }
 
-async function launchClickteam({parts, entry, opening}) {
+async function launchClickteam({parts, entry, opening, runtime = "Runtime.js"}) {
   const style = document.createElement("style");
   style.textContent = `
     html, body { margin:0; height:100%; overflow:hidden; background:#080a0e; }
@@ -267,12 +313,17 @@ async function launchClickteam({parts, entry, opening}) {
     });
   }
   const count = Number(parts);
-  const part = clickteamParts(document.baseURI, bytes => {
+  const download = clickteamFiles(document.baseURI, bytes => {
     if (!panel.hidden && !failed) {
       panel.textContent = "Opening game… " + Math.ceil(bytes / 1048576) + " MB";
     }
-  });
+  }, parts ? 4 : 8);
+  const part = number => download("resources.zip.part" + number);
   async function prepare() {
+    if (!parts) {
+      const resources = await indexClickteamResources(entry, download, !navigator.connection?.saveData);
+      return attachClickteamFiles(resources, fail);
+    }
     // A failed directory part must not trigger a full download.
     await part(count);
     let archive;
@@ -305,9 +356,31 @@ async function launchClickteam({parts, entry, opening}) {
     await attachClickteamFiles(archive, fail);
   }
   try {
-    await Promise.all([script("Runtime.js"), prepare()]);
+    await Promise.all([script(runtime), prepare()]);
     panel.hidden = true;
     panel.style.display = "none";
+    if (entry === "john.cch" && canvasNonce) {
+      // This title calls the old prefixed fullscreen API on every scene
+      // change. Only the player can expand without losing the touch keys.
+      document.getElementById("MMFCanvas").requestFullScreen = () => {};
+      const note = document.createElement("div");
+      note.style.cssText = "position:fixed;z-index:3;top:6px;left:50%;transform:translateX(-50%);padding:6px 10px;border-radius:7px;background:#101827e8;color:white;white-space:nowrap;font:600 clamp(11px,3vw,15px) system-ui;pointer-events:none";
+      note.textContent = matchMedia("(pointer: coarse)").matches
+        ? "Hold Start on the setup screen"
+        : "Hold A to start · Z to confirm · X to go back";
+      document.body.append(note);
+      function dismiss(event) {
+        if (event.code === "KeyA" && !event.repeat) {
+          note.textContent = matchMedia("(pointer: coarse)").matches
+            ? "On blue, tap Start twice · Z selects"
+            : "On blue, press A twice · Z selects";
+        }
+        if (event.code !== "KeyZ" && event.code !== "KeyX") return;
+        note.remove();
+        window.removeEventListener("keydown",dismiss);
+      }
+      window.addEventListener("keydown",dismiss);
+    }
     new Runtime("MMFCanvas", "resources/" + entry);
   } catch (error) { fail(error); }
 }
@@ -321,7 +394,7 @@ if (canvasNonce) {
         input.type !== "turbogames:canvas-key" || typeof input.down !== "boolean") return;
     const {key, down} = input;
     const named = {Enter:13, Control:17, Shift:16, ArrowLeft:37, ArrowRight:39, ArrowUp:38, ArrowDown:40};
-    const letter = typeof key === "string" && /^[wasdrz]$/.test(key);
+    const letter = typeof key === "string" && /^[wasdrzx]$/.test(key);
     if (!letter && !Object.hasOwn(named,key)) return;
     const keyCode = letter ? key.toUpperCase().charCodeAt(0) : named[key];
     const code = letter ? "Key" + key.toUpperCase() : key;
