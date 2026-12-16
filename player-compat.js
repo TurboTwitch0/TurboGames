@@ -76,6 +76,85 @@
       return request;
     };
   }
+  // A missing sprite or level file can stop an OpenFL preload. Keep a
+  // per-game budget and never send a cache key or query to another host.
+  if (config.openFL) {
+    const retried = new Set();
+    function retryURL(src) {
+      const base = document.baseURI;
+      if (retried.size >= 6 || retried.has(src) || !base.startsWith("https://cdn.jsdelivr.net/gh/")) return;
+      const folder = new URL(".", base).href;
+      if (!src.startsWith(folder) || !/^(?:assets|flixel)\//.test(src.slice(folder.length))) return;
+      const path = new URL(src).pathname;
+      if (!/\.(?:png|jpe?g|webp|json|xml|txt|ogg|mp3|wav)$/i.test(path)) return;
+      retried.add(src);
+      // jsDelivr can reject a file or package for size. Use the same public
+      // GitHub path and revision. Never guess an unversioned branch.
+      const repo = path.match(/^\/gh\/([\w-]+\/[\w.-]+)@(main|master|gh-pages|[a-f0-9]{40})\/(.+)$/);
+      return repo ? "https://raw.githubusercontent.com/" + repo[1] + "/" + repo[2] + "/" + repo[3] : src;
+    }
+
+    // These preloaded images are detached. Their errors never reach document.
+    function retrySprite(event) {
+      if (!event.isTrusted || this.isConnected || this.srcset) return;
+      const src = this.src;
+      const retry = retryURL(src);
+      if (!retry) return;
+      event.stopImmediatePropagation();
+      setTimeout(() => {
+        if (this.src === src && !this.srcset && !this.naturalWidth) this.src = retry;
+      }, 400);
+    }
+    window.Image = new Proxy(window.Image, {
+      construct(target, args, ctor) {
+        const image = Reflect.construct(target, args, ctor);
+        image.addEventListener("error", retrySprite, { capture: true, once: true });
+        return image;
+      }
+    });
+
+    // Chromium can append late bytes from an error body to a new binary
+    // response if the same XHR is reopened at HEADERS_RECEIVED. Wait for
+    // loadend and keep the original callbacks, response type and aborts.
+    const open = XMLHttpRequest.prototype.open;
+    const reads = new WeakSet();
+    const pending = new WeakMap();
+    function monitorRead(event) {
+      if (event.type === "readystatechange" && this.readyState === 2 && reads.delete(this)) {
+        if (this.withCredentials || ![403, 408, 502, 503, 504].includes(this.status)) return;
+        const retry = retryURL(this.responseURL);
+        if (retry) pending.set(this, retry);
+      }
+      const next = pending.get(this);
+      if (!next) return;
+      if (!this.status) { pending.delete(this); return; }
+      event.stopImmediatePropagation();
+      if (event.type !== "loadend") return;
+      pending.delete(this);
+      const type = this.responseType;
+      open.call(this, "GET", next, true);
+      this.responseType = type;
+      this.send();
+    }
+    XMLHttpRequest.prototype.open = function (method, url, async) {
+      reads.delete(this);
+      pending.delete(this);
+      const result = open.apply(this, arguments);
+      if (method === "GET" && async !== false && arguments.length <= 3) reads.add(this);
+      return result;
+    };
+    // OpenFL attaches callbacks before calling open(). In Chromium, XHR
+    // events at the target can run in registration order even in capture.
+    window.XMLHttpRequest = new Proxy(window.XMLHttpRequest, {
+      construct(target, args, ctor) {
+        const xhr = Reflect.construct(target, args, ctor);
+        for (const type of ["readystatechange", "progress", "load", "loadend"]) {
+          xhr.addEventListener(type, monitorRead, true);
+        }
+        return xhr;
+      }
+    });
+  }
   // Legacy Unity loaders often treat merged blob assets as relative paths.
   // Preserve complete asset URLs without changing their relative-path resolver.
   const wrappedUnity = new WeakSet();

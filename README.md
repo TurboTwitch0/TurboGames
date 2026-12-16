@@ -28,7 +28,7 @@ Use `node --test tools/arcade-games.test.cjs tools/luma-relay.test.cjs` to test 
 
 ## Reliability and loading
 
-Kart Bros runs Quick Play in the site player. Use the arrow keys or WASD to steer and Space to use a power-up. Its four build files download together with progress and a retry for an interrupted part. Publisher-specific tags run only on the publisher’s domain. Run `node tools/split-unity-check.cjs clkartbros` to check the launcher.
+Kart Bros runs Quick Play in the site player. Use the arrow keys or WASD to steer and Space to use a power-up. On a phone, drag left or right on the track to steer. Its four build files download together with progress and a retry for an interrupted part. Publisher-specific tags run only on the publisher’s domain. Run `node tools/split-unity-check.cjs clkartbros` to check the launcher.
 
 In Mari0, use A and D to move, Space to jump and Shift to run. Select two players with the right arrow before pressing Enter. The second player uses the arrow keys, J to jump and K to run when no controller is connected. On a touchscreen, use Start and the on-screen controls, then tap the level to place a portal. Run `node tools/mari0-check.cjs` for real two-player and phone input checks.
 
@@ -41,6 +41,8 @@ Opening a game starts the page and its shared support downloads together. For em
 The 23 Construct 2 exports use local copies of their original jQuery versions. Run `node tools/construct2-check.cjs` to check the actual engine advances, each page gets the intended library in its isolated frame and the outer site stays independent. Pass launcher stems such as `cldunkshot clovofixed` for a smaller run or set `TURBO_TOUCH=1` for a landscape phone viewport.
 
 Eight launchers with long chains of classic scripts opt in to ordered retries via `data-turbo-ordered` on their asset base. One failed script can retry once before its dependents run, up to six retries per launch. If a required script is still missing, the player stops that launch and offers Try again. Mr. Mine also retries dropped images in place to keep its progress counter accurate. Run `node tools/ordered-scripts-check.cjs` locally to check the request order and the restart path.
+
+The player retries failed OpenFL image, level and audio downloads once, up to six files per launch. When jsDelivr rejects a file, the player can request it from the same public GitHub path and revision. Only public game assets qualify. Writes and credentialed requests are excluded. A failed retry goes back to the original loader. Run `node tools/openfl-recovery-check.cjs` to interrupt requests in Friday Night Crunchin’ and FNF After The Week. It checks the returned audio bytes, music playback and error reporting after a persistent failure.
 
 Use `node tools/aethos-check.cjs` to open Options, return to Freeplay and verify the stage image, both audio files and actual song playback in Aethos.
 

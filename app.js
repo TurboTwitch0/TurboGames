@@ -1139,7 +1139,7 @@
     runtimeIssue = "";
     // A personal file might not match the original game or version. Keep
     // existing saves private and leave them intact, even on a failed boot.
-    const config = { turboGames: 1, nonce, parentOrigin: location.origin, temporary: localCopy,
+    const config = { turboGames: 1, nonce, parentOrigin: location.origin, temporary: localCopy, openFL: item.openFL,
       local: localCopy ? {} : readSave(item), session: localCopy ? {} : sessionSaves.get(item.id) || {} };
     // Set srcdoc before insertion: a fresh iframe replaces its initial blank
     // document instead of adding child navigations to the browser Back stack.

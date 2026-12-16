@@ -20,17 +20,30 @@ async function menu(page, canvas) {
     ctx.drawImage(image, 0, 0, 60, 40);
     image.close();
     const pixels = ctx.getImageData(0, 0, 60, 40).data;
-    let yellow = 0, purple = 0, red = 0, white = 0;
+    let yellow = 0, purple = 0, red = 0, white = 0, black = 0, lower = 0, start = 0;
     for (let i = 0; i < pixels.length; i += 4) {
       const [r, g, b] = [pixels[i], pixels[i + 1], pixels[i + 2]];
-      if (Math.min(r, g, b) >= 206) white++;
+      // Ignore the title fade, which briefly also mixes yellow and white.
+      // Look for the black and white lettering in the middle of the menu.
+      const x = i / 4 % 60, y = Math.floor(i / 240);
+      if (x > 17 && x < 43 && y > 5 && y < 30) {
+        if (Math.min(r, g, b) >= 206) { white++; if (y >= 21) lower++; }
+        if (Math.max(r, g, b) < 65) black++;
+      }
+      if (y >= 30 && Math.min(r, g, b) >= 206) start++;
       if (r > 178 && g > 125 && b < 132 && r > g) yellow++;
       if (r > 140 && b > 150 && g < 165 && b > g + 50) purple++;
       if (r > 94 && g < 65 && b > 36) red++;
     }
     // The background arrives before the selectable menu text. On slow
     // frames, pressing Up during that transition starts Freeplay instead.
-    return yellow > 950 && white > 40 ? "main" : purple > 950 ? "options" : red > 1300 ? "tracks" : "";
+    if (yellow > 950 && white > 40 && black > 58 && lower > 15) return "main";
+    if (purple > 950) return "options";
+    if (red > 1300) return "tracks";
+    // Confirm only the initial warning/credits and the actual title prompt.
+    // Sending Enter on a timer during a fade risks selecting the first item.
+    if (black > 200 && yellow < 150 && (white > 4 || start > 15)) return "intro";
+    return "";
   }, png.toString("base64"));
 }
 
@@ -41,8 +54,20 @@ async function check(browser) {
   const capture = name => output && page.screenshot({ path: path.join(output, "aethos-" + name + ".png") });
   page.on("dialog", async d => { errors.push(d.message()); await d.dismiss(); });
   page.on("pageerror", e => errors.push(e.message));
+  const missing = new Set();
+  const retries = new Set();
   page.on("response", r => {
-    if (r.status() >= 400 && /(?:\/aethos\/|\/26695\/)/.test(r.url())) errors.push(r.url());
+    const url = new URL(r.url());
+    if (!/(?:\/aethos\/|\/26695\/)/.test(url.pathname)) return;
+    const cdn = "/gh/waycrosspublicmedia/waycrosspublicmedia.github.io@main/aethos/";
+    const origin = "/waycrosspublicmedia/waycrosspublicmedia.github.io/main/aethos/";
+    if (r.status() >= 400) {
+      if (url.hostname === "cdn.jsdelivr.net" && url.pathname.startsWith(cdn) && ["image", "xhr"].includes(r.request().resourceType())) {
+        missing.add(origin + url.pathname.slice(cdn.length));
+      } else errors.push(r.url());
+    } else if (r.ok() && url.hostname === "raw.githubusercontent.com" && missing.delete(url.pathname)) {
+      retries.add(url.pathname);
+    }
   });
   await page.addInitScript(() => {
     if (self === parent) return;
@@ -62,19 +87,21 @@ async function check(browser) {
     const canvas = frame.locator("canvas").first();
     await canvas.waitFor();
     await frame.waitForFunction(() => performance.getEntriesByType("resource").some(e => e.name.includes("/manifest/videos.json")));
-    const press = async key => page.keyboard.press(key, { delay: 110 });
+    const press = async key => page.keyboard.press(key, { delay: 170 });
     const until = async (target, intro = false) => {
       const start = Date.now();
       let next = start;
-      while (Date.now() - start < 50000) {
-        if (await menu(page, canvas) === target) {
+      while (Date.now() - start < 75000) {
+        const visible = await menu(page, canvas);
+        if (visible === target) {
           await page.waitForTimeout(900);
+          if (target === "main" && await menu(page, canvas) !== target) continue;
           await capture(target);
           return;
         }
-        if (intro && Date.now() >= next) {
+        if (intro && visible === "intro" && Date.now() >= next) {
           await press("Enter");
-          next = Date.now() + 4900;
+          next = Date.now() + 6800;
         }
         await page.waitForTimeout(520);
       }
@@ -101,7 +128,9 @@ async function check(browser) {
     for (const file of ["/underworld/grace.PNG.png", "/aethos/Voices.ogg", "/aethos/Inst.ogg"]) {
       assert.ok(requests.some(url => url.endsWith(file)), "Missing " + file);
     }
+    assert.deepEqual([...missing], [], "Unrecovered game files");
     assert.deepEqual(errors, []);
+    if (retries.size) console.log("Recovered", retries.size, "files from the original source");
     console.log("PASS", site.host, "Aethos options, freeplay, both audio files, stage image and song playback");
   } catch (e) {
     await capture("failure");

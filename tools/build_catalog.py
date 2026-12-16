@@ -49,6 +49,10 @@ for item in items:
  supported=core in file_cores or (core=='arcade' and b'/simpsons.zip"' in header)
  if item.get('sourceStatus')=='unavailable' and supported:item['fileCore']=core
  else:item.pop('fileCore',None)
+ # Detached OpenFL sprites can abort the entire preload on one failed image.
+ # Identify these launchers before entering a direct or srcdoc player.
+ if b'<base' in header and b'https://cdn.jsdelivr.net/gh/' in header and re.search(rb'\blime\.embed\s*\(',header):item['openFL']=True
+ else:item.pop('openFL',None)
  helper=helper_tag.search(header)
  if helper and helper[1] in helpers:
   item['playerAssets']=helpers[helper[1]]
