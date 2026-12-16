@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Coastline Rally</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#0876b1"/><stop offset=".35" stop-color="#34e2ee"/><stop offset=".57" stop-color="#fff28d"/><stop offset="1" stop-color="#f55f62"/>
+    </linearGradient>
+    <linearGradient id="paint" x2=".16" y2="1">
+      <stop stop-color="#fff6a6"/><stop offset=".12" stop-color="#ff9646"/><stop offset=".54" stop-color="#ff3127"/><stop offset="1" stop-color="#b3073a"/>
+    </linearGradient>
+    <linearGradient id="glass" x1=".2" x2=".85" y2="1">
+      <stop stop-color="#65e8fa"/><stop offset=".35" stop-color="#236091"/><stop offset="1" stop-color="#081934"/>
+    </linearGradient>
+    <linearGradient id="road" x2="0" y2="1">
+      <stop stop-color="#566074"/><stop offset="1" stop-color="#201e41"/>
+    </linearGradient>
+    <g id="palm" fill="#043948">
+      <path d="M-3 0Q4-63-18-147Q2-120 12 0Z"/>
+      <path d="M-20-142Q-38-177-101-137Q-71-147-57-140L-66-132L-23-138Q-80-128-79-81L-55-104L-54-98L-22-137Q-14-95-43-77Q-6-92-11-137Q27-114 30-84Q40-124 18-136L52-120L49-136L81-124Q34-168-15-148Q-5-171 44-191Q-1-200-23-157Q-50-198-82-180Q-48-171-20-142Z"/>
+    </g>
+    <g id="tire">
+      <ellipse rx="33" ry="48" fill="#090e24"/>
+      <ellipse cx="5" rx="23" ry="40" fill="#384362"/>
+      <ellipse cx="6" rx="21" ry="34" fill="#ffd63c"/>
+      <ellipse cx="6" rx="16" ry="29" fill="#15132a"/>
+      <path d="M7-29V29M-9-16L20 16M-9 16L20-16" fill="none" stroke="#ffb121" stroke-width="6"/>
+      <ellipse cx="5" rx="6" ry="10" fill="#fff7c5"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H512V512H0Z"/>
+  <circle cx="303" cy="225" r="124" fill="#fff19a"/>
+  <circle cx="303" cy="225" r="104" fill="#fffbc6"/>
+  <path d="M0 262L93 193L190 248L253 225L349 266L420 212L512 253V326H0Z" fill="#238da6"/>
+  <path d="M0 258L88 219L150 254L195 248L238 278L371 265L421 238L512 267V330H0" fill="#0f5371"/>
+  <path d="M0 274H512V392H0Z" fill="#02c7cb"/>
+  <path d="M0 314L92 299L28 315L135 311L84 322L242 313L0 365M357 293L512 286V291Z" fill="#8afaf9"/>
+  <path d="M0 333Q178 302 382 311T512 338V512H0Z" fill="#ffe78d"/>
+  <path d="M0 368Q119 318 388 318Q486 318 512 358V512H0Z" fill="url(#road)"/>
+  <path d="M0 379L126 337L188 331L0 410ZM0 485L130 412L25 512H0ZM390 421L495 464L455 452L512 501V512H479Z" fill="#ffca5a"/>
+  <use href="#palm" transform="translate(43 331) rotate(18) scale(1.22)"/>
+  <use href="#palm" transform="translate(514 336) rotate(-19) scale(1.04)"/>
+  <use href="#palm" transform="translate(439 323) rotate(4) scale(.52)"/>
+  <g transform="rotate(-9 253 373)">
+    <ellipse cx="267" cy="445" rx="205" ry="38" fill="#090f29" opacity=".8"/>
+    <path d="M348 324Q429 320 512 285L490 315L560 292L408 385Z" fill="#ffde7d"/>
+    <path d="M398 372L578 305L492 353L560 342L408 398Z" fill="#fffdf0"/>
+    <path d="M142 341L212 260Q239 235 340 244L410 279L440 362L419 420L199 451L80 424Z" fill="#0c152a"/>
+    <use href="#tire" transform="translate(135 416) scale(.89)"/>
+    <use href="#tire" transform="translate(399 377) scale(.82)"/>
+    <path d="M378 263L439 260L430 277L385 286M358 262L405 259L417 245L367 245Z" fill="#161a35"/>
+    <path d="M373 245H440L429 256H355Z" fill="#fc402e"/>
+    <path d="M54 374L90 337L159 314L226 256Q240 240 325 243L395 285L428 297L441 358L424 376Q412 303 382 343Q367 359 366 398L331 427L269 397L80 397Z" fill="url(#paint)" stroke="#11152d" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M178 311L231 262Q252 250 312 255L316 303Z" fill="url(#glass)" stroke="#0e2032" stroke-width="6"/>
+    <path d="M224 275L238 260L280 257L218 307L191 308Z" fill="#97f8ff" opacity=".55"/>
+    <path d="M326 258L358 276L381 298L333 304Z" fill="#0c1e38"/>
+    <path d="M335 267L352 278L358 295L338 298Z" fill="#2b6b92"/>
+    <path d="M54 375L90 337L157 314L303 306L269 353L283 425L68 420Z" fill="url(#paint)"/>
+    <path d="M100 355L190 311L226 311L167 351L163 365Z" fill="#fff1c0"/>
+    <path d="M174 359L236 309H249L194 358Z" fill="#ffdf3a"/>
+    <path d="M136 332L209 328L201 338L129 342Z" fill="#41213d"/>
+    <path d="M90 341L55 375L69 419L277 432L266 350Z" fill="#fd3033"/>
+    <path d="M60 361L267 359L266 391L63 391Z" fill="#161929"/>
+    <path d="M114 396L221 399L205 427L103 422Z" fill="#16152b"/>
+    <path d="M44 411L278 426L279 443L54 428Z" fill="#0d142b"/>
+    <path d="M84 357L114 360L107 382L64 375L66 361ZM201 358L259 353L249 381L205 382Z" fill="#fffbd5"/>
+    <path d="M59 367L-10 355M242 366L152 365" stroke="#ffee86" stroke-width="6"/>
+    <path d="M263 365L350 329L340 389L313 421L267 419Z" fill="#ffbf23"/>
+    <path d="M336 322L371 317L352 389L336 402Z" fill="#fff3d0"/>
+    <path d="M332 314L309 294L298 296L301 309Z" fill="#141f35"/>
+    <use href="#tire" transform="translate(299 414)"/>
+    <path d="M257 411Q255 347 303 348Q341 350 341 410L327 418Q329 358 297 362Q276 363 270 414Z" fill="#ee3625" stroke="#281634" stroke-width="5"/>
+    <path d="M373 313L392 311L389 317L377 319Z" fill="#26182c"/>
+  </g>
+  <g transform="translate(249 0) rotate(-6 0 118) skewX(-10)" font-family="Arial, sans-serif" font-weight="1000" text-anchor="middle" stroke="#0c2441" stroke-linejoin="round" paint-order="stroke fill">
+    <text x="14" y="106" font-size="79" textLength="446" lengthAdjust="spacingAndGlyphs" stroke-width="21" fill="#0c2441">COASTLINE</text>
+    <text x="14" y="96" font-size="79" textLength="446" lengthAdjust="spacingAndGlyphs" stroke-width="16" fill="#fffdeb">COASTLINE</text>
+    <text x="32" y="211" font-size="134" textLength="405" lengthAdjust="spacingAndGlyphs" stroke-width="19" fill="#ef392b">RALLY</text>
+    <text x="32" y="197" font-size="134" textLength="405" lengthAdjust="spacingAndGlyphs" stroke-width="14" fill="#ffd338">RALLY</text>
+  </g>
+</svg>

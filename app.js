@@ -1136,7 +1136,7 @@
       profileScript("vendor/games/touch-pad.js", "pad", touch && item.touchPad, signal)
     ]);
     const input = support && usesEmulator(item) && (cabinet || item.playerAssets === "nds") ? support : "";
-    return { bootstrap: storage + compatibility + save + pad + input, styles, controls, game };
+    return { bootstrap: storage + compatibility + save + pad + input, styles, controls, game, touch };
   }
 
   function supportsLocalFile(item) {
@@ -1310,6 +1310,9 @@
         }
       }
       if (support.game) {
+        // An isolated frame can report the default desktop pointer while
+        // its first scripts run. Keep the top-level touch hint available.
+        if (support.touch || navigator.maxTouchPoints > 0) html = html.replace(/<html\b/i, "<html data-turbo-touch");
         // The standalone HTML still works outside TurboGames. Run the two
         // deferred scripts in order once the isolated frame has its body.
         html = html.replace('<link rel="stylesheet" href="arcade/arcade.css">', () => support.styles)

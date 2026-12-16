@@ -139,7 +139,7 @@
   const a = createArcade("luma-relay", "Luma Relay");
   const c = a.ctx;
   const colors = ["#ffce60", "#65efff"], names = ["Sol", "Luna"];
-  const touch = matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;
+  const touch = a.touch;
   const hint = document.createElement("button");
   hint.type = "button";
   hint.id = "hint";

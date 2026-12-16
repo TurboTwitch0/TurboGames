@@ -248,6 +248,8 @@ function createArcade(id, title) {
   }
   const api = { canvas, ctx: context, keys, read, save, stats, controls, show, play, pause,
     announce, tone, run, reduceMotion, w: 1, h: 1,
+    touch: document.documentElement.hasAttribute("data-turbo-touch") ||
+      matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0,
     get playing() { return view === "playing"; },
     get sound() { return sound; },
     // Music is scheduled on the same clock unlocked by the player's gesture.

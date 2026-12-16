@@ -1,6 +1,6 @@
 # TurboGames
 
-TurboGames is a static, searchable library with **3,117 games and apps**, square cover images, category tabs, and an isolated fullscreen player. No package install or build step is needed.
+TurboGames is a static, searchable library with **3,118 games and apps**, square cover images, category tabs, and an isolated fullscreen player. No package install or build step is needed.
 
 [Realmz.io](https://turbogames.vercel.app/?play=realmz-io) has a local, script-free introduction and a link to the official multiplayer game by FuturePear Studios. The link opens in a separate tab so the game can run on its own site. Saved, Recent and shared links point back to its TurboGames page. Test with `node tools/official-launch-check.cjs` and set `TURBO_CHECK_PUBLISHER=1` to include the live site handoff.
 
@@ -10,11 +10,12 @@ Run `node tools/online-launch-check.cjs` to check the pages and external destina
 
 ## New games
 
-[New games](https://turbogames.vercel.app/?view=new) includes seven online multiplayer titles, Slope on Y8, two creative sandboxes and eight local arcade games with no remote dependencies. Each local game supports touch and keyboard, pause, mute and per-game progress. Press P to pause and resume.
+[New games](https://turbogames.vercel.app/?view=new) includes seven online multiplayer titles, Slope on Y8, two creative sandboxes and nine local arcade games with no remote dependencies. Each local game supports touch and keyboard, pause, mute and per-game progress. Press P to pause and resume.
 
 * **Sandspiel** and **Orb.Farm** open the original simulations in a new tab. Draw with falling sand and water or grow an aquatic ecosystem.
 * **Online multiplayer** includes Realmz.io, Bonk.io, skribbl.io, Splix.io, GoBattle.io, Hexanaut.io and Gartic.io. Each entry shows a local cover and a button to the game’s own site.
 * **Slope** opens on Y8 and can be played as a guest. The existing **Slope Plus** listing opens the creator’s edition on itch.io. Use A and D or the arrow keys in either version.
+* **Coastline Rally** has three top-down time trials. Hold Up or W for gas and use Left and Right or A and D to steer. Release the gas to slow down. Touch players can hold Gas and either arrow together. Each course keeps its own best time and ghost car.
 * **Gravity Garden** has 12 spaceflight puzzles and a sandbox with three starting skies. Aim by dragging or use the arrows, then launch with Space. In the sandbox, tap to add an orbiting body or drag to give it speed. Solar Sandbox remains listed with a separate link to try Gravity Garden.
 * **Luma Relay** has 15 co-op platform stages. Collect the three sparks and bring both robots to their matching beacons. Play solo with the arrows and E to switch pilots, or share a keyboard using A W D and the arrows. Touch players can use both sets of buttons at once. Press H or tap the question mark for stage hints. The game remembers your stage and best times for solo and co-op.
 * **Beat Harbor** has three original tracks with 198 notes. Tap the lanes, use D F J K or press the arrow keys. Hold long notes until their tails pass the line. The Timing menu adjusts input latency. Each song keeps its own best score, accuracy and streak.
@@ -24,7 +25,7 @@ Run `node tools/online-launch-check.cjs` to check the pages and external destina
 * **Skyline Sprint** has three time trials. Use the arrows or drag to steer, collect charge and boost through the next gate. The game saves the best time on each course.
 * **Glow Circuit** has 36 levels. Tap tiles or use the arrow keys and Space to connect all lights. H provides a hint and Z undoes a move. The game resumes your current board.
 
-Use `node --test tools/arcade-games.test.cjs tools/luma-relay.test.cjs tools/gravity-garden.test.cjs` to test game rules, saves and routes through every Luma Relay stage. Run `node tools/gravity-garden-check.cjs` to fly two missions, rotate the phone and reload a saved sandbox. Run `node tools/luma-relay-check.cjs` for the two-player keyboard and touch tests. With the site running locally, `node tools/local-arcade-check.cjs` checks controls inside the player. `node tools/beat-harbor-check.cjs` plays a complete song, verifies score persistence after a reload and checks touch timing in portrait and landscape.
+Use `node --test tools/arcade-games.test.cjs tools/luma-relay.test.cjs tools/gravity-garden.test.cjs tools/coastline-rally.test.cjs` to test game rules, saves and routes through every Luma Relay stage. Run `node tools/coastline-rally-check.cjs` to complete a lap, race a ghost and test two-finger steering. Run `node tools/gravity-garden-check.cjs` to fly two missions, rotate the phone and reload a saved sandbox. Run `node tools/luma-relay-check.cjs` for the two-player keyboard and touch tests. With the site running locally, `node tools/local-arcade-check.cjs` checks controls inside the player. `node tools/beat-harbor-check.cjs` plays a complete song, verifies score persistence after a reload and checks touch timing in portrait and landscape.
 
 [Multiplayer](https://turbogames.vercel.app/?genre=multiplayer) groups online games and local matches on one device. On a phone, open Filters to select it. Type `online`, `local` or `co-op` to narrow the list. The catalog uses explicit multiplayer tags so a title ending in .io alone does not qualify.
 

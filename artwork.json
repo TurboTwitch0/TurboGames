@@ -20889,5 +20889,11 @@
     "type": "arcade-illustration",
     "source": "games/orb-farm.html",
     "attribution": "Original TurboGames illustration for Orb.Farm. The game by Max Bittker opens on its own website."
+  },
+  "coastline-rally": {
+    "image": "assets/covers/arcade/coastline-rally.svg",
+    "type": "arcade-illustration",
+    "source": "games/coastline-rally.html",
+    "attribution": "Original TurboGames artwork for Coastline Rally."
   }
 }
