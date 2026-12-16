@@ -114,6 +114,8 @@ Run `node tools/engine-start-check.cjs` to exercise real launches, including a G
 
 The Unity startup helper coordinates the game loader, external host callback and timeout. It also supports split files numbered before the extension and preloads the largest assets in five launchers while waiting for their host. Rolling Sky uses a single split build. Red vs. Blue and Steal A Brainrot wait for their complete data before starting.
 
+Getting Over It (Scratch) and BTD6 (scratch) measure sprite geometry without granting same-origin access to the game. Their loader shares duplicate downloads, limits simultaneous requests and waits until a long music track or narration clip plays to fetch and decode it. The launchers still depend on the original asset host. Run `node tools/scratch-player-check.cjs` to swing the hammer and play a round on Monkey Meadow. Allow time for the larger BTD6 download. Pass `clgettingoverit` or `clbloonsTD6scratch` to check just one game.
+
 Run `node tools/isolated-games-check.cjs` to check representative Construct, Scratch and rhythm games for a visible canvas, sandbox isolation and a working per-game storage connection.
 
 The player also navigates directly for small launchers that need a normal HTTP document URL. The catalog build checks for both local save scripts before any remote asset base. The same sandbox restrictions apply to both launch paths. In a frame where Chromium denies service worker access, optional offline support detects an unavailable API. The two Scratch Geometry Dash exports use a local SVG geometry helper that creates no nested frame and loads no external artwork.

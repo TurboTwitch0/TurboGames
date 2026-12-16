@@ -5,6 +5,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <script data-turbo-local src="../../vendor/games/scratch-bounds.js"></script>
+    <script data-turbo-local src="scratch-project.js"></script>
     <base href="https://cdn.jsdelivr.net/gh/eazy-man/shHH@main/gettingoverit/">
     <style>
         body {
@@ -310,7 +312,7 @@
     <script>
         const run = async () => {
           const projectData = await getProjectData();
-          await scaffolding.loadProject(projectData);
+          await loadScratchProject(scaffolding, projectData, ["Music", "Narrator"]);
           setProgress(1);
           loadingScreen.hidden = true;
           if (false) {

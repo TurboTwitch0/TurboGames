@@ -5,6 +5,8 @@
 <!-- Created with https://packager.turbowarp.org/ -->
 <html>
   <head>
+    <script data-turbo-local src="../../vendor/games/scratch-bounds.js"></script>
+    <script data-turbo-local src="scratch-project.js"></script>
     <base
       href="https://cdn.jsdelivr.net/gh/bubblfan/google-class@latest/btd6/"
     />
@@ -368,7 +370,7 @@
     <script>
       const run = async () => {
         const projectData = await getProjectData();
-        await scaffolding.loadProject(projectData);
+        await loadScratchProject(scaffolding, projectData, ["Stage"]);
         setProgress(1);
         loadingScreen.hidden = true;
         if (true) {

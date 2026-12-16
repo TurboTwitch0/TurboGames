@@ -9,10 +9,14 @@ function turboScratchBounds(sanitized) {
   const geometry = new Set(["id", "x", "y", "dx", "dy", "x1", "x2", "y1", "y2", "cx", "cy", "r", "rx",
     "ry", "d", "points", "transform", "viewBox", "width", "height", "preserveAspectRatio", "rotate",
     "text-anchor", "font-family", "font-size", "font-style", "font-weight", "textLength", "letter-spacing"]);
-  const template = document.createElement("template");
-  template.innerHTML = sanitized;
+  if (typeof sanitized === "string") {
+    const template = document.createElement("template");
+    template.innerHTML = sanitized;
+    sanitized = template.content.querySelector("svg");
+  }
 
   function copy(element) {
+    if (!element) return null;
     const tag = element.localName;
     if (element.namespaceURI !== svgNS || !shapes.has(tag)) return null;
     const result = document.createElementNS(svgNS, tag === "image" ? "rect" : tag);
@@ -32,7 +36,8 @@ function turboScratchBounds(sanitized) {
     return result;
   }
 
-  const svg = copy(template.content.querySelector("svg"));
+  const svg = copy(sanitized);
+  if (!svg) return new DOMRect();
   const host = document.createElement("div");
   host.setAttribute("aria-hidden", "true");
   host.style.cssText = "position:absolute;top:-10000px;left:-10000px;visibility:hidden;pointer-events:none";
