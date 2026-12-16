@@ -114,6 +114,8 @@ Run `node tools/engine-start-check.cjs` to exercise real launches, including a G
 
 The Unity startup helper coordinates the game loader, external host callback and timeout. It also supports split files numbered before the extension and preloads the largest assets in five launchers while waiting for their host. Rolling Sky uses a single split build. Red vs. Blue and Steal A Brainrot wait for their complete data before starting.
 
+Planet Life uses the player’s per-game save store directly. Run `node tools/planet-life-check.cjs --phone` to complete the intro, recruit Burger, scroll to the workshop and build it with earned wood. The check opens a new tab and verifies that Continue restores both the workshop and wood production. Omit `--phone` for mouse input.
+
 Getting Over It (Scratch) and BTD6 (scratch) measure sprite geometry without granting same-origin access to the game. Their loader shares duplicate downloads, limits simultaneous requests and waits until a long music track or narration clip plays to fetch and decode it. The launchers still depend on the original asset host. Run `node tools/scratch-player-check.cjs` to swing the hammer and play a round on Monkey Meadow. Allow time for the larger BTD6 download. Pass `clgettingoverit` or `clbloonsTD6scratch` to check just one game.
 
 Run `node tools/isolated-games-check.cjs` to check representative Construct, Scratch and rhythm games for a visible canvas, sandbox isolation and a working per-game storage connection.

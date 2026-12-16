@@ -2,45 +2,82 @@
 <html>
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Planet Life</title>
+  <!-- Original game distribution supplied by airbender, UGS. -->
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { background: #000; }
-    iframe { width: 100vw; height: 100vh; border: none; display: block; }
-    #loading { color: #fff; font-family: monospace; font-size: 16px; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+    body { background-color: #000; margin: 0; }
+    #loading { color: #fff; font: 16px monospace; position: absolute; inset: 45% 0 auto; text-align: center; }
   </style>
 </head>
 <body>
-  <div id="loading">Loading Planet Life... Ripped by airbender~UGS</div>
-  <iframe id="game" sandbox="allow-scripts allow-pointer-lock allow-forms"></iframe>
-
+  <div id="loading" role="status">Loading Planet Life…</div>
+  <div id="coolMathSplash" hidden></div>
   <script>
-    const REPO = 'AZURE2077/Planet-Life-Rip';
-    const BRANCHES = ['main', 'master'];
-
-    async function tryFetch(branch) {
-      const cdnBase = `https://cdn.jsdelivr.net/gh/${REPO}@${branch}/`;
-      const response = await fetch(cdnBase + 'index.html');
-      if (!response.ok) throw new Error(`Branch "${branch}" failed: ${response.status}`);
-      let html = await response.text();
-      html = html.replace('<head>', `<head><base href="${cdnBase}">`);
-      return html;
-    }
-
+    // Keep the game inside the arcade's isolated frame. A second sandbox
+    // would deny access to the per-game save store on every visit.
     (async () => {
-      for (const branch of BRANCHES) {
-        try {
-          const html = await tryFetch(branch);
-          const iframe = document.getElementById('game');
-          iframe.srcdoc = html;
-          iframe.onload = () => document.getElementById('loading').style.display = 'none';
-          return;
-        } catch(error) {
-          console.warn(error.message);
-        }
+      if (self.origin !== "null") {
+        location.replace("../../?play=library-source/html5-games/clplanetlife.html");
+        return;
       }
-      document.getElementById('loading').textContent = 'Could not load game.';
-    })();
+      const root = "https://cdn.jsdelivr.net/gh/AZURE2077/Planet-Life-Rip@";
+      async function fetchText(url) {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error("Could not load " + url);
+        return response.text();
+      }
+      async function source(branch) {
+        const base = root + branch + "/";
+        const [html, language] = await Promise.all(["index.html", "en.json"].map(file => fetchText(base + file)));
+        return { base, html, language };
+      }
+      const { base, html, language } = await source("main").catch(() => source("master"));
+      const page = document.createElement("template");
+      page.innerHTML = html;
+      const game = page.content.querySelector("#gameDiv");
+      const files = Array.from(page.content.querySelectorAll("script[src]"),
+        script => script.getAttribute("src")).filter(path => /^\.\/[\w-]+\.js$/.test(path));
+      if (!game || !files.includes("./intro.js")) throw new Error("Missing game interface");
+      const link = document.querySelector("base") || document.head.appendChild(document.createElement("base"));
+      link.href = base;
+      const css = document.createElement("link");
+      css.rel = "stylesheet";
+      css.href = "Stylesheet.css";
+      document.head.append(css);
+      document.body.append(game);
+
+      // The language file is an assignment with a trailing comma, served as
+      // application/json. Read just the data without executing it as a script.
+      window.translations = JSON.parse(language.replace(/^\s*translations\s*=\s*/, "")
+        .replace(/,?\s*\}\s*;?\s*$/, "}"));
+
+      await Promise.all(files.map(file => new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.async = false;
+        script.onload = () => {
+          // The referenced splash image is missing from this distribution.
+          // Its timer would leave a completely blank screen for three seconds.
+          if (file === "./initVars.js") window.coolMath = false;
+          if (file === "./gameManager.js" && typeof window.buttonDisableCheck === "function") {
+            // The surface is accessible before the workshop is unlocked.
+            // Let the economy tick even when a shop button isn't on screen.
+            const check = window.buttonDisableCheck;
+            window.buttonDisableCheck = function (price, id) {
+              if (document.getElementById(id)) return check.apply(this, arguments);
+            };
+          }
+          resolve();
+        };
+        script.onerror = () => reject(new Error("Could not load " + file));
+        script.src = file;
+        document.body.append(script);
+      })));
+      document.querySelector("#loading").remove();
+    })().catch(error => {
+      console.warn(error);
+      document.querySelector("#loading").textContent = "Planet Life could not start. Reload the game to try again.";
+    });
   </script>
 </body>
 </html>
