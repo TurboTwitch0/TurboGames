@@ -20871,5 +20871,11 @@
     "type": "arcade-illustration",
     "source": "games/luma-relay.html",
     "attribution": "Original TurboGames artwork for Luma Relay."
+  },
+  "gravity-garden": {
+    "image": "assets/covers/arcade/gravity-garden.svg",
+    "type": "arcade-illustration",
+    "source": "games/gravity-garden.html",
+    "attribution": "Original TurboGames orbital illustration."
   }
 }

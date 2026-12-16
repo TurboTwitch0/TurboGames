@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Gravity Garden · TurboGames</title>
+  <link rel="stylesheet" href="arcade/arcade.css">
+  <style>
+    :root { --accent: #98ffe2; --accent-alt: #ffcd74; --sky: #080e27; --bar: #101a35 }
+    #panel { background: linear-gradient(145deg, #193154f2, #0c1431fa 74%); border-color: #95deef52 }
+    #panel:has(.garden) h1 { font-size: clamp(34px, 7.4vmin, 59px); letter-spacing: -.055em }
+    #actions .garden { background: var(--accent-alt); color: #26173b }
+    #actions .mission, #actions .garden { flex: 1 1 38% }
+    #actions .wide { flex-basis: 100% }
+    #actions:has(.sector) { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px }
+    #actions .sector { padding: 7px; min-height: 40px }
+    #actions .done { color: var(--accent-alt); background: #ffbe631a }
+    #actions .back { grid-column: 1 / -1 }
+    #stats { gap: 4px; margin-right: 2px }
+    #guide { color: var(--accent); font-size: 19px; font-weight: 850 }
+    #tools { width: min(96%, 540px); gap: clamp(4px, 1vmin, 9px) }
+    #tools button { padding-inline: 2px; font-variant-numeric: tabular-nums; touch-action: manipulation }
+    #tools button.main { color: #081530; background: var(--accent); flex-grow: 1.35 }
+    #tools button.power { color: var(--accent-alt) }
+    #tools button.angle { color: var(--accent) }
+    @media (min-height: 580px) {
+      #panel:has(.garden) { position: relative; margin-block: auto }
+      #panel:has(.garden)::before, #panel:has(.garden)::after {
+        content: ""; position: absolute; pointer-events: none; left: 50%; transform: translateX(-50%);
+      }
+      #panel:has(.garden)::before {
+        width: 64px; height: 64px; top: -92px; border-radius: 50%; border: 2px solid #fffadb;
+        background: radial-gradient(circle at 33% 27%, #fff9bc 8%, #ffc15e 53%, #ff8057 74%);
+        box-shadow: 0 0 0 7px #ffda831a, 0 0 32px #ffb76188, 0 0 70px #cd73fd52;
+      }
+      #panel:has(.garden)::after {
+        width: 128px; height: 34px; top: -80px; border-radius: 50%;
+        transform: translateX(-50%) rotate(-18deg); border: 3px solid #affff1; border-top-color: transparent;
+      }
+    }
+    @media (max-width: 369px) {
+      #hud { gap: 4px; padding-inline: 5px }
+      #stats { font-size: 11px }
+      #actions button { padding-inline: 7px }
+      #tools button { font-size: 11px }
+    }
+    @media (max-height: 380px) {
+      #actions .mission, #actions .garden, #actions .wide { flex-basis: auto; flex-grow: 1 }
+      #panel:has(.sector) #info, #panel:has(.sector) #kicker { display: none }
+      #panel:has(.garden) h1 { font-size: 30px }
+      #actions .sector { min-height: 35px }
+      #panel { padding: 12px }
+    }
+    @media (max-height: 340px) and (min-width: 370px) {
+      #panel:has(.sector) { position: relative; padding: 8px 12px }
+      #panel:has(.sector) h1 { margin: 0 84px 8px 0; font-size: 21px; line-height: 34px }
+      #actions:has(.sector) { grid-template-columns: repeat(6, minmax(0, 1fr)); margin: 0; gap: 4px }
+      #actions .sector { min-height: clamp(34px, 20vh, 44px); padding-inline: 2px }
+      #actions .back { position: absolute; right: 12px; top: 6px; min-height: 35px }
+    }
+    @media (max-height: 340px) and (min-aspect-ratio: 17/10) {
+      #tools { width: min(21%, 130px); gap: 4px }
+      #tools button { min-height: clamp(26px, calc(20vh - 13px), 44px) }
+    }
+  </style>
+  <script defer src="arcade/arcade.js"></script>
+  <script defer src="arcade/gravity-garden.js"></script>
+</head>
+<body></body>
+</html>

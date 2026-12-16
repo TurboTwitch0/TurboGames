@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-labelledby="title">
+  <title id="title">Gravity Garden</title>
+  <defs>
+    <linearGradient id="space" x2=".54" y2="1">
+      <stop stop-color="#09395c"/><stop offset=".54" stop-color="#0a1643"/><stop offset="1" stop-color="#3b245f"/>
+    </linearGradient>
+    <radialGradient id="shine">
+      <stop stop-color="#fec57d" stop-opacity=".85"/><stop offset=".3" stop-color="#fea561" stop-opacity=".53"/>
+      <stop offset="1" stop-color="#c26ef5" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x2=".35" y2="1">
+      <stop stop-color="#fff59e"/><stop offset=".57" stop-color="#ffbc50"/><stop offset="1" stop-color="#ff6851"/>
+    </linearGradient>
+    <radialGradient id="planet" cx=".22" cy=".18" r=".9">
+      <stop stop-color="#eeffeb"/><stop offset=".43" stop-color="#6ff2e2"/><stop offset="1" stop-color="#4082d9"/>
+    </radialGradient>
+    <path id="spark" d="M0-11 2-2 10 0 2 2 0 11-2 2-10 0-2-2Z"/>
+  </defs>
+  <path fill="url(#space)" d="M0 0h480v480H0z"/>
+  <g fill="#befcff">
+    <use href="#spark" x="62" y="59"/><use href="#spark" x="416" y="37"/><use href="#spark" x="442" y="203"/>
+    <use href="#spark" x="125" y="251"/><use href="#spark" x="377" y="258"/><use href="#spark" x="91" y="135"/>
+    <circle cx="26" cy="98" r="3"/><circle cx="175" cy="30" r="3"/><circle cx="426" cy="99" r="4"/><circle cx="40" cy="267" r="3"/>
+    <circle cx="404" cy="228" r="2"/><circle cx="318" cy="117" r="3"/><circle cx="98" cy="30" r="2"/>
+  </g>
+  <circle cx="235" cy="153" r="222" fill="url(#shine)"/>
+  <g transform="rotate(-20 235 153)">
+    <ellipse cx="235" cy="153" rx="209" ry="60" fill="none" stroke="#a8ffec" stroke-width="5"/>
+    <ellipse cx="235" cy="153" rx="159" ry="99" fill="none" stroke="#d19cff" stroke-width="3" stroke-dasharray="5 10"/>
+    <circle cx="235" cy="153" r="86" fill="none" stroke="#ffe681" stroke-width="3" stroke-dasharray="2 9"/>
+    <circle cx="235" cy="153" r="75" fill="url(#gold)" stroke="#fff7b2" stroke-width="5"/>
+    <path d="M190 119q44-44 86-9" fill="none" stroke="#fff7b0" stroke-width="12" stroke-linecap="round"/>
+    <path d="M26 153c0 80 418 80 418 0" fill="none" stroke="#a8ffec" stroke-width="6"/>
+    <circle cx="33" cy="139" r="31" fill="url(#planet)" stroke="#a0fff4" stroke-width="3"/>
+    <circle cx="408" cy="187" r="35" fill="#cDA6ff" stroke="#f4e4ff" stroke-width="3"/>
+    <path d="M372 177c-50 25 73 47 88 9 3-8-11-10-16-10" fill="none" stroke="#f9d4ff" stroke-width="8"/>
+  </g>
+  <path d="m119 70 24-19 30 9-30 11-24-1" fill="#79f8ed"/>
+  <path d="m137 38 56 11-43 31 1-20z" fill="#fff9db"/>
+  <g text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="85" font-weight="900" stroke="#080f30" stroke-width="15" stroke-linejoin="round" paint-order="stroke" transform="rotate(-4 240 359)">
+    <text x="240" y="353" textLength="400" lengthAdjust="spacingAndGlyphs" fill="#fffcec">GRAVITY</text>
+    <text x="240" y="436" textLength="390" lengthAdjust="spacingAndGlyphs" fill="#8cffdc">GARDEN</text>
+  </g>
+</svg>

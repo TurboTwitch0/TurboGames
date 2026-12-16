@@ -39,7 +39,8 @@
     "pocket-putt",
     "stack-shift",
     "beat-harbor",
-    "luma-relay"
+    "luma-relay",
+    "gravity-garden"
   ].map((id, index) => [id, index]));
   const search = document.querySelector("#search");
   const grid = document.querySelector("#game-grid");
@@ -1316,9 +1317,11 @@
       if (activeNonce === nonce && (timedOut || error.name !== "AbortError")) showRecovery(timedOut ? "The game page took too long to download. Check your connection, then try again or choose a smaller game." : "A file needed to start this game could not be downloaded. Check your connection and try again.");
     } finally { clearTimeout(requestTimeout); }
   }
-  function alternateEdition() {
+  function recoveryGame() {
     const edition = byId.get(activeItem?.alternateId);
-    return edition && edition.sourceStatus !== "unavailable" && edition.playerAssets === "nds" ? edition : null;
+    if (edition?.playerAssets === "nds" && edition.sourceStatus !== "unavailable") return edition;
+    const related = byId.get(activeItem?.relatedId);
+    return related?.playerAssets === "arcade" && related.sourceStatus !== "unavailable" ? related : null;
   }
   function showRecovery(message, missing = false) {
     focusAfterRestart = false;
@@ -1328,7 +1331,9 @@
     playerStatus.textContent = "";
     const hasCreatorLink = window.TurboSourceRecovery.setCreatorLink(creatorLink, missing ? activeItem?.externalUrl : null);
     const desktopDemo = hasCreatorLink && activeItem.externalKind === "desktop";
-    playAlternate.hidden = !missing || !alternateEdition();
+    const other = missing && recoveryGame();
+    playAlternate.hidden = !other;
+    playAlternate.textContent = other && other.id === activeItem.relatedId ? "Try " + other.title : "Play DS edition";
     playLocalFile.hidden = !missing || !supportsLocalFile(activeItem);
     const icon = recovery.querySelector(".recovery-icon");
     icon.replaceChildren(hasCreatorLink ? openTab.querySelector("svg").cloneNode(true) : missing ? "!" : "↻");
@@ -1337,7 +1342,8 @@
     document.querySelector("#recovery-title").textContent = desktopDemo ? "Desktop demo available"
       : hasCreatorLink ? "Play on the official game page"
       : !playLocalFile.hidden ? "Game source unavailable"
-      : !playAlternate.hidden ? "Flash source unavailable"
+      : other && other.id === activeItem.relatedId ? "Web edition discontinued"
+      : other ? "Flash source unavailable"
       : missing ? "This title needs a new source" : "This game couldn't load";
     document.querySelector("#recovery-description").textContent = playLocalFile.hidden ? message
       : "The original host no longer has a required game file. If you have your own copy, you can play it here without uploading it.";
@@ -1637,7 +1643,7 @@
     loadItem(activeItem, { playFile: true, focusOnReady: true });
   });
   playAlternate.addEventListener("click", () => {
-    const edition = alternateEdition();
+    const edition = recoveryGame();
     if (!edition || recovery.hidden || playAlternate.hidden) return;
     // Replace the failed launch. Closing the new game returns directly to
     // the same collection, while saves and shared links use the new ID.
