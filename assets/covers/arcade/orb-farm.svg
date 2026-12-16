@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-labelledby="title">
+  <title id="title">Orb.Farm</title>
+  <defs>
+    <linearGradient id="dusk" x2=".3" y2="1">
+      <stop stop-color="#122944"/><stop offset=".5" stop-color="#336b86"/><stop offset=".78" stop-color="#ffa47c"/><stop offset="1" stop-color="#4e4571"/>
+    </linearGradient>
+    <linearGradient id="ocean" x2=".28" y2="1">
+      <stop stop-color="#4affe6"/><stop offset=".26" stop-color="#12b8bf"/><stop offset=".68" stop-color="#1465a0"/><stop offset="1" stop-color="#112b59"/>
+    </linearGradient>
+    <radialGradient id="glass" cx=".53" cy=".42" r=".6">
+      <stop stop-color="#f7c87e" stop-opacity=".55"/><stop offset=".61" stop-color="#ffddae" stop-opacity=".14"/>
+      <stop offset=".8" stop-color="#eaffe1" stop-opacity=".62"/><stop offset=".9" stop-color="#10e2d1" stop-opacity=".15"/>
+    </radialGradient>
+    <clipPath id="orb"><circle cx="240" cy="206" r="176"/></clipPath>
+    <g id="kelp">
+      <path fill="#116453" d="M0 0q-38-33-16-74T-4-158q35 36 16 86T19 0z"/>
+      <path fill="#69e372" d="M-1-4Q-16-53 2-99q1 47 51-6Q57-55 9-56L17 0z"/>
+      <path fill="#ade96a" d="M-10-50q-33-6-26-57 21 23 26 57"/>
+    </g>
+    <g id="bubble">
+      <circle r="10" fill="#bcf5ff" opacity=".24"/>
+      <path d="M-9-2a9 9 0 0 1 8-7" fill="none" stroke="#e8ffff" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <path fill="url(#dusk)" d="M0 0h480v480H0z"/>
+  <path d="M0 304q57-25 108 12t96-5 125 2 151-29v196H0z" fill="#174061" opacity=".65"/>
+  <path d="M32 86h49M372 49h67M9 255h47M395 96h87" stroke="#ffeac2" stroke-width="3" opacity=".58" stroke-linecap="round"/>
+  <circle cx="240" cy="206" r="179" fill="url(#glass)" stroke="#adfffb" stroke-width="5"/>
+  <g clip-path="url(#orb)">
+    <circle cx="301" cy="119" r="48" fill="#fff29f"/>
+    <path fill="url(#ocean)" d="M50 126c107-55 165 31 246 5s124-22 152 4v263H42z"/>
+    <path d="M50 126c107-55 165 31 246 5s124-22 152 4" stroke="#d2fff8" stroke-width="8" fill="none"/>
+    <path fill="#caffeb" opacity=".24" d="M150 108l-40 140 92-131zm142 24-81 171 115-180zm70-14-28 93 51-97z"/>
+    <use href="#kelp" transform="translate(112 309) rotate(-7) scale(.85)"/>
+    <use href="#kelp" transform="translate(156 338) rotate(-8) scale(.46)"/>
+    <use href="#kelp" transform="translate(364 332) rotate(8) scale(.86)"/>
+    <use href="#kelp" transform="translate(303 349) rotate(14) scale(.57)"/>
+    <path d="M66 313q83-39 144 1t175-21v92H66z" fill="#192f50"/>
+    <g transform="translate(245 215) rotate(-12)">
+      <path fill="#f76c4d" d="M-46-26Q-2-97 22-26M-35 27q45 64 56-2M-33-2Q-98-59-116-37q27 30 11 70-2 10 72-35"/>
+      <path d="M-59-1Q-7-68 74-18l13 17C65 47-7 57-59-1Z" fill="#ffac2f"/>
+      <path d="M-49 9Q-2 27 80 8 21 66-49 9" fill="#fff0a4"/>
+      <path d="M-5 5q-35-23-40 6-8 32 40-6" fill="#ef5a33"/>
+      <path d="M7-34Q-6-13 9 22" fill="none" stroke="#ffe889" stroke-width="12"/>
+      <circle cx="51" cy="-10" r="16" fill="white"/>
+      <circle cx="56" cy="-10" r="10" fill="#112643"/><circle cx="58" cy="-14" r="4" fill="white"/>
+    </g>
+    <use href="#bubble" x="345" y="161"/><use href="#bubble" x="179" y="142"/>
+    <use href="#bubble" transform="translate(333 184) scale(.53)"/>
+    <use href="#bubble" transform="translate(327 151) scale(.43)"/>
+  </g>
+  <path d="M90 141q30-64 100-87M366 86l13 16M78 230q0 28 16 51" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" opacity=".8"/>
+  <g text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="80" font-weight="900" stroke="#09233f" stroke-linejoin="round" paint-order="stroke" transform="rotate(-3 240 401)">
+    <text x="240" y="440" textLength="421" lengthAdjust="spacingAndGlyphs" stroke-width="24" fill="#0d9c99">ORB.FARM</text>
+    <text x="240" y="428" textLength="421" lengthAdjust="spacingAndGlyphs" stroke-width="15" fill="#f4ffea">ORB.FARM</text>
+  </g>
+</svg>

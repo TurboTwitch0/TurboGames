@@ -20877,5 +20877,17 @@
     "type": "arcade-illustration",
     "source": "games/gravity-garden.html",
     "attribution": "Original TurboGames orbital illustration."
+  },
+  "sandspiel": {
+    "image": "assets/covers/arcade/sandspiel.svg",
+    "type": "arcade-illustration",
+    "source": "games/sandspiel.html",
+    "attribution": "Original TurboGames illustration for Sandspiel. The game by Max Bittker opens on its own website."
+  },
+  "orb-farm": {
+    "image": "assets/covers/arcade/orb-farm.svg",
+    "type": "arcade-illustration",
+    "source": "games/orb-farm.html",
+    "attribution": "Original TurboGames illustration for Orb.Farm. The game by Max Bittker opens on its own website."
   }
 }

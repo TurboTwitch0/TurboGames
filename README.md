@@ -1,6 +1,6 @@
 # TurboGames
 
-TurboGames is a static, searchable library with **3,115 games and apps**, square cover images, category tabs, and an isolated fullscreen player. No package install or build step is needed.
+TurboGames is a static, searchable library with **3,117 games and apps**, square cover images, category tabs, and an isolated fullscreen player. No package install or build step is needed.
 
 [Realmz.io](https://turbogames.vercel.app/?play=realmz-io) has a local, script-free introduction and a link to the official multiplayer game by FuturePear Studios. The link opens in a separate tab so the game can run on its own site. Saved, Recent and shared links point back to its TurboGames page. Test with `node tools/official-launch-check.cjs` and set `TURBO_CHECK_PUBLISHER=1` to include the live site handoff.
 
@@ -10,8 +10,9 @@ Run `node tools/online-launch-check.cjs` to check the pages and external destina
 
 ## New games
 
-[New games](https://turbogames.vercel.app/?view=new) includes seven online multiplayer titles, Slope on Y8 and eight local arcade games with no remote dependencies. Each local game supports touch and keyboard, pause, mute and per-game progress. Press P to pause and resume.
+[New games](https://turbogames.vercel.app/?view=new) includes seven online multiplayer titles, Slope on Y8, two creative sandboxes and eight local arcade games with no remote dependencies. Each local game supports touch and keyboard, pause, mute and per-game progress. Press P to pause and resume.
 
+* **Sandspiel** and **Orb.Farm** open the original simulations in a new tab. Draw with falling sand and water or grow an aquatic ecosystem.
 * **Online multiplayer** includes Realmz.io, Bonk.io, skribbl.io, Splix.io, GoBattle.io, Hexanaut.io and Gartic.io. Each entry shows a local cover and a button to the game’s own site.
 * **Slope** opens on Y8 and can be played as a guest. The existing **Slope Plus** listing opens the creator’s edition on itch.io. Use A and D or the arrow keys in either version.
 * **Gravity Garden** has 12 spaceflight puzzles and a sandbox with three starting skies. Aim by dragging or use the arrows, then launch with Space. In the sandbox, tap to add an orbiting body or drag to give it speed. Solar Sandbox remains listed with a separate link to try Gravity Garden.

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-labelledby="title">
+  <title id="title">Sandspiel</title>
+  <defs>
+    <linearGradient id="sky" x2=".23" y2=".87">
+      <stop stop-color="#293791"/><stop offset=".46" stop-color="#9742a4"/>
+      <stop offset=".78" stop-color="#ff7062"/><stop offset="1" stop-color="#ffcd67"/>
+    </linearGradient>
+    <linearGradient id="sea" x2=".08" y2="1">
+      <stop stop-color="#68f7db"/><stop offset=".34" stop-color="#00bdcf"/><stop offset="1" stop-color="#1764a4"/>
+    </linearGradient>
+    <pattern id="grit" width="52" height="44" patternUnits="userSpaceOnUse">
+      <path fill="#fff5a0" d="M5 6h8v8H5zm34 17h5v5h-5z"/>
+      <path fill="#e05b2a" d="M18 29h9v7h-9zm22-24h5v5h-5z"/>
+    </pattern>
+    <path id="dune" d="M0 294h34v-8h29v-8h16v-10h22v-8h20v-10h14v-9h19v-10h13v-9h15v-9h11v-12h17v12h12v10h11v11h13v9h13v7h11v10h18v10h20v10h19v11h22v9h26v12h26v10h26v14h53v144H0z"/>
+    <g id="sprout">
+      <path fill="#04765c" d="M-6 1v-39h-14v-9h-12v-19h18v9H0v-13h12v-10h25v18H24v11H10V1z"/>
+      <path fill="#adff64" d="M-33-73h23v9h9v14h-13v-8h-19zm43-5v-10h27v14H22v9H10v11H0v-24z"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h480v480H0z"/>
+  <circle cx="367" cy="222" r="90" fill="#ffa954" opacity=".5"/>
+  <circle cx="367" cy="222" r="73" fill="#fff689"/>
+  <path fill="#ffd477" d="M0 201h84v8H0zm281 22h128v7H281zm68 24h131v10H349zm-31 14h102v7H318z"/>
+  <g shape-rendering="crispEdges">
+    <path fill="#76fff4" d="M315 35h15v15h-15zm24-10h8v8h-8zm6 85h12v12h-12zM44 142h13v13H44zm22-21h6v6h-6z"/>
+    <path fill="#ffe16d" d="M60 64h10v10H60zm107 58h12v12h-12zm63 14h11v11h-11zm-39-38h10v21h-10zm15 26h11v16h-11zm-12 15h12v36h-12zm15 15h11v31h-11zm-28 18h9v13h-9zm14 11h11v21h-11zm27 10h9v8h-9zm-66 3h8v8h-8zm91 9h6v6h-6z"/>
+    <use href="#dune" fill="#ffad3d"/>
+    <use href="#dune" fill="url(#grit)" opacity=".53"/>
+    <path fill="#ff732e" d="M202 218h12v16h13v13h12v11h11v11h14v12h14v11h12v12h14v11h16v12h19v6h32v15h41v46H284v-34h-13v-24h-13v-26h-11v-23h-12v-16h-12v-18h-9v-15h-12z"/>
+    <path fill="#fff197" d="M0 296h52v-7h27v-9h19v-10h20v-8h22v-12h17v-9h18v-12h11v-12h12v15h-10v12h-13v12h-24v9h-12v11h-23v11H93v10H68v7H33v5H0z"/>
+    <path fill="url(#sea)" d="M0 332h195v-7h38v6h42v-9h78v9h28v-8h52v10h47v147H0z"/>
+    <path fill="#c9fffa" d="M0 339h101v8H0zm193-7h31v8h-31zm137 22h65v8h-65zm-77 21h51v7h-51zm-59 38h36v7h-36zm208-26h30v7h-30z"/>
+    <path fill="#291a52" d="M0 295h67v13h45v26h44v25h30v27h24v28h51v28h73v-21h40v-26h38v-36h21v-39h47v160H0z"/>
+    <path fill="#ff8360" d="M0 291h67v12h45v21h44v25h30v19h-41v-23H85v-21H40v-13H0zm369 127h31v-27h27v-32h16v-41h37v31h-22v28h-15v28h-29v24h-45z"/>
+    <path fill="#a54062" d="M24 365h60v22H24zm85 22h27v15h-27zm36 43h58v19h-58zm249 15h39v14h-39z"/>
+    <use href="#sprout" transform="translate(82 303)"/>
+    <use href="#sprout" transform="translate(137 325) scale(.62)"/>
+    <use href="#sprout" transform="translate(449 322) scale(.68)"/>
+  </g>
+  <g transform="rotate(-4 240 84)" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="80" font-weight="900" stroke="#251743" stroke-linejoin="round" paint-order="stroke">
+    <text x="240" y="110" textLength="419" lengthAdjust="spacingAndGlyphs" stroke-width="21" fill="#ff8147">SANDSPIEL</text>
+    <text x="240" y="100" textLength="419" lengthAdjust="spacingAndGlyphs" stroke-width="13" fill="#fff7ce">SANDSPIEL</text>
+  </g>
+</svg>
