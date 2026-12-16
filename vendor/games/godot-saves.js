@@ -8,6 +8,10 @@
     ["tower-wizard", ["Tower Wizard", ["game.res", "device_settings.res"]]],
     ["crazy-cattle", ["CrazyCattle3D", ["crazysavefile.tres"]]],
     ["crazy-chicken", ["CrazyChicken3D Remaster", ["savefile.tres"]]],
+    ["small-mazes", ["", [
+      "options.save", "options2.save", "Saves/gameflags.save",
+      "Saves/savegame1.save", "Saves/savegame2.save", "Saves/savegame3.save"
+    ]]],
     ["liquid-soccer", ["", ["slssettings.cfg", "slsstats.stat", "slsteams.cfg"]]],
     ["let-it-consume", ["Let It Consume", ["savegame.json"]]]
   ]);
@@ -15,7 +19,13 @@
   if (!profile) return;
   const [title, files] = profile;
   const folder = title ? "/userfs/godot/app_userdata/" + title : "/userfs";
-  const directories = title ? ["/userfs/godot", "/userfs/godot/app_userdata", folder] : [];
+  // IDBFS needs each parent directory before it can populate a file. Only
+  // make paths from the explicit list above, never from imported save keys.
+  const directories = new Set();
+  for (const file of files) {
+    const path = (folder + "/" + file).split("/");
+    for (let i = 3; i < path.length; i++) directories.add(path.slice(0,i).join("/"));
+  }
   const key = "__turbo_userfs_v1";
   const limit = 256 * 1024;
   let active = true;

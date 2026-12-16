@@ -103,6 +103,27 @@ test("Unreadable or oversized snapshots keep the prior data and signal temporary
   }
 });
 
+test("The three maze slots share a directory and deleting one keeps the others", async () => {
+  const data = new Map();
+  const {db} = await launch(data, "small-mazes");
+  const folder = "/userfs/Saves/";
+  await write(db, store => {
+    for (const n of [1,2,3,4]) store.put(record([n]), folder + "savegame" + n + ".save");
+    store.put(record([7]), "/userfs/options.save");
+    store.put(record([8]), folder + "gameflags.save");
+  });
+  await write(db, store => store.delete(folder + "savegame2.save"));
+  const next = await launch(data, "small-mazes");
+  assert.equal((await get(next.db, "Saves", "/userfs/")).mode, 16893);
+  assert.equal((await get(next.db, "savegame1.save", folder)).contents[0], 1);
+  assert.equal((await get(next.db, "savegame3.save", folder)).contents[0], 3);
+  assert.equal(await get(next.db, "savegame2.save", folder), undefined);
+  assert.equal(await get(next.db, "savegame4.save", folder), undefined);
+  assert.equal((await get(next.db, "options.save", "/userfs/")).contents[0], 7);
+  assert.equal((await get(next.db, "gameflags.save", folder)).contents[0], 8);
+  assert.deepEqual(next.events, []);
+});
+
 test("Older exports restore signed bytes in the root folder without copying unrelated files", async () => {
   const data = new Map();
   const first = await launch(data, "liquid-soccer");

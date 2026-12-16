@@ -1,4 +1,4 @@
-// Change settings through the real game menus, close the tab completely and
+// Save progress or settings through the real game menus, close the tab completely and
 // read the game's own IDBFS file from a new, isolated game frame.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -9,6 +9,7 @@ const output = process.env.TURBO_ARTIFACT_DIR;
 const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
 const folder = "/userfs/godot/app_userdata/";
 const games = {
+  cl20smallmazes: "/userfs/Saves/savegame1.save",
   clcrazycattle3d: folder + "CrazyCattle3D/crazysavefile.tres",
   clcrazychicken3D: folder + "CrazyChicken3D Remaster/savefile.tres",
   clletitconsume: folder + "Let It Consume/savegame.json",
@@ -28,12 +29,13 @@ async function open(context, slug, key, errors) {
   await page.goto(url.href, { waitUntil:"domcontentloaded" });
   const el = await page.waitForSelector("#game-frame[srcdoc]");
   const frame = await el.contentFrame();
-  await frame.waitForFunction(() => {
+  await frame.waitForFunction(maze => {
     const canvas = document.querySelector("#canvas");
-    return canvas?.width > 300 && localStorage.getItem("__turbo_userfs_v1")
+    return canvas?.width > 300 && (maze || localStorage.getItem("__turbo_userfs_v1"))
       && !document.querySelector("#status-progress")?.getClientRects().length
       && !document.querySelector("#status-indeterminate")?.getClientRects().length;
-  });
+  }, slug === "cl20smallmazes");
+  if (slug === "cl20smallmazes") await page.evaluate(() => document.fullscreenElement && document.exitFullscreen());
   await page.waitForTimeout(slug === "clletitconsume" ? 7500 : 3000);
   assert.equal(await frame.evaluate(() => self.origin), "null");
   async function press(x, y, delay = 630) {
@@ -70,6 +72,7 @@ async function open(context, slug, key, errors) {
 }
 
 function setting(slug, text) {
+  if (slug === "cl20smallmazes") return text.includes("res://Scenes/Foldable.tscn");
   if (slug === "clletitconsume") return JSON.parse(text).audio_settings.muted;
   if (slug === "clsuperliquidsoccer") return Number(text.match(/skillLevel=([\d.]+)/)[1]);
   return Number(text.match(/musicvol = (-?[\d.]+)/)[1]);
@@ -83,7 +86,16 @@ async function check(browser, slug) {
     const g = await open(context, slug, key, errors);
     const before = setting(slug, await g.inspect());
     await g.capture("before");
-    if (slug === "clsuperliquidsoccer") {
+    if (slug === "cl20smallmazes") {
+      // Move the cursor through the first slot. This game only creates
+      // a file once its animated cursor reaches the end of the path.
+      assert.equal(before, false);
+      await g.press(.377, .318);
+      await g.page.keyboard.down("ArrowRight");
+      await g.frame.waitForFunction(() => localStorage.getItem("__turbo_userfs_v1")?.includes("Saves/savegame1.save"));
+      await g.page.keyboard.up("ArrowRight");
+      await g.capture("changed");
+    } else if (slug === "clsuperliquidsoccer") {
       await g.page.keyboard.down("ArrowRight");
       await g.page.waitForTimeout(1500);
       await g.page.keyboard.up("ArrowRight");
@@ -124,7 +136,7 @@ async function check(browser, slug) {
     await g.frame.waitForFunction(({name, saved}) => {
       const file = JSON.parse(localStorage.getItem("__turbo_userfs_v1"))?.[name];
       return file && new TextDecoder().decode(Uint8Array.from(atob(file.bytes), c => c.charCodeAt(0))) === saved;
-    }, { name:games[slug].split("/").pop(), saved }, {timeout:7000});
+    }, { name:games[slug].startsWith(folder) ? games[slug].split("/").pop() : games[slug].slice("/userfs/".length), saved }, {timeout:7000});
     const expected = await g.frame.evaluate(() => localStorage.getItem("__turbo_userfs_v1"));
     await g.page.waitForFunction(({key, expected}) =>
       JSON.parse(localStorage.getItem("turbogames:save:" + key))?.__turbo_userfs_v1 === expected,
@@ -134,6 +146,7 @@ async function check(browser, slug) {
     await next.capture("restored");
     const restored = await next.inspect();
     assert.equal(setting(slug, restored), after);
+    if (slug === "cl20smallmazes") assert.equal(restored, saved);
     if (slug.startsWith("clcrazy")) assert.equal(restored.match(/savename = .*/)[0], saved.match(/savename = .*/)[0]);
     assert.deepEqual(errors, []);
     console.log("PASS", site.hostname, slug, before, "to", after, "restored");
