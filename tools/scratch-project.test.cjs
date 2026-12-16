@@ -145,3 +145,40 @@ test("Stage music loads on first play, handles cancellation and releases idle bu
   h.expire();
   assert.equal(disposals, 3);
 });
+
+test("A muted course does not loop silently, restart late or keep its decoded buffers", async () => {
+  const h = helpers();
+  let plays = 0, releases = 0;
+  const sound = { rate:48000, sampleCount:48000 * 80 };
+  const player = h.scratchAudioTrack(sound, "course", async () => {
+    await tick();
+    let finish;
+    return {
+      connect() {}, setPlaybackRate() {},
+      play() { plays++; },
+      finished() { return new Promise(resolve => { finish = resolve; }); },
+      stop() { finish?.(); },
+      dispose() { releases++; }
+    };
+  });
+  player.play();
+  player.suspend();
+  await tick();
+  assert.equal(player.isPlaying, false);
+  assert.deepEqual([plays, releases], [0, 1]);
+  player.play();
+  await tick();
+  let looped = false;
+  const untilDone = player.finished().then(() => { looped = true; });
+  player.suspend();
+  await tick();
+  h.expire();
+  assert.equal(looped, false);
+  assert.deepEqual([plays, releases], [1, 2]);
+  player.play();
+  await untilDone;
+  await tick();
+  assert.equal(plays, 2);
+  player.dispose();
+  assert.equal(releases, 3);
+});

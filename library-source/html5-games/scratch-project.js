@@ -47,7 +47,12 @@ function scratchAudioTrack(sound, id, decode) {
     if (play !== current) return;
     current = null;
     play.resolve();
-    // A looping track can restart immediately without decoding again.
+    scheduleRelease();
+  }
+
+  // A looping track can restart immediately without decoding again.
+  function scheduleRelease() {
+    clearTimeout(release);
     release = setTimeout(() => {
       player?.dispose();
       player = null;
@@ -57,7 +62,7 @@ function scratchAudioTrack(sound, id, decode) {
   return {
     id,
     buffer: { sampleRate: sound.rate, length: sound.sampleCount, duration: sound.sampleCount / sound.rate },
-    get isPlaying() { return !!current; },
+    get isPlaying() { return !!current && !current.suspended; },
     connect(chain) { output = chain; },
     setPlaybackRate(value) {
       rate = value;
@@ -69,16 +74,16 @@ function scratchAudioTrack(sound, id, decode) {
       const play = current = {};
       play.finished = new Promise(resolve => { play.resolve = resolve; });
       const start = voice => {
-        if (current !== play) return;
+        if (current !== play || play.suspended) return;
         player = voice;
         voice.connect(output);
         voice.setPlaybackRate(rate);
         voice.play();
-        voice.finished().then(() => end(play));
+        voice.finished().then(() => { if (!play.suspended) end(play); });
       };
       if (player) return start(player);
       decoding ||= decode().then(voice => {
-        if (!current) voice.dispose();
+        if (!current || current.suspended) voice.dispose();
         return voice;
       }).finally(() => { decoding = null; });
       decoding.then(start).catch(error => {
@@ -87,6 +92,14 @@ function scratchAudioTrack(sound, id, decode) {
       });
     },
     finished() { return current?.finished || Promise.resolve(); },
+    // Some exports mute a repeating track by switching the scene. Leave
+    // its wait pending so a silent loop cannot fetch the track again.
+    suspend() {
+      if (!current || current.suspended) return;
+      current.suspended = true;
+      player?.stop();
+      scheduleRelease();
+    },
     stop() {
       if (!current) return;
       player?.stop();

@@ -291,55 +291,51 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
   </script>
   
   
-    <script src="project-archive.js"></script>
-    <script>
-      const loadProjectArchive = () => loadProjectArchiveParts("clgdwaveover100mb-assets", 95388497, fraction => {
-        setProgress(interpolate(0.1, 0.75, fraction));
-      });
-    </script>
-
-    <script>
-      const getProjectData = (function() {
-        const storage = scaffolding.storage;
-        storage.onprogress = (total, loaded) => {
-          setProgress(interpolate(0.75, 0.98, loaded / total));
-        };
-        
-        let zip;
-        // Allow zip to be GC'd after project loads
-        vm.runtime.on('PROJECT_LOADED', () => (zip = null));
-        const findFileInZip = (path) => zip.file(path) || zip.file(new RegExp("^([^/]*/)?" + path + "$"))[0];
-        storage.addHelper({
-          load: (assetType, assetId, dataFormat) => {
-            if (!zip) {
-              throw new Error('Zip is not loaded or has been closed');
-            }
-            const path = assetId + '.' + dataFormat;
-            const file = findFileInZip(path);
-            if (!file) {
-              console.error('Asset is not in zip: ' + path);
-              return Promise.resolve(null);
-            }
-            return file
-              .async('uint8array')
-              .then((data) => storage.createAsset(assetType, dataFormat, data, assetId));
-          }
-        });
-        return () => loadProjectArchive().then(async (data) => {
-          document.getElementById("archive-stage").textContent = "Preparing game…";
-          zip = await Scaffolding.JSZip.loadAsync(data);
-          const file = findFileInZip('project.json');
-          if (!file) {
-            throw new Error('project.json is not in zip');
-          }
-          return file.async('arraybuffer');
-        });
-      })();
-    </script>
+  <script src="project-archive.js"></script>
+  <script src="scratch-project.js"></script>
+  <script src="project-media.js"></script>
   <script>
     const run = async () => {
-      const projectData = await getProjectData();
-      await scaffolding.loadProject(projectData);
+      await playProjectArchive(scaffolding, "clgdwaveover100mb-assets", 95388497,
+        ["1button", "2button", "3button", "4button", "5button", "6button", "7button", "8button", "9button", "10button", "11button", "12button", "13button", "14button", "layout"], setProgress);
+      // The engine rounds requested SVG scales up to a power of two but
+      // never selects a scale below 1, even when a course exceeds the GPU's
+      // texture size. Keep world coordinates unchanged and shrink only its
+      // raster texture, using the same scale for hit testing.
+      const gl = vm.renderer.gl;
+      const max = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+      for (const skin of Object.values(vm.renderer._allSkins)) {
+        if (!skin?._maxTextureScale) continue;
+        const size = Math.max(...skin.size);
+        if (size <= max) continue;
+        skin._maxTextureScale = 2 ** Math.floor(Math.log2(max / size));
+        skin.resetMIPs();
+      }
+
+      // The project leaves each level's "play until done" loop running
+      // silently on return to the menu. Park those tracks and release audio
+      // buffers until that course is selected again.
+      const stage = vm.runtime.targets.find(t => t.isStage);
+      const buttons = vm.runtime.targets.filter(t => /^\d+button$/.test(t.getName()));
+      let previous;
+      vm.runtime.on("AFTER_EXECUTE", () => {
+        if (previous === stage.currentCostume) return;
+        previous = stage.currentCostume;
+        const name = stage.getCostumes()[previous].name;
+        if (name === "menu") {
+          for (const button of buttons) {
+            for (const track of Object.values(button.sprite.soundBank.soundPlayers)) track.suspend?.();
+          }
+          return;
+        }
+        // A menu script may set volume to zero in the same tick as a
+        // selection. Restore only that course's music on the new backdrop.
+        const button = buttons.find(t => t.getName() === name + "button");
+        if (button && button.volume === 0) {
+          button.volume = 100;
+          button.sprite.soundBank.setEffects(button);
+        }
+      });
       setProgress(1);
       loadingScreen.hidden = true;
       if (false) {
