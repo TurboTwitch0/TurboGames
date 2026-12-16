@@ -19,6 +19,48 @@
 	<link rel="shortcut icon" type="image/png" href="./favicon.png">
 	
 	
+<script>
+  // The film grain sheet is 1040 x 12432. An incomplete texture draws
+  // opaque black over the song on devices limited to 8192 or 4096 pixels.
+  // OpenFL uses normalized UVs. Keep the logical sprite sizes and reduce
+  // only the oversized GPU copy, including the initial empty allocation.
+  (() => {
+    const limits = new WeakMap();
+    for (const api of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
+      if (!api) continue;
+      const upload = api.prototype.texImage2D;
+      api.prototype.texImage2D = function (...args) {
+        const image = args.length === 6 && args[5] instanceof HTMLImageElement && args[5];
+        const reserve = args.length === 9 && args[8] === null;
+        if (args[0] !== this.TEXTURE_2D || args[1] !== 0 || !(image || reserve)) {
+          return upload.apply(this, args);
+        }
+        const width = image ? image.naturalWidth : args[3];
+        const height = image ? image.naturalHeight : args[4];
+        if (!limits.has(this)) limits.set(this, this.getParameter(this.MAX_TEXTURE_SIZE));
+        const limit = limits.get(this);
+        if (limit > 0 && (width > limit || height > limit)) {
+          const divisor = 2 ** Math.ceil(Math.log2(Math.max(width, height) / limit));
+          const w = Math.ceil(width / divisor), h = Math.ceil(height / divisor);
+          if (image) {
+            const sheet = document.createElement("canvas");
+            sheet.width = w;
+            sheet.height = h;
+            const ctx = sheet.getContext("2d");
+            if (ctx) {
+              ctx.drawImage(image, 0, 0, w, h);
+              args[5] = sheet;
+            }
+          } else {
+            args[3] = w;
+            args[4] = h;
+          }
+        }
+        return upload.apply(this, args);
+      };
+    }
+  })();
+</script>
 	<script type="text/javascript" src="./wednesday.js"></script>
 	
 	<script>

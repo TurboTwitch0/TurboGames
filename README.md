@@ -44,6 +44,8 @@ Eight launchers with long chains of classic scripts opt in to ordered retries vi
 
 The player retries failed OpenFL image, level and audio downloads once, up to six files per launch. When jsDelivr rejects a file, the player can request it from the same public GitHub path and revision. Only public game assets qualify. Writes and credentialed requests are excluded. A failed retry goes back to the original loader. Run `node tools/openfl-recovery-check.cjs` to interrupt requests in Friday Night Crunchin’ and FNF After The Week. It checks the returned audio bytes, music playback and error reporting after a persistent failure.
 
+Wednesday's Infidelity uses a film grain image 12,432 pixels tall. On smaller GPUs its launcher reduces the uploaded copy to prevent an opaque black screen while keeping the original positions and animation frames. To verify, open Freeplay, choose the first collection and play Wistfulness. Check that the stage and arrows are visible, then pause and resume with Enter.
+
 Use `node tools/aethos-check.cjs` to open Options, return to Freeplay and verify the stage image, both audio files and actual song playback in Aethos.
 
 Run `node tools/startup-recovery-check.cjs` to test interrupted launches and switching between games. `node tools/godot-recovery-check.cjs` checks the one-time engine script retry against a controlled outage and then starts the real game.
