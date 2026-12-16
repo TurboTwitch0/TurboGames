@@ -74,9 +74,9 @@ Mario Paint selects the SNES Mouse by default. Point the glove at Mario and clic
 
 The standard EmulatorJS Play screen uses the existing local cover and displays keyboard or touch guidance. Supported launchers preload the engine scripts and CSS together unless Data Saver is on. The game file is requested after Play on these launchers. Touch devices default to an on-screen pad when the launcher has no explicit settings. Existing preferences take priority.
 
-Multi-part emulator launchers keep the original file names, part numbers and archive types. The loader fetches up to three parts at a time and reassembles them in order. On Data Saver and 2G connections it fetches one at a time. If a download fails, the player offers a retry before starting the emulator. See `reports/emulator-source-check.json` for additional links that returned 404 on both a metadata request and a file request.
+Multi-part emulator launchers keep the original file names, part numbers and archive types. The loader fetches up to three parts at a time and reassembles them in order. On Data Saver and 2G connections it fetches one at a time. A temporary connection failure gets one automatic retry. If a download still fails, Retry keeps completed files in memory and only requests the missing parts. Closing or restarting the game clears them. See `reports/emulator-source-check.json` for additional links that returned 404 on both a metadata request and a file request.
 
-Run `node tools/emulator-download-check.cjs` to check console and arcade downloads, touch controls, missing-source handling and a local interrupted-download retry.
+Run `node tools/emulator-download-check.cjs` to check console and arcade downloads, touch controls, missing-source handling and a local interrupted-download retry. Run `node tools/emulator-resume-check.cjs` for simulated connection resets and service outages in the real game frame.
 
 Run `node tools/emulator-start-check.cjs` to exercise NES Tetris with keyboard and touch, rotate the viewport and check that Saved and Recent appear when the player closes. The same check covers the three historical HTML entries that use EmulatorJS. It starts Glory Hunters and verifies that the two larger downloads wait for Play. Set `TURBO_LARGE_GAMES=1` to download both archives and start the games as well (about 680 MB total).
 

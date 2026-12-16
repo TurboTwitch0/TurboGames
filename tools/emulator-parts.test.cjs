@@ -8,7 +8,7 @@ const script = fs.readFileSync(path.join(__dirname, "../vendor/games/emulator-pa
 function make(fetch, connection) {
   const detail = { textContent: "" };
   const scope = {
-    AbortController, Blob, File, navigator: { connection }, fetch,
+    AbortController, Blob, File, setTimeout, navigator: { connection }, fetch,
     document: { getElementById: () => detail }, URL: { createObjectURL: blob => blob }
   };
   vm.runInNewContext(script, scope);
@@ -70,4 +70,60 @@ test("A bad part cancels other transfers before an invalid game reaches the emul
     assert.deepEqual(requests,["A","B","C"]);
     assert.match(detail.textContent,/Restart game/);
   }
+});
+
+test("Only the interrupted part retries automatically, including connection loss during a body", async () => {
+  const attempts = { A: 0, B: 0, C: 0, D: 0 };
+  const { load } = make(async url => {
+    attempts[url]++;
+    if (attempts[url] === 1) {
+      if (url === "A") throw new TypeError("Network disconnected");
+      if (url === "B") return new Response("unavailable", { status: 503 });
+      if (url === "C") {
+        const response = new Response("partial");
+        response.blob = () => Promise.reject(new TypeError("Stream interrupted"));
+        return response;
+      }
+    }
+    return new Response(url);
+  });
+  const updates = [];
+  const game = await load(Object.keys(attempts), n => updates.push(n));
+  assert.equal(await game.text(), "ABCD");
+  assert.deepEqual(attempts, { A: 2, B: 2, C: 2, D: 1 });
+  assert.deepEqual(updates, [0, 1, 2, 3, 4]);
+});
+
+test("Manual retry reuses successful files, even when a later part finished first", async () => {
+  let broken = true;
+  const requests = [];
+  const { load } = make(async url => {
+    requests.push(url);
+    return new Response(url, { status: broken && url === "B" ? 502 : 200 });
+  });
+  const parts = ["A", "B", "C"];
+  const cache = new Array(parts.length);
+  await assert.rejects(load(parts, () => {}, null, cache), /HTTP 502/);
+  assert.deepEqual(requests, ["A", "B", "C", "B"]);
+  broken = false;
+  const progress = [];
+  const spec = { name: "test.7z", type: "application/x-7z-compressed" };
+  const file = await load(parts, n => progress.push(n), spec, cache);
+  assert.deepEqual(requests, ["A", "B", "C", "B", "B"]);
+  assert.deepEqual(progress, [2, 3]);
+  assert.equal(file.name, spec.name);
+  assert.equal(file.type, spec.type);
+  assert.equal(await file.text(), "ABC");
+});
+
+test("A hard error cancels a sibling waiting to retry", async () => {
+  const requests = [];
+  const { load } = make(async url => {
+    requests.push(url);
+    if (url === "A") throw new TypeError("Disconnected");
+    return new Response("missing", { status: 404 });
+  });
+  await assert.rejects(load(["A", "B"], () => {}), /HTTP 404/);
+  await new Promise(resolve => setTimeout(resolve, 550));
+  assert.deepEqual(requests, ["A", "B"]);
 });
