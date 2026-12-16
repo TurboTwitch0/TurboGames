@@ -1262,7 +1262,10 @@
       const configuredBase = html.match(/<base\b[^>]*\bhref\s*=\s*(["'])([^"'<>\s][^<>]*?)\1/i)?.[2];
       const base = configuredBase ? new URL(configuredBase, source).href : source.href;
       const escapeAttribute = value => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-      if (usesEmulator(item)) html = prepareEmulator(item, html, escapeAttribute);
+      if (usesEmulator(item)) {
+        if (!localCopy) config.emulator = true;
+        html = prepareEmulator(item, html, escapeAttribute);
+      }
       let flashHead = "";
       let flashConfig = "";
       if (item.category === "flash") {

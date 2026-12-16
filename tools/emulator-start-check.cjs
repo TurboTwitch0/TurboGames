@@ -44,6 +44,19 @@ async function checkLaunch(browser, touch) {
     const canvas = frame.locator("canvas.ejs_canvas");
     await canvas.waitFor();
     await pad.waitFor({ state: touch ? "visible" : "hidden" });
+    if (touch) {
+      // The automatic menu used to cover the pad for the first three seconds.
+      await page.waitForTimeout(650);
+      assert.equal(await pad.evaluate(button => {
+        const box = button.getBoundingClientRect();
+        return document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) === button;
+      }), true, "The opening menu must not intercept Start");
+      await frame.locator(".ejs_virtualGamepad_open").tap();
+      const menu = frame.locator(".ejs_menu_bar:not(.ejs_menu_bar_hidden)");
+      await menu.waitFor({ timeout: 1600 });
+      assert.match(await menu.textContent(), /Save State/i);
+      await menu.waitFor({ state: "hidden", timeout: 6000 });
+    }
     const cdp = await page.context().newCDPSession(page);
     async function pressStart() {
       if (!touch) return page.keyboard.press("Enter", { delay: 110 });

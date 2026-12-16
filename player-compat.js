@@ -76,6 +76,20 @@
       return request;
     };
   }
+  if (config.emulator) {
+    // EmulatorJS briefly opens its menu across Start and Select on phones.
+    // Leave its normal menu toggle and game-specific start hooks in place.
+    window.EJS_ready = () => {
+      const engine = window.EJS_emulator;
+      const clearControls = () => {
+        // The initial srcdoc script can run before the frame knows its pointer type.
+        if (matchMedia("(pointer: coarse)").matches) engine?.menu?.close?.();
+      };
+      if (engine?.started) clearControls();
+      else engine?.on?.("start", clearControls);
+    };
+  }
+
   // A missing sprite or level file can stop an OpenFL preload. Keep a
   // per-game budget and never send a cache key or query to another host.
   if (config.openFL) {
