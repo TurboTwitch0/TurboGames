@@ -72,7 +72,9 @@ OutRun uses R for gas and X to shift. The phone pad includes both pedals and the
 
 Mario Paint selects the SNES Mouse by default. Point the glove at Mario and click to start. On a phone, slide your finger to move, tap to click, or hold for a moment and drag to draw. Run `node tools/snes-mouse-check.cjs` to enter the paint screen and check the stroke and release with real touch input.
 
-The standard EmulatorJS Play screen uses the existing local cover and displays keyboard or touch guidance. Supported launchers preload the engine scripts and CSS together unless Data Saver is on. The game file is requested after Play on these launchers. Touch devices default to an on-screen pad when the launcher has no explicit settings. Existing preferences take priority.
+The standard EmulatorJS Play screen uses the existing local cover and displays keyboard or touch guidance. Supported launchers preload the engine scripts and CSS together unless Data Saver is on. The game file is requested after Play on these launchers. Touch devices default to an on-screen pad when the launcher has no explicit settings. The menu opens from its own button and leaves Start and Select clear at launch. Existing preferences take priority.
+
+For supported EmulatorJS downloads, a temporary failure gets one retry at the original address before the emulator tries a different core version. If the emulator reports a network or version failure, the player offers Try again. Run `node tools/emulator-recovery-check.cjs` to test interrupted script, core and cartridge requests and retry a failed launch.
 
 Multi-part emulator launchers keep the original file names, part numbers and archive types. The loader fetches up to three parts at a time and reassembles them in order. On Data Saver and 2G connections it fetches one at a time. A temporary connection failure gets one automatic retry. If a download still fails, Retry keeps completed files in memory and only requests the missing parts. Closing or restarting the game clears them. See `reports/emulator-source-check.json` for additional links that returned 404 on both a metadata request and a file request.
 

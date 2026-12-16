@@ -248,7 +248,9 @@
     if (message.type === "turbogames:status" && message.code === "required-file-failed") {
       if (dialog.open && frame.hasAttribute("srcdoc") && frame.isConnected) {
         frame.remove();
-        showRecovery("A required game file didn’t download. Check your connection and try again.");
+        showRecovery(message.incompatible === true && usesEmulator(activeItem)
+          ? "The emulator couldn't load a compatible version. Try again in a moment."
+          : "A required game file didn’t download. Check your connection and try again.");
       }
       return;
     }

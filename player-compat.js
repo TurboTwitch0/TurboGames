@@ -85,16 +85,46 @@
         // The initial srcdoc script can run before the frame knows its pointer type.
         if (matchMedia("(pointer: coarse)").matches) engine?.menu?.close?.();
       };
-      if (engine?.started) clearControls();
-      else engine?.on?.("start", clearControls);
+      if (!engine || engine.started) return clearControls();
+      // A terminal network failure leaves only a Settings button on screen.
+      // Wait for the engine to exhaust its own fallback before offering Retry.
+      const observer = new MutationObserver(checkFailure);
+      function checkFailure() {
+        if (!engine.failedToStart) return;
+        observer.disconnect();
+        if (engine.started || !engine.textElem) return;
+        const message = engine.textElem.innerText;
+        if (message === engine.localization?.("Network Error")) stopStartup();
+        if (message === engine.localization?.("Outdated EmulatorJS version")) stopStartup("version");
+      }
+      if (engine.textElem) observer.observe(engine.textElem, { childList: true });
+      checkFailure();
+      engine.on?.("start", () => {
+        observer.disconnect();
+        clearControls();
+      });
     };
   }
 
   // A missing sprite or level file can stop an OpenFL preload. Keep a
   // per-game budget and never send a cache key or query to another host.
-  if (config.openFL) {
+  if (config.openFL || config.emulator) {
     const retried = new Set();
+    // EmulatorJS falls back to a different core version on any failure.
+    // Give the configured core and cartridge one more attempt first.
+    function emulatorFile(src) {
+      if (typeof src !== "string" || !src.startsWith("https://cdn.jsdelivr.net/gh/") || /[?#]/.test(src)) return false;
+      if (src === window.EJS_gameUrl) return true;
+      if (typeof window.EJS_pathtodata !== "string") return false;
+      const base = window.EJS_pathtodata.replace(/\/?$/, "/");
+      return src.startsWith(base) && /^cores\/[\w-]+-wasm\.data$/.test(src.slice(base.length));
+    }
     function retryURL(src) {
+      if (config.emulator) {
+        if (retried.size >= 2 || retried.has(src) || !emulatorFile(src)) return;
+        retried.add(src);
+        return src;
+      }
       const base = document.baseURI;
       if (retried.size >= 6 || retried.has(src) || !base.startsWith("https://cdn.jsdelivr.net/gh/")) return;
       const folder = new URL(".", base).href;
@@ -119,7 +149,7 @@
         if (this.src === src && !this.srcset && !this.naturalWidth) this.src = retry;
       }, 400);
     }
-    window.Image = new Proxy(window.Image, {
+    if (config.openFL) window.Image = new Proxy(window.Image, {
       construct(target, args, ctor) {
         const image = Reflect.construct(target, args, ctor);
         image.addEventListener("error", retrySprite, { capture: true, once: true });
@@ -131,30 +161,45 @@
     // response if the same XHR is reopened at HEADERS_RECEIVED. Wait for
     // loadend and keep the original callbacks, response type and aborts.
     const open = XMLHttpRequest.prototype.open;
-    const reads = new WeakSet();
+    const reads = new WeakMap();
     const pending = new WeakMap();
     function monitorRead(event) {
-      if (event.type === "readystatechange" && this.readyState === 2 && reads.delete(this)) {
-        if (this.withCredentials || ![403, 408, 502, 503, 504].includes(this.status)) return;
-        const retry = retryURL(this.responseURL);
-        if (retry) pending.set(this, retry);
+      const source = reads.get(this);
+      if (source && !this.withCredentials) {
+        const headers = event.type === "readystatechange" && this.readyState === 2;
+        const temporary = [408, 502, 503, 504].includes(this.status);
+        const lost = config.emulator && event.type === "error";
+        if (lost || (headers && (temporary || (config.openFL && this.status === 403)))) {
+          const retry = retryURL(lost ? source : this.responseURL);
+          if (retry) pending.set(this, { url: retry, lost });
+        }
       }
       const next = pending.get(this);
       if (!next) return;
-      if (!this.status) { pending.delete(this); return; }
+      if (!this.status && !next.lost) { pending.delete(this); return; }
       event.stopImmediatePropagation();
       if (event.type !== "loadend") return;
-      pending.delete(this);
+      reads.delete(this);
       const type = this.responseType;
-      open.call(this, "GET", next, true);
-      this.responseType = type;
-      this.send();
+      const resume = () => {
+        // A new open() or abort() during backoff cancels this recovery.
+        if (pending.get(this) !== next || this.readyState !== 4) return;
+        pending.delete(this);
+        open.call(this, "GET", next.url, true);
+        this.responseType = type;
+        this.send();
+      };
+      if (config.emulator) setTimeout(resume, 500);
+      else resume();
     }
     XMLHttpRequest.prototype.open = function (method, url, async) {
       reads.delete(this);
       pending.delete(this);
       const result = open.apply(this, arguments);
-      if (method === "GET" && async !== false && arguments.length <= 3) reads.add(this);
+      if (method === "GET" && async !== false && arguments.length <= 3) {
+        if (config.openFL) reads.set(this, true);
+        else if (emulatorFile(url)) reads.set(this, url);
+      }
       return result;
     };
     // OpenFL attaches callbacks before calling open(). In Chromium, XHR
@@ -162,7 +207,7 @@
     window.XMLHttpRequest = new Proxy(window.XMLHttpRequest, {
       construct(target, args, ctor) {
         const xhr = Reflect.construct(target, args, ctor);
-        for (const type of ["readystatechange", "progress", "load", "loadend"]) {
+        for (const type of ["readystatechange", "progress", "load", "error", "loadend"]) {
           xhr.addEventListener(type, monitorRead, true);
         }
         return xhr;
@@ -250,12 +295,32 @@
     runtimeReports++;
     try { parent.postMessage({ type: "turbogames:status", nonce: config.nonce, code: "runtime-error", detail, assetHost }, config.parentOrigin); } catch {}
   }
-  function stopStartup() {
-    parent.postMessage({ type: "turbogames:status", nonce: config.nonce, code: "required-file-failed" }, config.parentOrigin);
+  function stopStartup(reason) {
+    parent.postMessage({ type: "turbogames:status", nonce: config.nonce, code: "required-file-failed",
+      incompatible: reason === "version" }, config.parentOrigin);
     window.stop();
   }
   if (!nativeLaunch) window.addEventListener("turbogames:missing-assets", stopStartup, { once: true });
 
+  // Only the launcher script is safe to repeat. The engine has its own
+  // fallback for individual dependencies such as emulator.min.js.
+  function recoverEmulatorLoader(tag) {
+    if (!config.emulator || window.EJS_emulator || tag.onload || tag.onerror || tag.integrity
+        || tag.crossOrigin != null || typeof window.EJS_pathtodata !== "string"
+        || !tag.src.startsWith("https://cdn.jsdelivr.net/gh/")
+        || tag.src !== window.EJS_pathtodata.replace(/\/?$/, "/") + "loader.js") return false;
+    if (tag.hasAttribute("data-turbo-retried")) {
+      stopStartup();
+    } else {
+      const retry = document.createElement("script");
+      retry.src = tag.src;
+      retry.setAttribute("data-turbo-retried", "");
+      setTimeout(() => {
+        if (!window.EJS_emulator && tag.isConnected && tag.src === retry.src) tag.after(retry);
+      }, 500);
+    }
+    return true;
+  }
   // Some games use dozens of parser-blocking scripts with dependencies on
   // the previous tag. An asynchronous retry would run after those dependents.
   let scriptRetries = 0;
@@ -297,7 +362,7 @@
       // A failed second attempt still gets the normal player notice.
       if (event.target.tagName === "SCRIPT" && !event.target.hasAttribute("data-turbo-godot")
           && !event.target.hasAttribute("data-turbo-unity-loader") && event.target.getAttribute("src")?.trim()) {
-        if (event.isTrusted && recoverOrderedScript(event.target)) return;
+        if (event.isTrusted && (recoverEmulatorLoader(event.target) || recoverOrderedScript(event.target))) return;
         reportStartupError("A game script could not be downloaded.", event.target.src);
       }
       return;
