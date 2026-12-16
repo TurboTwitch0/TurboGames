@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-16T05:07:00.690066+00:00",
+  "checked_at": "2026-12-16T20:23:01.056969+00:00",
   "result": "attention",
   "catalog_entries": 3118,
   "local": {
@@ -13,46 +13,51 @@
     "checked": 3374,
     "skipped": 0,
     "counts": {
-      "reachable": 3255,
-      "http-error": 110,
-      "connection-error": 9
+      "reachable": 3265,
+      "connection-error": 10,
+      "http-error": 99
     },
-    "issues": 119
+    "issues": 109
   },
   "errors": [],
   "remote_issue_examples": [
     {
-      "source": "library-source/emulated/arcade/cldoubledragon.html",
+      "source": "library-source/emulated/arcade/clXMenVSStreetFighter.html",
+      "result": "connection-error",
+      "status": null
+    },
+    {
+      "source": "library-source/emulated/n64/clsm64lastimpact.html",
       "result": "http-error",
       "status": 403
     },
     {
-      "source": "library-source/emulated/arcade/clOutrunArcade.html",
+      "source": "library-source/emulated/nds/clkirbymassattack.html",
       "result": "http-error",
       "status": 403
     },
     {
-      "source": "library-source/emulated/n64/clnflblitz2000.html",
+      "source": "library-source/emulated/nes/clearthboundbeginnings.html",
       "result": "http-error",
       "status": 403
     },
     {
-      "source": "library-source/emulated/bootleg/cl115in1.html",
+      "source": "library-source/emulated/segaMD/clearthwormjim (1).html",
       "result": "http-error",
       "status": 403
     },
     {
-      "source": "library-source/emulated/nes/clpinballnes.html",
+      "source": "library-source/emulated/pokemon/clpokemonpinball.html",
       "result": "http-error",
       "status": 403
     },
     {
-      "source": "library-source/emulated/segaMD/claofgenesis (1).html",
+      "source": "library-source/flash/cltrollfacequest2.html",
       "result": "http-error",
       "status": 403
     },
     {
-      "source": "library-source/emulated/segaMD/clgoldenaxe2.html",
+      "source": "library-source/html5-games/clwaterworks.html",
       "result": "http-error",
       "status": 403
     },
@@ -77,7 +82,17 @@
       "status": 404
     },
     {
-      "source": "library-source/html5-games/clcreaturecardidle.html",
+      "source": "library-source/html5-games/cldemonbluff.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/clstickdefenders.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/clstickdefenders.html",
       "result": "http-error",
       "status": 403
     },
@@ -92,34 +107,14 @@
       "status": 404
     },
     {
-      "source": "library-source/html5-games/clgrey-box-testing.html",
+      "source": "library-source/html5-games/clcreaturecardidle.html",
       "result": "http-error",
-      "status": 403
-    },
-    {
-      "source": "library-source/html5-games/clsuperonionboy2.html",
-      "result": "http-error",
-      "status": 403
-    },
-    {
-      "source": "library-source/emulated/arcade/clmortalkombat3a.html",
-      "result": "connection-error",
-      "status": null
-    },
-    {
-      "source": "library-source/html5-games/clfnfmarioport.html",
-      "result": "http-error",
-      "status": 403
+      "status": 404
     },
     {
       "source": "library-source/html5-games/cljetrush.html",
       "result": "http-error",
       "status": 400
-    },
-    {
-      "source": "library-source/emulated/pokemon/clpokeunovaemerald.html",
-      "result": "http-error",
-      "status": 403
     },
     {
       "source": "library-source/html5-games/cljetrush.html",
@@ -140,11 +135,6 @@
       "source": "library-source/emulated/pokemon/clMoemon Emerald Vanilla+ (v1.1.0).html",
       "result": "http-error",
       "status": 404
-    },
-    {
-      "source": "library-source/emulated/arcade/clmegamanfighters.html",
-      "result": "http-error",
-      "status": 403
     },
     {
       "source": "library-source/html5-games/Vs. Among Us Skeld Symphony.html",
@@ -168,6 +158,16 @@
     },
     {
       "source": "library-source/emulated/gba/clmegamanbn5tp.html",
+      "result": "http-error",
+      "status": 404
+    },
+    {
+      "source": "library-source/emulated/gba/clmegamanbn6cf.html",
+      "result": "http-error",
+      "status": 404
+    },
+    {
+      "source": "library-source/emulated/gba/clmegamanbn6cg.html",
       "result": "http-error",
       "status": 404
     }
