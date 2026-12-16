@@ -87,8 +87,14 @@ async function check(browser, slug) {
       await g.page.keyboard.down("ArrowRight");
       await g.page.waitForTimeout(1500);
       await g.page.keyboard.up("ArrowRight");
-      await g.page.keyboard.press("Escape");
-      await g.page.waitForTimeout(900);
+      // Godot polls Escape during the next frame. A down/up pair in the
+      // same frame can leave the game running and clicks on the pitch.
+      const paused = g.page.waitForEvent("console", {
+        predicate:message => message.text().includes("PokiSDK--gameplayStop"), timeout:5500
+      });
+      await g.page.keyboard.press("Escape", {delay:240});
+      await paused;
+      await g.page.waitForTimeout(950);
       await g.press(.267,.77,3400);
       await g.press(.90,.148,1050);
       await g.press(.727,.484);

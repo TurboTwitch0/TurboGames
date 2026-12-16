@@ -11,7 +11,11 @@ const games = {
   clcrazycattle3d: 6, clcrazychicken3D: 5, clslotornot: 3, clsiloshowdow: 4, cltelephonetrouble: 3,
   clswitchblade: 3, cltowerwizard: 6, clgrn: 11, classesmentexaminationque: 9,
   clhellron: 2, clportal2d: 2, clkillover: 2, cllittlerunmo: 7, clletitconsume: 4,
-  clfused240: 15, clknockknock: 22, clfnfgodot: 23
+  clfused240: 15, clknockknock: 22, clfnfgodot: 23,
+  "!": 9, cl20smallmazes: 3, clbergentruck201x: 7, clcaptchaware: 5,
+  clcavecrawler: 3, clcoalllcdemo: 9, "clcrankit!": 9, cldbsniper: 3,
+  cldungeonsanddegenerategamblerdebug: 7, clegg: 12, clhitstunfly: 9, clpereelous: 11,
+  clsm63redux: 3, cluncannycatgolf: 8, clwermhole: 4
 };
 
 async function check(browser, name) {
@@ -70,7 +74,7 @@ async function check(browser, name) {
     await page.waitForTimeout(2500);
     assert.equal(await frame.evaluate(() => self.origin), "null");
     assert.equal(downloads.size, games[name], "Unexpected game or engine files " + [...downloads].join(", "));
-    if (["clcrazycattle3d", "clletitconsume", "clfused240", "clknockknock"].includes(name)) {
+    if (["cldbsniper", "clcrazycattle3d", "clletitconsume", "clfused240", "clknockknock"].includes(name)) {
       const modules = await frame.evaluate(() => loadedWorklets);
       assert.ok(modules.some(url => url.endsWith(".audio.worklet.js")), "Audio processor missing");
     }

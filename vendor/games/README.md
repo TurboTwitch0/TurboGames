@@ -56,3 +56,11 @@ does not execute them. Keep the license next to each matching build.
 
 - [jQuery 2.1.1](https://code.jquery.com/jquery-2.1.1.min.js) uses the MIT license in `jquery/jquery-2.1.1-license.txt`.
 - [jQuery 3.4.1](https://code.jquery.com/jquery-3.4.1.min.js) uses the MIT license in `jquery/jquery-3.4.1-license.txt`.
+
+## Godot audio
+
+The file `godot/index.audio.worklet.js` is the unmodified
+[Godot 4.3 web audio processor](https://github.com/godotengine/godot/blob/4.3-stable/platform/web/js/libs/audio.worklet.js).
+Its MIT license is included in the file. The Double Barrel Sniper export
+is missing this dependency. Only the processor uses the local base URL.
+The engine, data and artwork still load from their original source.

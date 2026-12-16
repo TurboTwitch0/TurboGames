@@ -7,6 +7,7 @@
 
 
 <html xmlns='http://www.w3.org/1999/xhtml' lang='' xml:lang=''>
+  <script data-turbo-local src="unity-parts.js"></script>
   <base href="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@main/dungeon-degen-debug/">
 <head>
 	<meta charset='utf-8' />
@@ -144,12 +145,11 @@
 		<div id='status-notice' class='godot' style='display: none;'></div>
 	</div>
 	
-	<script src="main.js"></script>
-	<script type='text/javascript' src='gamble.js'></script>
+	<script data-turbo-godot src="gamble.js"></script>
 	<script type='text/javascript'>//<![CDATA[
 		
-		window.godotRunStart = function() {
-		const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"executable":"gamble","experimentalVK":false,"fileSizes":{"index.pck":97937408,"gamble.wasm":25658069},"focusCanvas":true,"gdnativeLibs":[]};
+		readyGodotEngine(() => {
+		const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"executable":"gamble","experimentalVK":false,"fileSizes":{"gamble.pck":97937408,"gamble.wasm":25658069},"focusCanvas":true,"gdnativeLibs":[]};
 		var engine = new Engine(GODOT_CONFIG);
 
 		(function() {
@@ -231,7 +231,10 @@
 				displayFailureNotice('WebGL not available');
 			} else {
 				setStatusMode('indeterminate');
-				engine.startGame({
+				startGodotBuild(engine, [
+				  { path: "gamble.pck", count: 5 },
+				  { path: "gamble.wasm", count: 2 }
+				], {
 					'onProgress': function (current, total) {
 						if (total > 0) {
 							statusProgressInner.style.width = current/total * 100 + '%';
@@ -252,7 +255,7 @@
 				}, displayFailureNotice);
 			}
 		})();
-		};
+		});
 	//]]></script>
 </body>
 </html>

@@ -4,6 +4,7 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <script data-turbo-local src="unity-parts.js"></script>
     <base
       href="https://cdn.jsdelivr.net/gh/bubblfan/web-port@main/bergentruck/"
     />
@@ -119,19 +120,6 @@
 
     <noscript> Your browser does not support JavaScript. </noscript>
 
-    <script src="main.js"></script>
-    <div
-      id="loading-text"
-      style="
-        color: white;
-        font-family: cursive;
-        font-size: 48px;
-        text-align: center;
-        margin-top: 20px;
-      "
-    >
-      LOADING...
-    </div>
     <div id="status">
       <img
         id="status-splash"
@@ -143,9 +131,9 @@
       <div id="status-notice"></div>
     </div>
 
-    <script src="BERGENTRUCK_201X.js"></script>
+    <script data-turbo-godot src="BERGENTRUCK_201X.js"></script>
     <script>
-      window.godotRunStart = function () {
+      readyGodotEngine(() => {
         const GODOT_CONFIG = {
           args: [],
           canvasResizePolicy: 2,
@@ -261,8 +249,10 @@
             }
           } else {
             setStatusMode("progress");
-            engine
-              .startGame({
+            startGodotBuild(engine, [
+              { path: "BERGENTRUCK_201X.pck", count: 2 },
+              { path: "BERGENTRUCK_201X.side.wasm", count: 3 }
+            ], {
                 onProgress: function (current, total) {
                   if (current > 0 && total > 0) {
                     statusProgress.value = current;
@@ -278,7 +268,7 @@
               }, displayFailureNotice);
           }
         })();
-      };
+      });
     </script>
   </body>
 </html>

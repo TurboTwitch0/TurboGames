@@ -5,6 +5,7 @@
 <!DOCTYPE html>
 <html xmlns='http://www.w3.org/1999/xhtml' lang='' xml:lang=''>
 <head>
+<script data-turbo-local src="unity-parts.js"></script>
 <base href="https://cdn.jsdelivr.net/gh/Stinkalistic/UGS@main/MISC/sm63/">
 	<meta charset='utf-8' />
 	<meta name='viewport' content='width=device-width, user-scalable=no' />
@@ -141,11 +142,10 @@
 		<div id='status-notice' class='godot' style='display: none;'></div>
 	</div>
 
-	<script src="main.js"></script>
-	<script type='text/javascript' src='index.js'></script>
+	<script data-turbo-godot src="index.js"></script>
 	<script type='text/javascript'>//<![CDATA[
 
-		window.godotRunStart = function() {
+		readyGodotEngine(() => {
 		const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":38856784,"index.wasm":13793958},"focusCanvas":true,"gdnativeLibs":[]};
 		var engine = new Engine(GODOT_CONFIG);
 
@@ -228,7 +228,10 @@
 				displayFailureNotice('WebGL not available');
 			} else {
 				setStatusMode('indeterminate');
-				engine.startGame({
+				startGodotBuild(engine, [
+				  { path: "index.pck", count: 2 },
+				  { path: "index.wasm" }
+				], {
 					'onProgress': function (current, total) {
 						if (total > 0) {
 							statusProgressInner.style.width = current/total * 100 + '%';
@@ -249,7 +252,7 @@
 				}, displayFailureNotice);
 			}
 		})();
-		};
+		});
 	//]]></script>
 </body>
 </html>

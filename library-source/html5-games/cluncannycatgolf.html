@@ -5,6 +5,7 @@
 <!DOCTYPE html>
 <html lang="en">
 	<head>
+	<script data-turbo-local src="unity-parts.js"></script>
 	<base href="https://cdn.jsdelivr.net/gh/Stinkalistic/UGS@main/MISC/catgolf/">
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
@@ -114,12 +115,11 @@ body {
 			<div id="status-notice"></div>
 		</div>
 
-		<script src="main.js"></script>
-		<script src="Uncanny Cat Golf.js"></script>
+		<script data-turbo-godot src="Uncanny Cat Golf.js"></script>
 		<script>
 		
-window.godotRunStart = function() {
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"Uncanny Cat Golf","experimentalVK":false,"fileSizes":{"Golf.pck":89650512,"Golf.wasm":52126319},"focusCanvas":true,"gdextensionLibs":[]};
+readyGodotEngine(() => {
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"Uncanny Cat Golf","experimentalVK":false,"fileSizes":{"Uncanny Cat Golf.pck":89650512,"Uncanny Cat Golf.wasm":52126319},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -207,7 +207,10 @@ const engine = new Engine(GODOT_CONFIG);
 		}
 	} else {
 		setStatusMode('progress');
-		engine.startGame({
+		startGodotBuild(engine, [
+		  { path: "Golf.pck", count: 5, name: "Uncanny Cat Golf.pck" },
+		  { path: "Golf.wasm", count: 3, name: "Uncanny Cat Golf.wasm" }
+		], {
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
 					statusProgress.value = current;
@@ -222,7 +225,7 @@ const engine = new Engine(GODOT_CONFIG);
 		}, displayFailureNotice);
 	}
 }());
-};
+});
 		</script>
 	</body>
 </html>
