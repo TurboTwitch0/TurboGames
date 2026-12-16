@@ -203,33 +203,38 @@ async function run() {
     }
     report.checks.push('Six 44px controls, consistent toolbar/frame/recovery offsets, usable game space, and sharing fit desktop,390px,320px,and landscape screens');
 
-    // Opening IndexedDB inside the isolated frame triggers the real save notice.
+    // A transient row above the game used to move the Jet Rush restart
+    // button during a tap. The real isolated IndexedDB triggers this notice.
+    const sizes = [[390, 844], [320, 568], [480, 320], [568, 320], [844, 390], [1440, 1000]];
+    const bounds = new Map();
+    for (const [width, height] of sizes) {
+      await page.setViewportSize({ width, height });
+      bounds.set(width, await page.locator('#game-frame').boundingBox());
+    }
     await board().evaluate(node => {
       const database = node.ownerDocument.defaultView.indexedDB.open('player-status-layout-check');
       database.onsuccess = () => database.result.close();
     });
-    await page.getByText(/Some game data lasts only for this session/).waitFor();
+    await page.getByText(/Some saves are temporary/).waitFor();
     const assertStatusRow = async label => {
       const layout = await page.evaluate(() => {
-        const bounds = selector => document.querySelector(selector).getBoundingClientRect();
-        const toolbar = bounds('.dialog-bar');
-        const status = bounds('#player-status');
-        const frame = bounds('#game-frame');
-        const surface = bounds('#player-surface');
-        return { toolbarBottom: toolbar.bottom, statusTop: status.top, statusBottom: status.bottom,
-          statusHeight: status.height, frameTop: frame.top, frameHeight: frame.height,
-          frameBottom: frame.bottom, surfaceBottom: surface.bottom };
+        const box = selector => document.querySelector(selector).getBoundingClientRect().toJSON();
+        return { bar: box('.dialog-bar'), actions: box('.dialog-actions'), tip: box('#player-tip'),
+          title: box('#dialog-title'), frame: box('#game-frame'), surface: box('#player-surface') };
       });
-      assert.ok(layout.statusHeight > 0 && layout.frameHeight > 0, label + ' has room for the notice and the game');
-      assert.ok(Math.abs(layout.toolbarBottom - layout.statusTop) < 1, label + ' notice starts below the toolbar');
-      assert.ok(Math.abs(layout.statusBottom - layout.frameTop) < 1, label + ' notice never covers the game');
-      assert.ok(Math.abs(layout.frameBottom - layout.surfaceBottom) < 1, label + ' game fills the remaining height');
+      const { bar, actions, tip, title, frame, surface } = layout;
+      assert.ok(tip.height > 0 && frame.height > 0, label + ' shows the notice and the game');
+      assert.ok(title.top >= bar.top && tip.top >= title.bottom && tip.bottom <= bar.bottom, label + ' notice fits below title');
+      assert.ok(tip.right <= actions.left || tip.bottom <= actions.top, label + ' notice clears the toolbar buttons');
+      assert.ok(Math.abs(bar.bottom - frame.top) < 1, label + ' notice never pushes the game down');
+      assert.ok(Math.abs(frame.bottom - surface.bottom) < 1, label + ' game fills the remaining height');
     };
-    for (const [width, height] of [[390, 844], [568, 320], [1440, 1000]]) {
+    for (const [width, height] of sizes) {
       await page.setViewportSize({ width, height });
       await assertStatusRow(width + '×' + height);
+      assert.deepEqual(await page.locator('#game-frame').boundingBox(), bounds.get(width));
     }
-    report.checks.push('The save notice from the isolated game reserves space above the frame on phones and desktop');
+    report.checks.push('Manual save tips stay inside the toolbar without covering or resizing the game');
 
     await page.locator('#fullscreen-button').click();
     await page.waitForFunction(() => document.fullscreenElement
@@ -249,6 +254,10 @@ async function run() {
     }
     report.checks.push('Fullscreen label, icon state, and pressed state track the actual API and revert on exit; blocked fullscreen retains the new-tab recovery');
 
+    await page.locator('#player-tip').waitFor({ state: 'hidden', timeout: 15500 });
+    if (await page.locator('#player-status').isHidden()) {
+      assert.deepEqual(await page.locator('#game-frame').boundingBox(), bounds.get(1440), 'No movement on tip expiry');
+    }
     const puzzle = 'library-source/html5-games/cl2048.html';
     await page.goto(siteURL({ play: puzzle }), { waitUntil: 'domcontentloaded' });
     const puzzleFrame = page.frameLocator('#game-frame');

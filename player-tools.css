@@ -10,6 +10,9 @@
 .dialog-actions .icon-button{background:#242b35}.dialog-actions .icon-button:hover{background:#333c49}.dialog-actions #share-game[aria-expanded=true]{border-color:var(--lime);background:#d6ff6410;color:var(--lime)}
 .game-dialog iframe{flex:1;min-height:0;height:auto}
 .player-status{position:static;flex:none;overflow-wrap:anywhere}
+#player-tip:not(:empty){display:block;margin-top:2px;color:#d5deee;font:500 12px/1.2 var(--sans,system-ui,sans-serif);overflow-wrap:anywhere}
+.player-title-copy:has(#player-tip:not(:empty)) .player-category{display:none}
+@media(max-width:750px){#player-tip:not(:empty){font-size:11px;line-height:1.12}}
 .player-loading,.player-recovery{
   inset:var(--player-toolbar-height) 0 0;
   overflow-y:auto;

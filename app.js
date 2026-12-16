@@ -51,6 +51,10 @@
   let frame = document.querySelector("#game-frame");
   const dialogTitle = document.querySelector("#dialog-title");
   const playerStatus = document.querySelector("#player-status");
+  const saveTip = document.createElement("span");
+  saveTip.id = "player-tip";
+  saveTip.setAttribute("role", "status");
+  dialogTitle.after(saveTip);
   const openTab = document.querySelector("#open-game-tab");
   const gameSandbox = "allow-scripts allow-forms allow-pointer-lock allow-modals allow-popups allow-presentation allow-downloads";
   const creatorPage = item => window.TurboSourceRecovery.creatorHref(item.externalUrl);
@@ -159,18 +163,24 @@
   const nativeStartupLimit = 120000;
   const nativeReadyGrace = 1500;
   let runtimeIssue = "";
-  let manualSaveHint = false;
+  let saveTipTimer;
+  // Reuse the toolbar space. Adding a row above an active game moves its
+  // controls when the message appears and again when it expires.
+  function hideSaveTip() {
+    clearTimeout(saveTipTimer);
+    saveTip.textContent = "";
+  }
   const localArcade = item => item.playerAssets === "arcade" || item.id === "orbit-breaker" || item.id === "little-match";
   const usesEmulator = item => item?.category === "emulator" || item?.emulatorLauncher;
   function manualSaveMessage() {
     if (activeItem?.playerAssets === "cabinet") {
       const start = matchMedia("(pointer: coarse)").matches
-        ? "Tap Select to insert a coin, then Start."
-        : "Press V to insert a coin, then Enter to start.";
-      return start + " Use Save / Export to keep progress.";
+        ? "Select adds credit. Tap Start."
+        : "V adds credit. Enter starts.";
+      return start + " Export to save.";
     }
-    return usesEmulator(activeItem) ? "Use the game's Save / Export controls to keep emulator progress."
-      : "Some game data lasts only for this session. Use an in-game Save / Export option if available.";
+    return usesEmulator(activeItem) ? "Use Save / Export to keep your progress."
+      : "Some saves are temporary. Export if available.";
   }
   let feedbackTimer;
   let pickedItem;
@@ -248,10 +258,9 @@
       return;
     }
     if (message.type === "turbogames:status" && message.code === "manual-saves") {
-      manualSaveHint = true;
-      playerStatus.textContent = manualSaveMessage();
-      const nonce = activeNonce;
-      setTimeout(() => { if (activeNonce === nonce) playerStatus.textContent = runtimeIssue; }, 12000);
+      clearTimeout(saveTipTimer);
+      saveTip.textContent = manualSaveMessage();
+      saveTipTimer = setTimeout(hideSaveTip, 12000);
       return;
     }
     if (message.type !== "turbogames:storage" || frame.hasAttribute("data-file-player")) return;
@@ -1135,7 +1144,7 @@
     syncPlayerTools(item);
     activeNonce = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`;
     const nonce = activeNonce;
-    manualSaveHint = false;
+    hideSaveTip();
     runtimeIssue = "";
     // A personal file might not match the original game or version. Keep
     // existing saves private and leave them intact, even on a failed boot.
@@ -1420,7 +1429,7 @@
     clearTimeout(launchTimer);
     clearTimeout(nativeStartupTimer);
     loading.hidden = true;
-    playerStatus.textContent = runtimeIssue || (manualSaveHint ? manualSaveMessage() : "");
+    playerStatus.textContent = runtimeIssue;
     const focusGame = focusAfterRestart;
     const enteredFullscreenWhileLoading = focusAfterFullscreen;
     focusAfterRestart = false;
@@ -1709,6 +1718,7 @@
     clearTimeout(launchTimer);
     clearTimeout(nativeStartupTimer);
     loadController?.abort();
+    hideSaveTip();
     activeItem = undefined;
     activeNonce = undefined;
     focusAfterRestart = false;
