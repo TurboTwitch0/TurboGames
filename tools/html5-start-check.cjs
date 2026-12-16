@@ -8,7 +8,7 @@ const construct = [
   "clblumgirocket", "clNutsandBoltsScrewingPuzzle", "clbearsus", "clfallguys",
   "cldandysworldclicker", "cldoomgallery", "clescalatingduel",
   "clfisheatgettingbig", "clmomoscrushers", "clsmc", "clsquidplayground",
-  "clwheeliebike", "clvolleyrandom", "clsoccerrandomgood", "clbasketrandom", "clboxingrandom"
+  "clminecraftcasesim", "clwheeliebike", "clvolleyrandom", "clsoccerrandomgood", "clbasketrandom", "clboxingrandom"
 ];
 
 async function check(browser, name, phone) {
@@ -17,6 +17,17 @@ async function check(browser, name, phone) {
     hasTouch: phone, isMobile: phone, reducedMotion: "reduce"
   });
   const errors = [];
+  const parts = new Set();
+  if (name === "cljetpackjoyride") {
+    page.on("response", response => {
+      const path = new URL(response.url()).pathname;
+      if (path.includes("/genizy/jride")) errors.push("Stale asset URL " + path);
+      if (path.startsWith("/gh/bubblfan/jride@") && /\/(assets|css\/font)\//.test(path)) {
+        if (!response.ok()) errors.push(response.status() + " " + path);
+        else parts.add(path);
+      }
+    });
+  }
   page.on("pageerror", error => errors.push(error.message));
   page.on("dialog", async dialog => { errors.push(dialog.message()); await dialog.dismiss(); });
   try {
@@ -26,7 +37,29 @@ async function check(browser, name, phone) {
     const el = await page.waitForSelector("#game-dialog[open] #game-frame[srcdoc]");
     const frame = await el.contentFrame();
     const wait = fn => frame.waitForFunction(fn, null, { timeout: 44000 });
-    if (name === "clcandybox1") {
+    if (name === "cljetpackjoyride") {
+      await wait(() => document.querySelector("#phaser-canvas canvas")?.width >= 960);
+      // The canvas also existed in the broken game. Check Phaser received
+      // all 373 game resources and the title font before starting a run.
+      for (let i = 0; i < 200 && parts.size < 374; i++) await page.waitForTimeout(500);
+      assert.ok(parts.size >= 374, "Incomplete Jetpack assets: " + parts.size);
+      await page.waitForTimeout(7000);
+      const canvas = frame.locator("#phaser-canvas canvas").first();
+      const box = await canvas.boundingBox();
+      assert.ok(box && box.width > 315, "Missing game area");
+      await page.mouse.move(box.x + box.width * .5, box.y + box.height * .8);
+      await page.mouse.down();
+      await page.waitForTimeout(2400);
+      await page.mouse.up();
+      await page.waitForTimeout(1500);
+    } else if (name === "clnightcatsurvival") {
+      await wait(() => window.gameInstance?.Module &&
+        document.querySelector("#unity-canvas")?.getAttribute("aria-busy") === "false");
+      await frame.locator("#unity-canvas").focus();
+      await page.keyboard.down("w");
+      await page.waitForTimeout(3500);
+      await page.keyboard.up("w");
+    } else if (name === "clcandybox1") {
       await wait(() => /You have [2-9] candies/.test(document.body?.innerText || ""));
       await frame.locator(".candyBoxEatCandiesButton").click();
       await wait(() => /You have 0 candies/.test(document.body?.innerText || ""));
@@ -49,6 +82,15 @@ async function check(browser, name, phone) {
         if (phone) await canvas.tap();
         else await canvas.click();
         await wait(() => window.c3_runtimeInterface._localRuntime.GetCurrentLayout()?.GetName() === "game");
+      } else if (name === "clminecraftcasesim") {
+        await wait(() => window.c3_runtimeInterface?._localRuntime?.GetTickCount() > 60);
+        await page.waitForTimeout(1600);
+        const box = await frame.locator("canvas").first().boundingBox();
+        // Claim the daily bonus in a fresh offline game.
+        await page.mouse.click(box.x + box.width/2, box.y + box.height * .868);
+        await wait(() => JSON.parse(localStorage.getItem("SAVE_KEY"))?.DailyBonusDaysInRow === 1);
+        assert.equal(await frame.evaluate(() => performance.getEntriesByType("resource")
+          .some(r => r.name.includes("eponesh.com/gs/api"))), false);
       } else {
         await page.waitForTimeout(1100);
       }
@@ -64,6 +106,11 @@ async function check(browser, name, phone) {
     assert.equal(await frame.evaluate(() => self.origin), "null");
     assert.ok(await page.locator("#player-recovery").isHidden());
     assert.deepEqual(errors, []);
+    if (process.env.TURBO_ARTIFACT_DIR) {
+      const dir = process.env.TURBO_ARTIFACT_DIR;
+      require("node:fs").mkdirSync(dir, {recursive:true});
+      await page.screenshot({path:require("node:path").join(dir, name + ".jpg"), scale:"css"});
+    }
     console.log(name, phone ? "touch" : "desktop", "passed");
   } catch (e) {
     console.error(name, errors.slice(0, 2), e.message.slice(0, 300));

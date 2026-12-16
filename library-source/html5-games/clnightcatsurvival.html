@@ -1,92 +1,83 @@
-<div id="container">
-  <iframe id="fr" width="100%" height="100%" frameborder="0" allowfullscreen></iframe>
-</div>
-
-<style>
-  body, html {
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-    height: 100%;
-  }
-
-  #container {
-    width: 100%;
-    height: 100%;
-  }
-
-  #fr {
-    width: 100%;
-    height: 100%;
-    border: 0;
-    display: block;
-  }
-</style>
-
-<script>
-  const DB_NAME = 'GameCacheDB';
-  const STORE_NAME = 'GameFiles';
-  const CACHE_DURATION = 90 * 24 * 60 * 60 * 1000; // 3 months
-  const FILE_URL = 'https://cdn.jsdelivr.net/gh/bodrumkat/wahawh@main/1.xml';
-
-  function openDB() {
-    return new Promise((resolve, reject) => {
-      const request = indexedDB.open(DB_NAME, 1);
-      request.onupgradeneeded = (event) => {
-        const db = event.target.result;
-        db.createObjectStore(STORE_NAME, { keyPath: 'url' });
-      };
-      request.onsuccess = (event) => resolve(event.target.result);
-      request.onerror = (event) => reject(event.target.error);
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Nightcat Survival</title>
+  <style>
+    html, body { height:100%; width:100%; margin:0; background:#0e0d1e; overflow:hidden }
+    #unity-canvas { display:block; outline:none; touch-action:none }
+    #loading-text { color:#fff; font:600 15px system-ui,sans-serif; text-align:center }
+  </style>
+  <script data-turbo-local src="unity-parts.js"></script>
+</head>
+<body>
+  <main><canvas id="unity-canvas" aria-label="Nightcat Survival" aria-busy="true" tabindex="0" width="960" height="540"></canvas></main>
+  <div id="loading-text">Loading Nightcat Survival…</div>
+  <script>
+    // Start the original build directly in the isolated player. A second
+    // iframe loses the player's storage support and fails at CacheStorage.
+    const root = "https://cdn.jsdelivr.net/gh/bodrumkat/wahawh@main/";
+    const prefix = root + "Build/Cutnab.";
+    const mobile = matchMedia("(pointer: coarse)").matches;
+    const language = /^ru\b/i.test(navigator.language) ? "ru" : "en";
+    const environmentData = JSON.stringify({
+      language, browserLang: navigator.language || "en",
+      deviceType: mobile ? "mobile" : "desktop", isMobile: mobile,
+      isDesktop: !mobile, platform: navigator.platform
     });
-  }
 
-  async function saveToCache(url, content) {
-    const db = await openDB();
-    return new Promise((resolve, reject) => {
-      const transaction = db.transaction(STORE_NAME, 'readwrite');
-      const store = transaction.objectStore(STORE_NAME);
-      const request = store.put({ url: url, content: content, timestamp: Date.now() });
-      request.onsuccess = () => resolve();
-      request.onerror = () => reject(new Error('Cache error'));
+    // The export expects a guest profile and optional host callbacks.
+    // Keep progress in the same isolated save as the game's local settings.
+    const playerData = JSON.stringify({
+      playerAuth: "rejected", playerName: "unauthorized", playerId: "unauthorized",
+      playerPhoto: "unknown", payingStatus: "unknown"
     });
-  }
+    const paymentsData = "none";
+    const ysdk = {
+      environment: { i18n: { lang: language } },
+      features: { LoadingAPI: {
+        ready() { document.getElementById("unity-canvas").setAttribute("aria-busy", "false"); }
+      } }
+    };
+    const cloudSaves = localStorage.getItem("nightcat-progress") || "noData";
+    function send(method, arg) {
+      window.gameInstance?.SendMessage("YandexGame", method, arg);
+    }
+    function InitGame() {}
+    function InitPlayer(reply) { if (reply) send("SetInitializationSDK", playerData); }
+    function RequestingEnvironmentData(reply) { if (reply) send("SetEnvirData", environmentData); }
+    function OpenAuthDialog() { InitPlayer(true); }
+    function SaveCloud(data) { localStorage.setItem("nightcat-progress", data); }
+    function LoadCloud(reply) {
+      const data = localStorage.getItem("nightcat-progress") || "noData";
+      if (reply) send("SetLoadSaves", data);
+      return Promise.resolve(data);
+    }
+    function InitLeaderboard() { return Promise.resolve("noData"); }
+    function GetLeaderboardScores() {}
+    function SetLeaderboardScores() {}
+    function GetPayments() { return Promise.resolve("none"); }
+    function BuyPayments(id) { send("OnPurchaseFailed", id); }
+    function ConsumePurchases() {}
+    function StickyAdActivity() {}
+    function PromptShow() {}
+    function Review() {}
+    function PaintRBT() {}
+    function RewardedShow() { send("ErrorVideo"); }
+    function FullAdShow() { send("CloseFullAd", "false"); }
 
-  async function getFileFromCache(url) {
-    const db = await openDB();
-    return new Promise((resolve, reject) => {
-      const transaction = db.transaction(STORE_NAME, 'readonly');
-      const store = transaction.objectStore(STORE_NAME);
-      const request = store.get(url);
-      request.onsuccess = async (event) => {
-        const data = event.target.result;
-        if (data && (Date.now() - data.timestamp) < CACHE_DURATION) {
-          resolve(data.content);
-        } else {
-          try {
-            const response = await fetch(url);
-            const text = await response.text();
-            await saveToCache(url, text);
-            resolve(text);
-          } catch (err) {
-            reject(err);
-          }
-        }
-      };
-      request.onerror = () => reject(new Error('DB error'));
+    startSplitUnity({
+      loader: prefix + "loader.js",
+      data: { path: prefix + "data.unityweb" },
+      code: { path: prefix + "wasm.unityweb" },
+      config: {
+        frameworkUrl: prefix + "framework.js.unityweb",
+        streamingAssetsUrl: root + "StreamingAssets",
+        companyName: "Lexx", productName: "PoppyPlayTime", productVersion: "0.1"
+      },
+      fit: true
     });
-  }
-
- 
-  window.addEventListener('load', () => {
-    const iframe = document.getElementById('fr');
-    getFileFromCache(FILE_URL).then((text) => {
-      iframe.contentDocument.open();
-      iframe.contentDocument.write(text);
-      iframe.contentDocument.close();
-    }).catch((err) => {
-      console.error('Error:', err);
-      alert('Oyun yüklenemedi.');
-    });
-  });
-</script>
+  </script>
+</body>
+</html>

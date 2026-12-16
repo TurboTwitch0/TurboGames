@@ -3,9 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <title>Minecraft Case Sim</title>
+  <script data-turbo-local src="../../vendor/games/construct-paths.js"></script>
   <base href="https://slammpreal.github.io/slammpgames/minecraft-case-sim/">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <iframe src="index.html" style="width:100vw; height:100vh; border:none;"></iframe>
+<body style="overflow:hidden">
+  <div id="fb-root"></div>
+  <script src="scripts/supportcheck.js"></script>
+  <script>
+    // This archive's score service returns "project 0 not found". Select
+    // Construct's offline player so inventory stays in the per-game save.
+    (() => {
+      const host = document.scripts[0].parentNode;
+      const sdk = new URL("eponesh/game-score.js?", document.baseURI).href;
+      const insert = host.insertBefore;
+      host.insertBefore = function (node, before) {
+        if (node instanceof HTMLScriptElement && node.src.startsWith(sdk)) {
+          delete host.insertBefore;
+          queueMicrotask(() => node.dispatchEvent(new Event("error")));
+          return node;
+        }
+        return insert.call(this, node, before);
+      };
+    })();
+  </script>
+  <script type="module" src="scripts/offlineclient.js"></script>
+  <script type="module" src="scripts/main.js"></script>
 </body>
 </html>

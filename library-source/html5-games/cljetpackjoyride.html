@@ -11,12 +11,26 @@
       content="upgrade-insecure-requests"
     />
     <title>Jetpack Joyride</title>
-    <link
-      rel="stylesheet"
-      type="text/css"
-      href="https://cdn.jsdelivr.net/gh/bubblfan/jride@475e65ec2f642cf50bb80f09f4f4188cf8c26faa/css/styles.css"
-    />
-    <meta name="viewport" content="user-scalable=no" />
+    <style>
+      @font-face { font-family: jetpackia; src: url("https://cdn.jsdelivr.net/gh/bubblfan/jride@475e65ec2f642cf50bb80f09f4f4188cf8c26faa/css/font/Jetpackia.ttf") format("truetype") }
+      html, body, #content { margin: 0; width: 100%; height: 100%; background: black; overflow: hidden }
+      #phaser-canvas { position: fixed; inset: 0; touch-action: none }
+      .fontLoader { position: absolute; left: -1000px; visibility: hidden }
+      .center { display: none; position: absolute; inset: 0; margin: auto; width: 100%; height: 100%; object-fit: contain }
+    </style>
+    <script>
+      // Use the same pinned build for Phaser's data files and game code.
+      (() => {
+        const here = "https://cdn.jsdelivr.net/gh/bubblfan/jride@475e65ec2f642cf50bb80f09f4f4188cf8c26faa/";
+        const old = "https://cdn.jsdelivr.net/gh/genizy/jride@4044eaea0b036ff819666f66530651cc2472c78b/";
+        const asset = url => typeof url === "string" && url.startsWith(old + "assets/")
+          ? here + url.slice(old.length) : url;
+        const open = XMLHttpRequest.prototype.open;
+        XMLHttpRequest.prototype.open = function(method, url, ...rest) {
+          return open.call(this, method, asset(url), ...rest);
+        };
+      })();
+    </script>
     <script
       type="text/javascript"
       src="https://cdn.jsdelivr.net/gh/bubblfan/jride@475e65ec2f642cf50bb80f09f4f4188cf8c26faa/h5Sdk.js"
