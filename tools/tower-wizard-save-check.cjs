@@ -79,10 +79,16 @@ async function openGame(context, errors) {
     await game.press(.655,.586);
     await game.press(.655,.586);
     await game.capture("orb");
-    await game.press(.5,.79,12500);
+    await game.press(.5,.79,15700);
     await game.capture("magic");
     await game.press(.505,.552);
-    await game.page.waitForTimeout(5200);
+    // The build animation can still cover the tower after five seconds on
+    // software rendering. Wait for the actual stonework before opening Save.
+    await game.page.waitForTimeout(4500);
+    for (let i = 0; i < 12 && !await game.visibleTower(); i++) {
+      await game.page.waitForTimeout(750);
+    }
+    await game.page.waitForTimeout(1700);
     await game.capture("built");
     assert.ok(await game.visibleTower(), "Expected a tower before saving");
     const previous = await game.frame.evaluate(() => localStorage.getItem("__turbo_userfs_v1"));

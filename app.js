@@ -1112,25 +1112,31 @@
     return tag;
   }
 
+  async function profileScript(path, attribute, profile, signal) {
+    if (!profile || !/^[a-z0-9-]+$/.test(profile)) return "";
+    const script = await playerAsset(path, signal);
+    return script.replace("<script>", `<script data-${attribute}="${profile}">`);
+  }
+
   async function preparePlayerAssets(item, signal) {
     if (officialPage(item)) return {};
     const arcade = item.playerAssets === "arcade" && /^[a-z0-9-]+$/.test(item.id)
       && item.source === "games/" + item.id + ".html";
     const cabinet = item.playerAssets === "cabinet";
-    const helper = (!cabinet || matchMedia("(pointer: coarse)").matches) && playerHelpers.get(item.playerAssets);
-    const profile = /^[a-z0-9-]+$/.test(item.userFiles || "") ? item.userFiles : "";
-    const [storage, compatibility, styles, controls, game, support, userFiles] = await Promise.all([
+    const touch = matchMedia("(pointer: coarse)").matches;
+    const helper = (!cabinet || touch) && playerHelpers.get(item.playerAssets);
+    const [storage, compatibility, styles, controls, game, support, save, pad] = await Promise.all([
       playerAsset("vendor/indexeddb/indexeddb.js", signal),
       playerAsset("player-compat.js", signal),
       arcade && playerAsset("games/arcade/arcade.css", signal),
       arcade && playerAsset("games/arcade/arcade.js", signal),
       arcade && playerAsset("games/arcade/" + item.id + ".js", signal),
       helper && playerAsset(helper, signal),
-      profile && playerAsset("vendor/games/godot-saves.js", signal)
+      profileScript("vendor/games/godot-saves.js", "userfs", item.userFiles, signal),
+      profileScript("vendor/games/touch-pad.js", "pad", touch && item.touchPad, signal)
     ]);
-    const save = userFiles && userFiles.replace("<script>", `<script data-userfs="${profile}">`);
     const input = support && usesEmulator(item) && (cabinet || item.playerAssets === "nds") ? support : "";
-    return { bootstrap: storage + compatibility + save + input, styles, controls, game };
+    return { bootstrap: storage + compatibility + save + pad + input, styles, controls, game };
   }
 
   function supportsLocalFile(item) {

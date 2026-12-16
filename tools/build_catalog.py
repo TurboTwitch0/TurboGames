@@ -54,9 +54,10 @@ for item in items:
  if b'<base' in header and b'https://cdn.jsdelivr.net/gh/' in header and re.search(rb'\blime\.embed\s*\(',header):item['openFL']=True
  else:item.pop('openFL',None)
  # Isolated Godot exports can opt into saving known user files only.
- slot=re.search(rb'<head data-turbo-userfs="([a-z0-9-]+)">',header)
- if slot:item['userFiles']=slot[1].decode('ascii')
- else:item.pop('userFiles',None)
+ for flag,key in [(b'userfs','userFiles'),(b'pad','touchPad')]:
+  profile=re.search(rb'<head [^>]*?\bdata-turbo-'+flag+rb'="([a-z0-9-]+)"',header)
+  if profile:item[key]=profile[1].decode('ascii')
+  else:item.pop(key,None)
  helper=helper_tag.search(header)
  if helper and helper[1] in helpers:
   item['playerAssets']=helpers[helper[1]]

@@ -18,6 +18,9 @@ const games = {
 async function open(context, slug, key, errors) {
   const page = await context.newPage();
   page.setDefaultTimeout(80000);
+  page.on("request", req => {
+    if (req.url().endsWith("/vendor/games/touch-pad.js")) errors.push("Desktop requested phone controls");
+  });
   page.on("pageerror", error => errors.push(error.message));
   page.on("dialog", async dialog => { errors.push(dialog.message()); await dialog.dismiss(); });
   const url = new URL(site);
