@@ -8,7 +8,7 @@ const site = new URL(process.env.TURBO_TEST_URL || "http://127.0.0.1:8002/");
 const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
 const output = process.env.TURBO_ARTIFACT_DIR;
 const games = {
-  clcrazychicken3D: 5, clslotornot: 3, clsiloshowdow: 4, cltelephonetrouble: 3,
+  clcrazycattle3d: 6, clcrazychicken3D: 5, clslotornot: 3, clsiloshowdow: 4, cltelephonetrouble: 3,
   clswitchblade: 3, cltowerwizard: 6, clgrn: 11, classesmentexaminationque: 9,
   clhellron: 2, clportal2d: 2, clkillover: 2, cllittlerunmo: 7, clletitconsume: 4,
   clfused240: 15, clknockknock: 22, clfnfgodot: 23
@@ -20,6 +20,16 @@ async function check(browser, name) {
   page.setDefaultTimeout(90000);
   const errors = [];
   const downloads = new Set();
+  const interrupted = process.env.TURBO_INTERRUPT === "1";
+  const attempts = new Map();
+  if (interrupted) {
+    await page.route(/\.(pck|wasm)(\.br)?(\.part\d+)?$/, route => {
+      const url = route.request().url();
+      const first = attempts.size === 0;
+      attempts.set(url, (attempts.get(url) || 0) + 1);
+      return first ? route.abort("connectionreset") : route.continue();
+    });
+  }
   const start = Date.now();
   await page.addInitScript(() => {
     if (!self.Worklet) return;
@@ -60,9 +70,15 @@ async function check(browser, name) {
     await page.waitForTimeout(2500);
     assert.equal(await frame.evaluate(() => self.origin), "null");
     assert.equal(downloads.size, games[name], "Unexpected game or engine files " + [...downloads].join(", "));
-    if (["clletitconsume", "clfused240", "clknockknock"].includes(name)) {
+    if (["clcrazycattle3d", "clletitconsume", "clfused240", "clknockknock"].includes(name)) {
       const modules = await frame.evaluate(() => loadedWorklets);
       assert.ok(modules.some(url => url.endsWith(".audio.worklet.js")), "Audio processor missing");
+    }
+    if (interrupted) {
+      const [first, ...others] = [...attempts.values()];
+      assert.equal(first, 2, "Expected one retry of the interrupted download");
+      assert.equal(others.length, games[name] - 1);
+      assert.ok(others.every(count => count === 1), "A completed file was downloaded twice");
     }
     assert.deepEqual(errors, []);
     console.log("PASS", name, elapsed, "ms", downloads.size, "files");

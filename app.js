@@ -1118,16 +1118,19 @@
       && item.source === "games/" + item.id + ".html";
     const cabinet = item.playerAssets === "cabinet";
     const helper = (!cabinet || matchMedia("(pointer: coarse)").matches) && playerHelpers.get(item.playerAssets);
-    const [storage, compatibility, styles, controls, game, support] = await Promise.all([
+    const profile = /^[a-z0-9-]+$/.test(item.userFiles || "") ? item.userFiles : "";
+    const [storage, compatibility, styles, controls, game, support, userFiles] = await Promise.all([
       playerAsset("vendor/indexeddb/indexeddb.js", signal),
       playerAsset("player-compat.js", signal),
       arcade && playerAsset("games/arcade/arcade.css", signal),
       arcade && playerAsset("games/arcade/arcade.js", signal),
       arcade && playerAsset("games/arcade/" + item.id + ".js", signal),
-      helper && playerAsset(helper, signal)
+      helper && playerAsset(helper, signal),
+      profile && playerAsset("vendor/games/godot-saves.js", signal)
     ]);
+    const save = userFiles && userFiles.replace("<script>", `<script data-userfs="${profile}">`);
     const input = support && usesEmulator(item) && (cabinet || item.playerAssets === "nds") ? support : "";
-    return { bootstrap: storage + compatibility + input, styles, controls, game };
+    return { bootstrap: storage + compatibility + save + input, styles, controls, game };
   }
 
   function supportsLocalFile(item) {

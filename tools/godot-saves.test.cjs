@@ -1,0 +1,121 @@
+const assert = require("node:assert/strict");
+const test = require("node:test");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const read = name => fs.readFileSync(path.join(__dirname, "..", name), "utf8");
+const idbSource = read("vendor/indexeddb/indexeddb.js");
+const helper = read("vendor/games/godot-saves.js");
+const root = "/userfs/godot/app_userdata/Tower Wizard/";
+const key = "__turbo_userfs_v1";
+
+async function launch(data, title = "tower-wizard") {
+  const events = [];
+  const context = vm.createContext({
+    setTimeout, clearTimeout, setImmediate, queueMicrotask, structuredClone, Date, Uint8Array, Int8Array,
+    Event, DOMException, btoa, atob, console,
+    document: { currentScript: { dataset: { userfs: title } } },
+    localStorage: {
+      getItem: name => data.get(name) ?? null,
+      setItem: (name, value) => data.set(name, value),
+      removeItem: name => data.delete(name)
+    },
+    dispatchEvent: e => events.push(e.type)
+  });
+  vm.runInContext("window = self = globalThis;", context);
+  vm.runInContext(idbSource, context);
+  context.indexedDB = context.TurboIDB.indexedDB;
+  vm.runInContext(helper, context);
+  const db = await new Promise((resolve, reject) => {
+    const req = context.indexedDB.open("/userfs", 21);
+    req.onupgradeneeded = () => req.result.createObjectStore("FILE_DATA").createIndex("timestamp", "timestamp");
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  return { db, events };
+}
+const record = bytes => ({ timestamp: new Date(1760002000000), mode:33206, contents:new Uint8Array(bytes) });
+async function write(db, update) {
+  const tx = db.transaction("FILE_DATA", "readwrite");
+  const done = new Promise(resolve => { tx.oncomplete = tx.onabort = resolve; });
+  update(tx.objectStore("FILE_DATA"));
+  await done;
+  // Wait behind the snapshot read scheduled on commit.
+  await new Promise(resolve => { db.transaction("FILE_DATA", "readwrite").oncomplete = resolve; });
+}
+function get(db, name, directory = root) {
+  return new Promise((resolve, reject) => {
+    const req = db.transaction("FILE_DATA").objectStore("FILE_DATA").get(directory + name);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+test("A new game frame restores settings and progress without logs and shaders", async () => {
+  const data = new Map();
+  const first = await launch(data);
+  const bytes = Array.from({length:18000}, (_,i) => i % 256);
+  await write(first.db, store => {
+    store.put(record(bytes), root + "game.res");
+    store.put(record([4,5]), root + "device_settings.res");
+    store.put(record([9,9]), root + "logs/godot.log");
+    store.put(record([2,2]), root + "shader_cache/shader");
+  });
+  assert.deepEqual(first.events, []);
+  assert.deepEqual(Object.keys(JSON.parse(data.get(key))), ["game.res","device_settings.res"]);
+  const next = await launch(data);
+  assert.deepEqual([...(await get(next.db, "game.res")).contents], bytes);
+  assert.deepEqual([...(await get(next.db, "device_settings.res")).contents], [4,5]);
+  assert.equal((await get(next.db, "game.res")).timestamp.getTime(), 1760002000000);
+  assert.equal(await get(next.db, "logs/godot.log"), undefined);
+  const other = await launch(data, "Unlisted");
+  assert.equal(await get(other.db, "game.res"), undefined);
+});
+
+test("Aborted writes leave the old snapshot intact and committed deletes stay deleted", async () => {
+  const data = new Map();
+  const { db } = await launch(data);
+  await write(db, store => store.put(record([7]), root + "game.res"));
+  const existing = data.get(key);
+  assert.ok(existing);
+  await write(db, store => {
+    store.put(record([8]), root + "game.res");
+    store.transaction.abort();
+  });
+  assert.equal(data.get(key), existing);
+  await write(db, store => store.delete(root + "game.res"));
+  assert.equal(data.has(key), false);
+});
+
+test("Unreadable or oversized snapshots keep the prior data and signal temporary mode", async () => {
+  for (const missing of [true, false]) {
+    const data = new Map();
+    if (missing) data.set(key, "unreadable");
+    const {db, events} = await launch(data);
+    await write(db, store => store.put(record([3]), root + "game.res"));
+    const existing = data.get(key);
+    if (missing) assert.equal(existing, "unreadable");
+    else assert.ok(existing);
+    await write(db, store => store.put(record(300000), root + "game.res"));
+    assert.equal(data.get(key), existing);
+    assert.deepEqual(events, ["turbogames:temporary-saves"]);
+  }
+});
+
+test("Older exports restore signed bytes in the root folder without copying unrelated files", async () => {
+  const data = new Map();
+  const first = await launch(data, "liquid-soccer");
+  const sample = Int8Array.of(1, -128, 0, 127, -1, 2).subarray(1, 5);
+  await write(first.db, store => {
+    store.put({ ...record([]), contents: sample }, "/userfs/slssettings.cfg");
+    store.put(record([8]), "/userfs/temporary.cfg");
+    store.put(record([9]), root + "game.res");
+  });
+  assert.deepEqual(Object.keys(JSON.parse(data.get(key))), ["slssettings.cfg"]);
+  const next = await launch(data, "liquid-soccer");
+  assert.deepEqual((await get(next.db, "slssettings.cfg", "/userfs/")).contents, sample);
+  assert.equal(await get(next.db, "godot", "/userfs/"), undefined);
+  assert.equal(await get(next.db, "game.res"), undefined);
+  assert.deepEqual(next.events, []);
+});

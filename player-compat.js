@@ -460,13 +460,16 @@
   } catch { databaseDenied = true; }
   if (databaseDenied && window.TurboIDB) {
     let announced = false;
+    function manualSaves() {
+      if (announced) return;
+      announced = true;
+      parent.postMessage({ type: "turbogames:status", nonce: config.nonce, code: "manual-saves" }, config.parentOrigin);
+    }
+    window.addEventListener("turbogames:temporary-saves", manualSaves, { once: true });
     const database = new Proxy(window.TurboIDB.indexedDB, {
       get(target, property) {
         if (property === "open") return (...args) => {
-          if (!announced) {
-            announced = true;
-            parent.postMessage({ type: "turbogames:status", nonce: config.nonce, code: "manual-saves" }, config.parentOrigin);
-          }
+          if (args[0] !== "/userfs" || !window.__TURBOGAMES_USERFS__) manualSaves();
           return target.open(...args);
         };
         const value = target[property];
