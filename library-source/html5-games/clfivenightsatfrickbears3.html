@@ -7,6 +7,8 @@
 <html lang="en-us">
 
   <head>
+    <script data-turbo-local src="unity-parts.js"></script>
+    <base href="https://cdn.jsdelivr.net/gh/reeyuki/frickbears3port@664d858164fd6ce6302002b2196f2c3be02656af/">
     <meta charset="utf-8" />
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0" />
@@ -633,180 +635,7 @@
     </script>
 
 	    <script type="text/javascript">
-		      (function () {
-		        const ASSET_BASE = "https://cdn.jsdelivr.net/gh/reeyuki/frickbears3port@664d858164fd6ce6302002b2196f2c3be02656af/";
-		        const SPLIT_SPEC = [["game.unx", 2], ["music.dat", 5], ["voicelines_ingame.dat", 2]];
-		        const SPLITS = Object.fromEntries(SPLIT_SPEC);
-		        const ALIASES = { "game.unc": "game.unx" };
-		        const splitCache = new Map();
-		        const nativeFetch = window.fetch ? window.fetch.bind(window) : null;
-		        const NativeXMLHttpRequest = window.XMLHttpRequest;
-		        const pad2 = function (n) { return String(n).padStart(2, "0"); };
-		        const normalizePath = function (path) {
-		          let p = String(path || "").split("?")[0].split("#")[0].replace(/^\/+/, "");
-		          const locDir = window.location.pathname.substring(0, window.location.pathname.lastIndexOf("/") + 1).replace(/^\/+/, "");
-		          if (locDir && p.startsWith(locDir)) p = p.slice(locDir.length).replace(/^\/+/, "");
-		          const filename = p.split("/").pop();
-		          if (SPLITS[filename] || ALIASES[filename]) return ALIASES[filename] || filename;
-		          return ALIASES[p] || p;
-		        };
-		        const urlInfo = function (input) {
-		          if (typeof input === "string") {
-		            try {
-		              const u = new URL(input, window.location.href);
-		              const base = new URL(ASSET_BASE, window.location.href);
-		              if (u.href.startsWith(base.href)) return { rewrite: true, path: normalizePath(u.href.slice(base.href.length)) };
-		              if (u.origin === window.location.origin) return { rewrite: true, path: normalizePath(u.pathname) };
-		              return { rewrite: false, url: input };
-		            } catch (e) {
-		              return { rewrite: true, path: normalizePath(input) };
-		            }
-		          }
-		          if (input && typeof input.url === "string") return urlInfo(input.url);
-		          return { rewrite: false, url: "" };
-		        };
-	        const toCdnUrl = function (path) { return ASSET_BASE + path; };
-	        const concatArrayBuffers = function (buffers) {
-	          let total = 0;
-	          for (let i = 0; i < buffers.length; i++) total += buffers[i].byteLength;
-	          const out = new Uint8Array(total);
-	          let off = 0;
-	          for (let i = 0; i < buffers.length; i++) { out.set(new Uint8Array(buffers[i]), off); off += buffers[i].byteLength; }
-	          return out.buffer;
-	        };
-		        const fetchSplitArrayBuffer = async function (path, count) {
-		          const p = normalizePath(path);
-		          if (splitCache.has(p)) return splitCache.get(p);
-		          const parts = await Promise.all(Array.from({ length: count }, function (_, i) { return nativeFetch(toCdnUrl(p + pad2(i))).then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); }); }));
-		          const ab = concatArrayBuffers(parts);
-		          splitCache.set(p, ab);
-		          return ab;
-		        };
-		        window.__SPLIT_PREFETCH__ = Promise.all(SPLIT_SPEC.map(function (x) { return fetchSplitArrayBuffer(x[0], x[1]); }));
-	        if (nativeFetch) {
-	          window.fetch = function (resource, init) {
-	            const info = urlInfo(resource);
-	            if (!info.rewrite) return nativeFetch(resource, init);
-	            const count = SPLITS[info.path];
-	            if (count) {
-	              return fetchSplitArrayBuffer(info.path, count).then(function (ab) { return new Response(ab); });
-	            }
-	            if (resource && typeof Request === "function" && resource instanceof Request) {
-	              const method = resource.method || "GET";
-	              const reqInit = { method: method, headers: resource.headers, mode: resource.mode, credentials: resource.credentials, cache: resource.cache, redirect: resource.redirect, referrer: resource.referrer, referrerPolicy: resource.referrerPolicy, integrity: resource.integrity, keepalive: resource.keepalive, signal: resource.signal };
-	              if (method !== "GET" && method !== "HEAD") reqInit.body = resource.body;
-	              return nativeFetch(new Request(toCdnUrl(info.path), reqInit));
-	            }
-	            return nativeFetch(toCdnUrl(info.path), init);
-	          };
-	        }
-	        if (NativeXMLHttpRequest) {
-		          function SplitAwareXMLHttpRequest() {
-		            this._native = new NativeXMLHttpRequest();
-		            this._useNative = true;
-		            this._listeners = {};
-		            this._method = "";
-		            this._url = "";
-		            this._async = true;
-		            this._body = null;
-		            this._responseType = "";
-		            this.readyState = 0;
-		            this.status = 0;
-		            this.statusText = "";
-		            this.responseURL = "";
-		            this.response = null;
-		            this.responseText = "";
-		            this.onreadystatechange = null;
-		            this.onload = null;
-		            this.onerror = null;
-		            this.onprogress = null;
-		            Object.defineProperty(this, "responseType", { configurable: true, enumerable: true, get: function () { return this._responseType; }, set: function (v) { this._responseType = v == null ? "" : String(v); try { this._native.responseType = this._responseType; } catch (e) {} } });
-		            const self = this;
-		            const forwardEvent = function (type) {
-	              const list = self._listeners[type];
-	              if (list) for (let i = 0; i < list.length; i++) { try { list[i].call(self); } catch (e) {} }
-	              const h = self["on" + type];
-	              if (typeof h === "function") { try { h.call(self); } catch (e) {} }
-	            };
-	            this._native.onreadystatechange = function () {
-	              self.readyState = self._native.readyState;
-	              self.status = self._native.status;
-	              self.statusText = self._native.statusText;
-	              try { self.responseURL = self._native.responseURL || self._url; } catch (e) { self.responseURL = self._url; }
-	              try { self.response = self._native.response; } catch (e) { self.response = null; }
-	              try { self.responseText = self._native.responseText || ""; } catch (e) { self.responseText = ""; }
-	              forwardEvent("readystatechange");
-	              if (self.readyState === 4) {
-	                if (self.status >= 200 && self.status < 300) forwardEvent("load"); else forwardEvent("error");
-	              }
-	            };
-	            this._native.onprogress = function () { forwardEvent("progress"); };
-	          }
-	          SplitAwareXMLHttpRequest.prototype.open = function (method, url, async, user, password) {
-	            this._method = method;
-	            this._url = url;
-	            this._async = async !== false;
-	            const info = urlInfo(url);
-	            const count = info.rewrite ? SPLITS[info.path] : 0;
-	            this._useNative = !info.rewrite || !count;
-	            this.readyState = 1;
-	            if (this._useNative) {
-	              this._native.open(method, info.rewrite ? toCdnUrl(info.path) : url, this._async, user, password);
-	              try { this._native.responseType = this.responseType; } catch (e) {}
-	            }
-	            if (typeof this.onreadystatechange === "function") try { this.onreadystatechange(); } catch (e) {}
-	          };
-	          SplitAwareXMLHttpRequest.prototype.send = function (body) {
-	            this._body = body;
-	            if (this._useNative) return this._native.send(body);
-	            const self = this;
-	            const info = urlInfo(this._url);
-	            const count = SPLITS[info.path];
-	            this.readyState = 2;
-	            if (typeof this.onreadystatechange === "function") try { this.onreadystatechange(); } catch (e) {}
-	            fetchSplitArrayBuffer(info.path, count).then(function (ab) {
-	              self.status = 200;
-	              self.statusText = "OK";
-	              self.responseURL = toCdnUrl(info.path);
-	              self.readyState = 4;
-	              if (self.responseType === "arraybuffer") {
-	                self.response = ab;
-	                self.responseText = "";
-	              } else if (self.responseType === "blob") {
-	                self.response = new Blob([ab]);
-	                self.responseText = "";
-	              } else {
-	                const text = new TextDecoder("utf-8").decode(new Uint8Array(ab));
-	                self.responseText = text;
-	                self.response = self.responseType === "json" ? JSON.parse(text) : text;
-	              }
-	              if (typeof self.onreadystatechange === "function") try { self.onreadystatechange(); } catch (e) {}
-	              if (typeof self.onload === "function") try { self.onload(); } catch (e) {}
-	              const list = self._listeners.load;
-	              if (list) for (let i = 0; i < list.length; i++) { try { list[i].call(self); } catch (e) {} }
-	            }).catch(function () {
-	              self.status = 404;
-	              self.statusText = "Not Found";
-	              self.readyState = 4;
-	              if (typeof self.onreadystatechange === "function") try { self.onreadystatechange(); } catch (e) {}
-	              if (typeof self.onerror === "function") try { self.onerror(); } catch (e) {}
-	              const list = self._listeners.error;
-	              if (list) for (let i = 0; i < list.length; i++) { try { list[i].call(self); } catch (e) {} }
-	            });
-	          };
-	          SplitAwareXMLHttpRequest.prototype.abort = function () { if (this._useNative) this._native.abort(); };
-	          SplitAwareXMLHttpRequest.prototype.setRequestHeader = function (h, v) { if (this._useNative) this._native.setRequestHeader(h, v); };
-	          SplitAwareXMLHttpRequest.prototype.getResponseHeader = function (h) { return this._useNative ? this._native.getResponseHeader(h) : null; };
-	          SplitAwareXMLHttpRequest.prototype.getAllResponseHeaders = function () { return this._useNative ? this._native.getAllResponseHeaders() : ""; };
-	          SplitAwareXMLHttpRequest.prototype.overrideMimeType = function (t) { if (this._useNative) this._native.overrideMimeType(t); };
-	          SplitAwareXMLHttpRequest.prototype.addEventListener = function (type, cb) { (this._listeners[type] = this._listeners[type] || []).push(cb); };
-	          SplitAwareXMLHttpRequest.prototype.removeEventListener = function (type, cb) { const a = this._listeners[type]; if (!a) return; const i = a.indexOf(cb); if (i >= 0) a.splice(i, 1); };
-	          window.XMLHttpRequest = SplitAwareXMLHttpRequest;
-	        }
-	        window.__ASSET_BASE__ = ASSET_BASE;
-	        window.__NORMALIZE_PATH__ = normalizePath;
-	      })();
-	      const CHANGE_ASPECT_RATIO = true;
+      const CHANGE_ASPECT_RATIO = true;
 
       var bodyElement = document.getElementsByTagName("body")[0];
       var statusElement = document.getElementById("status");
@@ -850,11 +679,10 @@
 	      var Module = {
 	        preRun: [],
 	        postRun: [],
-	        locateFile: function (path, prefix) {
-	          const p = String(path).replace(/^\/+/, "");
-	          const normalized = window.__NORMALIZE_PATH__ ? window.__NORMALIZE_PATH__(p) : p;
-	          return window.__ASSET_BASE__ + normalized;
-	        },
+        locateFile: function (path) {
+          const name = path.replace(/^\/+/, "");
+          return new URL(name === "game.unc" ? "game.unx" : name, document.baseURI).href;
+        },
 	        print: (function () {
 	          var element = document.getElementById("output");
 	          if (element) element.value = ""; // clear browser cache
@@ -1997,7 +1825,13 @@
         wallpaper_update_config(JSON.stringify(wallpaperConfig));
       }
     </script>
-	    <script async type="text/javascript" src="https://cdn.jsdelivr.net/gh/reeyuki/frickbears3port@4e185a27651d1d331a2e37f40f3d4e7a431b5b03/runner.js"></script>
+    <script>
+      startGameMakerBuild([
+        { path: "game.unx{part}", count: 2, start: 0, pad: 2, name: "game.unx" },
+        { path: "music.dat{part}", count: 5, start: 0, pad: 2, name: "music.dat" },
+        { path: "voicelines_ingame.dat{part}", count: 2, start: 0, pad: 2, name: "voicelines_ingame.dat" }
+      ], ["https://cdn.jsdelivr.net/gh/reeyuki/frickbears3port@4e185a27651d1d331a2e37f40f3d4e7a431b5b03/runner.js"]);
+    </script>
 
     <!-- Custom BodyEnd code is injected here -->
     

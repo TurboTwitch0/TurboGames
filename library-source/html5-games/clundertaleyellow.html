@@ -7,6 +7,7 @@
 
 <html lang="en-us">
   <head>
+    <script data-turbo-local src="unity-parts.js"></script>
     <base href="https://cdn.jsdelivr.net/gh/1e295a49108e716ce8ab7eba0c8dca7d/9326265e4f1b14345a3bdab6f8ffad0e2e7ab3fda920c5f0f095f77359af00aeae22591c5bc4914c84c13d99eb62091d7ce7@main/utyweb/">
     <body oncontextmenu="return false;">
     <meta charset="utf-8" />
@@ -28,6 +29,7 @@
         <div class="spinner" id="spinner"></div>
         <noscript class="nsmessage">This requires JavaScript and WebAssembly to be enabled in your browser.</noscript>
         <div class="emscripten" id="status">Loading...</div>
+        <div>Tap the game when ready for audio.</div>
         <progress value="0" max="100" id="progress" hidden="1"></progress>
       </div>
       <div class="output-container" id="output-container">
@@ -637,8 +639,6 @@
       })(window);
     </script>
     <script>
-      alert("Loading, this may take a while...");
-      alert("Make sure to click inside the tab when the game finishes loading for audio!");
       const konamiCode = ['p', 'i', 'e'];
       let konamiIndex = 0;
 
@@ -667,7 +667,6 @@
       });
       window.addEventListener('load', () => {
         document.getElementById('output-container').classList.remove('visible');
-        document.querySelector('.loading').classList.add('hidden-ui');
         document.getElementById('message-container').classList.add('hidden-ui');
         document.getElementById('closeUIButton').style.display = 'none';
       });
@@ -918,6 +917,7 @@
             progressElement.hidden = true;
             if (!text) {
               spinnerElement.style.display = "none";
+              document.querySelector(".loading").classList.add("hidden-ui");
               canvasElement.style.display = "block";
             }
           }
@@ -1176,76 +1176,9 @@
       });
     </script>
     <script>
-    function mergeFiles(fileParts) {
-      return new Promise((resolve, reject) => {
-        let buffers = [];
-
-        function fetchPart(index) {
-          if (index >= fileParts.length) {
-            const totalLength = buffers.reduce((sum, buf) => sum + buf.byteLength, 0);
-            console.log("Combined size (bytes):", totalLength);
-
-            const combined = new Uint8Array(totalLength);
-            let offset = 0;
-            for (const buf of buffers) {
-              combined.set(new Uint8Array(buf), offset);
-              offset += buf.byteLength;
-            }
-
-            const mergedBlob = new Blob([combined], { type: "application/octet-stream" });
-            resolve(mergedBlob);
-            return;
-          }
-
-          fetch(fileParts[index])
-            .then(resp => {
-              if (!resp.ok) throw new Error(`Failed to fetch ${fileParts[index]}`);
-              return resp.arrayBuffer();
-            })
-            .then(data => {
-              buffers.push(data);
-              fetchPart(index + 1);
-            })
-            .catch(reject);
-        }
-
-        fetchPart(0);
-      });
-    }
-
-    function getParts(file, totalParts) {
-      let parts = [];
-      for (let i = 1; i <= totalParts; i++) {
-        parts.push(`${file}.part${i}`);
-      }
-      return parts;
-    }
-
-    const totalParts = 10;
-
-    mergeFiles(getParts("game.unx", totalParts))
-      .then(blob => {
-        const blobUrl = URL.createObjectURL(blob);
-
-        const originalFetch = window.fetch;
-        window.fetch = async function(url, ...args) {
-          if (url.endsWith("game.unx")) {
-            return originalFetch(blobUrl, ...args);
-          }
-          return originalFetch(url, ...args);
-        };
-
-        const originalOpen = XMLHttpRequest.prototype.open;
-        XMLHttpRequest.prototype.open = function(method, url, ...rest) {
-          if (url.includes("game.unx")) url = blobUrl;
-          return originalOpen.call(this, method, url, ...rest);
-        };
-
-        const script = document.createElement("script");
-        script.src = "runner.js";
-        document.body.appendChild(script);
-      })
-      .catch(err => console.error("Failed to merge parts:", err));
+      startGameMakerBuild([
+        { path: "game.unx", count: 10 }
+      ], ["runner.js"]);
     </script>
 </body>
 </html>

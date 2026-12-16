@@ -1,4 +1,4 @@
-/* The original Unity helper URL is also used by Godot launchers. Both engines
+/* Unity, Godot and GameMaker launchers share this helper. These engines
    can reuse the browser HTTP cache, even when isolated from CacheStorage. */
 async function loadGameBlobs(files, progress, controller = new AbortController()) {
   const parts = files.map(({ count = 1 }) => new Array(count));
@@ -294,4 +294,72 @@ function supportLocalUnityPopupEvents() {
     };
   }
   document.addEventListener("load", attach, true);
+}
+
+// GameMaker's script must see both the mounted files and the canvas that
+// index.js places on Module. Keep the network requests parallel, then run
+// tickworker, index and the engine in the order specified by each export.
+async function startGameMakerBuild(files, scripts) {
+  const loading = document.getElementById("loading-text");
+  const status = loading || document.getElementById("status");
+  const progress = (loaded, total, bytes) => {
+    status.textContent = "Loading " + loaded + "/" + total + " · " + Math.ceil(bytes / 1048576) + " MB";
+  };
+  const load = src => new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = () => reject(new Error("Could not start " + src));
+    document.body.appendChild(script);
+  });
+  try {
+    for (const src of scripts) {
+      const preload = document.createElement("link");
+      Object.assign(preload, { rel: "preload", as: "script", href: src });
+      document.head.appendChild(preload);
+    }
+    progress(0, files.reduce((n, file) => n + file.count, 0), 0);
+    const blobs = await loadUnityParts(files, progress);
+    const mounted = new Map(files.map((file, i) => [new URL(file.name || file.path, document.baseURI).href, blobs[i]]));
+    function lookup(input) {
+      const source = input instanceof Request ? input.url : String(input);
+      if (!/\.(unx|dat)([?#]|$)/.test(source)) return;
+      const url = new URL(source, document.baseURI);
+      url.search = url.hash = "";
+      return mounted.get(url.href);
+    }
+    const get = window.fetch;
+    window.fetch = function(input, options) {
+      const asset = lookup(input);
+      if (asset) input = input instanceof Request ? new Request(asset, input) : asset;
+      return get.call(this, input, options);
+    };
+    const open = XMLHttpRequest.prototype.open;
+    XMLHttpRequest.prototype.open = function(method, url, ...args) {
+      return open.call(this, method, lookup(url) || url, ...args);
+    };
+
+    supportWindowedGameMaker();
+
+    for (const script of scripts) {
+      try { await load(script); }
+      catch {
+        await new Promise(resolve => setTimeout(resolve, 450));
+        await load(script);
+      }
+    }
+    loading?.remove();
+  } catch (error) {
+    status.textContent = "Couldn’t load a game file. Use Restart game to try again.";
+    console.error(error);
+  }
+}
+
+// A runner's startup reset may request an exit before the player has ever
+// entered fullscreen. Keep real fullscreen exits on the native path.
+function supportWindowedGameMaker() {
+  const exit = document.exitFullscreen;
+  if (exit) document.exitFullscreen = function () {
+    return this.fullscreenElement ? exit.call(this) : Promise.resolve();
+  };
 }

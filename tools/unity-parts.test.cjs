@@ -379,3 +379,59 @@ test("Godot restores fetch after a rejected start and won't start with missing p
   assert.equal(starts, 1);
   assert.equal(player.window.fetch, original);
 });
+
+test("GameMaker mounts only requested files, runs scripts in order and preserves real fullscreen exits", async () => {
+  const events = [];
+  const page = loader(async input => {
+    events.push(input instanceof Request ? input.url : input);
+    return new Response(String(input));
+  });
+  const progress = {};
+  class XHR {
+    open(method, url, async) { events.push([method, url, async]); }
+  }
+  Object.assign(page, {
+    window: page, Request, XMLHttpRequest: XHR,
+    URL: class extends URL {
+      static createObjectURL(blob) {
+        assert.ok(blob.size);
+        return "blob:test/assembled";
+      }
+    },
+    document: {
+      baseURI: "https://example.com/game/",
+      getElementById(id) { return id === "status" ? progress : null; },
+      createElement() { return {}; },
+      head: { appendChild(link) { events.push(link.rel + ":" + link.href); } },
+      body: { appendChild(script) {
+        events.push("start:" + script.src);
+        setImmediate(() => {
+          events.push("done:" + script.src);
+          script.onload();
+        });
+      }},
+      async exitFullscreen() { events.push("exit"); }
+    }
+  });
+  await page.startGameMakerBuild([{ path: "game.unx", count: 2 }], ["index.js", "runner.js"]);
+  assert.deepEqual(events.splice(0), [
+    "preload:index.js", "preload:runner.js", "game.unx.part1", "game.unx.part2",
+    "start:index.js", "done:index.js", "start:runner.js", "done:runner.js"
+  ]);
+  assert.ok(progress.textContent.includes("2/2"));
+  await page.fetch("./game.unx?v=1");
+  await page.fetch(new Request("https://example.com/game/game.unx"));
+  await page.fetch("https://other.example/game/game.unx");
+  await page.fetch("music.dat");
+  new XHR().open("GET", "game.unx#main", true);
+  new XHR().open("GET", "../game.unx", false);
+  assert.deepEqual(events.splice(0), [
+    "blob:test/assembled", "blob:test/assembled", "https://other.example/game/game.unx", "music.dat",
+    ["GET", "blob:test/assembled", true], ["GET", "../game.unx", false]
+  ]);
+  await page.document.exitFullscreen();
+  assert.deepEqual(events, []);
+  page.document.fullscreenElement = {};
+  await page.document.exitFullscreen();
+  assert.deepEqual(events, ["exit"]);
+});
