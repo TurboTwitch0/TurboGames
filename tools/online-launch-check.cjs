@@ -9,6 +9,7 @@ const games = [
   ["sandspiel", "https://sandspiel.club/", /Sandspiel/i, "games"],
   ["orb-farm", "https://orb.farm/", /Orb\.Farm/i, "games"],
   ["cldontyoulectureme", "https://thirtydollar.website/", /Thirty Dollar Website/i],
+  ["cltowerblocks", "https://script.google.com/macros/s/AKfycbyLWFYJx-2JHloJ6N4ur-dbi73G9696alxyaOzi-ikNB0HIOI6JeK13brJQbb2fU9Cksg/exec", /Tower Blocks/i],
   ["clmonkeymart", "https://poki.com/en/g/monkey-mart", /Monkey Mart/i],
   ["clslopeplus", "https://coweggs.itch.io/slope-plus", /Slope Plus/i],
   ["clfnfdocumic.txtv3", "https://gamaverse.com/fnf-vs-documic-txt-v3-restored-game/", /Documic.*V3/i],
@@ -96,7 +97,16 @@ const games = [
           const [tab] = await Promise.all([page.waitForEvent("popup"), click(link)]);
           await tab.waitForLoadState("domcontentloaded", { timeout: 44000 });
           assert.equal(new URL(tab.url()).host, new URL(address).host);
-          assert.match(await tab.title(), expected);
+          if (slug === "cltowerblocks") {
+            // Apps Script gives the game a nested document and leaves the tab title empty.
+            const game = tab.frameLocator("#sandboxFrame").frameLocator("#userHtmlFrame");
+            await game.locator("#start-button").waitFor();
+            await click(game.locator("#start-button"));
+            await game.locator("#container.playing").waitFor();
+            await tab.waitForTimeout(1000);
+            await click(game.locator("#container"));
+            await game.getByText("1", { exact: true }).waitFor();
+          } else assert.match(await tab.title(), expected);
           assert.ok(await tab.evaluate(() => !window.opener));
           await tab.close();
         }

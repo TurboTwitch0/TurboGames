@@ -232,6 +232,17 @@ An optional, labeled AdSense display placement is prepared but disabled. See **M
 
 ## HTML5 player checks
 
+MotoX3M and Omega Nugget Clicker use their original builds directly in the
+isolated game player. Omega Nugget Clicker and Nightcat Survival share a
+guest adapter with separate local progress. Tower Blocks opens its existing
+Google Apps Script page in a new tab because the host's nested frames cannot
+initialize inside the isolated player.
+
+Run `node tools/html5-start-check.cjs clmotox3mm clomeganuggetclicker clspacebarclicker clplinko`
+to drive the bike, test both clickers' saved upgrades and drop a ball.
+Use `TURBO_PHONE=1` with the first two for landscape touch controls.
+Run `node tools/online-launch-check.cjs cltowerblocks` to play a move on the hosted game.
+
 The 25 launchers using `vendor/games/playables-host.js` report local readiness,
 follow tab visibility and store game progress in their own TurboGames save.
 The adapter explicitly runs outside the original host environment. It has

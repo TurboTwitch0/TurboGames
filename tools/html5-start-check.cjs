@@ -1,7 +1,7 @@
 // Open the existing launchers through the real library player. No substituted
 // network responses, save injection or alternate player origin.
 const assert = require("node:assert/strict");
-const { chromium } = require("playwright");
+const { chromium, devices } = require("playwright");
 const site = process.env.TURBO_TEST_URL || "http://127.0.0.1:8002/";
 const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
 const construct = [
@@ -14,7 +14,8 @@ const construct = [
 async function check(browser, name, phone) {
   const page = await browser.newPage({
     viewport: phone ? { width: 844, height: 390 } : { width: 1130, height: 820 },
-    hasTouch: phone, isMobile: phone, reducedMotion: "reduce"
+    hasTouch: phone, isMobile: phone, reducedMotion: "reduce",
+    ...(phone && process.env.TURBO_PHONE === "1" ? { userAgent: devices["Pixel 7"].userAgent } : {})
   });
   const errors = [];
   const parts = new Set();
@@ -35,7 +36,7 @@ async function check(browser, name, phone) {
     url.searchParams.set("play", "library-source/html5-games/" + name + ".html");
     await page.goto(url.href, { waitUntil: "domcontentloaded" });
     const el = await page.waitForSelector("#game-dialog[open] #game-frame[srcdoc]");
-    const frame = await el.contentFrame();
+    let frame = await el.contentFrame();
     const wait = fn => frame.waitForFunction(fn, null, { timeout: 44000 });
     if (name === "cljetpackjoyride") {
       await wait(() => document.querySelector("#phaser-canvas canvas")?.width >= 960);
@@ -52,6 +53,93 @@ async function check(browser, name, phone) {
       await page.waitForTimeout(2400);
       await page.mouse.up();
       await page.waitForTimeout(1500);
+    } else if (name === "clstickjetchallenge") {
+      await wait(() => typeof window.miniplaySend2API === "function" &&
+        document.querySelector("canvas")?.clientHeight > 200);
+      await page.waitForTimeout(5300);
+      const box = await el.boundingBox();
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height * .94);
+      await page.waitForTimeout(2500);
+    } else if (name === "clspacebarclicker") {
+      await wait(() => document.querySelectorAll("#items .item").length === 10);
+      await frame.locator("#sb").click();
+      for (let i = 0; i < 33; i++) await page.keyboard.press("Space");
+      await wait(() => Number(document.getElementById("counter").innerText) >= 30);
+      await frame.locator("#items .item").first().click();
+      const upgraded = () => JSON.parse(localStorage.getItem("spacebar_clicker_game"))?.items[0].lvl === 1 &&
+        document.getElementById("per_second")?.textContent.includes("0.2");
+      await wait(upgraded);
+      await page.locator("#reload-game").click();
+      await el.waitForElementState("hidden");
+      frame = await (await page.waitForSelector("#game-frame[srcdoc]")).contentFrame();
+      await wait(upgraded);
+    } else if (name === "clplinko") {
+      await wait(() => document.querySelector("canvas")?.width > 300);
+      const balance = () => document.body.innerText.match(/\$\s*([0-9.]+)/)?.[1];
+      assert.equal(await frame.evaluate(balance), "200.00");
+      await frame.getByRole("button", { name: "Drop Ball", exact: true }).click();
+      await wait(() => /\$\s*199\.00/.test(document.body.innerText));
+      await wait(() => !/\$\s*199\.00/.test(document.body.innerText));
+      assert.ok(Number(await frame.evaluate(balance)) > 199, "Ball did not settle");
+    } else if (name === "clomeganuggetclicker") {
+      const ready = () => window.gameInstance?.Module &&
+        document.querySelector("#unity-canvas")?.getAttribute("aria-busy") === "false";
+      await wait(ready);
+      const canvas = frame.locator("#unity-canvas");
+      await page.waitForTimeout(2700);
+      const box = await canvas.boundingBox();
+      async function tap(x, y) {
+        const pos = [box.x + box.width * x, box.y + box.height * y];
+        if (phone) await page.touchscreen.tap(...pos);
+        else await page.mouse.click(...pos, { delay: 45 });
+      }
+      for (let i = 0; i < 25; i++) {
+        await tap(.34, .60);
+        await page.waitForTimeout(125);
+      }
+      await wait(() => JSON.parse(localStorage.getItem("savesData"))?.Money >= 20);
+      await tap(.895, .26);
+      const saved = () => JSON.parse(localStorage.getItem("savesData"))?.StrengthAutoclick === 1;
+      await wait(saved);
+      await page.locator("#reload-game").click();
+      await el.waitForElementState("hidden");
+      frame = await (await page.waitForSelector("#game-frame[srcdoc]")).contentFrame();
+      await wait(ready);
+      await wait(saved);
+      const money = await frame.evaluate(() => JSON.parse(localStorage.getItem("savesData")).Money);
+      await frame.waitForFunction(last => JSON.parse(localStorage.getItem("savesData")).Money > last, money);
+    } else if (name === "clmotox3mm") {
+      const state = value => frame.waitForFunction(expected =>
+        window.Phaser?.GAMES?.[0]?.state.current === expected, value, { timeout: 44000 });
+      await state("menu");
+      const canvas = frame.locator("#content canvas").first();
+      await canvas.waitFor();
+      const box = await el.boundingBox();
+      const press = async (x, y) => {
+        const pos = [box.x + x * box.width, box.y + y * box.height];
+        if (phone) await page.touchscreen.tap(...pos);
+        else await page.mouse.click(...pos);
+      };
+      await page.waitForTimeout(1800);
+      await press(phone ? .89 : .75, .405);
+      await state("choose_zone");
+      await page.waitForTimeout(1700);
+      await press(phone ? .27 : .08, .78);
+      await state("gameplay");
+      await page.waitForTimeout(1800);
+      const start = await frame.evaluate(() => Phaser.GAMES[0].world.children[1].x);
+      if (phone) {
+        const client = await page.context().newCDPSession(page);
+        const point = { x: box.x + box.width * .94, y: box.y + box.height * .87 };
+        await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] });
+        await page.waitForTimeout(3300);
+        await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      } else {
+        await page.keyboard.down("ArrowUp");
+        await page.waitForTimeout(3200);
+        await page.keyboard.up("ArrowUp");
+      }
+      await frame.waitForFunction(x => Math.abs(Phaser.GAMES[0].world.children[1].x - x) > 100, start);
     } else if (name === "clnightcatsurvival") {
       await wait(() => window.gameInstance?.Module &&
         document.querySelector("#unity-canvas")?.getAttribute("aria-busy") === "false");
@@ -113,6 +201,11 @@ async function check(browser, name, phone) {
     }
     console.log(name, phone ? "touch" : "desktop", "passed");
   } catch (e) {
+    if (process.env.TURBO_ARTIFACT_DIR) {
+      const dir = process.env.TURBO_ARTIFACT_DIR;
+      require("node:fs").mkdirSync(dir, {recursive:true});
+      await page.screenshot({path:require("node:path").join(dir, name + "-failure.jpg")}).catch(() => {});
+    }
     console.error(name, errors.slice(0, 2), e.message.slice(0, 300));
     process.exitCode = 1;
   } finally {
@@ -128,6 +221,6 @@ async function check(browser, name, phone) {
   try {
     const games = process.argv.length > 2 ? process.argv.slice(2) :
       ["clBrawlstars", "clbrawlstarsremake", "clcandybox1", "cl12minibattles", ...construct.slice(0, process.env.TURBO_CHECK_ALL ? construct.length : 4)];
-    for (const name of games) await check(browser, name, ["clNutsandBoltsScrewingPuzzle", "clbrawlstarsremake", "clwheeliebike", "clboxingrandom"].includes(name));
+    for (const name of games) await check(browser, name, process.env.TURBO_PHONE === "1" || ["clNutsandBoltsScrewingPuzzle", "clbrawlstarsremake", "clwheeliebike", "clboxingrandom"].includes(name));
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });

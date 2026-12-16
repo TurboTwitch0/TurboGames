@@ -23,12 +23,12 @@
 	<script src="start.js"></script>
 	<script src="register-sw.js"></script>
 	
-    <script type='text/javascript'>lechuck = new LeChuckAPI({});
-    function miniplaySend2API(stat,value) {
-        lechuck.stat.put(function(response){
-        // console.log(response);
-        }, stat,value);
-    }</script>
+    <script>
+      const lechuck = typeof LeChuckAPI === "function" ? new LeChuckAPI({}) : null;
+      function miniplaySend2API(stat, value) {
+        lechuck?.stat?.put(() => {}, stat, value);
+      }
+    </script>
 
 </body>
 </html>
