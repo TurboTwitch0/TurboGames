@@ -84,10 +84,8 @@ function siteURL(parameters = {}) {
     assert.equal(await frame.evaluate(() => document.URL), new URL(item.source, site).href);
     assert.equal(await frame.evaluate(() => document.compatMode), 'CSS1Compat');
     assert.equal(await page.evaluate(() => history.length), baselineHistory + 1);
-    assert.ok(sourceRequests.some(item => item.owner === 'parent' && item.method === 'HEAD'));
-    assert.ok(sourceRequests.some(item => item.owner === 'child' && item.method === 'GET' && item.type === 'document'));
-    assert.ok(!sourceRequests.some(item => item.owner === 'parent' && item.method === 'GET'));
-    report.checks.push('The integrated player uses a parent HEAD and native child document GET, with no parent HTML GET or srcdoc copy; the real source URL and standards mode are retained');
+    assert.deepEqual(sourceRequests, [{ owner: 'child', method: 'GET', type: 'document' }]);
+    report.checks.push('The isolated game opens in one document request, retaining the original URL and standards mode');
     const oldNonce = await page.locator('#game-frame').evaluate(node => JSON.parse(node.getAttribute('name')).nonce);
     const storage = await frame.evaluate(async () => {
       let isolated = false; try { void parent.document; } catch { isolated = true; }
@@ -131,24 +129,22 @@ function siteURL(parameters = {}) {
       assert.equal(await page.locator('#game-frame').count(), 0, 'A failed native document must be removed');
       assert.equal(await page.evaluate(id => JSON.parse(localStorage.getItem('turbogames:recent') || '[]').includes(id), nativeId), false);
     };
-    for (const result of ['http', 'network']) {
+    for (const result of [404, 503, 'network']) {
       await page.route(nativeUrl, route => {
-        if (route.request().method() === 'HEAD') return route.fallback();
         if (result === 'network') return route.abort('connectionfailed');
-        return route.fulfill({ status: 503, contentType: 'text/html', body: '<!doctype html><title>Service unavailable</title>' });
+        return route.fulfill({ status: result, contentType: 'text/html', body: '<!doctype html><title>Service unavailable</title>' });
       });
       await page.goto(nativePlayUrl, { waitUntil: 'domcontentloaded' });
       await assertNativeRecovery(/didn't start/);
       await page.unroute(nativeUrl);
     }
-    report.checks.push('A native document HTTP error or connection failure after a successful HEAD shows recovery and is excluded from Recent');
+    report.checks.push('A missing page, server error or connection failure shows recovery and stays out of Recent');
 
     await page.clock.install();
     const documentGate = new Promise(resolve => { releaseDocument = resolve; });
     let markDocumentStarted;
     const documentStarted = new Promise(resolve => { markDocumentStarted = resolve; });
     await page.route(nativeUrl, async route => {
-      if (route.request().method() === 'HEAD') return route.fallback();
       markDocumentStarted();
       await documentGate;
       await route.abort().catch(() => {});

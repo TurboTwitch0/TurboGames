@@ -1051,8 +1051,8 @@
   }
   // Retry temporary failures once for the local game document and its
   // shared support files. A missing file goes straight to recovery.
-  async function fetchGamePage(source, signal, method = "GET") {
-    const options = { method, signal };
+  async function fetchGamePage(source, signal) {
+    const options = { signal };
     try {
       const response = await fetch(source, options);
       if (![408, 502, 503, 504].includes(response.status)) return response;
@@ -1182,9 +1182,8 @@
     try {
       const source = new URL(localCopy ? "games/file-player.html" : localSource(item), document.baseURI);
       if (!localCopy && item.directLaunch) {
-        const response = await fetchGamePage(source, requestController.signal, "HEAD");
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        if (activeNonce !== nonce) return;
+        // The isolated document confirms startup itself. A separate HEAD
+        // adds a round trip and cannot predict whether the actual GET works.
         // Prepared pages install the storage bridge before any game scripts.
         // Native navigation also gives URL-sensitive games a real document
         // address and avoids copying large bundles into srcdoc.
