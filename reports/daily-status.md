@@ -1,6 +1,6 @@
 # Daily TurboGames refresh
 
-Checked at: 2026-12-16T20:23:01.056969+00:00
+Checked at: 2026-12-17T17:17:18.091795+00:00
 
 Result: **attention**.
 
@@ -11,7 +11,7 @@ Result: **attention**.
 | Required launcher resource problems | 0 |
 | Inline JavaScript syntax failures | 0 |
 | Fresh remote URL checks | 3374 / 3374 |
-| Remote URLs requiring attention | 109 |
+| Remote URLs requiring attention | 106 |
 | Remote URLs deferred or skipped | 0 |
 
 The existing catalog and local artwork mappings are rebuilt. No new games are imported.
@@ -22,24 +22,6 @@ Full reports are attached to the GitHub Actions run as the daily-refresh-reports
 
 ## Remote issues (sample)
 
-- library-source/emulated/arcade/clXMenVSStreetFighter.html: connection-error
-- library-source/emulated/n64/clsm64lastimpact.html: http-error (HTTP 403)
-- library-source/emulated/nds/clkirbymassattack.html: http-error (HTTP 403)
-- library-source/emulated/nes/clearthboundbeginnings.html: http-error (HTTP 403)
-- library-source/emulated/segaMD/clearthwormjim (1).html: http-error (HTTP 403)
-- library-source/emulated/pokemon/clpokemonpinball.html: http-error (HTTP 403)
-- library-source/flash/cltrollfacequest2.html: http-error (HTTP 403)
-- library-source/html5-games/clwaterworks.html: http-error (HTTP 403)
-- library-source/html5-games/clwaterworks.html: http-error (HTTP 403)
-- library-source/html5-games/clultrakill.html: http-error (HTTP 400)
-- library-source/html5-games/clultrakill.html: http-error (HTTP 404)
-- library-source/html5-games/clultrakill.html: http-error (HTTP 404)
-- library-source/html5-games/cldemonbluff.html: http-error (HTTP 403)
-- library-source/html5-games/clstickdefenders.html: http-error (HTTP 403)
-- library-source/html5-games/clstickdefenders.html: http-error (HTTP 403)
-- library-source/html5-games/clcreaturecardidle.html: http-error (HTTP 404)
-- library-source/html5-games/clcreaturecardidle.html: http-error (HTTP 404)
-- library-source/html5-games/clcreaturecardidle.html: http-error (HTTP 404)
 - library-source/html5-games/cljetrush.html: http-error (HTTP 400)
 - library-source/html5-games/cljetrush.html: http-error (HTTP 404)
 - library-source/html5-games/cljetrush.html: http-error (HTTP 404)
@@ -52,3 +34,21 @@ Full reports are attached to the GitHub Actions run as the daily-refresh-reports
 - library-source/emulated/gba/clmegamanbn5tp.html: http-error (HTTP 404)
 - library-source/emulated/gba/clmegamanbn6cf.html: http-error (HTTP 404)
 - library-source/emulated/gba/clmegamanbn6cg.html: http-error (HTTP 404)
+- library-source/emulated/segaMD/clOutrunGenesis.html: http-error (HTTP 404)
+- library-source/emulated/segaMD/clSonic1TheSuperChallenges.html: http-error (HTTP 404)
+- library-source/emulated/segaMD/clSnowBrosGenesis.html: http-error (HTTP 404)
+- library-source/emulated/segaMD/clSonicClassics.html: http-error (HTTP 404)
+- library-source/emulated/n64/clsm64oot.html: http-error (HTTP 404)
+- library-source/emulated/nds/clmmsfd.html: http-error (HTTP 404)
+- library-source/emulated/nds/clmmsfl.html: http-error (HTTP 404)
+- library-source/emulated/nds/clmmsfp.html: http-error (HTTP 404)
+- library-source/emulated/nds/clmmsf2zxn.html: http-error (HTTP 404)
+- library-source/emulated/nds/clmmsf2zxs.html: http-error (HTTP 404)
+- library-source/emulated/nds/clmmsf3ba.html: http-error (HTTP 404)
+- library-source/emulated/nds/clmmsf3rj.html: http-error (HTTP 404)
+- library-source/emulated/nes/cltheimmortalnes.html: http-error (HTTP 404)
+- library-source/emulated/snes/cljunglebooksnes.html: http-error (HTTP 404)
+- library-source/emulated/snes/clmauimallard.html: http-error (HTTP 404)
+- library-source/flash/clbejeweledtwistflash.html: http-error (HTTP 404)
+- library-source/html5-games/clcamilla.html: http-error (HTTP 403)
+- library-source/html5-games/clcamilla.html: http-error (HTTP 404)
