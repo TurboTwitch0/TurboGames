@@ -4,10 +4,37 @@
 <!doctype html>
 <html>
   <head>
+
+<script>
+  // Compatibility: the bundled pixi.js probes a non-existent pages/home.html via location.origin,
+  // which fails inside a sandboxed about:srcdoc frame (origin "null"). Answer the probe locally.
+  (function () {
+    var nativeFetch = window.fetch;
+    if (!nativeFetch) return;
+    window.fetch = function (input, init) {
+      var url = typeof input === "string" ? input : (input && input.url) || "";
+      if (/(?:^|\/)pages\/home\.html(?:[?#]|$)/.test(url)) {
+        return Promise.resolve(new Response("<!doctype html><html><body></body></html>", {
+          status: 200,
+          headers: { "Content-Type": "text/html" }
+        }));
+      }
+      return nativeFetch.apply(this, arguments);
+    };
+  })();
+</script>
+
+
+<script>
+  // Compatibility: some RPG Maker plugins inspect Node/process fields at load time.
+  window.process = window.process || { env: {}, argv: [], versions: { "node-webkit": "0.0.0" }, platform: "browser", cwd: function () { return "/"; }, nextTick: function (fn) { setTimeout(fn, 0); } };
+</script>
+
     <base
-      href="https://cdn.jsdelivr.net/gh/bubblfan/web-port@main/dead-plate/"
+      href="https://rawcdn.githack.com/bubblfan/web-port/a8bea5fd11f88e5a9192857f434e299c40efe7e6/dead-plate/"
     />
     <meta charset="UTF-8" />
+    <meta name="turbogames-tolerate-syntax-error" content="1" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta
       name="apple-mobile-web-app-status-bar-style"

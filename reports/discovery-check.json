@@ -9,6 +9,7 @@
     "Closing a direct game link removes its play parameter",
     "A failed game download shows recovery and Retry opens the playable original",
     "Hide unavailable filters known missing sources; opening one explains the issue without a futile retry",
+    "Monkey Mart and Slope Plus have script-free official links and appear in Saved and Recent with missing sources hidden",
     "A–Z and Z–A sorting reorder the Apps collection and remain in the shareable URL",
     "A storage quota failure keeps the latest in-memory game save on restart and reopen",
     "The 390px mobile layout has no horizontal overflow and player controls are at least 44px"

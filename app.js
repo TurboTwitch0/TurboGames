@@ -1208,7 +1208,9 @@
     const downloadStatus = document.querySelector("#download-status");
     const progress = document.querySelector("#launch-progress");
     progress.removeAttribute("value");
+    progress.max = 100;
     downloadStatus.textContent = item.sourceBytes > 2 * 1024 * 1024 ? `Game page: ${(item.sourceBytes / 1048576).toFixed(1)} MB uncompressed. More files may load.` : "Loading the game page. Some games download more files after opening.";
+
     launchTimer = setTimeout(() => { if (activeNonce === nonce && !loading.hidden) document.querySelector("#slow-loading").hidden = false; }, 12000);
     if (item.sourceStatus === "unavailable" && !localCopy) {
       playerStatus.textContent = item.sourceIssue || "This game needs a working source before it can be played.";
@@ -1250,19 +1252,23 @@
         const chunks = [];
         let received = 0;
         let lastUpdate = 0;
+        const contentLength = Number(response.headers.get("content-length")) || 0;
         while (true) {
           const { done, value } = await reader.read();
           if (done) break;
           chunks.push(decoder.decode(value, { stream: true }));
           received += value.byteLength;
+          if (contentLength > 0) progress.value = Math.min(99, Math.max(4, Math.round((received / contentLength) * 92) + 4));
           if (activeNonce === nonce && performance.now() - lastUpdate > 200) {
             const amount = received < 1048576 ? `${Math.ceil(received / 1024)} KB` : `${(received / 1048576).toFixed(1)} MB`;
-            downloadStatus.textContent = `Game page: ${amount} downloaded. More files may load.`;
+            const percent = contentLength > 0 ? ` (${Math.min(99, Math.round((received / contentLength) * 100))}%)` : "";
+            downloadStatus.textContent = `Game page: ${amount} downloaded${percent}. More files may load.`;
             lastUpdate = performance.now();
           }
         }
         chunks.push(decoder.decode());
         html = chunks.join("");
+        if (contentLength > 0) progress.value = 100;
       } else html = await response.text();
       if (activeNonce !== nonce) return;
       if (localCopy) {
@@ -1391,6 +1397,7 @@
       : "The original host no longer has a required game file. If you have your own copy, you can play it here without uploading it.";
     document.querySelector("#retry-game").hidden = missing;
     recovery.hidden = false;
+    window.dispatchEvent(new CustomEvent("turbo:fail", { detail: { item: activeItem } }));
   }
   function openItem(item, navigate = true) {
     closeMobileFilters(false);
@@ -1477,6 +1484,8 @@
   function finishLoading() {
     clearTimeout(launchTimer);
     clearTimeout(nativeStartupTimer);
+    const progress = document.querySelector("#launch-progress");
+    if (progress) { progress.max = 100; progress.value = 100; }
     loading.hidden = true;
     playerStatus.textContent = runtimeIssue;
     window.dispatchEvent(new CustomEvent("turbo:ready", { detail: { item: activeItem } }));

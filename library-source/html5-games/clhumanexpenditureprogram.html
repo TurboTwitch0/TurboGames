@@ -5,7 +5,7 @@
 <html>
   <head>
     <base
-      href="https://cdn.jsdelivr.net/gh/bubblfan/web-port@main/human-expenditure-program/"
+      href="https://rawcdn.githack.com/bubblfan/web-port/a8bea5fd11f88e5a9192857f434e299c40efe7e6/human-expenditure-program/"
     />
     <meta charset="UTF-8" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -20,7 +20,28 @@
     <title>HUMAN EXPENDITURE PROGRAM</title>
   </head>
   <body style="background-color: black">
-    <script type="text/javascript" src="js/main.js"></script>
+        <script>
+      // Compatibility: sandboxed game frames have a null origin and cannot construct cross-origin Workers directly.
+      (function () {
+        var NativeWorker = window.Worker;
+        if (!NativeWorker) return;
+        window.Worker = function (url, options) {
+          try {
+            var absolute = new URL(String(url), document.baseURI).href;
+            var xhr = new XMLHttpRequest();
+            xhr.open("GET", absolute, false);
+            xhr.send();
+            if (xhr.status >= 200 && xhr.status < 300) {
+              var blob = new Blob([xhr.responseText], { type: "application/javascript" });
+              return new NativeWorker(URL.createObjectURL(blob), options);
+            }
+          } catch (e) {}
+          return new NativeWorker(url, options);
+        };
+        window.Worker.prototype = NativeWorker.prototype;
+      })();
+    </script>
+<script type="text/javascript" src="js/main.js"></script>
   </body>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/nipplejs/0.9.0/nipplejs.min.js"></script>
   <script>

@@ -16,7 +16,23 @@
     <link rel="stylesheet" type="text/css" href="game.css?v=1695035089">
     <script type="text/javascript" src="game.js?v=1695035089"></script>
     <script type="text/javascript" src="control.js"></script>
-    <script type="text/javascript" src="custom.js"></script>
+    <script>
+      // Local replacement for the removed third-party ad bridge (keeps single-player fully offline/private).
+      window.InitApi = function () { window.fakeRewarded = true; };
+      window.ExternEval = function () {};
+      window.ExternEvalResumeGame = function () {};
+      window.PreloadRewarded = function () { if (typeof window.REWARDED_ADS_READY === "function") window.REWARDED_ADS_READY(true); };
+      window.ShowRewarded = function () {
+        if (typeof window.REWARDED_ADS_READY === "function") window.REWARDED_ADS_READY(true);
+        if (typeof window.REWARDED_ADS_COMPLETED === "function") window.REWARDED_ADS_COMPLETED(true);
+        if (typeof window.RESUME === "function") window.RESUME();
+      };
+      window._GAME_LOADED = function () {};
+      window._START_GAME = function () {};
+      window._END_GAME = function () {};
+      window._SHOW_REWARDED_ADS = function () { if (typeof window.REWARDED_ADS_COMPLETED === "function") window.REWARDED_ADS_COMPLETED(true); };
+    </script>
+
 	
 </head>
 

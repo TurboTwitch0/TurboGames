@@ -55,7 +55,7 @@ async function capture(browser, item) {
 (async () => {
   console.log(`Capturing ${jobs.length} HTML5 entries with ${concurrency} workers`);
   const browser = await chromium.launch({
-    executablePath: '/usr/bin/chromium',
+    executablePath:(process.env.TURBO_CHROMIUM||'/usr/bin/chromium'),
     headless: true,
     args: ['--no-sandbox', '--disable-dev-shm-usage', '--enable-unsafe-swiftshader']
   });

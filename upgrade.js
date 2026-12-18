@@ -65,7 +65,10 @@
     refresh: "M20 7v5h-5M19.5 11a8 8 0 1 0-1 6M20 12 16 7",
     external: "M14 4h6v6M20 4 10 14M10 5H5v14h14v-5",
     trash: "M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v6M14 11v6",
-    link: "m10 13 4-4M8.5 15.5l-1 1a4.2 4.2 0 0 1-6-6l4-4a4.2 4.2 0 0 1 6 0M15.5 8.5l1-1a4.2 4.2 0 0 1 6 6l-4 4a4.2 4.2 0 0 1-6 0"
+    link: "m10 13 4-4M8.5 15.5l-1 1a4.2 4.2 0 0 1-6-6l4-4a4.2 4.2 0 0 1 6 0M15.5 8.5l1-1a4.2 4.2 0 0 1 6 6l-4 4a4.2 4.2 0 0 1-6 0",
+    star: "m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9Z",
+    focus: "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M9 9h6v6H9Z",
+    info: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 8v5m0-8h.01"
   };
   const svg = (name, cls = "") => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" aria-hidden="true"><path d="${svgPaths[name] || ""}"/></svg>`;
 
@@ -77,9 +80,28 @@
     { id: "ember", name: "Ember Rush", note: "Warm amber and rose on charcoal", colors: ["#160d11", "#ffb86b", "#ff8fb3"] },
     { id: "ocean", name: "Deep Ocean", note: "Cool cyan and blue on midnight", colors: ["#07131c", "#6ee7f2", "#8ab4ff"] },
     { id: "grape", name: "Neon Grape", note: "Violet and pink on plum", colors: ["#0f0a1c", "#c6a8ff", "#ff9ee0"] },
-    { id: "forest", name: "Moss Arcade", note: "Fresh mint and teal on pine", colors: ["#07150f", "#8cf2b0", "#7fe0e6"] }
+    { id: "forest", name: "Moss Arcade", note: "Fresh mint and teal on pine", colors: ["#07150f", "#8cf2b0", "#7fe0e6"] },
+    { id: "crimson", name: "Crimson Grid", note: "Hot red and ice blue on black", colors: ["#170a0c", "#ff6b6b", "#7dd3fc"] },
+    { id: "candy", name: "Candy Cabinet", note: "Bubblegum pink and aqua on navy", colors: ["#0c1024", "#ff8fd8", "#8ef0e0"] },
+    { id: "mono", name: "Mono Terminal", note: "High-contrast white on ink", colors: ["#0a0c0e", "#f3f4f6", "#c7d2fe"] }
   ];
-  const defaultPrefs = { theme: "lime", density: "comfortable", motion: "on", glow: "on", proxy: false };
+  const HOME_SECTIONS = [
+    { id: "daily", label: "Daily pick" },
+    { id: "challenges", label: "Daily & weekly challenges" },
+    { id: "continue", label: "Continue playing" },
+    { id: "recommended", label: "Recommended for you" },
+    { id: "trending", label: "Trending now" },
+    { id: "recent", label: "Recently added" },
+    { id: "updated", label: "Recently updated" },
+    { id: "friends", label: "Play with friends" },
+    { id: "collections", label: "Your collections" }
+  ];
+  const HOME_KEYS = HOME_SECTIONS.map(section => section.id);
+  const defaultPrefs = {
+    theme: "lime", density: "comfortable", motion: "on", glow: "on", proxy: false,
+    accent: "", lowPower: false, touch: "auto",
+    sections: [...HOME_KEYS], hiddenSections: []
+  };
   function loadPrefs() {
     const raw = store.get("theme", null);
     const prefs = { ...defaultPrefs };
@@ -89,6 +111,15 @@
       if (["on", "off"].includes(raw.motion)) prefs.motion = raw.motion;
       if (["on", "off"].includes(raw.glow)) prefs.glow = raw.glow;
       prefs.proxy = raw.proxy === true;
+      if (typeof raw.accent === "string" && /^#[0-9a-f]{6}$/i.test(raw.accent)) prefs.accent = raw.accent.toLowerCase();
+      prefs.lowPower = raw.lowPower === true;
+      if (["auto", "on", "off"].includes(raw.touch)) prefs.touch = raw.touch;
+      if (Array.isArray(raw.sections)) {
+        const valid = [...new Set(raw.sections.filter(key => HOME_KEYS.includes(key)))];
+        for (const key of HOME_KEYS) if (!valid.includes(key)) valid.push(key);
+        prefs.sections = valid;
+      }
+      if (Array.isArray(raw.hiddenSections)) prefs.hiddenSections = [...new Set(raw.hiddenSections.filter(key => HOME_KEYS.includes(key)))];
     }
     return prefs;
   }
@@ -104,8 +135,14 @@
     if (prefs.density === "compact") root.dataset.density = "compact"; else delete root.dataset.density;
     root.dataset.motion = prefs.motion;
     root.dataset.glow = prefs.glow;
+    root.dataset.lowpower = prefs.lowPower ? "on" : "off";
+    if (prefs.accent) root.style.setProperty("--lime", prefs.accent);
+    else root.style.removeProperty("--lime");
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    if (themeColor) { const bg = getComputedStyle(root).getPropertyValue("--bg").trim(); if (bg) themeColor.setAttribute("content", bg); }
     const theme = THEMES.find(entry => entry.id === prefs.theme) || THEMES[0];
     $('meta[name="theme-color"]')?.setAttribute("content", theme.colors[0]);
+    document.body?.classList.toggle("tg-touch-active", touchEnabled());
   }
 
   function makeId(prefix = "c") {
@@ -147,7 +184,7 @@
 
   // Play stats: per-game play count and time, daily totals, achievements.
   function emptyStats() {
-    return { games: {}, days: {}, unlocked: {}, sessions: [], streak: { last: "", count: 0 }, flags: {} };
+    return { games: {}, days: {}, unlocked: {}, sessions: [], streak: { last: "", count: 0 }, flags: {}, activity: {}, challenges: { daily: [], weekly: [] } };
   }
   function loadStats() {
     const raw = store.get("plus:stats", null);
@@ -191,6 +228,18 @@
       if (raw.flags.nightOwl === true) stats.flags.nightOwl = true;
       if (raw.flags.weekend === true) stats.flags.weekend = true;
     }
+    if (raw.activity && typeof raw.activity === "object") {
+      for (const [day, entry] of Object.entries(raw.activity).slice(-90)) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !entry || typeof entry !== "object") continue;
+        const ids = Array.isArray(entry.ids) ? [...new Set(entry.ids.filter(id => typeof id === "string" && itemsById.has(id)))].slice(0, 80) : [];
+        stats.activity[day] = { plays: clampInt(entry.plays, 0, 100000), ids };
+      }
+    }
+    if (raw.challenges && typeof raw.challenges === "object") {
+      for (const kind of ["daily", "weekly"]) {
+        if (Array.isArray(raw.challenges[kind])) stats.challenges[kind] = raw.challenges[kind].filter(key => typeof key === "string" && /^[0-9a-z-]{4,30}$/.test(key)).slice(-120);
+      }
+    }
     return stats;
   }
   let stats = loadStats();
@@ -210,6 +259,189 @@
   const isLocalMulti = item => isMultiplayer(item) && !isOnline(item);
   const isAvailable = item => Boolean(item && item.sourceStatus !== "unavailable");
   const runsHere = item => Boolean(item && !item.externalUrl && item.sourceStatus !== "unavailable");
+
+  // Profile, personal ratings, notes and issue reports. Everything is local.
+  const AVATARS = ["🕹️", "👾", "🎮", "🐉", "🦊", "🐙", "🚀", "⚡", "🌟", "🎯", "🧩", "🤖"];
+  const AVATAR_COLORS = ["#d6ff64", "#a9adff", "#ffb86b", "#6ee7f2", "#ff8fb3", "#8cf2b0"];
+  const defaultProfile = { name: "Player One", avatar: "🕹️", color: "#d6ff64" };
+  function loadProfile() {
+    const raw = store.get("plus:profile", null);
+    const profile = { ...defaultProfile };
+    if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+      if (typeof raw.name === "string" && raw.name.trim()) profile.name = raw.name.trim().slice(0, 30);
+      if (typeof raw.avatar === "string" && AVATARS.includes(raw.avatar)) profile.avatar = raw.avatar;
+      if (typeof raw.color === "string" && /^#[0-9a-f]{6}$/i.test(raw.color)) profile.color = raw.color.toLowerCase();
+    }
+    return profile;
+  }
+  let profile = loadProfile();
+  function saveProfile() { store.set("plus:profile", profile); }
+
+  function loadRatings() {
+    const raw = store.get("plus:ratings", null);
+    const out = {};
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+    for (const [id, entry] of Object.entries(raw).slice(0, 500)) {
+      if (!itemsById.has(id) || !entry || typeof entry !== "object") continue;
+      const stars = clampInt(entry.stars, 0, 5);
+      const note = typeof entry.note === "string" ? entry.note.trim().slice(0, 600) : "";
+      if (!stars && !note) continue;
+      out[id] = { stars, note, updatedAt: clampInt(entry.updatedAt, 0, 9e15) || Date.now() };
+    }
+    return out;
+  }
+  let ratings = loadRatings();
+  function saveRatings() { store.set("plus:ratings", ratings); }
+
+  function loadReports() {
+    const raw = store.get("plus:reports", []);
+    if (!Array.isArray(raw)) return [];
+    return raw.filter(entry => entry && typeof entry === "object" && itemsById.has(entry.gameId)).slice(0, 50).map(entry => ({
+      id: typeof entry.id === "string" ? entry.id.slice(0, 60) : makeId("r"),
+      gameId: entry.gameId,
+      type: typeof entry.type === "string" ? entry.type.slice(0, 40) : "Other",
+      details: typeof entry.details === "string" ? entry.details.slice(0, 1200) : "",
+      at: clampInt(entry.at, 0, 9e15) || Date.now(),
+      status: entry.status === "copied" ? "copied" : "saved"
+    }));
+  }
+  let reports = loadReports();
+  function saveReports() { store.set("plus:reports", reports.slice(0, 50)); }
+
+  function touchEnabled() {
+    if (prefs.touch === "on") return true;
+    if (prefs.touch === "off") return false;
+    return typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+  }
+
+  // Real, non-fabricated control guidance from catalog metadata and known engines.
+  const KNOWN_INFO = {
+    "library-source/html5-games/clclassof09.html": { controls: "Mouse or touch to choose dialogue options. Click the game once to focus keyboard input.", tips: "Progress saves inside the game while it stays open. Use fullscreen for the best view." },
+    "library-source/html5-games/clcoldfront.html": { controls: "Arrow keys or WASD to move, Z or Enter to confirm or interact, X or Esc to open the menu. Click the game first to focus input.", tips: "Use the game's own save command so progress is written to this browser." },
+    "library-source/html5-games/cldeadplate.html": { controls: "Arrow keys to move, Z or Enter to confirm or interact, X to cancel or open the menu.", tips: "Click inside the game first so keyboard input reaches the story." },
+    "library-source/html5-games/cljellymario.html": { controls: "Arrow keys or WASD to move and jump, Space to jump. On a phone, use the touch controls.", tips: "Mario stretches and wobbles; short hops help on narrow platforms." },
+    "library-source/html5-games/clminicrossword.html": { controls: "Click a square or clue, then type letters with the keyboard. Arrow keys move between squares, Space changes direction.", tips: "Use Backspace to clear a square." },
+    "library-source/html5-games/clminiflips.html": { controls: "Press and hold, or click, to continue through the intro and menu. Mouse or touch drives the flips.", tips: "Click the game once to focus it before using the mouse." },
+    "library-source/html5-games/clmonstertracks.html": { controls: "Arrow keys or WASD drive the monster truck. Space or Enter activates menu buttons; click to pause.", tips: "Release the throttle before sharp turns." },
+    "library-source/html5-games/clmotox3m2.html": { controls: "Right arrow or D accelerates, Left arrow or A brakes, Up arrow or W leans forward, Down arrow or S leans back.", tips: "Use Up and Down in the air to balance the bike before landing." },
+    "library-source/html5-games/cloddbotout.html": { controls: "Arrow keys move Odd Bot; Z or Space interacts. R restarts a level, and the on-screen arrows work with mouse or touch.", tips: "Each screen is a small physics puzzle. Look for switches and movable blocks." },
+    "library-source/html5-games/clsaihatestation.html": { controls: "Arrow keys or WASD move, Z or Enter confirms, X opens the menu. Mouse or touch works on the title and save screens.", tips: "Pick your language and text speed at the first screen; saves are stored in your browser." },
+    "library-source/html5-games/clhumanexpenditureprogram.html": { controls: "Click or tap the on-screen prompts. Keyboard shortcuts are shown by the game when a scene is active.", tips: "If the 3D view does not appear, reload or try fullscreen on a device with WebGL enabled." },
+    "library-source/html5-games/clangrybirdsonline.html": { controls: "Drag back from the slingshot and release to launch a bird. Click the numbered level buttons to choose a stage.", tips: "The game is a restored Flash build; click once inside the player so mouse input reaches it." },
+    "library-source/html5-games/cldogeminer.html": { controls: "Mouse or touch to click, collect and upgrade. Follow the on-screen tutorial buttons.", tips: "Hold or click the buttons as the tutorial asks to start mining." }
+  };
+  function infoFor(item) {
+    const known = KNOWN_INFO[item.source] || {};
+    const genres = genresById.get(item.id) || [];
+    let controls = known.controls || item.controls || "";
+    let tips = known.tips || "";
+    if (!controls) {
+      if (item.category === "flash") controls = "Click the game once to focus it, then use the mouse and keyboard controls shown in the game. Many Flash titles use arrow keys or WASD to move and Space to act.";
+      else if (item.category === "emulator") controls = "Use the on-screen gamepad, a connected controller, or the keyboard mapping shown in the player. Click inside the game to focus input; use the menu button for saves and fullscreen.";
+      else if (genres.includes("racing")) controls = "Use arrow keys or WASD to steer and accelerate; on touch screens use the on-screen controls. Click the game first to focus input.";
+      else if (genres.includes("puzzle")) controls = "Use the mouse or touch to select and place pieces. Many puzzle games also accept arrow keys and Space or Enter.";
+      else if (genres.includes("multiplayer")) controls = "Player one uses the keyboard or touch controls; player two and online modes follow the instructions shown inside the game.";
+      else controls = "Use the mouse, touch, or keyboard controls shown inside the game. Click the game once to focus keyboard input.";
+    }
+    if (!tips) tips = "If the game does not respond, click inside the game window, press the Restart button, or try fullscreen. Saves stay in this browser.";
+    return { controls, tips };
+  }
+  function gameDescription(item) {
+    if (typeof item.description === "string" && item.description.trim()) return item.description.trim();
+    const genre = (genresById.get(item.id) || [])[0];
+    const genreLabel = genre ? genreNames.get(genre) : (categoryNames[item.category] || item.category);
+    const tags = (item.tags || []).filter(tag => !["flash", "html5-games", "games", "emulator", "emulated"].includes(tag)).slice(0, 4);
+    const blurbs = {
+      action: "Stay quick, dodge hazards and push for a higher score each run.",
+      shooter: "Aim carefully, manage your ammo and clear each wave before it closes in.",
+      racing: "Learn the track, find clean racing lines and beat your best time.",
+      sports: "Time your moves and score points in short, replayable matches.",
+      puzzle: "Think ahead, spot patterns and solve each stage at your own pace.",
+      strategy: "Plan your moves, manage your resources and outsmart the opposition.",
+      horror: "Explore carefully, watch for clues and keep your nerve in the dark.",
+      multiplayer: "Play locally with friends, or join an online match where the game supports it.",
+      arcade: "Easy to pick up, hard to master, with a score to chase each run."
+    };
+    const blurb = blurbs[genre] || "Jump in, learn the controls as you go and try to beat your best result.";
+    const cleanGenre = String(genreLabel || "").toLowerCase().replace(/\s*games?$/, "").trim();
+    return `Play ${item.title}, a free ${cleanGenre ? `${cleanGenre} game` : "browser game"} online on TurboGames. ${blurb}${tags.length ? ` Themes: ${tags.join(", ")}.` : ""}`;
+  }
+
+  // Daily and weekly challenges computed from real play activity.
+  function activityForDay(day) {
+    return stats.activity?.[day] || { plays: 0, ids: [] };
+  }
+  function weekKey(date = new Date()) {
+    const copy = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    const day = (copy.getDay() + 6) % 7;
+    copy.setDate(copy.getDate() - day);
+    return dayKey(copy);
+  }
+  function weekDays() {
+    const start = new Date();
+    const offset = (start.getDay() + 6) % 7;
+    start.setDate(start.getDate() - offset);
+    return Array.from({ length: 7 }, (_, index) => {
+      const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + index);
+      return dayKey(date);
+    });
+  }
+  function dailyChallenge() {
+    const today = dayKey();
+    const activity = activityForDay(today);
+    const minutes = Math.floor((stats.days[today] || 0) / 60000);
+    const firstToday = activity.ids.filter(id => dayKey(new Date(stats.games[id]?.first || 0)) === today).length;
+    const categories = new Set(activity.ids.map(id => itemsById.get(id)?.category).filter(Boolean)).size;
+    const options = [
+      { id: "daily-plays", title: "Warm up", desc: "Play 2 games today", icon: "🎮", goal: 2, value: Math.min(activity.plays, 2), unit: "games" },
+      { id: "daily-new", title: "Try something new", desc: "Start 1 game for the first time today", icon: "✨", goal: 1, value: Math.min(firstToday, 1), unit: "new game" },
+      { id: "daily-minutes", title: "Steady session", desc: "Play for 10 minutes today", icon: "⏱️", goal: 10, value: Math.min(minutes, 10), unit: "minutes" },
+      { id: "daily-variety", title: "Mix it up", desc: "Play games from 2 different tabs today", icon: "🧭", goal: 2, value: Math.min(categories, 2), unit: "tabs" }
+    ];
+    const chosen = options[daySeed() % options.length];
+    chosen.done = chosen.value >= chosen.goal;
+    chosen.key = `${today}:${chosen.id}`;
+    return chosen;
+  }
+  function weeklyChallenge() {
+    const days = weekDays();
+    const ids = new Set();
+    let plays = 0, ms = 0;
+    for (const day of days) {
+      const activity = activityForDay(day);
+      plays += activity.plays;
+      activity.ids.forEach(id => ids.add(id));
+      ms += stats.days[day] || 0;
+    }
+    const minutes = Math.floor(ms / 60000);
+    const categories = new Set([...ids].map(id => itemsById.get(id)?.category).filter(Boolean)).size;
+    const week = weekKey();
+    const options = [
+      { id: "weekly-variety", title: "Variety pack", desc: "Play 5 different games this week", icon: "🎒", goal: 5, value: Math.min(ids.size, 5), unit: "games" },
+      { id: "weekly-minutes", title: "Weekly marathon", desc: "Play for 30 minutes this week", icon: "🏃", goal: 30, value: Math.min(minutes, 30), unit: "minutes" },
+      { id: "weekly-tabs", title: "Arcade tour", desc: "Play games from 3 different tabs this week", icon: "🗺️", goal: 3, value: Math.min(categories, 3), unit: "tabs" },
+      { id: "weekly-plays", title: "Regular player", desc: "Open 10 game sessions this week", icon: "🕹️", goal: 10, value: Math.min(plays, 10), unit: "sessions" }
+    ];
+    const seed = hashString(week + "weekly");
+    const chosen = options[seed % options.length];
+    chosen.done = chosen.value >= chosen.goal;
+    chosen.key = `${week}:${chosen.id}`;
+    return chosen;
+  }
+  function recordChallengeCompletions() {
+    const list = [dailyChallenge(), weeklyChallenge()];
+    let changed = false;
+    for (const challenge of list) {
+      const kind = challenge.id.startsWith("daily-") ? "daily" : "weekly";
+      if (challenge.done && !stats.challenges[kind].includes(challenge.key)) {
+        stats.challenges[kind].push(challenge.key);
+        stats.challenges[kind] = stats.challenges[kind].slice(-120);
+        changed = true;
+        toast(`${kind === "daily" ? "Daily" : "Weekly"} challenge complete: ${challenge.title}!`, { icon: challenge.icon, tone: "achievement" });
+      }
+    }
+    if (changed) saveStats();
+  }
 
   function formatDuration(ms, compact = false) {
     const totalMinutes = Math.floor(Math.max(0, ms) / 60000);
@@ -243,7 +475,11 @@
       favorites: T.favorites?.size || 0,
       playlists: playlists.length,
       playlistGames: playlists.reduce((total, list) => total + list.games.length, 0),
-      streak: stats.streak.count || 0
+      streak: stats.streak.count || 0,
+      rated: Object.keys(ratings).length,
+      noted: Object.values(ratings).filter(entry => entry.note).length,
+      dailyDone: stats.challenges?.daily?.length || 0,
+      weeklyDone: stats.challenges?.weekly?.length || 0
     };
   }
 
@@ -267,7 +503,11 @@
     { id: "weekend", name: "Weekend Warrior", desc: "Play on a Saturday or Sunday", icon: "🛋️", goal: 1, progress: () => stats.flags.weekend ? 1 : 0 },
     { id: "flashback", name: "Flashback", desc: "Play 10 Flash games", icon: "⚡", goal: 10, progress: s => countCategory(s, "flash") },
     { id: "retro", name: "Retro Pilot", desc: "Play 10 emulator games", icon: "📼", goal: 10, progress: s => countCategory(s, "emulator") },
-    { id: "all-rounder", name: "All-Rounder", desc: "Play a game, a Flash title, an emulator title and an app", icon: "🧩", goal: 4, progress: s => ["games", "flash", "emulator", "apps"].filter(cat => s.categories.includes(cat)).length }
+    { id: "all-rounder", name: "All-Rounder", desc: "Play a game, a Flash title, an emulator title and an app", icon: "🧩", goal: 4, progress: s => ["games", "flash", "emulator", "apps"].filter(cat => s.categories.includes(cat)).length },
+    { id: "critic-3", name: "Game Critic", desc: "Rate 3 games", icon: "⭐", goal: 3, progress: s => s.rated },
+    { id: "note-taker", name: "Note Taker", desc: "Write notes on 2 games", icon: "📝", goal: 2, progress: s => s.noted },
+    { id: "daily-3", name: "Challenge Regular", desc: "Complete 3 daily challenges", icon: "📅", goal: 3, progress: s => s.dailyDone },
+    { id: "weekly-1", name: "Weekly Winner", desc: "Complete a weekly challenge", icon: "🏅", goal: 1, progress: s => s.weeklyDone }
   ];
   function countCategory(s, category) {
     let count = 0;
@@ -284,6 +524,7 @@
     unlockFlush = setTimeout(flushUnlocks, 900);
   }
   function checkAchievements(silent = false) {
+    recordChallengeCompletions();
     const s = summary();
     let changed = false;
     for (const achievement of ACHIEVEMENTS) {
@@ -304,29 +545,38 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Play session tracking. Time counts only while a ready game is open and the
-  // page is visible. Short sessions still count as a play.
+  // Play session tracking. A play and a streak day count only after the game
+  // reports ready. Time counts while the page is visible; switching tabs
+  // flushes the visible span so no elapsed time is lost.
   // ---------------------------------------------------------------------------
   let session = null;
-  function visibleTime() {
+  function addVisibleTime() {
     if (!session || !session.readyAt) return;
     const now = Date.now();
-    if (document.visibilityState === "visible") {
-      session.acc += Math.min(Math.max(0, now - session.last), 6 * 60 * 60 * 1000);
-    }
+    session.acc += Math.min(Math.max(0, now - session.last), 6 * 60 * 60 * 1000);
     session.last = now;
   }
   function beginPlay(item) {
     if (!item || !itemsById.has(item.id)) return;
     finishSession();
+    // Pending only: a failed launch must not change plays, streaks or days.
+    session = { id: item.id, title: item.title, readyAt: 0, acc: 0, last: Date.now(), counted: false };
+  }
+  function countLaunch() {
+    if (!session || session.counted) return;
     const now = Date.now();
     const today = dayKey();
+    const target = stats.games[session.id];
+    session.before = {
+      hadGame: Boolean(target), plays: target ? target.plays : 0, first: target ? target.first : 0, last: target ? target.last : 0,
+      streakLast: stats.streak.last, streakCount: stats.streak.count
+    };
     if (stats.streak.last !== today) {
       const yesterday = dayKey(new Date(now - 86400000));
       stats.streak.count = stats.streak.last === yesterday ? stats.streak.count + 1 : 1;
       stats.streak.last = today;
     }
-    const game = stats.games[item.id] || (stats.games[item.id] = { plays: 0, ms: 0, last: 0, first: 0 });
+    const game = stats.games[session.id] || (stats.games[session.id] = { plays: 0, ms: 0, last: 0, first: 0 });
     game.plays += 1;
     game.first = game.first || now;
     game.last = now;
@@ -335,22 +585,48 @@
     const weekday = new Date(now).getDay();
     if (hour < 5) stats.flags.nightOwl = true;
     if (weekday === 0 || weekday === 6) stats.flags.weekend = true;
-    session = { id: item.id, title: item.title, readyAt: 0, acc: 0, last: now };
+    if (!stats.activity) stats.activity = {};
+    const activity = stats.activity[today] || (stats.activity[today] = { plays: 0, ids: [] });
+    activity.plays += 1;
+    if (!activity.ids.includes(session.id)) activity.ids.push(session.id);
+    const days = Object.keys(stats.activity).sort();
+    if (days.length > 90) for (const old of days.slice(0, days.length - 90)) delete stats.activity[old];
+    session.counted = true;
     saveStats();
     checkAchievements();
     refreshStatUI();
   }
   function markSessionReady(item) {
-    if (!item) return;
+    if (!item || !itemsById.has(item.id)) return;
     if (!session || session.id !== item.id) beginPlay(item);
-    if (session && session.id === item.id && !session.readyAt && T.isGameOpen()) {
+    if (!session || session.id !== item.id || !T.isGameOpen()) return;
+    countLaunch();
+    if (!session.readyAt) {
       session.readyAt = Date.now();
       session.last = session.readyAt;
     }
   }
+  function cancelFailedLaunch(item) {
+    if (!session || (item && session.id !== item.id)) return;
+    if (!session.counted) { session = null; return; }
+    // The frame reported ready and then failed almost at once. Undo that play
+    // and restore the exact streak values that existed before this launch.
+    if (session.before) {
+      const before = session.before;
+      const game = stats.games[session.id];
+      if (game) {
+        if (before.hadGame) { game.plays = before.plays; game.first = before.first; game.last = before.last; }
+        else delete stats.games[session.id];
+      }
+      stats.streak = { last: before.streakLast, count: before.streakCount };
+    }
+    session = null;
+    saveStats();
+    refreshStatUI();
+  }
   function finishSession() {
     if (!session) return;
-    visibleTime();
+    if (document.visibilityState === "visible") addVisibleTime();
     const active = session;
     session = null;
     if (!active.readyAt || active.acc < 1000) return;
@@ -633,9 +909,18 @@
     (Array.isArray(recentIds) ? recentIds.slice(0, 8) : []).forEach(id => addWeights(itemsById.get(id), 4));
     for (const id of T.favorites || []) addWeights(itemsById.get(id), 3);
     for (const list of playlists) for (const id of list.games.slice(0, 30)) addWeights(itemsById.get(id), 2);
-    for (const id of Object.keys(stats.games).slice(0, 30)) addWeights(itemsById.get(id), 1);
+    // Real play history: time and repeat sessions count more than a one-off open.
+    for (const [id, game] of Object.entries(stats.games).slice(0, 60)) {
+      const weight = 1 + Math.min(5, (game.plays || 0) * 0.6) + Math.min(4, (game.ms || 0) / 900000);
+      addWeights(itemsById.get(id), weight);
+    }
+    // Personal 4-5 star ratings strengthen taste signals; 1-2 star ratings weaken them.
+    for (const [id, entry] of Object.entries(ratings)) {
+      if (entry.stars >= 4) addWeights(itemsById.get(id), (entry.stars - 3) * 4);
+      else if (entry.stars && entry.stars <= 2) addWeights(itemsById.get(id), -2 * (3 - entry.stars));
+    }
     const exclude = new Set(Array.isArray(recentIds) ? recentIds.slice(0, 3) : []);
-    const hasTaste = genreWeight.size > 0 || tagWeight.size > 0;
+    const hasTaste = [...genreWeight.values()].some(value => value > 0) || [...tagWeight.values()].some(value => value > 0);
     if (!hasTaste) return staffPicks().slice(0, limit);
     const seed = daySeed();
     const scored = items.filter(item => isAvailable(item) && !exclude.has(item.id) && item.category !== "apps" && item.category !== "misc").map(item => {
@@ -644,6 +929,10 @@
       for (const tag of item.tags || []) score += tagWeight.get(tag) || 0;
       if (item.featured) score += 1.5;
       if (item.isNew) score += 1;
+      const personal = ratings[item.id];
+      if (personal?.stars) score += personal.stars >= 4 ? 2 : personal.stars <= 2 ? -5 : 0;
+      const played = stats.games[item.id];
+      if (played && Date.now() - (played.last || 0) < 3 * 86400000) score -= 3;
       score += ((hashString(item.id + seed) % 1000) / 1000) * 0.9;
       return { item, score };
     }).filter(entry => entry.score > 0.9).sort((a, b) => b.score - a.score);
@@ -738,82 +1027,157 @@
     const art = el("div", { class: "tg-daily-art" }, coverImage(item, 360, false), el("span", { class: "tg-daily-tag" }, playedToday ? "Played today" : "Today's pick"));
     return el("section", { class: "tg-daily", "aria-labelledby": "tg-daily-title" }, art, copy);
   }
+  function recentlyAddedItems(limit = 10) {
+    return items.filter(item => item.isNew && isAvailable(item) && item.category !== "apps" && item.category !== "misc")
+      .slice().sort((a, b) => String(b.addedAt || "").localeCompare(String(a.addedAt || ""))).slice(0, limit);
+  }
+  function recentlyUpdatedItems(limit = 10) {
+    return items.filter(item => item.updatedAt && isAvailable(item)).slice().sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))).slice(0, limit);
+  }
+  function challengeCard() {
+    recordChallengeCompletions();
+    const daily = dailyChallenge();
+    const weekly = weeklyChallenge();
+    const card = (challenge, label) => {
+      const percent = Math.min(100, Math.round((challenge.value / challenge.goal) * 100));
+      return el("article", { class: `tg-challenge${challenge.done ? " is-done" : ""}` },
+        el("span", { class: "tg-challenge-icon", "aria-hidden": "true" }, challenge.icon),
+        el("div", { class: "tg-challenge-copy" },
+          el("span", { class: "tg-challenge-label" }, label),
+          el("strong", {}, challenge.title),
+          el("span", {}, challenge.desc),
+          el("div", { class: "tg-achievement-progress", role: "progressbar", "aria-label": `${label} challenge progress`, "aria-valuemin": "0", "aria-valuemax": String(challenge.goal), "aria-valuenow": String(challenge.value) },
+            el("span", { style: { width: `${percent}%` } })),
+          el("span", { class: "tg-challenge-meta" }, challenge.done ? "Completed ✓" : `${challenge.value} / ${challenge.goal} ${challenge.unit}`)));
+    };
+    return el("section", { class: "tg-shelf tg-shelf-challenges", "aria-labelledby": "tg-challenges-title" },
+      el("header", { class: "tg-shelf-head" },
+        el("div", { class: "tg-shelf-title" },
+          el("p", { class: "eyebrow" }, "Goals that count real play"),
+          el("h2", { id: "tg-challenges-title" }, "Daily & weekly challenges")),
+        el("div", { class: "tg-shelf-actions" },
+          el("button", { type: "button", class: "text-button", onclick: openStats }, "Stats", el("span", { "aria-hidden": "true" }, " →")))),
+      el("div", { class: "tg-challenge-grid" }, card(daily, "Daily challenge"), card(weekly, "Weekly challenge")));
+  }
   function renderShelves() {
     if (!shelvesRoot || root.classList.contains("is-embedded")) return;
     if (document.body.classList.contains("is-browsing")) return;
     clearInterval(dailyCountdownTimer);
     shelvesRoot.replaceChildren();
-    const daily = dailyCard();
-    if (daily) shelvesRoot.append(daily);
-    const continueList = continueItems();
-    if (continueList.length) {
-      shelvesRoot.append(shelfSection({
-        id: "continue", eyebrow: "Pick up where you left off", title: "Continue playing",
-        items: continueList,
-        actions: el("button", { type: "button", class: "text-button", onclick: () => document.querySelector('.tab[data-category="recent"]')?.click() }, "Recent history", el("span", { "aria-hidden": "true" }, " →"))
-      }));
-    }
-    const recommended = recommendedItems(10);
-    if (recommended.length) {
-      shelvesRoot.append(shelfSection({
-        id: "recommended", eyebrow: "Matches your taste", title: "Recommended for you",
-        subtitle: (T.favorites?.size || playlists.length || Object.keys(stats.games).length) ? "Based on your saved games, collections and plays." : "Start playing and saving games to tune these picks.",
-        items: recommended,
-        actions: el("button", { type: "button", class: "text-button", onclick: () => openRandom("any") }, "Surprise me", el("span", { "aria-hidden": "true" }, " ↻"))
-      }));
-    }
-    const trending = trendingItems(10);
-    if (trending.length) {
-      shelvesRoot.append(shelfSection({
-        id: "trending", eyebrow: "Hot on TurboGames", title: "Trending now",
-        subtitle: "Featured favorites, new releases and games players open most on this device.",
-        items: trending,
-        actions: el("button", { type: "button", class: "text-button", onclick: () => { shuffleSeed = Math.floor(Math.random() * 1e9); renderShelves(); toast("Trending shelf refreshed."); } }, "Refresh", el("span", { "aria-hidden": "true" }, " ↻"))
-      }));
-    }
-    const friends = multiplayerPool();
-    if (friends.length) {
-      const chips = el("div", { class: "tg-chip-row", role: "group", "aria-label": "Multiplayer type" });
-      for (const [value, label] of [["all", "All"], ["online", "Online"], ["local", "Same device"], ["coop", "Co-op"]]) {
-        chips.append(el("button", {
-          type: "button", class: "tg-chip", "aria-pressed": String(multiFilter === value),
-          onclick: () => { multiFilter = value; renderShelves(); const button = shelvesRoot.querySelector(`.tg-chip[aria-pressed="true"]`); button?.focus({ preventScroll: true }); }
-        }, label));
-      }
-      shelvesRoot.append(shelfSection({
-        id: "friends", eyebrow: "Multiplayer discovery", title: "Play with friends",
-        subtitle: `${friends.length} ${friends.length === 1 ? "title" : "titles"} · Online rooms or local matches on one device.`,
-        items: friends.slice(0, 10), className: "tg-shelf-friends",
-        actions: el("div", { class: "tg-shelf-action-stack" }, chips, el("button", { type: "button", class: "text-button", onclick: () => { multiFilter = "all"; T.showGenre("multiplayer"); } }, "Browse all multiplayer", el("span", { "aria-hidden": "true" }, " →")))
-      }));
-    }
-    if (playlists.length) {
-      const cards = playlists.slice(0, 6).map(list => {
-        const thumbs = el("span", { class: "tg-col-thumbs" });
-        for (const id of list.games.slice(0, 3)) {
-          const item = itemsById.get(id);
-          if (item) thumbs.append(coverImage(item, 120));
+    const hidden = new Set(prefs.hiddenSections || []);
+    const builders = {
+      daily: () => dailyCard(),
+      challenges: () => challengeCard(),
+      continue: () => {
+        const list = continueItems();
+        if (!list.length) return null;
+        return shelfSection({
+          id: "continue", eyebrow: "Pick up where you left off", title: "Continue playing",
+          items: list,
+          actions: el("button", { type: "button", class: "text-button", onclick: () => document.querySelector('.tab[data-category="recent"]')?.click() }, "Recent history", el("span", { "aria-hidden": "true" }, " →"))
+        });
+      },
+      recommended: () => {
+        const list = recommendedItems(10);
+        if (!list.length) return null;
+        return shelfSection({
+          id: "recommended", eyebrow: "Matches your taste", title: "Recommended for you",
+          subtitle: (T.favorites?.size || playlists.length || Object.keys(stats.games).length || Object.keys(ratings).length) ? "Based on your plays, ratings, saved games and collections." : "Start playing, rating and saving games to tune these picks.",
+          items: list,
+          actions: el("button", { type: "button", class: "text-button", onclick: () => openRandom("any") }, "Surprise me", el("span", { "aria-hidden": "true" }, " ↻"))
+        });
+      },
+      trending: () => {
+        const list = trendingItems(10);
+        if (!list.length) return null;
+        return shelfSection({
+          id: "trending", eyebrow: "Hot on TurboGames", title: "Trending now",
+          subtitle: "Featured favorites, new releases and games players open most on this device.",
+          items: list,
+          actions: el("button", { type: "button", class: "text-button", onclick: () => { shuffleSeed = Math.floor(Math.random() * 1e9); renderShelves(); toast("Trending shelf refreshed."); } }, "Refresh", el("span", { "aria-hidden": "true" }, " ↻"))
+        });
+      },
+      recent: () => {
+        const list = recentlyAddedItems(10);
+        if (!list.length) return null;
+        return shelfSection({
+          id: "recent", eyebrow: "Fresh in the catalog", title: "Recently added",
+          subtitle: "New titles marked by the catalog team.",
+          items: list,
+          actions: el("button", { type: "button", class: "text-button", onclick: () => { T.showGenre("all"); document.querySelector("#catalog")?.scrollIntoView({ block: "start" }); } }, "Browse all", el("span", { "aria-hidden": "true" }, " →"))
+        });
+      },
+      updated: () => {
+        const list = recentlyUpdatedItems(10);
+        if (!list.length) return null;
+        return shelfSection({
+          id: "updated", eyebrow: "Repaired and improved", title: "Recently updated",
+          subtitle: "Existing games with recent compatibility or source fixes.",
+          items: list
+        });
+      },
+      friends: () => {
+        const friends = multiplayerPool();
+        if (!friends.length) return null;
+        const chips = el("div", { class: "tg-chip-row", role: "group", "aria-label": "Multiplayer type" });
+        for (const [value, label] of [["all", "All"], ["online", "Online"], ["local", "Same device"], ["coop", "Co-op"]]) {
+          chips.append(el("button", {
+            type: "button", class: "tg-chip", "aria-pressed": String(multiFilter === value),
+            onclick: () => { multiFilter = value; renderShelves(); const button = shelvesRoot.querySelector(`.tg-chip[aria-pressed="true"]`); button?.focus({ preventScroll: true }); }
+          }, label));
         }
-        if (!list.games.length) thumbs.append(el("span", { class: "tg-col-empty" }, "+"));
-        return el("button", {
-          type: "button", class: "tg-collection-card", onclick: () => openCollections(list.id)
-        },
-          thumbs,
-          el("span", { class: "tg-collection-card-copy" },
-            el("strong", {}, list.name),
-            el("span", {}, `${list.games.length} ${list.games.length === 1 ? "game" : "games"}`)),
-          el("span", { class: "tg-collection-card-go", html: svg("arrow") }));
-      });
-      const track = el("div", { class: "tg-collection-track" }, cards);
-      shelvesRoot.append(el("section", { class: "tg-shelf tg-shelf-collections", "aria-labelledby": "tg-collections-shelf-title" },
-        el("header", { class: "tg-shelf-head" },
+        return shelfSection({
+          id: "friends", eyebrow: "Multiplayer discovery", title: "Play with friends",
+          subtitle: `${friends.length} ${friends.length === 1 ? "title" : "titles"} · Online rooms or local matches on one device.`,
+          items: friends.slice(0, 10), className: "tg-shelf-friends",
+          actions: el("div", { class: "tg-shelf-action-stack" }, chips, el("button", { type: "button", class: "text-button", onclick: () => { multiFilter = "all"; T.showGenre("multiplayer"); } }, "Browse all multiplayer", el("span", { "aria-hidden": "true" }, " →")))
+        });
+      },
+      collections: () => {
+        if (!playlists.length) return null;
+        const cards = playlists.slice(0, 6).map(list => {
+          const thumbs = el("span", { class: "tg-col-thumbs" });
+          for (const id of list.games.slice(0, 3)) {
+            const item = itemsById.get(id);
+            if (item) thumbs.append(coverImage(item, 120));
+          }
+          if (!list.games.length) thumbs.append(el("span", { class: "tg-col-empty" }, "+"));
+          return el("button", {
+            type: "button", class: "tg-collection-card", onclick: () => openCollections(list.id)
+          },
+            thumbs,
+            el("span", { class: "tg-collection-card-copy" },
+              el("strong", {}, list.name),
+              el("span", {}, `${list.games.length} ${list.games.length === 1 ? "game" : "games"}`)),
+            el("span", { class: "tg-collection-card-go", html: svg("arrow") }));
+        });
+        const track = el("div", { class: "tg-collection-track" }, cards);
+        return el("section", { class: "tg-shelf tg-shelf-collections", "aria-labelledby": "tg-collections-shelf-title" },
+          el("header", { class: "tg-shelf-head" },
+            el("div", { class: "tg-shelf-title" },
+              el("p", { class: "eyebrow" }, "Your playlists"),
+              el("h2", { id: "tg-collections-shelf-title" }, "Your collections")),
+            el("div", { class: "tg-shelf-actions" },
+              el("button", { type: "button", class: "text-button", onclick: () => openCollections("new") }, "+ New collection"),
+              el("button", { type: "button", class: "text-button", onclick: () => openCollections() }, "Manage", el("span", { "aria-hidden": "true" }, " →")))),
+          track);
+      }
+    };
+    const order = (prefs.sections || HOME_KEYS).filter(key => HOME_KEYS.includes(key));
+    for (const key of HOME_KEYS) if (!order.includes(key)) order.push(key);
+    for (const key of order) {
+      if (hidden.has(key)) continue;
+      const node = builders[key]?.();
+      if (node) shelvesRoot.append(node);
+    }
+    if (!shelvesRoot.children.length) {
+      shelvesRoot.append(el("section", { class: "tg-shelf" },
+        el("div", { class: "tg-shelf-head" },
           el("div", { class: "tg-shelf-title" },
-            el("p", { class: "eyebrow" }, "Your playlists"),
-            el("h2", { id: "tg-collections-shelf-title" }, "Your collections")),
+            el("p", { class: "eyebrow" }, "Homepage"),
+            el("h2", {}, "All sections are hidden")),
           el("div", { class: "tg-shelf-actions" },
-            el("button", { type: "button", class: "text-button", onclick: () => openCollections("new") }, "+ New collection"),
-            el("button", { type: "button", class: "text-button", onclick: () => openCollections() }, "Manage", el("span", { "aria-hidden": "true" }, " →")))),
-        track));
+            el("button", { type: "button", class: "text-button", onclick: openThemes }, "Edit homepage", el("span", { "aria-hidden": "true" }, " →"))))));
     }
     shelvesRendered = true;
     // Refresh the daily card when the local day changes.
@@ -1426,15 +1790,72 @@
         active ? el("span", { class: "tg-theme-active" }, "Active") : null));
     }
     body.append(el("p", { class: "tg-section-label" }, "Color theme"), swatches);
+
+    // Custom accent colour overrides the selected theme's main accent.
+    const currentTheme = THEMES.find(entry => entry.id === prefs.theme) || THEMES[0];
+    const accentValue = prefs.accent || currentTheme.colors[1];
+    const accentInput = el("input", { type: "color", value: accentValue, "aria-label": "Custom accent color", class: "tg-color-input" });
+    accentInput.addEventListener("input", () => {
+      prefs.accent = accentInput.value.toLowerCase();
+      savePrefs();
+      applyTheme(true);
+    });
+    const accentPresets = el("div", { class: "tg-accent-row", role: "group", "aria-label": "Accent presets" });
+    for (const color of ["#d6ff64", "#6ee7f2", "#ff8fb3", "#ffb86b", "#a9adff", "#8cf2b0", "#ff6b6b", "#f3f4f6"]) {
+      accentPresets.append(el("button", {
+        type: "button", class: `tg-accent-swatch${prefs.accent === color ? " is-active" : ""}`, style: { background: color },
+        "aria-label": `Use accent ${color}`, "aria-pressed": String(prefs.accent === color),
+        onclick: () => { prefs.accent = color; savePrefs(); applyTheme(true); renderTheme(); }
+      }));
+    }
+    const accentRow = el("div", { class: "tg-pref-row" },
+      el("div", { class: "tg-accent-copy" }, el("span", { class: "tg-pref-label" }, "Custom accent"), el("span", { class: "tg-muted-note" }, "Overrides the selected theme's highlight color.")),
+      el("div", { class: "tg-accent-controls" }, accentPresets, accentInput,
+        el("button", { type: "button", class: "tg-small-ghost", disabled: !prefs.accent, onclick: () => { prefs.accent = ""; savePrefs(); applyTheme(true); renderTheme(); } }, "Clear")));
+    body.append(el("p", { class: "tg-section-label" }, "Custom accent"), accentRow);
+
     const options = el("div", { class: "tg-pref-list" });
     options.append(
       segment("Grid density", "density", [["comfortable", "Comfortable"], ["compact", "Compact"]], prefs.density, value => { prefs.density = value; savePrefs(); applyTheme(true); renderTheme(); }),
       segment("Motion", "motion", [["on", "Smooth"], ["off", "Calm"]], prefs.motion, value => { prefs.motion = value; savePrefs(); applyTheme(true); renderTheme(); }),
-      segment("Background glow", "glow", [["on", "On"], ["off", "Off"]], prefs.glow, value => { prefs.glow = value; savePrefs(); applyTheme(true); renderTheme(); })
+      segment("Background glow", "glow", [["on", "On"], ["off", "Off"]], prefs.glow, value => { prefs.glow = value; savePrefs(); applyTheme(true); renderTheme(); }),
+      segment("Low-performance mode", "lowPower", [["off", "Off"], ["on", "On"]], prefs.lowPower ? "on" : "off", value => { prefs.lowPower = value === "on"; savePrefs(); applyTheme(true); renderTheme(); toast(prefs.lowPower ? "Low-performance mode on. Heavy effects are reduced." : "Low-performance mode off."); }),
+      segment("Touch controls", "touch", [["auto", "Auto"], ["on", "On"], ["off", "Off"]], prefs.touch, value => { prefs.touch = value; savePrefs(); applyTheme(true); renderTheme(); syncTouchControls(); })
     );
-    body.append(el("p", { class: "tg-section-label" }, "Layout and motion"), options);
+    body.append(el("p", { class: "tg-section-label" }, "Layout, motion and performance"), options);
+
+    // Homepage section customisation: reorder or hide discovery shelves.
+    const sectionList = el("div", { class: "tg-section-editor" });
+    const order = (prefs.sections || HOME_KEYS).filter(key => HOME_KEYS.includes(key));
+    for (const key of HOME_KEYS) if (!order.includes(key)) order.push(key);
+    order.forEach((key, index) => {
+      const meta = HOME_SECTIONS.find(section => section.id === key);
+      if (!meta) return;
+      const isHidden = (prefs.hiddenSections || []).includes(key);
+      const move = delta => {
+        const next = [...order];
+        const target = index + delta;
+        if (target < 0 || target >= next.length) return;
+        [next[index], next[target]] = [next[target], next[index]];
+        prefs.sections = next;
+        savePrefs(); renderTheme(); renderShelves();
+      };
+      sectionList.append(el("div", { class: `tg-section-edit-row${isHidden ? " is-hidden" : ""}` },
+        el("span", { class: "tg-section-edit-name" }, meta.label, isHidden ? " · hidden" : ""),
+        el("div", { class: "tg-section-edit-actions" },
+          el("button", { type: "button", class: "tg-icon-ghost", disabled: index === 0, "aria-label": `Move ${meta.label} up`, title: "Move up", onclick: () => move(-1) }, "↑"),
+          el("button", { type: "button", class: "tg-icon-ghost", disabled: index === order.length - 1, "aria-label": `Move ${meta.label} down`, title: "Move down", onclick: () => move(1) }, "↓"),
+          el("button", { type: "button", class: "tg-small-ghost", "aria-pressed": String(!isHidden), onclick: () => {
+            const hidden = new Set(prefs.hiddenSections || []);
+            if (hidden.has(key)) hidden.delete(key); else hidden.add(key);
+            prefs.hiddenSections = [...hidden];
+            savePrefs(); renderTheme(); renderShelves();
+          } }, isHidden ? "Show" : "Hide"))));
+    });
+    body.append(el("p", { class: "tg-section-label" }, "Homepage sections"), el("p", { class: "tg-muted-note" }, "Change the order of shelves on the homepage or hide the ones you do not use."), sectionList);
+
     body.append(el("div", { class: "tg-theme-footer" },
-      el("button", { type: "button", class: "secondary-action tg-compact-action", onclick: () => { Object.assign(prefs, defaultPrefs, { proxy: prefs.proxy }); savePrefs(); applyTheme(true); renderTheme(); toast("Look reset to Arcade Lime."); } }, "Reset to classic"),
+      el("button", { type: "button", class: "secondary-action tg-compact-action", onclick: () => { const proxy = prefs.proxy; Object.assign(prefs, defaultPrefs, { proxy, sections: [...HOME_KEYS], hiddenSections: [] }); savePrefs(); applyTheme(true); renderTheme(); renderShelves(); toast("Look and homepage reset to the classic layout."); } }, "Reset to classic"),
       el("span", { class: "tg-muted-note" }, "Saved on this device.")));
   }
 
@@ -1468,6 +1889,56 @@
       el("div", { class: "tg-stat-card" }, el("span", { class: "tg-stat-label" }, "Day streak"), el("strong", {}, `${s.streak} ${s.streak === 1 ? "day" : "days"}`), el("span", { class: "tg-stat-note" }, stats.streak.last ? `Last played ${stats.streak.last}` : "Play today to start a streak")),
       el("div", { class: "tg-stat-card" }, el("span", { class: "tg-stat-label" }, "Achievements"), el("strong", {}, `${unlockedCount} / ${ACHIEVEMENTS.length}`), el("span", { class: "tg-stat-note" }, `${s.favorites} saved · ${s.playlists} ${s.playlists === 1 ? "collection" : "collections"}`)));
     body.append(cards);
+
+    // Gaming profile with a customisable avatar and name.
+    const avatar = el("span", { class: "tg-profile-avatar", style: { background: profile.color, color: "#0b1018" }, "aria-hidden": "true" }, profile.avatar);
+    const nameInput = el("input", { type: "text", maxLength: 30, value: profile.name, "aria-label": "Profile name", placeholder: "Your player name" });
+    nameInput.addEventListener("change", () => {
+      profile.name = nameInput.value.trim().slice(0, 30) || defaultProfile.name;
+      saveProfile();
+      setTimeout(() => {
+        if (dialogIsOpen("tg-stats-dialog")) renderStats();
+        if (dialogIsOpen("tg-hub-dialog")) renderHub();
+        renderShelves();
+      }, 0);
+    });
+    const avatarChoices = el("div", { class: "tg-avatar-grid", role: "group", "aria-label": "Choose your avatar" });
+    for (const emoji of AVATARS) {
+      avatarChoices.append(el("button", { type: "button", class: `tg-avatar-choice${profile.avatar === emoji ? " is-active" : ""}`, "aria-pressed": String(profile.avatar === emoji), "aria-label": `Avatar ${emoji}`, onclick: () => { profile.avatar = emoji; saveProfile(); setTimeout(() => { if (dialogIsOpen("tg-stats-dialog")) renderStats(); if (dialogIsOpen("tg-hub-dialog")) renderHub(); }, 0); } }, emoji));
+    }
+    const colorChoices = el("div", { class: "tg-accent-row", role: "group", "aria-label": "Choose avatar color" });
+    for (const color of AVATAR_COLORS) {
+      colorChoices.append(el("button", { type: "button", class: `tg-accent-swatch${profile.color === color ? " is-active" : ""}`, style: { background: color }, "aria-pressed": String(profile.color === color), "aria-label": `Avatar color ${color}`, onclick: () => { profile.color = color; saveProfile(); setTimeout(() => { if (dialogIsOpen("tg-stats-dialog")) renderStats(); }, 0); } }));
+    }
+    body.append(el("section", { class: "tg-stats-section tg-profile-card", "aria-labelledby": "tg-profile-title" },
+      el("div", { class: "tg-profile-head" },
+        avatar,
+        el("div", { class: "tg-profile-copy" }, el("h3", { id: "tg-profile-title" }, "Gaming profile"), el("p", { class: "tg-muted-note" }, "Your name and avatar appear on this device only.")),
+        el("div", { class: "tg-profile-name" }, el("label", {}, el("span", { class: "tg-stat-label" }, "Player name"), nameInput))),
+      el("div", { class: "tg-profile-options" },
+        el("div", { class: "tg-field" }, el("span", {}, "Avatar"), avatarChoices),
+        el("div", { class: "tg-field" }, el("span", {}, "Avatar color"), colorChoices))));
+
+    // Live daily and weekly challenge progress from real activity.
+    recordChallengeCompletions();
+    const daily = dailyChallenge();
+    const weekly = weeklyChallenge();
+    const challengeRow = (challenge, label) => {
+      const percent = Math.min(100, Math.round((challenge.value / challenge.goal) * 100));
+      return el("article", { class: `tg-challenge${challenge.done ? " is-done" : ""}` },
+        el("span", { class: "tg-challenge-icon", "aria-hidden": "true" }, challenge.icon),
+        el("div", { class: "tg-challenge-copy" },
+          el("span", { class: "tg-challenge-label" }, label),
+          el("strong", {}, challenge.title),
+          el("span", {}, challenge.desc),
+          el("div", { class: "tg-achievement-progress", role: "progressbar", "aria-label": `${label} challenge progress`, "aria-valuemin": "0", "aria-valuemax": String(challenge.goal), "aria-valuenow": String(challenge.value) },
+            el("span", { style: { width: `${percent}%` } })),
+          el("span", { class: "tg-challenge-meta" }, challenge.done ? "Completed ✓" : `${challenge.value} / ${challenge.goal} ${challenge.unit}`)));
+    };
+    body.append(el("section", { class: "tg-stats-section" },
+      el("h3", {}, "Daily & weekly challenges"),
+      el("div", { class: "tg-challenge-grid" }, challengeRow(daily, "Today"), challengeRow(weekly, "This week")),
+      el("p", { class: "tg-muted-note" }, `${s.dailyDone} daily and ${s.weeklyDone} weekly challenges completed on this device.`)));
 
     const days = lastSevenDays();
     const max = Math.max(60000, ...days.map(day => day.ms));
@@ -1539,15 +2010,21 @@
   const proxyCatalog = window.TurboProxyDestinations;
   const proxyByHost = proxyCatalog?.byHost instanceof Map ? proxyCatalog.byHost : new Map();
   const proxyList = proxyCatalog?.destinations || [];
-  const gateway = { checked: false, ok: false, at: 0, list: proxyList };
+  const gateway = { checked: false, ok: false, at: 0, list: proxyList, policy: null };
   let proxyProbes = null;
   let proxyError = "";
 
   function approvedDestination(raw) {
     let url;
     try { url = new URL(raw); } catch { return null; }
-    if (url.protocol !== "https:" || url.username || url.password) return null;
-    return proxyByHost.get(url.hostname.toLowerCase()) || null;
+    if (url.protocol !== "https:" || url.username || url.password || url.port) return null;
+    const destination = proxyByHost.get(url.hostname.toLowerCase());
+    if (!destination) return null;
+    const last = url.pathname.split("/").pop() || "";
+    const dot = last.lastIndexOf(".");
+    const ext = dot > 0 ? last.slice(dot + 1).toLowerCase() : "";
+    if (!ext || !(destination.extensions || []).includes(ext)) return null;
+    return destination;
   }
   async function checkGateway(force = false) {
     if (gateway.checked && !force && Date.now() - gateway.at < 5 * 60 * 1000) return gateway;
@@ -1556,7 +2033,7 @@
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();
       if (data?.service !== "TurboGames Proxy Gateway" || !Array.isArray(data.destinations)) throw new Error("Unexpected reply");
-      gateway.checked = true; gateway.ok = true; gateway.at = Date.now(); gateway.list = data.destinations; gateway.error = "";
+      gateway.checked = true; gateway.ok = true; gateway.at = Date.now(); gateway.list = data.destinations; gateway.policy = data.policy || null; gateway.error = "";
     } catch {
       gateway.checked = true; gateway.ok = false; gateway.at = Date.now(); gateway.error = "Gateway not reachable";
     }
@@ -1570,11 +2047,50 @@
     return `${location.origin}/api/proxy?url=${encoded}`;
   };
   const PROXY_FALLBACK_SCRIPT = `<script>(function(){document.addEventListener("error",function(event){var node=event.target;if(!node||!node.getAttribute||!node.hasAttribute("data-turbo-direct"))return;var direct=node.getAttribute("data-turbo-direct");node.removeAttribute("data-turbo-direct");if(!direct)return;try{if(node.tagName==="LINK"){node.href=direct;}else{node.src=direct;}}catch(error){}},true);})();</script>`;
+  // Classic scripts need ordered recovery. A parser-blocking proxy script that
+  // fails swaps to its direct URL through document.write while the parser waits,
+  // so later scripts cannot run early. Deferred scripts run as one queue after
+  // parsing and before page DOMContentLoaded listeners.
+  const PROXY_SCRIPT_BOOTSTRAP = `<script>(function(){
+function text(url){try{var x=new XMLHttpRequest();x.open("GET",url,false);x.send(null);if(x.status>=200&&x.status<300)return x.responseText;}catch(e){}return null;}
+window.__tgPxNow=function(proxy,direct){
+  var code=text(proxy);
+  if(typeof code==="string"&&code.length){document.write("<script>"+code.replace(/<\\/script/gi,"<\\\\/script")+"<\\/script>");return;}
+  document.write('<script src="'+String(direct).replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'"><\\/script>');
+};
+var queue=[],started=false;
+function run(){
+  if(started)return;started=true;
+  while(queue.length){
+    var job=queue.shift();
+    var code=text(job.proxy);
+    if(typeof code!=="string"||!code.length)code=text(job.direct);
+    if(typeof code==="string"&&code.length){var s=document.createElement("script");s.textContent=code;document.head.appendChild(s);}
+    else {var f=document.createElement("script");f.src=job.direct;f.async=false;document.head.appendChild(f);}
+  }
+}
+window.__tgPxDefer=function(proxy,direct){queue.push({proxy:proxy,direct:direct});if(document.readyState!=="loading")run();};
+document.addEventListener("DOMContentLoaded",run);
+})();</script>`;
   function rewriteHtml(html) {
     if (!prefs.proxy || !gateway.ok || typeof html !== "string" || !html) return html;
+    if (!/<script|<link|<img|<source|<audio|<video/i.test(html)) return html;
     let changed = false;
-    const attributePattern = /<(script|link|img|source|audio|video)\b([^>]*?)\s(src|href)\s*=\s*(["'])(https:\/\/[^"'\s>]+)\4([^>]*)>/gi;
-    let output = html.replace(attributePattern, (match, tag, before, attr, quote, url, after) => {
+    // 1. Approved classic scripts go through the ordered loader. Module and
+    // async scripts keep their original direct URL so their semantics do not change.
+    let output = html.replace(/<script\b([^>]*?)\bsrc\s*=\s*([\"'])(https:\/\/[^\"'\s>]+)\2([^>]*)>/gi, (match, before, quote, url, after) => {
+      if (/\bdata-turbo-proxy\b/i.test(match)) return match;
+      if (/\btype\s*=\s*[\"']?module\b/i.test(match) || /\basync\b/i.test(match)) return match;
+      if (!approvedDestination(url)) return match;
+      changed = true;
+      const direct = JSON.stringify(url).replace(/</g, "\\u003c");
+      const proxy = JSON.stringify(proxiedAttr(url)).replace(/</g, "\\u003c");
+      const loader = /\bdefer\b/i.test(match) ? "__tgPxDefer" : "__tgPxNow";
+      return `<script data-turbo-proxy data-turbo-direct="${attrValue(url)}">${loader}(${proxy},${direct})<\/script>`;
+    });
+    // 2. Styles, images and media keep an error listener that restores the direct URL.
+    const attributePattern = /<(link|img|source|audio|video)\b([^>]*?)\s(src|href)\s*=\s*([\"'])(https:\/\/[^\"'\s>]+)\4([^>]*)>/gi;
+    output = output.replace(attributePattern, (match, tag, before, attr, quote, url, after) => {
       if (/\bdata-turbo-proxy\b/i.test(match)) return match;
       if (!approvedDestination(url)) return match;
       changed = true;
@@ -1584,21 +2100,22 @@
     });
     if (!changed) return html;
     const marker = output.indexOf("__TURBOGAMES_CONFIG__");
-    const styleFallback = (text) => {
+    const injectBootstrap = (text, once) => {
+      const headScripts = `${PROXY_SCRIPT_BOOTSTRAP}${PROXY_FALLBACK_SCRIPT}`;
       const doctype = text.match(/^\uFEFF?\s*<!doctype[^>]*>/i);
-      if (doctype) return text.slice(0, doctype[0].length) + PROXY_FALLBACK_SCRIPT + text.slice(doctype[0].length);
+      if (doctype) return text.slice(0, doctype[0].length) + headScripts + text.slice(doctype[0].length);
       const head = text.search(/<head\b[^>]*>/i);
       if (head !== -1) {
         const end = text.indexOf(">", head);
-        return text.slice(0, end + 1) + PROXY_FALLBACK_SCRIPT + text.slice(end + 1);
+        return text.slice(0, end + 1) + headScripts + text.slice(end + 1);
       }
-      return PROXY_FALLBACK_SCRIPT + text;
+      return headScripts + text;
     };
     if (marker !== -1) {
       const close = output.indexOf("</script>", marker);
-      if (close !== -1) return output.slice(0, close + 9) + PROXY_FALLBACK_SCRIPT + output.slice(close + 9);
+      if (close !== -1) return injectBootstrap(output, true);
     }
-    return styleFallback(output);
+    return injectBootstrap(output, false);
   }
   window.TurboProxy = Object.freeze({
     rewriteHtml,
@@ -1682,7 +2199,7 @@
       el("div", { class: "tg-proxy-banner-copy" },
         el("span", { class: "tg-status-pill " + (checking ? "is-checking" : online ? "is-online" : "is-offline") }, el("span", { class: "tg-status-dot", "aria-hidden": "true" }), checking ? "Checking gateway…" : online ? "Gateway online" : "Gateway unavailable")),
       el("p", {}, online
-        ? "Approved game files can load through a TurboGames gateway on this site. If the gateway fails, the game restores the original file address automatically."
+        ? "The gateway relays approved game files only: JavaScript, CSS, images, fonts, audio, video, WebAssembly and JSON from the approved hosts below. HTML pages, SVG, Flash files, archives, saves and accounts never pass through it. If a proxied file fails, the game loads the direct address instead."
         : gateway.checked
           ? "This host does not answer the proxy gateway. Games still load directly from their original approved sources, and the checks below fall back to direct tests."
           : "Checking the gateway on this site…"));
@@ -1713,7 +2230,7 @@
       renderProxies();
     });
     const toggleRow = el("div", { class: "tg-proxy-toggle-row" },
-      el("label", { class: "tg-switch", for: "tg-proxy-toggle" }, toggle, el("span", { class: "tg-switch-track", "aria-hidden": "true" }), el("span", { class: "tg-switch-copy" }, el("strong", {}, "Route approved game files through the proxy"), el("span", {}, "Scripts, styles, images and data from approved hosts. Local games, saves and accounts never use the proxy."))));
+      el("label", { class: "tg-switch", for: "tg-proxy-toggle" }, toggle, el("span", { class: "tg-switch-track", "aria-hidden": "true" }), el("span", { class: "tg-switch-copy" }, el("strong", {}, "Route approved game files through the proxy"), el("span", {}, "Classic scripts, styles, images, fonts, media and game data from the approved hosts. Classic scripts recover in order. Module and async scripts stay direct, and local games, saves and accounts never use the proxy."))));
     body.append(toggleRow);
 
     const listHead = el("div", { class: "tg-proxy-list-head" },
@@ -1722,7 +2239,11 @@
     const list = el("div", { class: "tg-proxy-list", id: "tg-proxy-list" });
     for (const destination of proxyList) {
       const result = proxyProbes?.find(entry => entry.id === destination.id);
-      list.append(probeRow(destination, result, state === "checking" && !result));
+      const limit = Math.min(destination.limitMb || 8, (gateway.policy?.maxFileMb) || 8);
+      const row = probeRow(destination, result, state === "checking" && !result);
+      const purpose = row.querySelector(".tg-proxy-purpose");
+      if (purpose) purpose.textContent = `${destination.purpose} · files up to ${limit} MB`;
+      list.append(row);
     }
     body.append(el("section", { class: "tg-proxy-section" }, listHead, list));
 
@@ -1736,8 +2257,12 @@
       if (!raw) { input.focus(); return; }
       const destination = approvedDestination(raw);
       if (!destination) {
+        let hostApproved = false;
+        try { hostApproved = proxyByHost.has(new URL(raw).hostname.toLowerCase()); } catch { /* invalid URL */ }
         result.className = "tg-proxy-check-result is-bad";
-        result.textContent = "Not approved. Only the hosts in the list above can use the proxy.";
+        result.textContent = hostApproved
+          ? "That host is approved, but this file type is not. Only game-resource files (JS, CSS, images, fonts, media, WebAssembly and JSON) can use the gateway."
+          : "Not approved. Only the hosts in the list above can use the proxy.";
         return;
       }
       result.className = "tg-proxy-check-result";
@@ -1760,14 +2285,16 @@
     });
     body.append(el("section", { class: "tg-proxy-section" }, el("h3", {}, "URL checker"), form, result));
 
+    const activeExts = gateway.policy?.extensions || [];
     body.append(el("section", { class: "tg-proxy-section tg-proxy-about" },
-      el("h3", {}, "Why this stays safe"),
+      el("h3", {}, "What the gateway supports"),
       el("ul", {},
-        el("li", {}, "Allowlist only: exact HTTPS hosts used by game engines and libraries. Other addresses are refused with HTTP 403."),
-        el("li", {}, "No credentials, cookies or logins pass through the gateway. Requests are GET and HEAD only."),
-        el("li", {}, "Redirects are checked against the same list, files have a size limit, and slow origins time out."),
-        el("li", {}, "Automatic fallback: if a proxied file fails, the player restores the original address and loads directly."),
-        el("li", {}, "Direct loading always works if the gateway is missing or offline."))));
+        el("li", {}, "Supported files: classic and deferred JavaScript, CSS, PNG, JPEG, WebP, GIF, AVIF and ICO images, web fonts, audio, video, WebAssembly and JSON game data from the eight hosts above."),
+        el("li", {}, "Not supported: HTML, XHTML, XML, SVG, Flash SWF, PDF, archives, executables and extensionless URLs. Module and async scripts keep their direct address."),
+        el("li", {}, `Limits: files up to ${gateway.policy?.maxFileMb || 8} MB (per-host limits are 4–16 MB), ${gateway.policy?.timeoutSeconds || 7.5} seconds per request, ${gateway.policy?.redirects ?? 2} redirects, and ${gateway.policy?.perIpPerMinute || 90} file requests per minute per visitor. Extra load is refused with HTTP 429.`),
+        el("li", {}, "Safe recovery: a failed classic script loads its direct address at the same point in the page, so the next script still waits for it. Failed deferred scripts use the same ordered queue. Styles, images and media restore their direct addresses through their error event."),
+        el("li", {}, "No cookies, logins, request bodies or credentials pass through. Only GET and HEAD are allowed, redirects are re-checked, origin headers are dropped, and every reply has nosniff plus a sandbox policy."),
+        el("li", {}, "Cost protection: same-origin browser requests only, per-visitor and warm-instance minute and daily budgets, a hard 8 MB ceiling, short timeouts and edge caching. Direct loading always works if the gateway is off or offline."))));
 
     const testAll = $("#tg-proxy-test-all", body);
     testAll?.addEventListener("click", async () => {
@@ -1806,6 +2333,237 @@
   }
 
   // ---------------------------------------------------------------------------
+  // Player guide, personal ratings, notes, issue reports, focus mode and touch pad.
+  // ---------------------------------------------------------------------------
+  function copyText(text) {
+    if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text).then(() => true).catch(() => copyTextFallback(text));
+    return Promise.resolve(copyTextFallback(text));
+  }
+  function copyTextFallback(text) {
+    try {
+      const area = el("textarea", { value: text, style: { position: "fixed", left: "-9999px", top: "0" }, readonly: true });
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand("copy");
+      area.remove();
+      return ok;
+    } catch { return false; }
+  }
+  function issueUrl(item, type, details) {
+    const title = `[Game issue] ${item.title}`;
+    const diagnostics = `Game: ${item.title} (${item.id})\nSource: ${item.source}\nCategory: ${item.category}\nPage: ${location.origin}${location.pathname}\nBrowser: ${navigator.userAgent}\nViewport: ${window.innerWidth}x${window.innerHeight}`;
+    const body = `### What happened\n${details || "Describe the problem here."}\n\n### Issue type\n${type}\n\n### Diagnostics\n${diagnostics}\n`;
+    return `https://github.com/TurboTwitch0/TurboGames/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+  }
+  function openGameInfo(item) {
+    if (!item) return;
+    const dialog = ensureDialog("tg-gameinfo-dialog", "Game guide", "Game guide & notes");
+    const body = $("#tg-gameinfo-dialog-body");
+    if (!body) return;
+    body.replaceChildren();
+    const info = infoFor(item);
+    const entry = ratings[item.id] || { stars: 0, note: "", updatedAt: 0 };
+    const head = el("div", { class: "tg-info-head" },
+      coverImage(item, 96, false),
+      el("div", { class: "tg-info-copy" },
+        el("span", { class: "tg-badge" }, genreText(item)),
+        el("h3", {}, item.title),
+        el("p", { class: "tg-info-desc" }, gameDescription(item))));
+    const guide = el("section", { class: "tg-info-section" },
+      el("h3", {}, "How to play"),
+      el("div", { class: "tg-info-guide" },
+        el("div", {}, el("strong", {}, "Controls"), el("p", {}, info.controls)),
+        el("div", {}, el("strong", {}, "Helpful tips"), el("p", {}, info.tips))),
+      el("p", { class: "tg-muted-note" }, "Open the keyboard shortcuts panel or use Fullscreen for a larger view. Progress saves stay in this browser."));
+
+    // Personal rating + note
+    let currentStars = entry.stars;
+    const starsRow = el("div", { class: "tg-star-row", role: "group", "aria-label": "Your rating" });
+    const starButtons = [];
+    const updateStars = () => {
+      starButtons.forEach((button, index) => {
+        button.textContent = index < currentStars ? "★" : "☆";
+        button.setAttribute("aria-pressed", String(index < currentStars));
+        button.setAttribute("aria-label", `${index + 1} star${index ? "s" : ""}`);
+      });
+    };
+    for (let index = 0; index < 5; index += 1) {
+      const button = el("button", { type: "button", class: "tg-star", onclick: () => {
+        currentStars = currentStars === index + 1 ? 0 : index + 1;
+        updateStars();
+      } }, "☆");
+      starButtons.push(button);
+      starsRow.append(button);
+    }
+    updateStars();
+    const noteInput = el("textarea", { class: "tg-note-input", maxLength: 600, rows: 3, placeholder: "Write a private note about this game: tips, favourite levels, or what to try next.", "aria-label": "Your note about this game" }, entry.note || "");
+    const ratingStatus = el("p", { class: "tg-backup-status", role: "status", "aria-live": "polite" }, entry.stars || entry.note ? "Saved on this device." : "");
+    const saveRating = () => {
+      const note = noteInput.value.trim().slice(0, 600);
+      if (!currentStars && !note) delete ratings[item.id];
+      else ratings[item.id] = { stars: currentStars, note, updatedAt: Date.now() };
+      saveRatings();
+      checkAchievements();
+      ratingStatus.className = "tg-backup-status is-good";
+      ratingStatus.textContent = currentStars || note ? "Rating and note saved on this device." : "Rating and note removed.";
+      renderShelves();
+      if (dialogIsOpen("tg-stats-dialog")) renderStats();
+      if (dialogIsOpen("tg-hub-dialog")) renderHub();
+    };
+    const ratingSection = el("section", { class: "tg-info-section" },
+      el("h3", {}, "My rating & notes"),
+      el("p", { class: "tg-muted-note" }, "Personal only. Ratings shape recommendations and notes stay in this browser."),
+      el("div", { class: "tg-rating-editor" }, starsRow, el("span", { class: "tg-muted-note tg-rating-current" }, currentStars ? `${currentStars} / 5 stars` : "Not rated")),
+      noteInput,
+      el("div", { class: "tg-info-actions" },
+        el("button", { type: "button", class: "primary-action tg-compact-action", onclick: saveRating }, "Save rating & note"),
+        el("button", { type: "button", class: "tg-small-ghost", onclick: () => { currentStars = 0; noteInput.value = ""; updateStars(); saveRating(); } }, "Clear")));
+    // Keep the star count label fresh on click.
+    starsRow.addEventListener("click", () => {
+      const label = ratingSection.querySelector(".tg-rating-current");
+      if (label) label.textContent = currentStars ? `${currentStars} / 5 stars` : "Not rated";
+    });
+
+    // Real issue report: saved locally, copied as text, or opened as a prefilled GitHub issue.
+    const typeSelect = el("select", { "aria-label": "Issue type" },
+      ...["Game won't load", "Controls not responding", "Audio problem", "Visual or display problem", "Game crashes", "Other"].map(value => el("option", { value }, value)));
+    const detailsInput = el("textarea", { class: "tg-note-input", maxLength: 1200, rows: 4, placeholder: "What happened? Include the level or action, what you expected, and what you saw.", "aria-label": "Describe the issue" });
+    const reportStatus = el("p", { class: "tg-backup-status", role: "status", "aria-live": "polite" }, "");
+    const reportText = () => `Game: ${item.title} (${item.id})\nIssue type: ${typeSelect.value}\nDetails: ${detailsInput.value.trim() || "(not described)"}\nBrowser: ${navigator.userAgent}\nViewport: ${window.innerWidth}x${window.innerHeight}\nSource: ${item.source}`;
+    const saveReport = (statusText, copied = false) => {
+      reports.unshift({ id: makeId("r"), gameId: item.id, type: typeSelect.value, details: detailsInput.value.trim().slice(0, 1200), at: Date.now(), status: copied ? "copied" : "saved" });
+      reports = reports.slice(0, 50);
+      saveReports();
+      reportStatus.className = "tg-backup-status is-good";
+      reportStatus.textContent = statusText;
+    };
+    const reportSection = el("section", { class: "tg-info-section" },
+      el("h3", {}, "Report a game issue"),
+      el("p", { class: "tg-muted-note" }, "Reports are saved on this device. Copy one to send it to the developer, or open a prefilled GitHub issue in a new tab."),
+      el("label", { class: "tg-field" }, el("span", {}, "What kind of issue is it?"), typeSelect),
+      detailsInput,
+      el("div", { class: "tg-info-actions" },
+        el("button", { type: "button", class: "primary-action tg-compact-action", onclick: async () => {
+          const ok = await copyText(reportText());
+          saveReport(ok ? "Report copied and saved on this device." : "Report saved. Clipboard copying was blocked; select and copy the text manually.", ok);
+        } }, "Copy report"),
+        el("button", { type: "button", class: "secondary-action tg-compact-action", onclick: () => {
+          saveReport("Report saved. The GitHub issue page opens in a new tab.", false);
+          window.open(issueUrl(item, typeSelect.value, detailsInput.value.trim()), "_blank", "noopener,noreferrer");
+        } }, "Open GitHub issue"),
+        el("button", { type: "button", class: "tg-small-ghost", onclick: () => saveReport("Report saved on this device.") }, "Save report")),
+      reportStatus);
+
+    body.append(head, guide, ratingSection, reportSection, el("div", { class: "tg-info-footer" },
+      el("button", { type: "button", class: "tg-small-ghost", onclick: () => openNotes() }, "All my notes & reports"),
+      el("button", { type: "button", class: "tg-small-ghost", onclick: () => { dialog.close(); } }, "Close")));
+    openSheet(dialog);
+  }
+  function openNotes() {
+    const dialog = ensureDialog("tg-notes-dialog", "Your library", "Ratings, notes & reports");
+    const body = $("#tg-notes-dialog-body");
+    if (!body) return;
+    body.replaceChildren();
+    const entries = Object.entries(ratings).sort((a, b) => (b[1].updatedAt || 0) - (a[1].updatedAt || 0));
+    if (!entries.length) body.append(el("p", { class: "tg-muted-note" }, "You have not rated or written notes for any game yet. Open a game, choose the star button in the player toolbar, and add a rating or note."));
+    else {
+      const list = el("div", { class: "tg-top-games" });
+      for (const [id, entry] of entries) {
+        const item = itemsById.get(id);
+        if (!item) continue;
+        list.append(el("div", { class: "tg-top-game tg-note-row" },
+          coverImage(item, 56),
+          el("div", { class: "tg-col-game-copy" }, el("strong", {}, item.title), el("span", {}, `${"★".repeat(entry.stars)}${"☆".repeat(5 - entry.stars)}${entry.note ? ` · ${entry.note}` : " · No note"}`)),
+          el("button", { type: "button", class: "tg-small-ghost", onclick: () => openGameInfo(item) }, "Edit")));
+      }
+      body.append(el("section", { class: "tg-stats-section" }, el("h3", {}, `Rated & noted · ${entries.length}`), list));
+    }
+    if (reports.length) {
+      const list = el("div", { class: "tg-top-games" });
+      for (const report of reports.slice(0, 12)) {
+        const item = itemsById.get(report.gameId);
+        if (!item) continue;
+        list.append(el("div", { class: "tg-report-row" },
+          el("div", { class: "tg-col-game-copy" }, el("strong", {}, `${item.title} · ${report.type}`), el("span", {}, `${new Date(report.at).toLocaleString()}${report.details ? ` — ${report.details}` : ""}`)),
+          el("button", { type: "button", class: "tg-small-ghost", onclick: () => openGameInfo(item) }, "Open game")));
+      }
+      body.append(el("section", { class: "tg-stats-section" }, el("h3", {}, `Saved issue reports · ${reports.length}`), el("p", { class: "tg-muted-note" }, "These stay on this device until you clear your browser data."), list));
+    }
+    openSheet(dialog);
+  }
+
+  // Focus mode: hide the site behind the player and expand the game window.
+  function setFocusMode(on) {
+    const active = Boolean(on);
+    document.body.classList.toggle("tg-focus-mode", active);
+    const button = $("#tg-focus-button");
+    if (button) {
+      button.setAttribute("aria-pressed", String(active));
+      button.title = active ? "Exit focus mode (F)" : "Focus mode (F)";
+      button.setAttribute("aria-label", active ? "Exit focus mode" : "Enter focus mode");
+    }
+    if (active) toast("Focus mode on. Press F or Esc to leave.", { icon: "🎯" });
+  }
+  function toggleFocusMode() {
+    if (!T.isGameOpen()) return;
+    setFocusMode(!document.body.classList.contains("tg-focus-mode"));
+  }
+
+  // On-screen touch pad for keyboard games on phones and tablets.
+  function sendTouchKey(key, down) {
+    const frame = $("#game-frame");
+    try { frame?.contentWindow?.postMessage({ type: "turbogames:touch-key", key, down: Boolean(down) }, "*"); } catch {}
+  }
+  let touchPad;
+  function buildTouchPad() {
+    if (touchPad) return;
+    const surface = $("#player-surface");
+    if (!surface) return;
+    touchPad = el("div", { id: "tg-touch-controls", class: "tg-touch-controls", "aria-label": "On-screen touch controls" });
+    const makeButton = (key, label, cls) => {
+      const button = el("button", { type: "button", class: `tg-touch-key ${cls}`, "aria-label": label, title: label }, label);
+      const down = event => { event.preventDefault(); button.setPointerCapture?.(event.pointerId); button.classList.add("is-down"); sendTouchKey(key, true); };
+      const up = event => { event.preventDefault(); button.classList.remove("is-down"); sendTouchKey(key, false); };
+      button.addEventListener("pointerdown", down);
+      button.addEventListener("pointerup", up);
+      button.addEventListener("pointercancel", up);
+      button.addEventListener("lostpointercapture", up);
+      button.addEventListener("contextmenu", event => event.preventDefault());
+      return button;
+    };
+    const dpad = el("div", { class: "tg-touch-dpad" },
+      makeButton("ArrowUp", "Up", "up"), makeButton("ArrowLeft", "Left", "left"),
+      makeButton("ArrowRight", "Right", "right"), makeButton("ArrowDown", "Down", "down"));
+    const actions = el("div", { class: "tg-touch-actions" },
+      el("span", { class: "tg-touch-buttons" }, makeButton("x", "B button", "b"), makeButton("z", "A button", "a")),
+      makeButton("Enter", "Start", "start"));
+    touchPad.append(dpad, actions);
+    surface.append(touchPad);
+  }
+  function syncTouchControls() {
+    buildTouchPad();
+    const active = T.isGameOpen() ? T.getActiveItem() : null;
+    const ownTouch = Boolean(active && /library-source\/html5-games\/tgo-/.test(active.source || active.id || ""));
+    const show = touchEnabled() && T.isGameOpen() && !ownTouch;
+    document.body.classList.toggle("tg-touch-active", show);
+    if (touchPad) touchPad.setAttribute("aria-hidden", String(!show));
+  }
+  function wirePlayerExtras() {
+    const actions = $(".dialog-actions");
+    if (actions && !$("#tg-player-info")) {
+      const infoButton = el("button", { type: "button", class: "icon-button", id: "tg-player-info", title: "Game guide, rating & notes", "aria-label": "Game guide, rating and notes", html: svg("info") });
+      const focusButton = el("button", { type: "button", class: "icon-button", id: "tg-focus-button", title: "Focus mode (F)", "aria-label": "Enter focus mode", "aria-pressed": "false", html: svg("focus") });
+      const closeButton = actions.querySelector("#close-dialog");
+      if (closeButton) { actions.insertBefore(infoButton, closeButton); actions.insertBefore(focusButton, closeButton); }
+      else { actions.append(infoButton, focusButton); }
+      infoButton.addEventListener("click", () => { const item = T.getActiveItem(); if (item) openGameInfo(item); });
+      focusButton.addEventListener("click", toggleFocusMode);
+    }
+    buildTouchPad();
+    syncTouchControls();
+  }
+
+  // ---------------------------------------------------------------------------
   // Hub, backup and shortcuts dialogs.
   // ---------------------------------------------------------------------------
   function updatePlusBadges() {
@@ -1824,11 +2582,16 @@
     const unlocked = ACHIEVEMENTS.filter(achievement => stats.unlocked[achievement.id]).length;
     const theme = THEMES.find(entry => entry.id === prefs.theme) || THEMES[0];
     body.replaceChildren();
+    body.append(el("button", { type: "button", class: "tg-hub-profile", onclick: () => { $("#tg-hub-dialog").close(); openStats(); } },
+      el("span", { class: "tg-profile-avatar", style: { background: profile.color, color: "#0b1018" }, "aria-hidden": "true" }, profile.avatar),
+      el("span", { class: "tg-hub-profile-copy" }, el("strong", {}, profile.name), el("span", {}, `${s.played || s.unique} titles played · ${formatDuration(s.totalMs, true)} playtime`)),
+      el("span", { class: "tg-hub-arrow", html: svg("arrow") })));
     const cards = [
+      { icon: "star", title: "Ratings, notes & reports", note: `${s.rated} rated · ${s.noted} notes · ${reports.length} saved reports`, onClick: () => openNotes() },
       { icon: "folder", title: "Collections", note: playlists.length ? `${playlists.length} playlist${playlists.length === 1 ? "" : "s"} · ${s.playlistGames} ${s.playlistGames === 1 ? "game" : "games"}` : "Build custom playlists", onClick: () => openCollections() },
       { icon: "dice", title: "Surprise me", note: "Spin up a random game", onClick: () => openRandom("any") },
       { icon: "trophy", title: "Stats & achievements", note: `${unlocked} / ${ACHIEVEMENTS.length} unlocked · ${formatDuration(s.totalMs, true)} played`, onClick: openStats },
-      { icon: "palette", title: "Themes & layout", note: `${theme.name} · ${prefs.density === "compact" ? "Compact" : "Comfortable"} grid`, onClick: openThemes },
+      { icon: "palette", title: "Themes & homepage", note: `${theme.name}${prefs.accent ? " + custom accent" : ""} · ${prefs.lowPower ? "Low-power mode" : prefs.density === "compact" ? "Compact grid" : "Comfortable grid"}`, onClick: openThemes },
       { icon: "shield", title: "Proxies", note: prefs.proxy ? "Routing on · fallback ready" : "Safe gateway for game files", onClick: openProxies },
       { icon: "users", title: "Play with friends", note: `${multiplayerPool().length} online and local multiplayer titles`, onClick: () => { $("#tg-hub-dialog").close(); multiFilter = "all"; T.showGenre("multiplayer"); } },
       { icon: "save", title: "Backup & restore", note: "Export or import your library", onClick: openBackup },
@@ -1850,7 +2613,7 @@
     body.replaceChildren();
     const list = el("div", { class: "tg-shortcut-list" });
     for (const [keys, text] of [
-      [["/"], "Focus search"], [["Ctrl", "K"], "Open search suggestions"], [["R"], "Random game"], [["C"], "Collections"], [["S"], "Stats and achievements"], [["T"], "Themes and layout"], [["P"], "Proxies"], [["H"], "Turbo Hub"], [["Enter"], "Play the selected game or apply a search"], [["Esc"], "Close the player or an open panel"]
+      [["/"], "Focus search"], [["Ctrl", "K"], "Open search suggestions"], [["R"], "Random game"], [["C"], "Collections"], [["S"], "Stats and achievements"], [["T"], "Themes and layout"], [["P"], "Proxies"], [["H"], "Turbo Hub"], [["F"], "Focus mode while a game is open"], [["G"], "Game guide, rating and notes while a game is open"], [["Enter"], "Play the selected game or apply a search"], [["Esc"], "Close the player or an open panel"]
     ]) {
       const keysBox = el("span", { class: "tg-shortcut-keys" });
       keys.forEach((key, index) => { if (index) keysBox.append(" + "); keysBox.append(el("kbd", {}, key)); });
@@ -1869,11 +2632,7 @@
     body.replaceChildren();
     const status = el("p", { class: "tg-backup-status", role: "status", "aria-live": "polite" }, "");
     const exportButton = el("button", { type: "button", class: "primary-action tg-compact-action", onclick: () => {
-      const payload = {
-        app: "TurboGames", version: 1, exportedAt: new Date().toISOString(),
-        favorites: readRawLibrary("favorites"), recent: readRawLibrary("recent"),
-        playlists, stats, look: { theme: prefs.theme, density: prefs.density, motion: prefs.motion, glow: prefs.glow }
-      };
+      const payload = backupPayload();
       try {
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
@@ -1896,11 +2655,73 @@
         el("div", { class: "tg-backup-actions" }, exportButton)),
       el("section", { class: "tg-backup-section" },
         el("h3", {}, "Restore from a backup"),
-        el("p", {}, "Importing merges saved games, collections and achievements. Existing items stay."),
+        el("p", {}, "Importing merges saved games, collections, ratings, notes and achievements. Existing items stay."),
         el("label", { class: "tg-field", for: "tg-import-file" }, el("span", {}, "Backup file"), fileInput),
         el("div", { class: "tg-backup-actions" }, importButton)),
+      store.get("plus:recovery", null) ? el("section", { class: "tg-backup-section" },
+        el("h3", {}, "Recovery point"),
+        el("p", {}, "A copy of your local data from before the last import is kept here."),
+        el("div", { class: "tg-backup-actions" }, el("button", { type: "button", class: "secondary-action tg-compact-action", onclick: () => restoreRecovery(status) }, "Restore previous data"))) : null,
       status);
     openSheet(dialog);
+  }
+  function backupPayload() {
+    return {
+      app: "TurboGames", version: 2, exportedAt: new Date().toISOString(),
+      favorites: readRawLibrary("favorites"), recent: readRawLibrary("recent"),
+      playlists, stats, ratings, profile, reports: reports.slice(0, 50),
+      look: {
+        theme: prefs.theme, density: prefs.density, motion: prefs.motion, glow: prefs.glow,
+        accent: prefs.accent, lowPower: prefs.lowPower, touch: prefs.touch,
+        sections: prefs.sections, hiddenSections: prefs.hiddenSections
+      }
+    };
+  }
+  function restoreRecovery(status) {
+    const snapshot = store.get("plus:recovery", null);
+    if (!snapshot || snapshot.app !== "TurboGames") { status.className = "tg-backup-status is-bad"; status.textContent = "No previous recovery point is stored."; return; }
+    const favorites = new Set(readRawLibrary("favorites"));
+    for (const id of Array.isArray(snapshot.favorites) ? snapshot.favorites.filter(id => itemsById.has(id)) : []) favorites.add(id);
+    if (Array.isArray(snapshot.favorites)) {
+      for (const id of [...favorites]) if (!snapshot.favorites.includes(id)) favorites.delete(id);
+      store.set("favorites", [...favorites]);
+      T.favorites?.clear?.(); favorites.forEach(id => T.favorites?.add?.(id));
+    }
+    if (Array.isArray(snapshot.recent)) store.set("recent", snapshot.recent.filter(id => itemsById.has(id)).slice(0, 24));
+    if (Array.isArray(snapshot.playlists)) {
+      playlists = snapshot.playlists.filter(entry => entry && typeof entry.name === "string").map(entry => ({
+        id: typeof entry.id === "string" && /^[a-z0-9-]{3,60}$/i.test(entry.id) ? entry.id : makeId(),
+        name: entry.name.trim().slice(0, 40) || "Recovered collection",
+        games: Array.isArray(entry.games) ? [...new Set(entry.games.filter(id => typeof id === "string" && itemsById.has(id)))].slice(0, 300) : [],
+        createdAt: Number(entry.createdAt) || Date.now(), updatedAt: Number(entry.updatedAt) || Date.now()
+      })).slice(0, 40);
+      store.set("plus:playlists", playlists);
+    }
+    if (snapshot.stats && typeof snapshot.stats === "object") { store.set("plus:stats", snapshot.stats); stats = loadStats(); }
+    if (snapshot.ratings && typeof snapshot.ratings === "object") { store.set("plus:ratings", snapshot.ratings); ratings = loadRatings(); }
+    if (snapshot.profile && typeof snapshot.profile === "object") { store.set("plus:profile", snapshot.profile); profile = loadProfile(); }
+    if (Array.isArray(snapshot.reports)) { store.set("plus:reports", snapshot.reports); reports = loadReports(); }
+    if (snapshot.look && typeof snapshot.look === "object") {
+      const look = snapshot.look;
+      if (THEMES.some(theme => theme.id === look.theme)) prefs.theme = look.theme;
+      if (["comfortable", "compact"].includes(look.density)) prefs.density = look.density;
+      if (["on", "off"].includes(look.motion)) prefs.motion = look.motion;
+      if (["on", "off"].includes(look.glow)) prefs.glow = look.glow;
+      prefs.accent = typeof look.accent === "string" && /^#[0-9a-f]{6}$/i.test(look.accent) ? look.accent.toLowerCase() : "";
+      prefs.lowPower = look.lowPower === true;
+      if (["auto", "on", "off"].includes(look.touch)) prefs.touch = look.touch;
+      if (Array.isArray(look.sections)) { const valid = [...new Set(look.sections.filter(key => HOME_KEYS.includes(key)))]; for (const key of HOME_KEYS) if (!valid.includes(key)) valid.push(key); prefs.sections = valid; }
+      if (Array.isArray(look.hiddenSections)) prefs.hiddenSections = [...new Set(look.hiddenSections.filter(key => HOME_KEYS.includes(key)))];
+      savePrefs(); applyTheme(true);
+    }
+    T.refreshRemoteState?.();
+    T.render();
+    updatePlusBadges();
+    renderShelves();
+    checkAchievements(true);
+    checkAchievements();
+    status.className = "tg-backup-status is-good";
+    status.textContent = "Previous data restored from the recovery point saved before your import.";
   }
   async function importBackup(file, status) {
     if (file.size > 2 * 1024 * 1024) { status.className = "tg-backup-status is-bad"; status.textContent = "That file is too large to be a TurboGames backup."; return; }
@@ -1908,6 +2729,10 @@
     try { data = JSON.parse(await file.text()); }
     catch { status.className = "tg-backup-status is-bad"; status.textContent = "That file is not valid JSON."; return; }
     if (!data || typeof data !== "object" || data.app !== "TurboGames") { status.className = "tg-backup-status is-bad"; status.textContent = "That file is not a TurboGames backup."; return; }
+    // Keep a recovery point so a bad import can be undone without losing local data.
+    const recovery = backupPayload();
+    recovery.savedAt = new Date().toISOString();
+    store.set("plus:recovery", recovery);
     let changes = 0;
     const favorites = new Set(T.favorites || []);
     const incomingFavorites = Array.isArray(data.favorites) ? data.favorites.filter(id => typeof id === "string" && itemsById.has(id)) : [];
@@ -1936,6 +2761,34 @@
         }
       }
     }
+    if (data.ratings && typeof data.ratings === "object") {
+      for (const [id, entry] of Object.entries(data.ratings).slice(0, 500)) {
+        if (!itemsById.has(id) || !entry || typeof entry !== "object") continue;
+        const stars = clampInt(entry.stars, 0, 5);
+        const note = typeof entry.note === "string" ? entry.note.trim().slice(0, 600) : "";
+        if (!stars && !note) continue;
+        const current = ratings[id];
+        if (!current || (clampInt(entry.updatedAt, 0, 9e15) || 0) >= (current.updatedAt || 0)) {
+          ratings[id] = { stars, note, updatedAt: clampInt(entry.updatedAt, 0, 9e15) || Date.now() };
+          changes += 1;
+        }
+      }
+    }
+    if (data.profile && typeof data.profile === "object") {
+      if (typeof data.profile.name === "string" && data.profile.name.trim()) profile.name = data.profile.name.trim().slice(0, 30);
+      if (typeof data.profile.avatar === "string" && AVATARS.includes(data.profile.avatar)) profile.avatar = data.profile.avatar;
+      if (typeof data.profile.color === "string" && /^#[0-9a-f]{6}$/i.test(data.profile.color)) profile.color = data.profile.color.toLowerCase();
+    }
+    if (Array.isArray(data.reports)) {
+      const existing = new Set(reports.map(report => report.id));
+      for (const entry of data.reports.slice(0, 50)) {
+        if (!entry || typeof entry !== "object" || !itemsById.has(entry.gameId)) continue;
+        const id = typeof entry.id === "string" ? entry.id.slice(0, 60) : makeId("r");
+        if (existing.has(id)) continue;
+        reports.push({ id, gameId: entry.gameId, type: typeof entry.type === "string" ? entry.type.slice(0, 40) : "Other", details: typeof entry.details === "string" ? entry.details.slice(0, 1200) : "", at: clampInt(entry.at, 0, 9e15) || Date.now(), status: entry.status === "copied" ? "copied" : "saved" });
+      }
+      reports = reports.slice(0, 50);
+    }
     if (data.stats && typeof data.stats === "object") {
       for (const [id, game] of Object.entries(data.stats.games || {}).slice(0, 5000)) {
         if (!itemsById.has(id) || !game || typeof game !== "object") continue;
@@ -1963,16 +2816,41 @@
         if (data.stats.flags.nightOwl === true) stats.flags.nightOwl = true;
         if (data.stats.flags.weekend === true) stats.flags.weekend = true;
       }
+      if (data.stats.activity && typeof data.stats.activity === "object") {
+        stats.activity ||= {};
+        for (const [day, entry] of Object.entries(data.stats.activity).slice(-90)) {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !entry || typeof entry !== "object") continue;
+          const ids = Array.isArray(entry.ids) ? [...new Set(entry.ids.filter(id => typeof id === "string" && itemsById.has(id)))].slice(0, 80) : [];
+          const plays = clampInt(entry.plays, 0, 100000);
+          const current = stats.activity[day];
+          if (!current || plays > current.plays) stats.activity[day] = { plays, ids: [...new Set([...(current?.ids || []), ...ids])].slice(0, 80) };
+        }
+      }
+      if (data.stats.challenges && typeof data.stats.challenges === "object") {
+        stats.challenges ||= { daily: [], weekly: [] };
+        for (const kind of ["daily", "weekly"]) {
+          if (Array.isArray(data.stats.challenges[kind])) stats.challenges[kind] = [...new Set([...stats.challenges[kind], ...data.stats.challenges[kind].filter(key => typeof key === "string" && /^[0-9a-z-]{4,30}$/.test(key))])].slice(-120);
+        }
+      }
     }
     if (data.look && typeof data.look === "object") {
       if (THEMES.some(theme => theme.id === data.look.theme)) prefs.theme = data.look.theme;
       if (["comfortable", "compact"].includes(data.look.density)) prefs.density = data.look.density;
       if (["on", "off"].includes(data.look.motion)) prefs.motion = data.look.motion;
       if (["on", "off"].includes(data.look.glow)) prefs.glow = data.look.glow;
+      if (typeof data.look.accent === "string" && /^#[0-9a-f]{6}$/i.test(data.look.accent)) prefs.accent = data.look.accent.toLowerCase();
+      if (typeof data.look.accent === "string" && data.look.accent === "") prefs.accent = "";
+      if (typeof data.look.lowPower === "boolean") prefs.lowPower = data.look.lowPower;
+      if (["auto", "on", "off"].includes(data.look.touch)) prefs.touch = data.look.touch;
+      if (Array.isArray(data.look.sections)) { const valid = [...new Set(data.look.sections.filter(key => HOME_KEYS.includes(key)))]; for (const key of HOME_KEYS) if (!valid.includes(key)) valid.push(key); prefs.sections = valid; }
+      if (Array.isArray(data.look.hiddenSections)) prefs.hiddenSections = [...new Set(data.look.hiddenSections.filter(key => HOME_KEYS.includes(key)))];
       savePrefs(); applyTheme(true);
     }
     savePlaylists();
     saveStats();
+    saveRatings();
+    saveProfile();
+    saveReports();
     T.refreshRemoteState?.();
     T.render();
     renderShelves();
@@ -2025,14 +2903,20 @@
         return;
       }
       if (event.ctrlKey || event.metaKey || event.altKey || typing) return;
-      if (T.isGameOpen() || document.querySelector("dialog.tg-sheet[open]")) return;
       const key = event.key.toLowerCase();
+      if (T.isGameOpen()) {
+        if (key === "f") { event.preventDefault(); toggleFocusMode(); }
+        else if (key === "g" && !document.querySelector("dialog.tg-sheet[open]")) { event.preventDefault(); const item = T.getActiveItem(); if (item) openGameInfo(item); }
+        return;
+      }
+      if (document.querySelector("dialog.tg-sheet[open]")) return;
       const map = { r: "random", c: "collections", s: "stats", t: "themes", p: "proxies", h: "hub", "?": "shortcuts" };
       if (map[key]) {
         event.preventDefault();
         openTarget(map[key]);
       }
     });
+    wirePlayerExtras();
     document.addEventListener("click", event => {
       if (!suggestionBox || suggestionBox.hidden) return;
       if (!searchBox?.contains(event.target)) hideSuggestions();
@@ -2059,6 +2943,7 @@
   // ---------------------------------------------------------------------------
   applyTheme(false);
   wireEvents();
+  wirePlayerExtras();
   wireSearch();
 
   // Re-apply advanced filters that app.js could not read before this file ran.
@@ -2112,11 +2997,17 @@
 
   window.addEventListener("turbo:open", event => {
     if (event.detail?.item) { beginPlay(event.detail.item); hideSuggestions(); }
+    setTimeout(syncTouchControls, 90);
   });
   window.addEventListener("turbo:ready", event => {
     if (event.detail?.item) markSessionReady(event.detail.item);
   });
-  window.addEventListener("turbo:close", () => { finishSession(); });
+  window.addEventListener("turbo:close", () => {
+    finishSession();
+    setFocusMode(false);
+    syncTouchControls();
+  });
+  window.addEventListener("turbo:fail", event => { cancelFailedLaunch(event.detail?.item); });
   window.addEventListener("turbo:library", () => {
     checkAchievements();
     renderShelves();
@@ -2129,7 +3020,7 @@
   });
   window.addEventListener("pagehide", () => { finishSession(); });
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") visibleTime();
+    if (document.visibilityState === "hidden") addVisibleTime();
     else if (session) session.last = Date.now();
   });
 

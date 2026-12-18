@@ -1,7 +1,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const{chromium}=require('playwright');
 const site=process.env.TURBO_TEST_URL||'http://127.0.0.1:8002/';
-(async()=>{const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});const checks=[];try{
+(async()=>{const browser=await chromium.launch({executablePath:(process.env.TURBO_CHROMIUM||'/usr/bin/chromium'),headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});const checks=[];try{
 const page=await browser.newPage({viewport:{width:1200,height:850}});await page.goto(site);await page.waitForTimeout(500);
 assert.equal(await page.locator('.card-image').count(),await page.locator('.game-card').count());checks.push('Every rendered card has an image element');
 await page.getByRole('button',{name:'Games',exact:true}).click();assert.equal(await page.locator('.game-card').count(),96);await page.getByRole('button',{name:/Show more/}).click();assert.equal(await page.locator('.game-card').count(),192);checks.push('Catalog paging renders 96 more cards');

@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 (async () => {
   const base = process.env.TURBO_TEST_URL || 'http://127.0.0.1:8010/';
-  const browser = await chromium.launch({executablePath: '/usr/bin/chromium', headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage']});
+  const browser = await chromium.launch({executablePath:(process.env.TURBO_CHROMIUM||'/usr/bin/chromium'), headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage']});
   try {
     const page = await browser.newPage();
     await page.goto(base + '?play=orbit-breaker');

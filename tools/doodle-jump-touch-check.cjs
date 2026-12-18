@@ -29,7 +29,7 @@ async function startGame(page, frame, touch) {
 
 (async () => {
   const browser = await chromium.launch({
-    executablePath: '/usr/bin/chromium',
+    executablePath:(process.env.TURBO_CHROMIUM||'/usr/bin/chromium'),
     headless: true,
     args: ['--no-sandbox', '--disable-dev-shm-usage']
   });

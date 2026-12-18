@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "site": "http://127.0.0.1:8002/",
+  "checks": [
+    "All 3,118 original catalog entries, covers and existing favorite/recent data remain; 32 original games and repaired timestamps are present",
+    "Eight themes, custom accent, low-performance mode, touch preference, homepage reorder and section hiding all persist after reload",
+    "Homepage shows daily/weekly challenges, recently added original games and recently updated repaired games, plus existing recommendation shelves",
+    "Gaming profile name/avatar editor and live daily/weekly challenge cards work",
+    "Player guide, five-star ratings, private notes, saved issue reports, focus mode and touch-key bridge work on a real game",
+    "Darts 3000 accepts twelve real pointer throws, scores 600 for bullseyes and ends the round",
+    "Backup export includes new data; import merges without losing existing items; the recovery point restores the prior library, profile and ratings",
+    "320, 390, 520, 768, 1024 and 1440px layouts have no horizontal overflow; Saved and Recent shortcuts keep 44px targets"
+  ],
+  "failures": []
+}

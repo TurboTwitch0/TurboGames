@@ -23,6 +23,8 @@
           if (look.density === "compact") document.documentElement.dataset.density = "compact";
           if (look.motion === "off") document.documentElement.dataset.motion = "off";
           if (look.glow === "off") document.documentElement.dataset.glow = "off";
+          if (look.lowPower === true) document.documentElement.dataset.lowpower = "on";
+          if (typeof look.accent === "string" && /^#[0-9a-f]{6}$/i.test(look.accent)) document.documentElement.style.setProperty("--lime", look.accent);
         }
       } catch (error) { /* Private mode can block storage. */ }
     </script>

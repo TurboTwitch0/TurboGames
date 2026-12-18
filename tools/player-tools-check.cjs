@@ -15,7 +15,7 @@ function siteURL(parameters = {}) {
 }
 
 async function run() {
-  const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true,
+  const browser = await chromium.launch({ executablePath:(process.env.TURBO_CHROMIUM||'/usr/bin/chromium'), headless: true,
     args: ['--no-sandbox', '--disable-dev-shm-usage'] });
   const report = { passed: false, site, checks: [], screenshots: [] };
   let api;
@@ -173,9 +173,11 @@ async function run() {
       await noOverflow(name + ' document');
       const controls = await page.locator('.dialog-actions .icon-button').evaluateAll(nodes => nodes.map(node => {
         const rect = node.getBoundingClientRect();
-        return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height };
+        return { id: node.id, label: node.getAttribute('aria-label'), left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height };
       }));
-      assert.equal(controls.length, 6);
+      assert.equal(controls.length, 9, 'All nine player actions must stay visible, including Add to collection, guide, and focus mode');
+      for (const id of ['tg-player-info', 'tg-focus-button']) assert.ok(controls.some(c => c.id === id || c.label === id), 'New player tool must stay visible: ' + id);
+      assert.ok(await page.locator('#collect-active-game').isVisible(), name + ' collection button must not disappear');
       for (const control of controls) assert.ok(control.width >= 44 && control.height >= 44
         && control.left >= 0 && control.right <= width && control.top >= 0 && control.bottom <= height, name + ': ' + JSON.stringify(control));
       const layout = await page.evaluate(() => {
@@ -201,7 +203,7 @@ async function run() {
       await page.screenshot({ path: screenshot });
       report.screenshots.push(screenshot);
     }
-    report.checks.push('Six 44px controls, consistent toolbar/frame/recovery offsets, usable game space, and sharing fit desktop,390px,320px,and landscape screens');
+    report.checks.push('Nine 44px controls (including Add to collection, game guide, and focus mode), consistent toolbar/frame/recovery offsets, usable game space, and sharing fit desktop,390px,320px,and landscape screens');
 
     // A transient row above the game used to move the Jet Rush restart
     // button during a tap. The real isolated IndexedDB triggers this notice.
@@ -292,10 +294,18 @@ async function run() {
     if (await page.evaluate(() => Boolean(document.fullscreenElement))) {
       await focusInGame();
       await arrowsMoveTiles();
-      for (let steps = 0; steps < 16 && await activeControl() === 'game-frame'; steps++) {
+      let landedToolbar = null;
+      for (let steps = 0; steps < 30 && !landedToolbar; steps++) {
         await page.keyboard.press('Shift+Tab');
+        const current = await page.evaluate(() => ({
+          id: document.activeElement.id,
+          inToolbar: Boolean(document.activeElement.closest && document.activeElement.closest('.dialog-actions'))
+        }));
+        if (current.inToolbar) landedToolbar = current.id;
       }
-      assert.equal(await activeControl(), 'close-dialog', 'Keyboard focus can return to the toolbar from the game');
+      assert.ok(landedToolbar, 'Keyboard focus can return to the toolbar from the game');
+      assert.ok(['close-dialog', 'tg-focus-button', 'tg-player-info', 'fullscreen-button'].includes(landedToolbar),
+        'Keyboard focus lands on a real toolbar control, not an unrelated element: ' + landedToolbar);
       await page.locator('#game-frame').focus();
       await page.evaluate(() => document.exitFullscreen());
       await page.waitForFunction(() => document.activeElement.id === 'fullscreen-button');
@@ -305,7 +315,7 @@ async function run() {
       await page.evaluate(() => document.exitFullscreen());
       await page.waitForFunction(() => document.querySelector('#fullscreen-button').getAttribute('aria-pressed') === 'false');
       assert.equal(await activeControl(), 'save-active-game', 'Exiting fullscreen preserves newer toolbar focus');
-      report.checks.push('2048 responds to arrows after entering fullscreen, keyboard focus can return to the toolbar, and exiting fullscreen restores the fullscreen control from the game');
+      report.checks.push('2048 responds to arrows after entering fullscreen, keyboard focus returns to a toolbar control, and exiting fullscreen restores the fullscreen control from the game');
     }
 
     const restart = page.locator('#reload-game');

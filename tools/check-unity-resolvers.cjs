@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:
 const root=path.resolve(__dirname,'..');
 const loaders=JSON.parse(fs.readFileSync('/tmp/turbo-unity-loaders.json','utf8')).filter(x=>x.file);
 (async()=>{
- const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});const results=[];
+ const browser=await chromium.launch({executablePath:(process.env.TURBO_CHROMIUM||'/usr/bin/chromium'),headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});const results=[];
  try{for(const loader of loaders){
   const page=await browser.newPage();
   try{

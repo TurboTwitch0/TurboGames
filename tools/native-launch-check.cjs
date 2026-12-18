@@ -14,7 +14,7 @@ function siteURL(parameters = {}) {
 }
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true,
+  const browser = await chromium.launch({ executablePath:(process.env.TURBO_CHROMIUM||'/usr/bin/chromium'), headless: true,
     args: ['--no-sandbox', '--disable-dev-shm-usage'] });
   let api;
   let releaseParts;

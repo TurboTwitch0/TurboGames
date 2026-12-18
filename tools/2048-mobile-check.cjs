@@ -97,7 +97,7 @@ async function checkDesktop(browser) {
 }
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true });
+  const browser = await chromium.launch({ executablePath:(process.env.TURBO_CHROMIUM||'/usr/bin/chromium'), headless: true });
   try {
     for (const [width, height] of [[320, 480], [320, 568], [390, 844], [568, 320], [844, 390]]) {
       await checkPhone(browser, width, height);

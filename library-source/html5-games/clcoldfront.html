@@ -3,6 +3,11 @@
 <!DOCTYPE html>
 <html>
     <head>
+<script>
+  // Compatibility: some RPG Maker plugins inspect Node/process fields at load time.
+  window.process = window.process || { env: {}, argv: [], versions: { "node-webkit": "0.0.0" }, platform: "browser", cwd: function () { return "/"; }, nextTick: function (fn) { setTimeout(fn, 0); } };
+</script>
+
       <base href="https://cdn.jsdelivr.net/gh/shayderrr/idkugssuggestion@ec34844ada90ae2a936ec57337c1b871be5fa8a8/www/" >
         <meta charset="UTF-8">
         <meta name="apple-mobile-web-app-capable" content="yes">

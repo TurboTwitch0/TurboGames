@@ -400,9 +400,11 @@
       }
       return;
     }
+    if (document.querySelector('meta[name="turbogames-tolerate-syntax-error"]')) return;
     if (!optionalContextError(event)) reportStartupError("The game reported a startup script error.", event.filename || "");
   }, true);
   window.addEventListener("unhandledrejection", event => {
+    if (document.querySelector('meta[name="turbogames-tolerate-syntax-error"]')) return;
     if (!optionalContextError(event.reason)) reportStartupError("A game startup operation failed.");
   });
   function install(kind, initial) {
@@ -482,6 +484,24 @@
     try { Object.defineProperty(window, "indexedDB", { configurable: true, value: database }); } catch {}
     window.__turboMemoryIndexedDB = true;
   }
+  // On-screen touch controls from the TurboGames player send key events here.
+  window.addEventListener("message", event => {
+    if (event.source !== window.parent || event.origin !== config.parentOrigin) return;
+    const data = event.data;
+    if (!data || data.type !== "turbogames:touch-key" || typeof data.key !== "string") return;
+    const codes = { ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Enter: 13, " ": 32, z: 90, x: 88, Z: 90, X: 88 };
+    const key = data.key;
+    const code = key.length === 1 ? `Key${key.toUpperCase()}` : key === " " ? "Space" : key;
+    const keyCode = codes[key] || 0;
+    const type = data.down ? "keydown" : "keyup";
+    const init = { key, code, keyCode, which: keyCode, bubbles: true, cancelable: true };
+    try {
+      const ev = new KeyboardEvent(type, init);
+      try { Object.defineProperty(ev, "keyCode", { get: () => keyCode }); Object.defineProperty(ev, "which", { get: () => keyCode }); } catch {}
+      document.dispatchEvent(ev);
+    } catch {}
+  });
+
   if (nativeLaunch) {
     // The parent cannot inspect a sandboxed native document. This confirms
     // that the prepared game document parsed, independently of later assets.

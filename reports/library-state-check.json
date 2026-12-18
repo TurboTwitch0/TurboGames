@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "site": "http://127.0.0.1:8002/",
+  "checks": [
+    "Keyboard Unsave focuses the next surviving card, then the empty-state Browse all action",
+    "Show more reveals and focuses the next page; Saved mutations keep the loaded window and deep keyboard position",
+    "A stale tab with delayed storage notifications merges saves and removals instead of discarding another tab’s favorites",
+    "Two tabs saving concurrently serialize native Web Lock writes and synchronize the real Saved count",
+    "Rapid repeated heart clicks retain their alternating intent while writes are queued",
+    "Denied Web Locks fall back safely; quota-failed saves/removals survive filtering, merge on recovery, and clear the stale warning",
+    "Fully blocked browser storage and an absent Lock API still allow a tab-local Saved collection",
+    "Focus recovery stays visible below the sticky mobile header at 320px without horizontal overflow or runtime errors"
+  ]
+}

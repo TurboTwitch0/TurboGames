@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 (async () => {
-  const browser = await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+  const browser = await chromium.launch({executablePath:(process.env.TURBO_CHROMIUM||'/usr/bin/chromium'),headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
   const checks = [];
   const good = {enabled:true,publisherId:'ca-pub-1234567890123456',slotId:'1234567890'}; // Test-only IDs; no real ad requests.
   try {

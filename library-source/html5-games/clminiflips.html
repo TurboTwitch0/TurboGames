@@ -25,6 +25,11 @@
   </div>
   <canvas id="gameCanvas" width="100%" height="100%" style="background-color: #f8f8f8; top: 0; position: absolute; left: 0px; display: block; z-index: 2">Your browser requires Canvas support to play this game.</canvas>
   <script type="text/javascript" src="Package/game.js"></script>
+  <script>
+    // Compatibility: the Armor Games loader references these resource paths without defining them.
+    window.PATH_INTRO = "../FilesArmorGames/intro.webm";
+    window.PATH_RESOURCES = "../FilesArmorGames/resources.png";
+  </script>
   <script type="text/javascript" src="FilesArmorGames/main.js" onload="Engine.System.run()"></script>
 </body>
 

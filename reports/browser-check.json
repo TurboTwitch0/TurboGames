@@ -2,11 +2,159 @@
   "method": "Browser render/start-screen checks, not complete playthroughs. Remote source availability is checked separately. Some sandbox iframe subrequests in this managed browser bypass interception and may fail its environment CA trust; these are marked environmentTLSBlocked. No TLS checks were disabled.",
   "results": [
     {
-      "title": "Little Runmo",
-      "source": "library-source/html5-games/cllittlerunmo.html",
+      "title": "Orbit Breaker",
+      "source": "games/orbit-breaker.html",
       "state": {
-        "title": "Little Runmo - The Game 1.3",
-        "text": "LOADING...",
+        "title": "Orbit Breaker",
+        "text": "Orbit Breaker\n\nMove your mouse or finger to steer. Break the orbiting stars!\n\nScore: 0\n\nStart game",
+        "canvases": 1,
+        "iframes": 0,
+        "storage": true,
+        "gridTiles": 0
+      },
+      "errors": [],
+      "consoleErrors": [],
+      "environmentTLSBlocked": false,
+      "failedRequests": []
+    },
+    {
+      "title": "2048",
+      "source": "library-source/html5-games/cl2048.html",
+      "state": {
+        "title": "2048",
+        "text": "2048\n0\n\nJoin the numbers and get to the 2048 tile!\n\nGet Hint\nAuto-run\n2\n2\n\nHOW TO PLAY: Swipe or use your arrow keys to move the tiles. When two tiles with the same number touch, they merge into one!\n\nCreated by Gabriele Cirulli. Based on 1024 by Veewo Studio and conceptually similar to Threes by Asher Vollmer.\n\nAI solver by Matt Overlan\n\nTweet Donate\n1Ec6onfsQmoP9kkL3zkpB6c5sA4PVcXU2i",
+        "canvases": 0,
+        "iframes": 0,
+        "storage": true,
+        "gridTiles": 2
+      },
+      "errors": [],
+      "consoleErrors": [],
+      "environmentTLSBlocked": false,
+      "failedRequests": []
+    },
+    {
+      "title": "10bullets",
+      "source": "library-source/flash/cl10bullets.html",
+      "state": {
+        "title": "really cool flash game",
+        "text": "",
+        "canvases": 1,
+        "iframes": 0,
+        "storage": true,
+        "gridTiles": 0
+      },
+      "errors": [],
+      "consoleErrors": [],
+      "environmentTLSBlocked": false,
+      "failedRequests": []
+    },
+    {
+      "title": "Hextris",
+      "source": "library-source/html5-games/clhextris.html",
+      "state": {
+        "title": "Hextris",
+        "text": "HIGH SCORE\nHIGH SCORE\n0\nFACEBOOK\nTWITTER",
+        "canvases": 1,
+        "iframes": 0,
+        "storage": true,
+        "gridTiles": 0
+      },
+      "errors": [],
+      "consoleErrors": [],
+      "environmentTLSBlocked": false,
+      "failedRequests": []
+    },
+    {
+      "title": "1",
+      "source": "library-source/html5-games/cl1.html",
+      "state": {
+        "title": "1",
+        "text": "1\n0 0\n\nDivide the numbers and get to the 1 tile!\n\n2048\n2048\n\nHOW TO PLAY: Use your arrow keys to move the tiles. When two tiles with the same number touch, they divide! You win when you reach a tile with 1.",
+        "canvases": 0,
+        "iframes": 0,
+        "storage": true,
+        "gridTiles": 4
+      },
+      "errors": [],
+      "consoleErrors": [],
+      "environmentTLSBlocked": false,
+      "failedRequests": []
+    },
+    {
+      "title": "Gold Digger FRVR",
+      "source": "library-source/html5-games/clgolddiggerfrvr.html",
+      "state": {
+        "title": "Gold Digger FRVR - Deep Mining - Dig and Match Exploration",
+        "text": "Gold Digger FRVR\n\nBy FRVR\n\nGenre:\n\nAverage Rating: 4.8/5\n\nGold Digger FRVR is the best digging game, for both gold rush veterans and mining fans. Take your pickaxe and your helmet and start drilling!\n\nLet’s dig day and night, let’s find tons of gold and some treasures, let’s put them on the ground and make some money! But aware of the giant rocks, make smart use of your pickaxe and dig wisely, otherwise they will fall on you and you'll lose all t",
+        "canvases": 1,
+        "iframes": 0,
+        "storage": true,
+        "gridTiles": 0
+      },
+      "errors": [
+        "Unable to decode audio data"
+      ],
+      "consoleErrors": [
+        "Access to script at 'http://127.0.0.1:8002/library-source/html5-games/poki-sdk-core-v2.263.0.js' from origin 'null' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Error loading sound \"%s\": i/s/_in.mp3 404/Not Found",
+        "Error loading sound \"%s\": i/s/_button.mp3 404/Not Found",
+        "Error loading sound \"%s\": i/s/_in.mp3 EncodingError: Unable to decode audio data",
+        "Error loading sound \"%s\": i/s/_button.mp3 EncodingError: Unable to decode audio data",
+        "Promise Error Unable to decode audio data: : :  EncodingError: Unable to decode audio data",
+        "Error loading sound \"%s\": i/s/_out.mp3 404/Not Found",
+        "Error loading sound \"%s\": i/s/_out.mp3 EncodingError: Unable to decode audio data",
+        "Error loading sound \"%s\": i/s/music.mp3 404/Not Found",
+        "Error loading sound \"%s\": i/s/music.mp3 EncodingError: Unable to decode audio data"
+      ],
+      "environmentTLSBlocked": false,
+      "failedRequests": [
+        {
+          "url": "https://cdn.jsdelivr.net/gh/a456pur/seraph@ae2fcc6d6a9cd051654fcc0519080db1f79cf2a7/games/golddiggerfrvr/v/1576154523809i/s/_in.mp3",
+          "status": 404
+        },
+        {
+          "url": "https://cdn.jsdelivr.net/gh/a456pur/seraph@ae2fcc6d6a9cd051654fcc0519080db1f79cf2a7/games/golddiggerfrvr/v/1576154523809i/s/_in.mp3",
+          "status": 404
+        },
+        {
+          "url": "https://cdn.jsdelivr.net/gh/a456pur/seraph@ae2fcc6d6a9cd051654fcc0519080db1f79cf2a7/games/golddiggerfrvr/v/1576154523809i/s/_button.mp3",
+          "status": 404
+        },
+        {
+          "url": "https://cdn.jsdelivr.net/gh/a456pur/seraph@ae2fcc6d6a9cd051654fcc0519080db1f79cf2a7/games/golddiggerfrvr/v/1576154523809i/s/_out.mp3",
+          "status": 404
+        },
+        {
+          "url": "https://cdn.jsdelivr.net/gh/a456pur/seraph@ae2fcc6d6a9cd051654fcc0519080db1f79cf2a7/games/golddiggerfrvr/v/1576154523809i/s/music.mp3",
+          "status": 404
+        }
+      ]
+    },
+    {
+      "title": "Tetris",
+      "source": "library-source/emulated/nes/cltetris.html",
+      "state": {
+        "title": "",
+        "text": "Restart\nPause\nSave State\nLoad State\nControl Settings\nCheats\nCache Manager\nExport Save File\nImport Save File\nMute\nContext Menu\nSettings\nEnter Fullscreen\nExit EmulatorJS",
+        "canvases": 1,
+        "iframes": 0,
+        "storage": true,
+        "gridTiles": 0
+      },
+      "errors": [],
+      "consoleErrors": [],
+      "environmentTLSBlocked": false,
+      "failedRequests": []
+    },
+    {
+      "title": "Colorbox Mustard",
+      "source": "library-source/html5-games/clColorboxmustard.html",
+      "state": {
+        "title": "Colorbox - Mustard (unofficial scratch port)",
+        "text": "Preparing game…",
         "canvases": 1,
         "iframes": 0,
         "storage": true,

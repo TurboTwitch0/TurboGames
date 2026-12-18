@@ -13,7 +13,7 @@ function urlFor(parameters = {}) {
 }
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true,
+  const browser = await chromium.launch({ executablePath:(process.env.TURBO_CHROMIUM||'/usr/bin/chromium'), headless: true,
     args: ['--no-sandbox', '--disable-dev-shm-usage'] });
   const report = { passed: false, site, method: 'Actual browser discovery, filtering, and a small original-game history flow. This is not a complete catalog gameplay test.', checks: [], genreQueries: {} };
   let api;

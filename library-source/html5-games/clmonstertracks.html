@@ -15,7 +15,38 @@
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/gh/bubblfan/google-class/monster-tracks/webapp/fancade.css"
     />
-  </head>
+      <script>
+      // Compatibility: the bundled loader points index.data at the old repository owner.
+      (function () {
+        function fixUrl(url) {
+          return typeof url === "string" ? url.replace("/gh/genizy/google-class/", "/gh/bubblfan/google-class/") : url;
+        }
+        var open = XMLHttpRequest.prototype.open;
+        XMLHttpRequest.prototype.open = function (method, url) {
+          arguments[1] = fixUrl(arguments[1]);
+          return open.apply(this, arguments);
+        };
+        var desc = Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype, "src");
+        if (desc && desc.set) {
+          Object.defineProperty(HTMLScriptElement.prototype, "src", {
+            configurable: true,
+            get: desc.get,
+            set: function (value) { desc.set.call(this, fixUrl(value)); }
+          });
+        }
+        var setAttr = Element.prototype.setAttribute;
+        Element.prototype.setAttribute = function (name, value) {
+          if (String(name).toLowerCase() === "src") value = fixUrl(value);
+          return setAttr.call(this, name, value);
+        };
+        var appendChild = Node.prototype.appendChild;
+        Node.prototype.appendChild = function (node) {
+          if (node && node.tagName === "SCRIPT" && node.src) node.src = fixUrl(node.src);
+          return appendChild.call(this, node);
+        };
+      })();
+    </script>
+</head>
 
   <body>
     <div id="canvas_border">

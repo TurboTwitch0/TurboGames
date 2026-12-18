@@ -7,7 +7,7 @@ const site=process.env.TURBO_TEST_URL||'http://127.0.0.1:8001/';
 const args=process.argv.slice(2);const wanted=args.length?args:['games/orbit-breaker.html','library-source/html5-games/cl2048.html','library-source/flash/cl10bullets.html','library-source/html5-games/clhextris.html','library-source/html5-games/cl1.html','library-source/html5-games/clgolddiggerfrvr.html','library-source/emulated/nes/cltetris.html','library-source/html5-games/clColorboxmustard.html'];
 const results=[];
 (async()=>{
- const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+ const browser=await chromium.launch({executablePath:(process.env.TURBO_CHROMIUM||'/usr/bin/chromium'),headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
  try{for(const source of wanted){
   const item=items.find(x=>x.source===source);if(!item){results.push({source,missingCatalog:true});continue}
   const proxy=process.env.HTTPS_PROXY||process.env.HTTP_PROXY;

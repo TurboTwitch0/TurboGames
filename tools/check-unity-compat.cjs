@@ -5,7 +5,7 @@ const root=path.resolve(__dirname,'..');
 const items=JSON.parse(fs.readFileSync(root+'/catalog.js','utf8').replace(/^window.TURBO_CATALOG\s*=\s*/,'').replace(/;\s*$/,''));
 const item=items.find(x=>x.source.endsWith('/clyanderesimulator.html'));
 (async()=>{
- const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader']});
+ const browser=await chromium.launch({executablePath:(process.env.TURBO_CHROMIUM||'/usr/bin/chromium'),headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader']});
  const results=[];
  try {
   for(const version of ['before','after']) {

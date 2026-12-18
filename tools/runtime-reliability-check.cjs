@@ -8,7 +8,7 @@ const site = process.env.TURBO_TEST_URL || 'http://127.0.0.1:8002/';
 const reportPath = process.env.TURBO_REPORT_PATH || path.join(__dirname, '../reports/runtime-reliability-check.json');
 const origin = new URL(site).origin;
 (async () => {
-  const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true,
+  const browser = await chromium.launch({ executablePath:(process.env.TURBO_CHROMIUM||'/usr/bin/chromium'), headless: true,
     args: ['--no-sandbox', '--disable-dev-shm-usage', '--enable-unsafe-swiftshader'] });
   const report = { passed: false, site, method: 'Actual browser startup and input checks; outside game/CDN hosts blocked for localized classics. No complete catalog playthrough claim.', checks: [], games: [] };
   let api;

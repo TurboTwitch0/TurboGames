@@ -61,7 +61,7 @@ async function capture(browser, item) {
 (async () => {
   console.log(`Capturing ${jobs.length} emulator entries with ${concurrency} workers`);
   const browser = await chromium.launch({
-    executablePath: '/usr/bin/chromium', headless: true,
+    executablePath:(process.env.TURBO_CHROMIUM||'/usr/bin/chromium'), headless: true,
     args: ['--no-sandbox', '--disable-dev-shm-usage', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required']
   });
   const results = new Array(jobs.length);

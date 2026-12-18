@@ -34,7 +34,7 @@ const round = value => Math.round(value * 100) / 100;
       Object.fromEntries(Object.entries(sources).map(([name, source]) => [name, { bytes: source.length, sha256: hash(source) }]))])),
     checks: [], samples: [], screenshots: []
   };
-  const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true,
+  const browser = await chromium.launch({ executablePath:(process.env.TURBO_CHROMIUM||'/usr/bin/chromium'), headless: true,
     args: ['--no-sandbox', '--disable-dev-shm-usage'] });
   try {
     // Alternate the modes to reduce ordering bias from other work on this host.

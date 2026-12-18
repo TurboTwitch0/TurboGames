@@ -7,7 +7,7 @@ const site = process.env.TURBO_TEST_URL || 'http://127.0.0.1:8002/';
 const reportPath = process.env.TURBO_REPORT_PATH || 'reports/restored-home-check.json';
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+  const browser = await chromium.launch({ executablePath:(process.env.TURBO_CHROMIUM||'/usr/bin/chromium'), headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
   const report = { passed: false, site, checks: [] };
   let api;
   try {

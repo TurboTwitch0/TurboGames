@@ -4,11 +4,17 @@
   "checks": [
     "Player Save updates the real browser-local library and accessible feedback without navigating or adding history",
     "Share generates only the actual play route; a trusted user click writes that exact link to the real native clipboard",
+    "Keyboard copy keeps focus while pending and after success, ignores repeat activation, and leaves newer focus alone after denial",
     "A denied clipboard request selects the link with honest recovery; Escape or Close dismisses Share first and restores keyboard focus",
     "The active game Save button stays synchronized with real favorite changes made in another tab",
     "Restart and Back/Forward reset stale sharing without losing favorites; a controlled failed download recovers through the actual Retry flow",
-    "Six 44px controls, consistent toolbar/frame/recovery offsets, usable game space, and sharing fit desktop,390px,320px,and landscape screens",
+    "Nine 44px controls (including Add to collection, game guide, and focus mode), consistent toolbar/frame/recovery offsets, usable game space, and sharing fit desktop,390px,320px,and landscape screens",
+    "Manual save tips stay inside the toolbar without covering or resizing the game",
     "Fullscreen label, icon state, and pressed state track the actual API and revert on exit; blocked fullscreen retains the new-tab recovery",
+    "2048 keeps in-game Escape and responds to arrow keys without a click on the board",
+    "2048 responds to arrows after entering fullscreen, keyboard focus returns to a toolbar control, and exiting fullscreen restores the fullscreen control from the game",
+    "2048 responds to arrows as soon as the restarted frame is ready, and Restart respects focus changes while loading",
+    "Enter while loading leaves Saved alone, and the game respects a deliberate choice of toolbar focus",
     "Known missing-source recovery still offers real Save and Share without pretending the game works; the next Escape closes the player and clears the direct play route"
   ],
   "screenshots": [
