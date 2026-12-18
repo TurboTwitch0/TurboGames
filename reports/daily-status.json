@@ -1,175 +1,175 @@
 {
-  "checked_at": "2026-12-17T17:17:18.091795+00:00",
+  "checked_at": "2026-12-18T16:53:53.763201+00:00",
   "result": "attention",
-  "catalog_entries": 3118,
+  "catalog_entries": 3166,
   "local": {
     "catalog_problems": 0,
     "required_launcher_problems": 0,
     "syntax_failures": 0,
-    "launcher_files_scanned": 3115
+    "launcher_files_scanned": 3163
   },
   "remote": {
-    "discovered": 3374,
-    "checked": 3374,
+    "discovered": 3371,
+    "checked": 3371,
     "skipped": 0,
     "counts": {
-      "reachable": 3268,
-      "http-error": 96,
-      "connection-error": 10
+      "reachable": 3155,
+      "http-error": 208,
+      "connection-error": 8
     },
-    "issues": 106
+    "issues": 216
   },
   "errors": [],
   "remote_issue_examples": [
     {
-      "source": "library-source/html5-games/cljetrush.html",
-      "result": "http-error",
-      "status": 400
-    },
-    {
-      "source": "library-source/html5-games/cljetrush.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/cljetrush.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/emulated/pokemon/clA Walk in The Forest (v1.0).html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/emulated/pokemon/clMoemon Emerald Vanilla+ (v1.1.0).html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/Vs. Among Us Skeld Symphony.html",
-      "result": "http-error",
-      "status": 400
-    },
-    {
-      "source": "library-source/html5-games/Vs. Among Us Skeld Symphony.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/emulated/gba/clmegamanbattlechipchallenge.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/emulated/gba/clmegamanbn5tc.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/emulated/gba/clmegamanbn5tp.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/emulated/gba/clmegamanbn6cf.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/emulated/gba/clmegamanbn6cg.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/emulated/segaMD/clOutrunGenesis.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/emulated/segaMD/clSonic1TheSuperChallenges.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/emulated/segaMD/clSnowBrosGenesis.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/emulated/segaMD/clSonicClassics.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/emulated/n64/clsm64oot.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/emulated/nds/clmmsfd.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/emulated/nds/clmmsfl.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/emulated/nds/clmmsfp.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/emulated/nds/clmmsf2zxn.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/emulated/nds/clmmsf2zxs.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/emulated/nds/clmmsf3ba.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/emulated/nds/clmmsf3rj.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/emulated/nes/cltheimmortalnes.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/emulated/snes/cljunglebooksnes.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/emulated/snes/clmauimallard.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/flash/clbejeweledtwistflash.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clcamilla.html",
+      "source": "library-source/html5-games/clstickdefenders.html",
       "result": "http-error",
       "status": 403
     },
     {
-      "source": "library-source/html5-games/clcamilla.html",
+      "source": "library-source/html5-games/clstickdefenders.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/clalienskyinvasion.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/clapesvshelium.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/clbarryhasasecret.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/clbearsus.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/clcreaturecardidle.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/clcreaturecardidle.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/clcreaturecardidle.html",
       "result": "http-error",
       "status": 404
+    },
+    {
+      "source": "library-source/html5-games/clcreaturecardidle.html",
+      "result": "http-error",
+      "status": 404
+    },
+    {
+      "source": "library-source/html5-games/clescalatingduel.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/clgeorgeandtheprinter.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/clhappyroom.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/clkonkrio.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/clminiflips.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/clmrmine.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/clmrmine.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/clmrmine.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/clmrmine.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/clmrmine.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/clmrmine.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/clmrmine.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/clmrmine.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/clmrmine.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/clmrmine.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/clmrmine.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/clmrmine.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/clmrmine.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/clmrmine.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/clmrmine.html",
+      "result": "http-error",
+      "status": 403
     }
   ]
 }
