@@ -30,6 +30,27 @@
     window.PATH_INTRO = "../FilesArmorGames/intro.webm";
     window.PATH_RESOURCES = "../FilesArmorGames/resources.png";
   </script>
+  <script>
+    // Skip the Armor Games logo clip in the player. The media play promise can
+    // reject when the clip is removed, which should not show a loading error.
+    (function () {
+      var play = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function () {
+        var result = play.apply(this, arguments);
+        if (result && typeof result.catch === "function") result.catch(function () {});
+        if (this.id === "introVideo" && !this.dataset.turboSkip) {
+          this.dataset.turboSkip = "1";
+          var video = this;
+          setTimeout(function () {
+            if (!video.isConnected) return;
+            video.pause();
+            video.dispatchEvent(new Event("ended"));
+          }, 50);
+        }
+        return result;
+      };
+    })();
+  </script>
   <script type="text/javascript" src="FilesArmorGames/main.js" onload="Engine.System.run()"></script>
 </body>
 

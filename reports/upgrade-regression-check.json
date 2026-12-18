@@ -3,6 +3,7 @@
   "site": "http://127.0.0.1:8002/",
   "checks": [
     "All 3,118 original catalog entries, covers and existing favorite/recent data remain; 48 original games and repaired timestamps are present",
+    "Doge Miner keeps its in-page tabs guard and Mini Flips keeps its logo-skip guard",
     "Eight themes, custom accent, low-performance mode, touch preference, homepage reorder and section hiding all persist after reload",
     "Homepage shows daily/weekly challenges, recently added original games and recently updated repaired games, plus existing recommendation shelves",
     "Gaming profile name/avatar editor and live daily/weekly challenge cards work",

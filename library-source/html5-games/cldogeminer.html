@@ -15,9 +15,11 @@
 <!--<![endif]-->
 
 <head>
+	<base href="https://cdn.jsdelivr.net/gh/Nailington/3kh0-assets@aeb371b7e88542fd5e61eeed9e967a446d84fe1b/DogeMiner/" />
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=edge" />
 	<title>Dogeminer</title>
+	<script>window.adsbygoogle = window.adsbygoogle || [];</script>
 	<meta name="description"
 		content="How to mine dogecoins? Find out in Dogeminer: The Dogecoin Mining Simulator. Very wow. To the moon!" />
 	<meta name="keywords"
@@ -998,6 +1000,19 @@
 	</script>
 	<script
 		src="https://cdn.jsdelivr.net/gh/Nailington/3kh0-assets@aeb371b7e88542fd5e61eeed9e967a446d84fe1b/DogeMiner/js/plugins.js">
+	</script>
+	<script>
+		// The isolated player runs this page as srcdoc, so anchor.href resolves
+		// against the asset base instead of matching location.href. Keep in-page
+		// tab links local so jQuery UI does not fetch the page into itself.
+		(function () {
+			var tabs = window.jQuery && window.jQuery.ui && window.jQuery.ui.tabs;
+			if (!tabs || !tabs.prototype || typeof tabs.prototype._isLocal !== "function") return;
+			tabs.prototype._isLocal = function (anchor) {
+				var href = anchor && anchor.getAttribute ? anchor.getAttribute("href") : "";
+				return typeof href === "string" && href.length > 1 && href.charAt(0) === "#";
+			};
+		})();
 	</script>
 	<script
 		src="https://cdn.jsdelivr.net/gh/Nailington/3kh0-assets@aeb371b7e88542fd5e61eeed9e967a446d84fe1b/DogeMiner/js/main.js">

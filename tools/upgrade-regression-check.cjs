@@ -50,7 +50,12 @@ const ORIGINAL_IDS = ["snake-arena","pong-duel","brick-breaker-blitz","star-defe
     assert.deepEqual(catalog.favorites, ['library-source/html5-games/cl2048.html'], 'Existing favorite must survive');
     assert.deepEqual(catalog.recent, ['library-source/html5-games/cl2048.html'], 'Existing recent item must survive');
     assert.ok(catalog.repaired, 'Repaired games carry the updated date');
+    const dogeLauncher = fs.readFileSync(path.join(__dirname, '../library-source/html5-games/cldogeminer.html'), 'utf8');
+    const flipsLauncher = fs.readFileSync(path.join(__dirname, '../library-source/html5-games/clminiflips.html'), 'utf8');
+    assert.ok(dogeLauncher.includes('tabs.prototype._isLocal') && dogeLauncher.includes('window.adsbygoogle = window.adsbygoogle || []'), 'Doge Miner keeps its in-page tabs guard and ad stub');
+    assert.ok(flipsLauncher.includes('this.id === \"introVideo\"') && flipsLauncher.includes('dispatchEvent(new Event(\"ended\"))'), 'Mini Flips keeps its intro-skip guard');
     report.checks.push('All 3,118 original catalog entries, covers and existing favorite/recent data remain; 48 original games and repaired timestamps are present');
+    report.checks.push('Doge Miner keeps its in-page tabs guard and Mini Flips keeps its logo-skip guard');
 
     // Themes, custom accent, low-performance mode, touch preference, and homepage sections persist across reload.
     await page.click('#hero-theme');
