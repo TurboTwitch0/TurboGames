@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-label="Ten Pin Bowling original arcade cover">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0a1710"/><stop offset="1" stop-color="#1f5a35"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".38" r=".6"><stop stop-color="#8cff98" stop-opacity=".28"/><stop offset="1" stop-color="#8cff98" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="480" height="480" fill="url(#bg)"/><rect width="480" height="480" fill="url(#glow)"/>
+  <g opacity=".14" fill="#8cff98"><circle cx="56" cy="62" r="5"/><circle cx="424" cy="92" r="4"/><circle cx="72" cy="396" r="4"/><circle cx="410" cy="402" r="6"/></g>
+  <circle cx="240" cy="250" r="112" fill="#8cff98"/><circle cx="240" cy="250" r="112" fill="none" stroke="#0a1710" stroke-width="7"/>
+        <path d="M130 250h220M240 140c-46 68-46 152 0 220M240 140c46 68 46 152 0 220" fill="none" stroke="#0a1710" stroke-width="7"/>
+  <rect x="18" y="18" width="444" height="444" rx="26" fill="none" stroke="#ffffff22" stroke-width="2"/>
+  <text x="240" y="438" font-family="Trebuchet MS, Segoe UI, sans-serif" font-weight="800" font-size="32" text-anchor="middle" fill="#f6f8fc">Ten</text><text x="240" y="468" font-family="Trebuchet MS, Segoe UI, sans-serif" font-weight="800" font-size="32" text-anchor="middle" fill="#f6f8fc">Pin</text>
+</svg>

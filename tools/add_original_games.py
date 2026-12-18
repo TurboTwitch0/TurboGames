@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Add the 32 original TurboGames Arcade games, covers and catalog metadata."""
+"""Add the original TurboGames Arcade games, covers and catalog metadata."""
 import json
 from pathlib import Path
 
@@ -38,9 +38,25 @@ GAMES = [
     ("air-hockey", "Air Hockey Duel", ["sports", "multiplayer", "arcade"], "A quick two-player air hockey match with a computer fallback on the right mallet. First mallet to seven goals wins.", "P1: W / S or drag left. P2: Up / Down arrows or drag right. First to 7 wins."),
     ("darts-3000", "Darts 3000", ["sports", "arcade"], "Throw twelve darts at a ringed target where every band has a different value. Bullseyes score fifty points.", "Click or tap the board to throw. Closer to the centre scores more."),
     ("rhythm-tap", "Rhythm Tap", ["rhythm", "arcade"], "Tap falling notes in four lanes as they cross the line. Stay accurate to build a combo and raise your score.", "Press D, F, J, K when notes reach the line, or tap a lane on a touch screen."),
+    ("sokoban", "Sokoban Warehouse", ["puzzle", "strategy"], "Push every wooden crate onto a glowing target in a compact warehouse. Two floors, with a move counter to beat.", "Arrow keys, WASD, or the on-screen pad move the player. Push crates onto targets. Press R to restart."),
+    ("sliding-fifteen", "Sliding Fifteen", ["puzzle"], "Slide numbered tiles around a four-by-four tray until one through fifteen sit in order. Every shuffle is solvable.", "Click or tap a tile next to the empty space, or use arrow keys. Put numbers 1 to 15 in order."),
+    ("code-breaker", "Code Breaker", ["puzzle", "strategy"], "Deduce a secret four-colour code in ten guesses. White and hollow pegs show exact and misplaced colours.", "Tap a colour or press 1-4 to add it. Enter or Submit checks the guess. Backspace removes one pebble."),
+    ("peg-solitaire", "Peg Solitaire", ["puzzle"], "Jump pegs over their neighbours on a classic cross board. Clear the board down to a single peg.", "Click a peg, then click a hole two spaces away to jump over a neighbour."),
+    ("word-hunt", "Word Hunt", ["puzzle"], "Find four hidden words in a grid of letters before the list fills up. Words can run in any straight direction.", "Drag across adjacent letters, horizontally, vertically or diagonally, to highlight each word."),
+    ("block-cascade", "Block Cascade", ["puzzle", "arcade"], "Stack falling tetrominoes and clear full rows before the blocks reach the top. Speed rises as the floor clears.", "Left / Right move, Up rotates, Down soft drops, and Space or Z hard drops."),
+    ("bomber-grid", "Bomber Grid", ["action", "arcade"], "Trap and blast creeping enemies in a brick warehouse using timed bombs. Clear every enemy to open the next floor.", "Arrow keys, WASD, or the pad move one square. Space, Enter, or BOMB places a bomb."),
+    ("sky-shield", "Sky Shield", ["action", "arcade"], "Defend five cities from falling missiles with timed interceptor blasts. Waves grow larger and faster.", "Move the pointer to aim and click or press Space to launch an interceptor."),
+    ("neon-pinball", "Neon Pinball", ["arcade", "action"], "Keep a glowing ball alive between two flippers, bounce off bumpers and rack up points with three balls.", "Left / A or tap the left half for the left flipper. Right / D or tap the right half for the right flipper. Space launches."),
+    ("tower-stack", "Tower Stack", ["arcade", "action"], "Drop moving blocks onto a growing skyscraper and trim the overhang. Perfect alignments keep your tower wide.", "Press Space, click, tap, or use DROP to place the moving block."),
+    ("mini-putt", "Mini Putt", ["sports", "arcade"], "Putt a golf ball around three small obstacle courses and sink it in the cup with as few strokes as you can.", "Press, drag, or tap where you want the ball to go and release. Longer aim lines hit harder."),
+    ("bowling", "Ten Pin Bowling", ["sports", "arcade"], "Aim, charge and release a bowling ball down the lane at a ten-pin rack. Five frames, two rolls each.", "Move the pointer to aim, hold click or touch to charge power, then release to bowl."),
+    ("bullseye-archery", "Bullseye Archery", ["sports"], "Shoot five arrows at a moving target in the wind. Hold longer to add power and aim for the golden centre.", "Aim with the pointer or finger, hold to charge power, then release to shoot."),
+    ("alpine-slalom", "Alpine Slalom", ["racing", "sports"], "Steer a skier down a speeding snow slope, pass through each pair of flag gates and dodge the pine trees.", "Left / Right, A / D, or the on-screen pad steer the skier."),
+    ("nitro-drag", "Nitro Drag", ["racing", "action"], "Launch at the green light and shift gears near the sweet spot on the rev gauge to finish a quarter mile fast.", "Press Space, click, tap, or SHIFT at green to launch, then shift again near the green line."),
+    ("mancala", "Mancala", ["puzzle", "strategy"], "Sow stones around fourteen pits and collect them in your store. Capture your opponent's side and finish with the most stones.", "Click or tap one of your six bottom pits to sow the stones."),
 ]
 
-SCRIPTS = ["core.js", "games-arcade.js", "games-action2.js", "games-puzzle1.js", "games-puzzle2.js", "games-racing.js", "games-sports.js"]
+SCRIPTS = ["core.js", "games-arcade.js", "games-action2.js", "games-puzzle1.js", "games-puzzle2.js", "games-racing.js", "games-sports.js", "games-extra.js"]
 PALETTES = [
     ("#0b1b2b", "#0e5b66", "#d6ff64"), ("#160b24", "#55238a", "#ff8fd8"), ("#0a1b16", "#126b52", "#8cff98"),
     ("#1c0e12", "#7b2735", "#ffb86b"), ("#101426", "#273d7a", "#6ee7f2"), ("#1a1307", "#805a18", "#ffe66d"),
@@ -171,6 +187,7 @@ def main():
         "clangrybirdsonline", "clclassof09", "clcoldfront", "cldeadplate", "cldogeminer",
         "clhumanexpenditureprogram", "cljellymario", "clminicrossword", "clminiflips",
         "clmonstertracks", "clmotox3m2", "cloddbotout", "clsaihatestation",
+        "clmotox3mpoolparty", "cldriftboss", "cldoodlejumpgoober",
     ]
     touched = 0
     for slug in repaired:

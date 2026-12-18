@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 
 const site = process.env.TURBO_TEST_URL || 'http://127.0.0.1:8002/';
 const reportPath = process.env.TURBO_REPORT_PATH || path.join(__dirname, '../reports/upgrade-regression-check.json');
-const ORIGINAL_IDS = ["snake-arena","pong-duel","brick-breaker-blitz","star-defenders","rock-blaster","jetpack-ascent","frogger-crossing","fruit-slice","whack-a-mole","lunar-lander","tank-duel","zombie-survival","dungeon-escape","dark-maze","match-three","tic-tac-toe","connect-four","memory-match","minesweeper","lights-out","simon-says","mini-sudoku","battleship","checkers","top-down-racer","lane-rush","stunt-rider","penalty-kick","hoops-shot","air-hockey","darts-3000","rhythm-tap"];
+const ORIGINAL_IDS = ["snake-arena","pong-duel","brick-breaker-blitz","star-defenders","rock-blaster","jetpack-ascent","frogger-crossing","fruit-slice","whack-a-mole","lunar-lander","tank-duel","zombie-survival","dungeon-escape","dark-maze","match-three","tic-tac-toe","connect-four","memory-match","minesweeper","lights-out","simon-says","mini-sudoku","battleship","checkers","top-down-racer","lane-rush","stunt-rider","penalty-kick","hoops-shot","air-hockey","darts-3000","rhythm-tap","sokoban","sliding-fifteen","code-breaker","peg-solitaire","word-hunt","block-cascade","bomber-grid","sky-shield","neon-pinball","tower-stack","mini-putt","bowling","bullseye-archery","alpine-slalom","nitro-drag","mancala"];
 
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.TURBO_CHROMIUM || '/usr/bin/chromium', headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
@@ -41,16 +41,16 @@ const ORIGINAL_IDS = ["snake-arena","pong-duel","brick-breaker-blitz","star-defe
         videos: items.filter(i => /tgo-/.test(i.id)).length,
         favorites: JSON.parse(localStorage.getItem('turbogames:favorites') || '[]'),
         recent: JSON.parse(localStorage.getItem('turbogames:recent') || '[]'),
-        repaired: ['clangrybirdsonline','clclassof09','clcoldfront','cldeadplate','cldogeminer','clhumanexpenditureprogram','cljellymario','clminicrossword','clminiflips','clmonstertracks','clmotox3m2','cloddbotout','clsaihatestation'].every(slug => TurboApp.findItem(`library-source/html5-games/${slug}.html`)?.updatedAt === '2026-12-18')
+        repaired: ['clangrybirdsonline','clclassof09','clcoldfront','cldeadplate','cldogeminer','clhumanexpenditureprogram','cljellymario','clminicrossword','clminiflips','clmonstertracks','clmotox3m2','cloddbotout','clsaihatestation','clmotox3mpoolparty','cldriftboss','cldoodlejumpgoober'].every(slug => TurboApp.findItem(`library-source/html5-games/${slug}.html`)?.updatedAt === '2026-12-18')
       };
     }, ORIGINAL_IDS);
-    assert.equal(catalog.count, 3150, 'Original 3,118 entries plus 32 new original games');
-    assert.ok(catalog.present, 'All 32 original games must be in the catalog');
-    assert.equal(catalog.videos, 32);
+    assert.equal(catalog.count, 3166, 'Original 3,118 entries plus 48 original TurboGames Arcade games');
+    assert.ok(catalog.present, 'All 48 original games must be in the catalog');
+    assert.equal(catalog.videos, 48);
     assert.deepEqual(catalog.favorites, ['library-source/html5-games/cl2048.html'], 'Existing favorite must survive');
     assert.deepEqual(catalog.recent, ['library-source/html5-games/cl2048.html'], 'Existing recent item must survive');
     assert.ok(catalog.repaired, 'Repaired games carry the updated date');
-    report.checks.push('All 3,118 original catalog entries, covers and existing favorite/recent data remain; 32 original games and repaired timestamps are present');
+    report.checks.push('All 3,118 original catalog entries, covers and existing favorite/recent data remain; 48 original games and repaired timestamps are present');
 
     // Themes, custom accent, low-performance mode, touch preference, and homepage sections persist across reload.
     await page.click('#hero-theme');

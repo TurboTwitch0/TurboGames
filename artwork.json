@@ -21119,5 +21119,117 @@
     "source": "library-source/html5-games/tgo-rhythm-tap.html",
     "attribution": "Original cover art created for TurboGames.",
     "captureType": "illustration"
+  },
+  "library-source/html5-games/tgo-sokoban.html": {
+    "image": "assets/covers/arcade/tgo-sokoban.svg",
+    "type": "arcade-illustration",
+    "source": "library-source/html5-games/tgo-sokoban.html",
+    "attribution": "Original cover art created for TurboGames.",
+    "captureType": "illustration"
+  },
+  "library-source/html5-games/tgo-sliding-fifteen.html": {
+    "image": "assets/covers/arcade/tgo-sliding-fifteen.svg",
+    "type": "arcade-illustration",
+    "source": "library-source/html5-games/tgo-sliding-fifteen.html",
+    "attribution": "Original cover art created for TurboGames.",
+    "captureType": "illustration"
+  },
+  "library-source/html5-games/tgo-code-breaker.html": {
+    "image": "assets/covers/arcade/tgo-code-breaker.svg",
+    "type": "arcade-illustration",
+    "source": "library-source/html5-games/tgo-code-breaker.html",
+    "attribution": "Original cover art created for TurboGames.",
+    "captureType": "illustration"
+  },
+  "library-source/html5-games/tgo-peg-solitaire.html": {
+    "image": "assets/covers/arcade/tgo-peg-solitaire.svg",
+    "type": "arcade-illustration",
+    "source": "library-source/html5-games/tgo-peg-solitaire.html",
+    "attribution": "Original cover art created for TurboGames.",
+    "captureType": "illustration"
+  },
+  "library-source/html5-games/tgo-word-hunt.html": {
+    "image": "assets/covers/arcade/tgo-word-hunt.svg",
+    "type": "arcade-illustration",
+    "source": "library-source/html5-games/tgo-word-hunt.html",
+    "attribution": "Original cover art created for TurboGames.",
+    "captureType": "illustration"
+  },
+  "library-source/html5-games/tgo-block-cascade.html": {
+    "image": "assets/covers/arcade/tgo-block-cascade.svg",
+    "type": "arcade-illustration",
+    "source": "library-source/html5-games/tgo-block-cascade.html",
+    "attribution": "Original cover art created for TurboGames.",
+    "captureType": "illustration"
+  },
+  "library-source/html5-games/tgo-bomber-grid.html": {
+    "image": "assets/covers/arcade/tgo-bomber-grid.svg",
+    "type": "arcade-illustration",
+    "source": "library-source/html5-games/tgo-bomber-grid.html",
+    "attribution": "Original cover art created for TurboGames.",
+    "captureType": "illustration"
+  },
+  "library-source/html5-games/tgo-sky-shield.html": {
+    "image": "assets/covers/arcade/tgo-sky-shield.svg",
+    "type": "arcade-illustration",
+    "source": "library-source/html5-games/tgo-sky-shield.html",
+    "attribution": "Original cover art created for TurboGames.",
+    "captureType": "illustration"
+  },
+  "library-source/html5-games/tgo-neon-pinball.html": {
+    "image": "assets/covers/arcade/tgo-neon-pinball.svg",
+    "type": "arcade-illustration",
+    "source": "library-source/html5-games/tgo-neon-pinball.html",
+    "attribution": "Original cover art created for TurboGames.",
+    "captureType": "illustration"
+  },
+  "library-source/html5-games/tgo-tower-stack.html": {
+    "image": "assets/covers/arcade/tgo-tower-stack.svg",
+    "type": "arcade-illustration",
+    "source": "library-source/html5-games/tgo-tower-stack.html",
+    "attribution": "Original cover art created for TurboGames.",
+    "captureType": "illustration"
+  },
+  "library-source/html5-games/tgo-mini-putt.html": {
+    "image": "assets/covers/arcade/tgo-mini-putt.svg",
+    "type": "arcade-illustration",
+    "source": "library-source/html5-games/tgo-mini-putt.html",
+    "attribution": "Original cover art created for TurboGames.",
+    "captureType": "illustration"
+  },
+  "library-source/html5-games/tgo-bowling.html": {
+    "image": "assets/covers/arcade/tgo-bowling.svg",
+    "type": "arcade-illustration",
+    "source": "library-source/html5-games/tgo-bowling.html",
+    "attribution": "Original cover art created for TurboGames.",
+    "captureType": "illustration"
+  },
+  "library-source/html5-games/tgo-bullseye-archery.html": {
+    "image": "assets/covers/arcade/tgo-bullseye-archery.svg",
+    "type": "arcade-illustration",
+    "source": "library-source/html5-games/tgo-bullseye-archery.html",
+    "attribution": "Original cover art created for TurboGames.",
+    "captureType": "illustration"
+  },
+  "library-source/html5-games/tgo-alpine-slalom.html": {
+    "image": "assets/covers/arcade/tgo-alpine-slalom.svg",
+    "type": "arcade-illustration",
+    "source": "library-source/html5-games/tgo-alpine-slalom.html",
+    "attribution": "Original cover art created for TurboGames.",
+    "captureType": "illustration"
+  },
+  "library-source/html5-games/tgo-nitro-drag.html": {
+    "image": "assets/covers/arcade/tgo-nitro-drag.svg",
+    "type": "arcade-illustration",
+    "source": "library-source/html5-games/tgo-nitro-drag.html",
+    "attribution": "Original cover art created for TurboGames.",
+    "captureType": "illustration"
+  },
+  "library-source/html5-games/tgo-mancala.html": {
+    "image": "assets/covers/arcade/tgo-mancala.svg",
+    "type": "arcade-illustration",
+    "source": "library-source/html5-games/tgo-mancala.html",
+    "attribution": "Original cover art created for TurboGames.",
+    "captureType": "illustration"
   }
 }
