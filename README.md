@@ -1,5 +1,19 @@
 # TurboGames
 
+## TurboGames Plus
+
+`upgrade.js`, `upgrade.css`, `proxy-destinations.js` and `api/proxy.js` add a second layer of features without changing the catalog, saves, favorites, recent history or the player:
+
+- **Collections:** create, rename and delete playlists, add games from any card or the player, shuffle play, and share a collection with a `?list=` link. All data stays in this browser.
+- **Discovery:** a daily pick with a play streak, Continue playing, Recommended for you, Trending now, and a Play with friends shelf with All / Online / Same device / Co-op filters. The Surprise me picker works from the hero, ribbon, catalog, Hub or the `R` key.
+- **Search and filters:** live search suggestions with keyboard navigation, plus More filters (players, where a game runs, download size and platform) that combine with the existing tabs, genres and search. Sort by Most played by you, Newest first or Shuffle.
+- **Stats and achievements:** play count, playtime, a 7-day chart, most-played titles and 20 achievements stay in local storage. Open a game to start tracking.
+- **Personalization:** five color themes, comfortable or compact grid, smooth or calm motion, and a background glow switch. The look is applied before first paint.
+- **Turbo Hub, backup and shortcuts:** the header Hub button opens every tool, exports or imports a JSON backup, and lists keyboard shortcuts.
+- **Proxies:** the footer, ribbon and Hub open a dedicated Proxies panel. The `/api/proxy` Vercel function relays only approved HTTPS game-resource hosts from `proxy-destinations.js`. It allows GET and HEAD only, keeps no credentials or cookies, checks redirects, limits file size and time, and returns 403 for other hosts. The panel tests each destination and falls back to direct checks when the gateway is unavailable. When routing is on, approved `script`, `link`, `img`, `media` and `source` resources in prepared game pages load through the gateway and restore the original address if the proxy fails.
+
+Run `node tools/dev-server.cjs` to serve the site and the proxy locally on port 3000. The existing catalog tools and tests are unchanged. `api/proxy.js` is deployed by Vercel from the `api` folder; no build step or new account is needed.
+
 TurboGames is a static, searchable library with **3,118 games and apps**, square cover images, category tabs, and an isolated fullscreen player. No package install or build step is needed.
 
 [Realmz.io](https://turbogames.vercel.app/?play=realmz-io) has a local, script-free introduction and a link to the official multiplayer game by FuturePear Studios. The link opens in a separate tab so the game can run on its own site. Saved, Recent and shared links point back to its TurboGames page. Test with `node tools/official-launch-check.cjs` and set `TURBO_CHECK_PUBLISHER=1` to include the live site handoff.

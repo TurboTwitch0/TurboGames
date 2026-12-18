@@ -277,6 +277,8 @@
     }
   });
   window.addEventListener("pagehide", flushSave);
+  // Filter chips added by upgrade.js use this helper on reset.
+  window.TurboAppHooks = { render, writeFilters };
 
   function persistLibrary(key, value) {
     if (unreadableLibraries.has(key)) {
@@ -347,6 +349,7 @@
       const durable = persistLibrary("favorites", [...latest]);
       if (durable) pendingFavorites.clear();
       else pendingFavorites.set(item.id, saved);
+      window.dispatchEvent(new CustomEvent("turbo:library", { detail: { key: "favorites", item, saved } }));
       favorites.clear();
       for (const id of latest) favorites.add(id);
       if (favoriteIntents.get(item.id) === intent) favoriteIntents.delete(item.id);
@@ -582,7 +585,7 @@
       { key: "q", label: hasQuery ? `Search: ${search.value.trim()}` : "" },
       { key: "available", label: hideUnavailable.checked ? "Missing sources hidden" : "" },
       { key: "sort", label: sort.value !== "recommended" ? sort.selectedOptions[0].textContent : "" }
-    ].filter(filter => filter.label);
+    ].concat(window.TurboPlus?.activeFilters?.() || []).filter(filter => filter.label);
     for (const filter of filters) {
       const button = document.createElement("button");
       button.type = "button";
@@ -596,6 +599,12 @@
       button.append(label, cross);
       button.addEventListener("click", () => {
         clearTimeout(searchTimer);
+        if (window.TurboPlus?.clearFilter?.(filter.key)) {
+          writeFilters();
+          render();
+          document.querySelector("#tg-open-advanced")?.focus({ preventScroll: true });
+          return;
+        }
         const target = filter.key === "genre" ? genreButtons[0] : filter.key === "q" ? search : filter.key === "sort" ? sort : hideUnavailable;
         if (filter.key === "genre") genre = "all";
         else if (filter.key === "q") search.value = "";
@@ -669,6 +678,7 @@
   function writeFilters() {
     const url = new URL(location.href);
     const values = { view: category === "popular" && !search.value.trim() && genre === "all" ? "" : category, genre: genre === "all" ? "" : genre, q: search.value.trim(), sort: sort.value === "recommended" ? "" : sort.value, available: hideUnavailable.checked ? "1" : "" };
+    window.TurboPlus?.writeParams?.(url);
     for (const [key, value] of Object.entries(values)) value ? url.searchParams.set(key, value) : url.searchParams.delete(key);
     history.replaceState(history.state, "", url);
   }
@@ -678,8 +688,9 @@
     genre = genreNames.has(params.get("genre")) ? params.get("genre") : "all";
     search.value = params.get("q") || "";
     if (category === "popular" && !params.has("view") && (search.value.trim() || genre !== "all")) category = "all";
-    sort.value = ["title-asc", "title-desc"].includes(params.get("sort")) ? params.get("sort") : "recommended";
+    sort.value = [...sort.options].some(option => option.value === params.get("sort")) ? params.get("sort") : "recommended";
     hideUnavailable.checked = params.get("available") === "1";
+    window.TurboPlus?.readParams?.(params);
     updateTabs();
   }
 
@@ -696,12 +707,15 @@
     const availableOnly = hideUnavailable.checked;
     return items.filter(item => {
       if (!matchesCollection(item) || (availableOnly && item.sourceStatus === "unavailable")) return false;
+      if (window.TurboPlus?.accepts && !window.TurboPlus.accepts(item)) return false;
       if (!query) return true;
       const entry = searchEntry(item);
       return terms.every(term => entry.text.includes(term)) || entry.compact.includes(compactQuery);
     });
   }
   function sortMatches(matches, query, terms, compactQuery) {
+    const customOrder = window.TurboPlus?.sortMatches?.(matches, sort.value);
+    if (customOrder) return customOrder;
     if (sort.value !== "recommended") {
       titleCollator ??= new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
       const direction = sort.value === "title-asc" ? 1 : -1;
@@ -759,6 +773,7 @@
     if (!card) return;
     const item = byId.get(card.dataset.gameId);
     if (button.classList.contains("save-game")) toggleFavorite(item);
+    else if (button.classList.contains("card-collect")) window.TurboPlus?.pickCollection?.(item, button);
     else if (button.classList.contains("card-launch")) openItem(item);
   });
 
@@ -775,6 +790,7 @@
         </span>
         <span class="card-name"></span>
       </button>
+      <button type="button" class="card-collect" aria-label="Add to collection" title="Add to collection"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
       <button type="button" class="save-game"></button>
     </article>`;
   function createCard(item, index) {
@@ -860,10 +876,11 @@
       nextControl.focus({ preventScroll: true });
       nextControl.scrollIntoView({ block: "nearest", behavior: "instant" });
     } else if (pickHadFocus) (pickButton.disabled ? tabs.find(tab => tab.dataset.category === category) : pickButton)?.focus({ preventScroll: true });
+    window.dispatchEvent(new CustomEvent("turbo:render"));
   }
 
   function updateMobileFilterSummary() {
-    const active = Number(genre !== "all") + Number(sort.value !== "recommended") + Number(hideUnavailable.checked);
+    const active = Number(genre !== "all") + Number(sort.value !== "recommended") + Number(hideUnavailable.checked) + (window.TurboPlus?.activeCount?.() || 0);
     const badge = document.querySelector("#mobile-filter-count");
     badge.textContent = active;
     badge.hidden = active === 0;
@@ -1329,6 +1346,7 @@
       const bootstrap = `<base href="${escapeAttribute(base)}">${flashHead}<script>window.__TURBOGAMES_CONFIG__=${serialized};window.RufflePlayer=window.RufflePlayer||{};window.RufflePlayer.config={...(window.RufflePlayer.config||{}),${flashConfig}publicPath:${rufflePath}};<\/script>${support.bootstrap}`;
       const doctype = html.match(/^\uFEFF?\s*<!doctype[^>]*>/i);
       html = doctype ? html.slice(0, doctype[0].length) + bootstrap + html.slice(doctype[0].length) : bootstrap + html;
+      if (window.TurboProxy?.rewriteHtml) html = window.TurboProxy.rewriteHtml(html);
       frame.srcdoc = html;
       if (support.viewport) {
         support.viewport.mountCanvasPlayer(playerSurface, frame, item.source, nonce,
@@ -1383,6 +1401,7 @@
       url.searchParams.set("play", item.id);
       history.pushState({ ...history.state, turboPlayer: true }, "", url);
     }
+    window.dispatchEvent(new CustomEvent("turbo:open", { detail: { item } }));
     dialogTitle.textContent = item.title;
     const fullSite = new URL(location.href);
     fullSite.searchParams.delete("embed");
@@ -1460,6 +1479,7 @@
     clearTimeout(nativeStartupTimer);
     loading.hidden = true;
     playerStatus.textContent = runtimeIssue;
+    window.dispatchEvent(new CustomEvent("turbo:ready", { detail: { item: activeItem } }));
     const focusGame = focusAfterRestart;
     const enteredFullscreenWhileLoading = focusAfterFullscreen;
     focusAfterRestart = false;
@@ -1549,6 +1569,7 @@
   function resetCollection(nextCategory = "all") {
     clearTimeout(searchTimer);
     search.value = "";
+    window.TurboPlus?.resetFilters?.();
     category = nextCategory;
     genre = "all";
     sort.value = "recommended";
@@ -1749,6 +1770,7 @@
     clearTimeout(nativeStartupTimer);
     loadController?.abort();
     hideSaveTip();
+    window.dispatchEvent(new CustomEvent("turbo:close", { detail: { item: activeItem } }));
     activeItem = undefined;
     activeNonce = undefined;
     focusAfterRestart = false;
@@ -1822,6 +1844,50 @@
   document.addEventListener("keydown", event => {
     if (event.key === "/" && document.activeElement !== search && !dialog.open && !mobileFilterDialog.open && !["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) {
       event.preventDefault(); search.focus();
+    }
+  });
+  // Public hooks for upgrade.js. The catalog, player and saves stay in this closure.
+  window.TurboApp = Object.freeze({
+    version: 1,
+    items,
+    byId,
+    genresById,
+    genreNames,
+    categoryNames,
+    normalize,
+    openItem,
+    render,
+    getVisible: () => visible,
+    getCategory: () => category,
+    getGenre: () => genre,
+    getQuery: () => search.value,
+    isGameOpen: () => dialog.open,
+    getActiveItem: () => activeItem,
+    favorites,
+    findItem: id => byId.get(id),
+    toggleFavorite,
+    setSearchQuery(value) {
+      clearTimeout(searchTimer);
+      search.value = value;
+      if (category === "popular" && value.trim()) category = "all";
+      updateTabs();
+      writeFilters();
+      render();
+    },
+    showGenre(id) {
+      resetCollection("all");
+      if (id && genreNames.has(id)) {
+        genre = id;
+        writeFilters();
+        render();
+      }
+      document.querySelector("#catalog")?.scrollIntoView({ block: "start" });
+      tabs.find(tab => tab.dataset.category === category)?.focus({ preventScroll: true });
+    },
+    refreshRemoteState() {
+      recent = recentSnapshot();
+      updateLibraryCounts();
+      renderRecentShelf();
     }
   });
   initializeGenres();

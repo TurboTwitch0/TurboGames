@@ -43,6 +43,15 @@
 /app.js
   Cache-Control: public, max-age=0, must-revalidate
 
+/upgrade.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/upgrade.css
+  Cache-Control: public, max-age=0, must-revalidate
+
+/proxy-destinations.js
+  Cache-Control: public, max-age=0, must-revalidate
+
 /ads-config.js
   Cache-Control: public, max-age=0, must-revalidate
 
