@@ -187,7 +187,7 @@ def main():
         "clangrybirdsonline", "clclassof09", "clcoldfront", "cldeadplate", "cldogeminer",
         "clhumanexpenditureprogram", "cljellymario", "clminicrossword", "clminiflips",
         "clmonstertracks", "clmotox3m2", "cloddbotout", "clsaihatestation",
-        "clmotox3mpoolparty", "cldriftboss", "cldoodlejumpgoober",
+        "clmotox3mpoolparty", "cldriftboss", "cldoodlejumpgoober", "clstickmanhook",
     ]
     touched = 0
     for slug in repaired:

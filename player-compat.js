@@ -321,6 +321,9 @@
       // A failed optional ad tag shouldn't move the game under the pointer.
       if (/\/null\.html$/i.test(url.pathname)
         && /^\?https:\/\/(?:securepubads\.g\.doubleclick\.net|imasdk\.googleapis\.com|a\.poki\.com\/prebid|c\.amazon-adsystem\.com)\//i.test(url.search)) return;
+      // Archived ad SDKs sometimes request a directory as a script. That is
+      // never a game file and its 403 is not a loading failure.
+      if (url.pathname.endsWith("/")) return;
       if (optionalHosts.test(url.hostname) || /\/gh\/st39\/sdk(?:@|\/)/i.test(url.pathname)
         || /\/prebid(?:\d+(?:\.\d+)*)?(?:\.min)?\.js$/i.test(url.pathname)) return;
       if (/^https?:$/.test(url.protocol)) assetHost = url.hostname;
@@ -385,8 +388,12 @@
     return true;
   }
   function optionalContextError(error) {
-    const message = error?.message || "";
+    const message = error?.message || error?.reason?.message || "";
     return /(?:service\s*worker|serviceWorker|(?:set|assign).*domain.*sandbox)/i.test(message)
+      || /unable to decode audio data/i.test(message)
+      || /blocked a frame .*cross-origin frame/i.test(message)
+      || /^(?:uncaught )?event$/i.test(message)
+      || (typeof Event !== "undefined" && error?.constructor === Event)
       || (error?.name === "NotAllowedError" && /\bwake[- ]?lock\b.*\bpermissions policy\b/i.test(message));
   }
   window.addEventListener("error", event => {

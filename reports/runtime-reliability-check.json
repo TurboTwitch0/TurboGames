@@ -3,8 +3,9 @@
   "site": "http://127.0.0.1:8002/",
   "method": "Actual browser startup and input checks; outside game/CDN hosts blocked for localized classics. No complete catalog playthrough claim.",
   "checks": [
+    "Tetris reaches Play, Google Dino runs, and Coreball starts without contacting the obsolete Google Sites bootstrap URL configured to stall in this check",
     "Unity loader declarations are wrapped before startup; relative StreamingAssets resolve against the true creator base, frozen options and callback arguments are preserved, and denied optional Cache API falls back to absence",
-    "Startup notices carry only a neutral detail and hostname; private query/stack/message contents stay inside the frame and known optional analytics errors are ignored",
+    "Startup notices keep private diagnostics inside the frame and report required failures while filtering optional analytics and sandboxed screen wake lock denials",
     "2048 starts and responds to real game input with all outside game/CDN hosts blocked",
     "Hextris starts and responds to real game input with all outside game/CDN hosts blocked",
     "Bloons loads its local SWF and responds to Ruffle activation with outside hosts blocked; a separate settled visual check confirms the original game menu",
@@ -14,14 +15,14 @@
   "games": [
     {
       "title": "2048",
-      "inputReadyMs": 1225,
+      "inputReadyMs": 1439,
       "state": {
-        "tiles": 7
+        "tiles": 6
       }
     },
     {
       "title": "Hextris",
-      "inputReadyMs": 1486,
+      "inputReadyMs": 1640,
       "state": {
         "gameState": 1,
         "position": 1,
@@ -30,7 +31,7 @@
     },
     {
       "title": "Bloons",
-      "engineActivationMs": 1980,
+      "engineActivationMs": 2873,
       "state": {
         "playing": true,
         "frameRate": 50,
@@ -42,7 +43,7 @@
     },
     {
       "title": "Run",
-      "engineActivationMs": 2262,
+      "engineActivationMs": 4537,
       "state": {
         "playing": true,
         "frameRate": 30,
@@ -54,8 +55,8 @@
     },
     {
       "title": "Block Blast",
-      "unityInitializationMs": 1421,
-      "sceneSnapshotAfterMs": 10473,
+      "unityInitializationMs": 2364,
+      "sceneSnapshotAfterMs": 11614,
       "state": {
         "loadingHidden": true,
         "width": 1131,
@@ -82,6 +83,7 @@
     }
   ],
   "blockedOptionalHosts": [
+    "fonts.gstatic.com",
     "www.google-analytics.com"
   ]
 }

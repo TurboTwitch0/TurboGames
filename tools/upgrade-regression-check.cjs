@@ -41,7 +41,7 @@ const ORIGINAL_IDS = ["snake-arena","pong-duel","brick-breaker-blitz","star-defe
         videos: items.filter(i => /tgo-/.test(i.id)).length,
         favorites: JSON.parse(localStorage.getItem('turbogames:favorites') || '[]'),
         recent: JSON.parse(localStorage.getItem('turbogames:recent') || '[]'),
-        repaired: ['clangrybirdsonline','clclassof09','clcoldfront','cldeadplate','cldogeminer','clhumanexpenditureprogram','cljellymario','clminicrossword','clminiflips','clmonstertracks','clmotox3m2','cloddbotout','clsaihatestation','clmotox3mpoolparty','cldriftboss','cldoodlejumpgoober'].every(slug => TurboApp.findItem(`library-source/html5-games/${slug}.html`)?.updatedAt === '2026-12-18')
+        repaired: ['clangrybirdsonline','clclassof09','clcoldfront','cldeadplate','cldogeminer','clhumanexpenditureprogram','cljellymario','clminicrossword','clminiflips','clmonstertracks','clmotox3m2','cloddbotout','clsaihatestation','clmotox3mpoolparty','cldriftboss','cldoodlejumpgoober','clstickmanhook'].every(slug => TurboApp.findItem(`library-source/html5-games/${slug}.html`)?.updatedAt === '2026-12-18')
       };
     }, ORIGINAL_IDS);
     assert.equal(catalog.count, 3166, 'Original 3,118 entries plus 48 original TurboGames Arcade games');
@@ -54,8 +54,12 @@ const ORIGINAL_IDS = ["snake-arena","pong-duel","brick-breaker-blitz","star-defe
     const flipsLauncher = fs.readFileSync(path.join(__dirname, '../library-source/html5-games/clminiflips.html'), 'utf8');
     assert.ok(dogeLauncher.includes('tabs.prototype._isLocal') && dogeLauncher.includes('window.adsbygoogle = window.adsbygoogle || []'), 'Doge Miner keeps its in-page tabs guard and ad stub');
     assert.ok(flipsLauncher.includes('this.id === \"introVideo\"') && flipsLauncher.includes('dispatchEvent(new Event(\"ended\"))'), 'Mini Flips keeps its intro-skip guard');
+    const stickHookLauncher = fs.readFileSync(path.join(__dirname, '../library-source/html5-games/clstickmanhook.html'), 'utf8');
+    const compatSource = fs.readFileSync(path.join(__dirname, '../player-compat.js'), 'utf8');
+    assert.ok(stickHookLauncher.indexOf('data-turbogames-direct=\"1\"') > -1 && stickHookLauncher.indexOf('data-turbogames-direct=\"1\"') < stickHookLauncher.indexOf('<base'), 'Stickman Hook installs the save bridge before its asset base for native launch');
+    assert.ok(compatSource.includes('/unable to decode audio data/i') && compatSource.includes('blocked a frame .*cross-origin frame/i') && compatSource.includes('url.pathname.endsWith(\"/\")'), 'Player ignores optional decode, cross-origin and directory-script errors without hiding real script failures');
     report.checks.push('All 3,118 original catalog entries, covers and existing favorite/recent data remain; 48 original games and repaired timestamps are present');
-    report.checks.push('Doge Miner keeps its in-page tabs guard and Mini Flips keeps its logo-skip guard');
+    report.checks.push('Doge Miner, Mini Flips and Stickman Hook keep their launcher guards; optional audio and ad-directory errors stay nonblocking');
 
     // Themes, custom accent, low-performance mode, touch preference, and homepage sections persist across reload.
     await page.click('#hero-theme');
