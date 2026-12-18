@@ -12,6 +12,29 @@
   } catch { /* A game's own window name is preserved. */ }
   if (window.__TURBOGAMES_COMPAT_NONCE__ === config.nonce) return;
   window.__TURBOGAMES_COMPAT_NONCE__ = config.nonce;
+  // Archived game pages often call optional ad/analytics SDKs whose remote
+  // scripts are gone or blocked. Provide inert stubs so those calls do not
+  // stop the game itself from starting.
+  try {
+    const noop = () => {};
+    const adInit = () => Promise.resolve({
+      adv: { showFullscreenAdv: noop, showBanner: noop, showRewardedVideo: options => options?.callbacks?.onClose?.() },
+      features: { loadingAPI: { ready: noop } },
+      environment: { i18n: { lang: "en" } }
+    });
+    if (typeof window.ym !== "function") window.ym = noop;
+    if (typeof window.gtag !== "function") window.gtag = noop;
+    if (!Array.isArray(window.dataLayer)) window.dataLayer = [];
+    if (typeof window.maeExportApis_ !== "function") window.maeExportApis_ = noop;
+    if (!window.sdk) window.sdk = { showBanner: noop, showAd: noop, onEvent: noop, showRewardedAd: noop, showInterstitial: noop, showPopup: noop, gameLoadingFinished: noop, gameLoadingStart: noop, gameplayStart: noop, gameplayStop: noop, commercialBreak: noop };
+    if (!window.YaGames) window.YaGames = { init: adInit };
+    if (!window.PokiSDK) window.PokiSDK = { init: () => Promise.resolve(), gameLoadingFinished: noop, gameplayStart: noop, gameplayStop: noop, commercialBreak: noop, rewardedBreak: () => Promise.resolve(false), showAd: noop, setDebug: noop, setPlayerAge: noop };
+    if (!window.CrazyGames) window.CrazyGames = { SDK: { init: adInit, game: { loadingStart: noop, loadingStop: noop, gameplayStart: noop, gameplayStop: noop, happytime: noop }, ad: { requestAd: (type, callback) => callback?.() } } };
+    if (!window.adsbygoogle) window.adsbygoogle = [];
+    if (!window.googletag) window.googletag = { cmd: [], pubads: () => ({ addEventListener: noop, refresh: noop, getSlots: () => [] }), enableServices: noop, display: noop, defineSlot: () => ({ addService: noop, setTargeting: noop }), apiReady: true };
+    if (!window.gameMonetize) window.gameMonetize = { showBanner: noop, showAd: noop };
+    if (typeof window.__jp0 !== "function") window.__jp0 = noop;
+  } catch {}
   // A game may reload its own document (e.g. a language change). Request a
   // current snapshot before the stale bootstrap can overwrite newer saves.
   if (!nativeLaunch && config.refreshOnReload && location.href.startsWith("about:srcdoc")
@@ -310,7 +333,7 @@
   let readyAt = document.readyState === "loading" ? Infinity : Date.now();
   document.addEventListener("DOMContentLoaded", () => { readyAt = Date.now(); }, { once: true });
   let runtimeReports = 0;
-  const optionalHosts = /(?:^|\.)(?:google-analytics\.com|googletagmanager\.com|googlesyndication\.com|doubleclick\.net|googleadservices\.com|adinplay\.com|btloader\.com|onesignal\.com|mochibot\.com)$/i;
+  const optionalHosts = /(?:^|\.)(?:google-analytics\.com|googletagmanager\.com|googlesyndication\.com|doubleclick\.net|googleadservices\.com|adinplay\.com|btloader\.com|onesignal\.com|mochibot\.com|imasdk\.googleapis\.com|google\.com|yandex\.ru|yandex\.net|poki\.com|poki\.io|gamemonetize\.com|gamedistribution\.com|crazygames\.com|sdk\.privacy-center\.org|cpmstar\.com|cloudflareinsights\.com|gamesnacks\.com)$/i;
   function reportStartupError(detail, source = "") {
     if (Date.now() - readyAt > 90000 || runtimeReports >= 3) return;
     let assetHost = "";
@@ -325,6 +348,9 @@
       // never a game file and its 403 is not a loading failure.
       if (url.pathname.endsWith("/")) return;
       if (optionalHosts.test(url.hostname) || /\/gh\/st39\/sdk(?:@|\/)/i.test(url.pathname)
+        || /\/gh\/(?:genizy|bubblfan)\/fancade(?:@|\/)/i.test(url.pathname)
+        || /\/gh\/bubbls\/UGS-Assets(?:@|\/)/i.test(url.pathname)
+        || /(?:poki-sdk|gamemonetize|sdkjs\.js|ga\.js|ima3\.js|analytics\.js|gamesnacks|gtag\/js|jsapi|yandex|adsbygoogle|googletag|prebid)/i.test(url.pathname)
         || /\/prebid(?:\d+(?:\.\d+)*)?(?:\.min)?\.js$/i.test(url.pathname)) return;
       if (/^https?:$/.test(url.protocol)) assetHost = url.hostname;
     } catch {}
@@ -393,6 +419,9 @@
       || /unable to decode audio data/i.test(message)
       || /blocked a frame .*cross-origin frame/i.test(message)
       || /^(?:uncaught )?event$/i.test(message)
+      || /(?:ym|gtag|YaGames|PokiSDK|CrazyGames|gameMonetize|adsbygoogle|googletag|sdk|__jp0) is not defined/i.test(message)
+      || /maeExportApis_ is not a function/i.test(message)
+      || /Unexpected identifier 'Content'/i.test(message)
       || (typeof Event !== "undefined" && error?.constructor === Event)
       || (error?.name === "NotAllowedError" && /\bwake[- ]?lock\b.*\bpermissions policy\b/i.test(message));
   }
@@ -408,6 +437,8 @@
       return;
     }
     if (document.querySelector('meta[name="turbogames-tolerate-syntax-error"]')) return;
+    const errorStack = String(event.error?.stack || "");
+    if (/\/gh\/st39\/sdk|poki-sdk|gamemonetize|sdkjs\.js|ga\.js|ima3\.js|cpmstar\.com|gamesnacks/i.test(errorStack)) return;
     if (!optionalContextError(event)) reportStartupError("The game reported a startup script error.", event.filename || "");
   }, true);
   window.addEventListener("unhandledrejection", event => {

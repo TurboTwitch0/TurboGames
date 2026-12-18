@@ -62,7 +62,7 @@
 
 	<script type='text/javascript'>
 	// Replace XMLHttpRequest with fetch
-	class XMLHttpRequest{open(t,e){"GET"!=t&&console.error("Method not implemented:",t),this._url=e}get status(){return this._status}get statusText(){return this._statusText}set onprogress(t){this._onprogress=t}set onerror(t){this._onerror=t}set onload(t){this._onload=t}set responseType(t){"arraybuffer"!=t&&console.error("Response type not implemented",t)}send(){fetch(this._url).then(t=>(this._status=t.status,this._statusText=t.statusText,t.arrayBuffer())).then(t=>{this._arrayBuffer=t,this._onload&&this._onload({})}).catch(t=>{this._onerror&&(console.error("Could not fetch:",t),this._onerror({}))})}get responseText(){console.error("Not implemented: getting responseText")}get response(){return this._arrayBuffer}}
+	class XMLHttpRequest{constructor(){this._headers={};this._method="GET"}open(t,e){this._method=t||"GET";this._url=e}setRequestHeader(t,e){this._headers[t]=e}get status(){return this._status}get statusText(){return this._statusText}set onprogress(t){this._onprogress=t}set onerror(t){this._onerror=t}set onload(t){this._onload=t}set responseType(t){"arraybuffer"!=t&&console.error("Response type not implemented",t)}send(t){const init={method:this._method,headers:this._headers};if(this._method!=="GET"&&this._method!=="HEAD"&&t!==undefined)init.body=t;fetch(this._url,init).then(r=>(this._status=r.status,this._statusText=r.statusText,r.arrayBuffer())).then(b=>{this._arrayBuffer=b,this._onload&&this._onload({})}).catch(e=>{this._onerror&&(console.error("Could not fetch:",e),this._onerror({}))})}get responseText(){return this._arrayBuffer?new TextDecoder().decode(this._arrayBuffer):""}get response(){return this._arrayBuffer}}
 
 	// Emscripten module definition
 	var Module = {

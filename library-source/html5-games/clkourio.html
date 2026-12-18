@@ -790,6 +790,7 @@ body {
     </script>
     <div id="unity-container" style="position: absolute; width: 100%; height: 100%">
         <canvas id="unity-canvas" width=1920 height=1080 style="width: 100%; height: 100%; user-select: none; -webkit-user-select: none;"></canvas>
+    <script>window.canvas = document.getElementById("unity-canvas");</script>
     </div>
     <div id="loading-cover" style="display: block;" data-bg="TemplateData/background.webp">
         <div id="loading-cover-2"></div>
@@ -2003,7 +2004,7 @@ return "https://cdn.jsdelivr.net/gh/Pok12d/ta@main/kour/" + original.split("http
 
 // Prevents the page url from being changed. Remove if neccesary.
 
-history.pushState=history.replaceState=()=>{}; location.assign=location.replace=()=>{}; Object.defineProperty(window,'location',{set:()=>{},get:()=>window.location});
+try { history.pushState=history.replaceState=()=>{}; location.assign=location.replace=()=>{}; } catch {}
 
 </script>
 

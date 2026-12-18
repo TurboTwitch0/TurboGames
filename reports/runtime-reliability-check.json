@@ -15,14 +15,14 @@
   "games": [
     {
       "title": "2048",
-      "inputReadyMs": 1872,
+      "inputReadyMs": 1372,
       "state": {
-        "tiles": 6
+        "tiles": 5
       }
     },
     {
       "title": "Hextris",
-      "inputReadyMs": 2120,
+      "inputReadyMs": 1933,
       "state": {
         "gameState": 1,
         "position": 1,
@@ -31,7 +31,7 @@
     },
     {
       "title": "Bloons",
-      "engineActivationMs": 4211,
+      "engineActivationMs": 2587,
       "state": {
         "playing": true,
         "frameRate": 50,
@@ -43,7 +43,7 @@
     },
     {
       "title": "Run",
-      "engineActivationMs": 4334,
+      "engineActivationMs": 3001,
       "state": {
         "playing": true,
         "frameRate": 30,
@@ -55,8 +55,8 @@
     },
     {
       "title": "Block Blast",
-      "unityInitializationMs": 2564,
-      "sceneSnapshotAfterMs": 12625,
+      "unityInitializationMs": 1682,
+      "sceneSnapshotAfterMs": 10921,
       "state": {
         "loadingHidden": true,
         "width": 1131,

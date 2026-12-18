@@ -72,7 +72,6 @@
   <div class="black-box" id="box-left"></div>
   <div class="black-box" id="box-right"></div>
   <script>
-  alert("Known issue: The game can lag heavily when stages/boosters have a smoke or trail effect. This can be mitigated by enabling Ultra Low in the Options at the main menu.");
     const container = document.getElementById("flash-container");
     const boxTop = document.getElementById("box-top");
     const boxBottom = document.getElementById("box-bottom");
@@ -101,8 +100,6 @@
       const leftMargin = (windowWidth - width) / 2;
       
       // Set black box sizes
-      boxTop.style.height = `${topMargin}px`;
-      boxBottom.style.height = `${topMargin}px`;
       boxLeft.style.width = `${leftMargin}px`;
       boxRight.style.width = `${leftMargin}px`;
     }

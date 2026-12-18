@@ -961,52 +961,5 @@ width: 708px;
 </style>
 
 
-<script>
-(function () {
-const showDelay = 9000; // 2 seconds delay before first show
-const countdownStart = 12; // 12 seconds countdown
-const reappearDelay = 60000; // 25 seconds before reappearance
-const adContainer = document.getElementById('ad-container');
-const closeBtn = document.getElementById('close-ad');
-
-function showAd() {
-// Show ad with smooth slide-in
-adContainer.style.display = 'block';
-adContainer.classList.remove('hidden');
-adContainer.setAttribute('aria-hidden', 'false');
-
-// Start countdown
-let timeLeft = countdownStart;
-closeBtn.textContent = `Close (${timeLeft})`;
-closeBtn.disabled = true;
-closeBtn.classList.remove('enabled');
-
-const t = setInterval(() => {
-timeLeft--;
-if (timeLeft > 0) {
-closeBtn.textContent = `Close (${timeLeft})`;
-} else {
-clearInterval(t);
-closeBtn.disabled = false;
-closeBtn.classList.add('enabled');
-closeBtn.textContent = 'Close ↑';
-}
-}, 1000);
-}
-
-// Initial ad show
-setTimeout(showAd, showDelay);
-
-// Close with animation and schedule reappearance
-closeBtn.addEventListener('click', () => {
-if (closeBtn.disabled) return;
-adContainer.classList.add('hidden');
-adContainer.setAttribute('aria-hidden', 'true');
-// Schedule reappearance without removing or reloading iframe
-setTimeout(showAd, reappearDelay);
-});
-})();
-</script>
-
 </body>
 </html>
