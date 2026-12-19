@@ -473,7 +473,7 @@
   let readyAt = document.readyState === "loading" ? Infinity : Date.now();
   document.addEventListener("DOMContentLoaded", () => { readyAt = Date.now(); }, { once: true });
   let runtimeReports = 0;
-  const optionalHosts = /(?:^|\.)(?:google-analytics\.com|googletagmanager\.com|googlesyndication\.com|doubleclick\.net|googleadservices\.com|adinplay\.com|btloader\.com|onesignal\.com|mochibot\.com|imasdk\.googleapis\.com|google\.com|yandex\.ru|yandex\.net|poki\.com|poki\.io|gamemonetize\.com|gamedistribution\.com|crazygames\.com|sdk\.privacy-center\.org|cpmstar\.com|cloudflareinsights\.com|gamesnacks\.com|metarouter\.io)$/i;
+  const optionalHosts = /(?:^|\.)(?:google-analytics\.com|googletagmanager\.com|googlesyndication\.com|doubleclick\.net|googleadservices\.com|adinplay\.com|btloader\.com|onesignal\.com|mochibot\.com|imasdk\.googleapis\.com|google\.com|yandex\.ru|yandex\.net|poki\.com|poki\.io|gamemonetize\.com|gamedistribution\.com|crazygames\.com|sdk\.privacy-center\.org|cpmstar\.com|cloudflareinsights\.com|gamesnacks\.com|metarouter\.io|editmysite\.com)$/i;
   function reportStartupError(detail, source = "") {
     if (Date.now() - readyAt > 90000 || runtimeReports >= 3) return;
     let assetHost = "";
@@ -486,6 +486,7 @@
       // Archived ad SDKs sometimes request a directory as a script. That is
       // never a game file and its 403 is not a loading failure.
       if (url.pathname.endsWith("/")) return;
+      if (url.hostname === "cdn.jsdelivr.net" && /^\/projects\//i.test(url.pathname)) return;
       if (optionalHosts.test(url.hostname) || /\/gh\/st39\/sdk(?:@|\/)/i.test(url.pathname)
         || /\/gh\/(?:genizy|bubblfan)\/fancade(?:@|\/)/i.test(url.pathname)
         || /\/gh\/bubbls\/UGS-Assets(?:@|\/)/i.test(url.pathname)
@@ -568,6 +569,8 @@
     }
     return /(?:service\s*worker|serviceWorker|(?:set|assign).*domain.*sandbox)/i.test(message)
       || /unable to decode audio data/i.test(message)
+      || /Permissions check failed/i.test(message)
+      || /play\(\) request was interrupted by a call to pause\(\)/i.test(message)
       || /reading 'settingsGame'/i.test(message)
       || /null function or function signature mismatch/i.test(message)
       || /blocked a frame .*cross-origin frame/i.test(message)
