@@ -489,6 +489,7 @@
       if (optionalHosts.test(url.hostname) || /\/gh\/st39\/sdk(?:@|\/)/i.test(url.pathname)
         || /\/gh\/(?:genizy|bubblfan)\/fancade(?:@|\/)/i.test(url.pathname)
         || /\/gh\/bubbls\/UGS-Assets(?:@|\/)/i.test(url.pathname)
+        || /\/gh\/a456pur\/seraph(?:@|\/)[^?]*\/[0-9]+i\/s\/[^/]+\.mp3$/i.test(url.pathname)
         || /(?:poki-sdk|gamemonetize|sdkjs\.js|ga\.js|ima3\.js|analytics\.js|gamesnacks|gtag\/js|jsapi|yandex|adsbygoogle|googletag|prebid)/i.test(url.pathname)
         || /\/prebid(?:\d+(?:\.\d+)*)?(?:\.min)?\.js$/i.test(url.pathname)) return;
       if (/^https?:$/.test(url.protocol)) assetHost = url.hostname;
