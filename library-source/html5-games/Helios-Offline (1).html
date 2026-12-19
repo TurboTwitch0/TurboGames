@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
+<script>
+(function(){var nativeBtoa=window.btoa?window.btoa.bind(window):null;if(nativeBtoa){window.btoa=function(value){try{return nativeBtoa(value);}catch(error){return nativeBtoa(unescape(encodeURIComponent(String(value))));}};}})();
+</script>
+
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
     <!-- Google tag (gtag.js) -->
     <!-- This is just so I can see page views and anylitics for Helios. None of your data is collected. -->
@@ -3784,17 +3788,6 @@ function executeScriptsFromContent(content) {
     // Return the content without the original script tags
     return tempDiv.innerHTML;
 }
-// Execute scripts and update the content
-const contentWithoutScripts = executeScriptsFromContent(fetchedContent);
-
-// Display the code
-console.log('Function code:');
-console.log(executeScriptsFromContent.toString());
-
-console.log('\nModified content:');
-console.log(contentWithoutScripts);
-
-console.log('\nCheck the browser console for script execution results.');
 
 function fixFontsInFetchedContent(htmlContent, baseUrl) {
     const parser = new DOMParser();
@@ -3866,10 +3859,6 @@ function fixFontsInFetchedContent(htmlContent, baseUrl) {
     // Return the original content for now (async operation will update later)
     return htmlContent;
 }
-fixFontsInFetchedContent(fetchedHtml, baseUrl);
-
-// Display the code
-document.getElementById('codeBlock').textContent = fixFontsInFetchedContent.toString();
 
 // Generates a cryptographic key using the Web Crypto API which wil be used for the encryption and decryption of the request
 async function generateKey() {
@@ -3967,7 +3956,8 @@ function showCategory(category) {
     document.getElementById(category).classList.add('activevv');
 }
 
-document.getElementById('clear-history').addEventListener('click', () => {
+var clearHistoryButton = document.getElementById('clear-history');
+if (clearHistoryButton) clearHistoryButton.addEventListener('click', () => {
     // Clear localStorage and sessionStorage
     localStorage.clear();
     sessionStorage.clear();
