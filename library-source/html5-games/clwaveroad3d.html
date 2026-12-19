@@ -8,7 +8,7 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
 html, body {
-background-image: url("https://cdn.jsdelivr.net/gh/shayderrr/portsv2@main/version2/Build/Build.jpg");
+background-image: url("https://cdn.jsdelivr.net/gh/shayderrr/portsv2@a4265f73f4f57122e8a8700e327e5948002fb4e2/version2/Build/Build.jpg");
 background-position: center;
 background-repeat: no-repeat;
 background-size: cover;
@@ -194,16 +194,16 @@ font-size: 14px;
 </head>
 <body>
 <div id="orientation-warning">
-<img id="orientation-image" src="https://cdn.jsdelivr.net/gh/shayderrr/portsv2@main/version2/TemplateData/Orientation/orientation.png" alt="Orientation">
+<img id="orientation-image" src="https://cdn.jsdelivr.net/gh/shayderrr/portsv2@a4265f73f4f57122e8a8700e327e5948002fb4e2/version2/TemplateData/Orientation/orientation.png" alt="Orientation">
 <div class="orientation-text">Please rotate your device to the correct mode.</div>
 </div>
 <div id="gameContainer">
-<img src="https://cdn.jsdelivr.net/gh/shayderrr/portsv2@main/version2/TemplateData/logox.png" class="centered">
+<img src="https://cdn.jsdelivr.net/gh/shayderrr/portsv2@a4265f73f4f57122e8a8700e327e5948002fb4e2/version2/TemplateData/logox.png" class="centered">
 <div class="loadingOut">
 <div class="progress-bar" id="progress-bar"></div>
 </div>
 <canvas id="unity-canvas" data-pixel-art=""></canvas>
-<script src="https://cdn.jsdelivr.net/gh/shayderrr/portsv2@main/version2/Build/WaveRoad3D_V47.loader.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/shayderrr/portsv2@a4265f73f4f57122e8a8700e327e5948002fb4e2/version2/Build/WaveRoad3D_V47.loader.js"></script>
 <script>
 var orientationMessages = {
 'tr': { portrait: 'Lütfen cihazınızı dikey konuma çevirin.', landscape: 'Lütfen cihazınızı yatay konuma çevirin.' },
@@ -236,7 +236,7 @@ var progressBar = document.querySelector("#progress-bar");
 var gameContainer = document.querySelector("#gameContainer");
 var orientationWarning = document.querySelector("#orientation-warning");
 var DATA_CHUNK_COUNT = 4;
-var DATA_CHUNK_BASE_URL = "https://cdn.jsdelivr.net/gh/shayderrr/portsv2@main/version2/Build/WaveRoad3D_V47.data.unityweb.part";
+var DATA_CHUNK_BASE_URL = "https://cdn.jsdelivr.net/gh/shayderrr/portsv2@a4265f73f4f57122e8a8700e327e5948002fb4e2/version2/Build/WaveRoad3D_V47.data.unityweb.part";
 async function loadChunkedDataFile(onProgress) {
 var chunks = [];
 var totalLoaded = 0;
@@ -392,8 +392,8 @@ try {
 var dataBlobUrl = await loadChunkedDataFile(dataLoadProgressHandler);
 var config = {
 dataUrl: dataBlobUrl,
-frameworkUrl: "https://cdn.jsdelivr.net/gh/shayderrr/portsv2@main/version2/Build/WaveRoad3D_V47.framework.js.unityweb",
-codeUrl: "https://cdn.jsdelivr.net/gh/shayderrr/portsv2@main/version2/Build/WaveRoad3D_V47.wasm.unityweb",
+frameworkUrl: "https://cdn.jsdelivr.net/gh/shayderrr/portsv2@a4265f73f4f57122e8a8700e327e5948002fb4e2/version2/Build/WaveRoad3D_V47.framework.js.unityweb",
+codeUrl: "https://cdn.jsdelivr.net/gh/shayderrr/portsv2@a4265f73f4f57122e8a8700e327e5948002fb4e2/version2/Build/WaveRoad3D_V47.wasm.unityweb",
 streamingAssetsUrl: "StreamingAssets",
 companyName: "GameVGames",
 productName: "Wave Road 3D",
@@ -421,7 +421,7 @@ onOrientationChange();
 });
 loadTemplateConfig();
 </script>
-<script type="text/javascript" src="https://cdn.jsdelivr.net/gh/shayderrr/portsv2@main/version2/js/api.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/gh/shayderrr/portsv2@a4265f73f4f57122e8a8700e327e5948002fb4e2/version2/js/api.js"></script>
 </div>
 </body>
 </html>

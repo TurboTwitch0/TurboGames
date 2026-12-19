@@ -22,7 +22,7 @@
     #unity-bg {
       position: fixed;
       inset: 0;
-      background-image: url('https://cdn.jsdelivr.net/gh/shayderrr/portsv2@main/dashio/TemplateData/bg.png');
+      background-image: url('https://cdn.jsdelivr.net/gh/shayderrr/portsv2@a4265f73f4f57122e8a8700e327e5948002fb4e2/dashio/TemplateData/bg.png');
       background-position: center;
       background-repeat: no-repeat;
       background-size: cover;
@@ -82,22 +82,22 @@
   <div id="unity-bg"></div>
 
   <div id="gameContainer">
-    <img id="intro-logo" src="https://cdn.jsdelivr.net/gh/shayderrr/portsv2@main/dashio/TemplateData/logo.png" class="logo-intro">
+    <img id="intro-logo" src="https://cdn.jsdelivr.net/gh/shayderrr/portsv2@a4265f73f4f57122e8a8700e327e5948002fb4e2/dashio/TemplateData/logo.png" class="logo-intro">
     <div id="loading-bar" class="loadingOut"></div>
     <canvas id="unity-canvas" data-pixel-art=""></canvas>
-    <script src="https://cdn.jsdelivr.net/gh/shayderrr/portsv2@main/dashio/Build/TPG_DashParty_V05.loader.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/shayderrr/portsv2@a4265f73f4f57122e8a8700e327e5948002fb4e2/dashio/Build/TPG_DashParty_V05.loader.js"></script>
     <script>
       var canvas = document.querySelector("#unity-canvas");
       var introLogo = document.getElementById("intro-logo");
       var loadingBar = document.getElementById("loading-bar");
 
       var dataParts = [
-        "https://cdn.jsdelivr.net/gh/shayderrr/portsv2@main/dashio/Build/TPG_DashParty_V05.data.unityweb.part0",
-        "https://cdn.jsdelivr.net/gh/shayderrr/portsv2@main/dashio/Build/TPG_DashParty_V05.data.unityweb.part1",
-        "https://cdn.jsdelivr.net/gh/shayderrr/portsv2@main/dashio/Build/TPG_DashParty_V05.data.unityweb.part2",
-        "https://cdn.jsdelivr.net/gh/shayderrr/portsv2@main/dashio/Build/TPG_DashParty_V05.data.unityweb.part3",
-        "https://cdn.jsdelivr.net/gh/shayderrr/portsv2@main/dashio/Build/TPG_DashParty_V05.data.unityweb.part4",
-        "https://cdn.jsdelivr.net/gh/shayderrr/portsv2@main/dashio/Build/TPG_DashParty_V05.data.unityweb.part5"
+        "https://cdn.jsdelivr.net/gh/shayderrr/portsv2@a4265f73f4f57122e8a8700e327e5948002fb4e2/dashio/Build/TPG_DashParty_V05.data.unityweb.part0",
+        "https://cdn.jsdelivr.net/gh/shayderrr/portsv2@a4265f73f4f57122e8a8700e327e5948002fb4e2/dashio/Build/TPG_DashParty_V05.data.unityweb.part1",
+        "https://cdn.jsdelivr.net/gh/shayderrr/portsv2@a4265f73f4f57122e8a8700e327e5948002fb4e2/dashio/Build/TPG_DashParty_V05.data.unityweb.part2",
+        "https://cdn.jsdelivr.net/gh/shayderrr/portsv2@a4265f73f4f57122e8a8700e327e5948002fb4e2/dashio/Build/TPG_DashParty_V05.data.unityweb.part3",
+        "https://cdn.jsdelivr.net/gh/shayderrr/portsv2@a4265f73f4f57122e8a8700e327e5948002fb4e2/dashio/Build/TPG_DashParty_V05.data.unityweb.part4",
+        "https://cdn.jsdelivr.net/gh/shayderrr/portsv2@a4265f73f4f57122e8a8700e327e5948002fb4e2/dashio/Build/TPG_DashParty_V05.data.unityweb.part5"
       ];
 
       var scaleToFit;
@@ -165,8 +165,8 @@
         var mergedDataUrl = await mergeDataParts(dataParts);
         var config = {
           dataUrl: mergedDataUrl,
-          frameworkUrl: "https://cdn.jsdelivr.net/gh/shayderrr/portsv2@main/dashio/Build/TPG_DashParty_V05.framework.js.unityweb",
-          codeUrl: "https://cdn.jsdelivr.net/gh/shayderrr/portsv2@main/dashio/Build/TPG_DashParty_V05.wasm.unityweb",
+          frameworkUrl: "https://cdn.jsdelivr.net/gh/shayderrr/portsv2@a4265f73f4f57122e8a8700e327e5948002fb4e2/dashio/Build/TPG_DashParty_V05.framework.js.unityweb",
+          codeUrl: "https://cdn.jsdelivr.net/gh/shayderrr/portsv2@a4265f73f4f57122e8a8700e327e5948002fb4e2/dashio/Build/TPG_DashParty_V05.wasm.unityweb",
           streamingAssetsUrl: "StreamingAssets",
           companyName: "RHM Interactive",
           productName: "Dash Party",
