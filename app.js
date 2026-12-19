@@ -1360,7 +1360,7 @@
       config.refreshOnReload = true;
       const serialized = JSON.stringify(config).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
       const rufflePath = JSON.stringify(new URL("vendor/ruffle/", document.baseURI).href);
-      const bootstrap = `<base href="${escapeAttribute(base)}">${flashHead}<script>window.__TURBOGAMES_CONFIG__=${serialized};window.RufflePlayer=window.RufflePlayer||{};window.RufflePlayer.config={...(window.RufflePlayer.config||{}),${flashConfig}publicPath:${rufflePath}};<\/script>${support.bootstrap}`;
+      const bootstrap = `<base href="${escapeAttribute(base)}">${flashHead}<script id="gamedistribution-jssdk"></script><script>window.__TURBOGAMES_CONFIG__=${serialized};window.RufflePlayer=window.RufflePlayer||{};window.RufflePlayer.config={...(window.RufflePlayer.config||{}),${flashConfig}publicPath:${rufflePath}};<\/script>${support.bootstrap}`;
       const doctype = html.match(/^\uFEFF?\s*<!doctype[^>]*>/i);
       html = doctype ? html.slice(0, doctype[0].length) + bootstrap + html.slice(doctype[0].length) : bootstrap + html;
       if (window.TurboProxy?.rewriteHtml) html = window.TurboProxy.rewriteHtml(html);
