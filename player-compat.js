@@ -564,6 +564,7 @@
     const stack = String(raw?.stack || error?.error?.stack || error?.reason?.stack || "");
     if (/gmsoftsdk_v5\.js/i.test(stack)) return true;
     if (/GenericFighterMaybe\.js/i.test(String(error?.filename || "") + " " + stack) && /reading 'duration'/i.test(message)) return true;
+    if (/sdk\.enjoy4fun\.com/i.test(stack) || /reading 'adsScriptLoaded'/i.test(message)) return true;
     if (/no supported source was found/i.test(message)) return true;
     if (/is not valid JSON/i.test(message)) return true;
     const tolerated = document.querySelector('meta[name="turbogames-tolerate-error"]')?.content;
