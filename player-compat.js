@@ -590,8 +590,9 @@
     if (event.target && event.target !== window) {
       // Godot launchers report progress and retry their initial engine tag.
       // A failed second attempt still gets the normal player notice.
+      const failedSrc = event.target.getAttribute("src")?.trim();
       if (event.target.tagName === "SCRIPT" && !event.target.hasAttribute("data-turbo-godot")
-          && !event.target.hasAttribute("data-turbo-unity-loader") && event.target.getAttribute("src")?.trim()) {
+          && !event.target.hasAttribute("data-turbo-unity-loader") && failedSrc && failedSrc !== "//") {
         if (event.isTrusted && (recoverEmulatorLoader(event.target) || recoverOrderedScript(event.target))) return;
         reportStartupError("A game script could not be downloaded.", event.target.src);
       }
