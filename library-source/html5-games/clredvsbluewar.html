@@ -11,7 +11,7 @@
 <head>
 <script data-turbo-local src="unity-parts.js"></script>
 <meta charset="utf-8"/>
- <base href="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@main/redvsblue/">
+ <base href="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@9cf433220236bb0471ab3a68ec8fe3e0a2799e36/redvsblue/">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
 <link rel="stylesheet" href="./style.css"/> 
@@ -175,8 +175,7 @@
 
         setTimeout(StartUnityInstance_IfUnloaded, 5000);
 
-        if (typeof YaGames === "undefined") StartUnityInstance_IfUnloaded();
-        else InitYSDK();
+        StartUnityInstance_IfUnloaded();
         async function InitYSDK() {
             try {
                 if (LocalHost()) return;
