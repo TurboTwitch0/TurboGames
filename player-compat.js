@@ -18,11 +18,35 @@
   try {
     const noop = () => {};
     const resolved = () => Promise.resolve();
+    const emptyPlayer = {
+      getData: () => Promise.resolve({}), setData: resolved, getName: () => "", getPhoto: () => "",
+      getUniqueID: () => "", isAuthorized: () => false, getMode: () => "lite", setName: resolved, setPhoto: resolved
+    };
+    const emptyPayments = {
+      purchase: resolved, getCatalog: () => Promise.resolve([]), getPurchases: () => Promise.resolve([]), consumePurchase: resolved
+    };
+    const emptyStorage = { setItem: resolved, getItem: () => Promise.resolve(null), removeItem: resolved, clear: resolved };
     const adInit = () => Promise.resolve({
-      adv: { showFullscreenAdv: noop, showBanner: noop, showRewardedVideo: options => options?.callbacks?.onClose?.() },
+      adv: {
+        showFullscreenAdv: noop,
+        showBanner: noop,
+        showRewardedVideo: options => options?.callbacks?.onClose?.(),
+        getBannerAdvStatus: () => Promise.resolve({ stickyAdvIsShowing: false, reason: "" }),
+        hideBannerAdv: resolved
+      },
+      getPlayer: () => Promise.resolve(emptyPlayer),
+      getPayments: () => Promise.resolve(emptyPayments),
+      getStorage: () => Promise.resolve(emptyStorage),
+      getLeaderboards: () => Promise.resolve({ setLeaderboardScore: resolved, getLeaderboardEntries: () => Promise.resolve({ entries: [] }) }),
+      getAchievements: () => Promise.resolve({ unlock: resolved, getAchievements: () => Promise.resolve([]) }),
+      getFlags: () => Promise.resolve({ get: () => false }),
+      feedback: { canReview: () => Promise.resolve(false), requestReview: resolved },
+      shortcut: { canShowPrompt: () => Promise.resolve(false), showPrompt: resolved },
+      screen: { fullscreen: { request: resolved, exit: resolved, status: "off" } },
+      auth: { openAuthDialog: resolved },
       features: { loadingAPI: { ready: noop } },
-      environment: { i18n: { lang: "en" } },
-      deviceInfo: { type: "desktop", mobile: false, tablet: false, isMobile: false, isTablet: false, isDesktop: true }
+      environment: { i18n: { lang: "en", tld: "com", langWithoutRegion: "en" }, app: { id: "" }, browser: { lang: "en", userAgent: navigator.userAgent }, payload: { get: () => Promise.resolve(null) }, client: { version: "" } },
+      deviceInfo: { type: "desktop", mobile: false, tablet: false, isMobile: () => false, isTablet: () => false, isDesktop: () => true, isTV: () => false, getInfo: () => ({ type: "desktop", mobile: false, tablet: false }) }
     });
     if (typeof window.ym !== "function") window.ym = noop;
     if (typeof window.gtag !== "function") window.gtag = noop;
@@ -31,7 +55,7 @@
     if (!window.sdk) window.sdk = { showBanner: noop, showAd: noop, onEvent: noop, showRewardedAd: noop, showInterstitial: noop, showPopup: noop, gameLoadingFinished: noop, gameLoadingStart: noop, gameplayStart: noop, gameplayStop: noop, commercialBreak: noop };
     if (!window.YaGames) window.YaGames = { init: adInit };
     if (!window.PokiSDK) window.PokiSDK = { init: resolved, gameLoadingStart: resolved, gameLoadingStop: resolved, gameLoadingFinished: resolved, gameLoadingDone: resolved, gameLoadingProgress: resolved, gameplayStart: resolved, gameplayStop: resolved, commercialBreak: resolved, rewardedBreak: () => Promise.resolve(false), showAd: resolved, showBanner: resolved, destroy: resolved, setDebug: resolved, setPlayerAge: resolved };
-    if (!window.CrazyGames) window.CrazyGames = { SDK: { init: adInit, game: { loadingStart: resolved, loadingStop: resolved, loadingFinished: resolved, gameplayStart: resolved, gameplayStop: resolved, happytime: resolved }, ad: { requestAd: (type, callback) => { try { callback?.(); } catch {} return resolved(); } } } };
+    if (!window.CrazyGames) window.CrazyGames = { SDK: { init: adInit, game: { loadingStart: resolved, loadingStop: resolved, loadingFinished: resolved, gameplayStart: resolved, gameplayStop: resolved, happytime: resolved, setGameContext: resolved, updateGameContext: resolved }, ad: { requestAd: (type, callback) => { try { callback?.(); } catch {} return resolved(); } }, data: { getItem: () => null, setItem: resolved, removeItem: resolved, clear: resolved }, user: { getUser: () => Promise.resolve(null), isUserSignedIn: () => false, showAuthPrompt: resolved }, banner: { requestBanner: resolved }, auth: { isUserSignedIn: () => false, getUser: () => Promise.resolve(null), showAuthPrompt: resolved } } };
     if (!window.adsbygoogle) window.adsbygoogle = [];
     if (!window.googletag) window.googletag = { cmd: [], pubads: () => ({ addEventListener: noop, refresh: noop, getSlots: () => [] }), enableServices: noop, display: noop, defineSlot: () => ({ addService: noop, setTargeting: noop }), apiReady: true };
     if (!window.gameMonetize) window.gameMonetize = { showBanner: noop, showAd: noop };
@@ -438,7 +462,7 @@
   let readyAt = document.readyState === "loading" ? Infinity : Date.now();
   document.addEventListener("DOMContentLoaded", () => { readyAt = Date.now(); }, { once: true });
   let runtimeReports = 0;
-  const optionalHosts = /(?:^|\.)(?:google-analytics\.com|googletagmanager\.com|googlesyndication\.com|doubleclick\.net|googleadservices\.com|adinplay\.com|btloader\.com|onesignal\.com|mochibot\.com|imasdk\.googleapis\.com|google\.com|yandex\.ru|yandex\.net|poki\.com|poki\.io|gamemonetize\.com|gamedistribution\.com|crazygames\.com|sdk\.privacy-center\.org|cpmstar\.com|cloudflareinsights\.com|gamesnacks\.com)$/i;
+  const optionalHosts = /(?:^|\.)(?:google-analytics\.com|googletagmanager\.com|googlesyndication\.com|doubleclick\.net|googleadservices\.com|adinplay\.com|btloader\.com|onesignal\.com|mochibot\.com|imasdk\.googleapis\.com|google\.com|yandex\.ru|yandex\.net|poki\.com|poki\.io|gamemonetize\.com|gamedistribution\.com|crazygames\.com|sdk\.privacy-center\.org|cpmstar\.com|cloudflareinsights\.com|gamesnacks\.com|metarouter\.io)$/i;
   function reportStartupError(detail, source = "") {
     if (Date.now() - readyAt > 90000 || runtimeReports >= 3) return;
     let assetHost = "";
@@ -447,8 +471,7 @@
       const url = new URL(source, document.baseURI);
       // Some archived SDKs wrap ad tags in a missing null.html endpoint.
       // A failed optional ad tag shouldn't move the game under the pointer.
-      if (/\/null\.html$/i.test(url.pathname)
-        && /^\?https:\/\/(?:securepubads\.g\.doubleclick\.net|imasdk\.googleapis\.com|a\.poki\.com\/prebid|c\.amazon-adsystem\.com)\//i.test(url.search)) return;
+      if (/\/null\.(?:html|json)$/i.test(url.pathname)) return;
       // Archived ad SDKs sometimes request a directory as a script. That is
       // never a game file and its 403 is not a loading failure.
       if (url.pathname.endsWith("/")) return;
@@ -557,7 +580,7 @@
     if (document.querySelector('meta[name="turbogames-tolerate-syntax-error"]')) return;
     const errorStack = String(event.error?.stack || "");
     if (/gmsoftsdk|games\.azgame\.io/i.test(String(event.filename || "") + errorStack)) return;
-    if (/\/gh\/st39\/sdk|poki-sdk|gamemonetize|sdkjs\.js|ga\.js|ima3\.js|cpmstar\.com|gamesnacks/i.test(errorStack)) return;
+    if (/\/gh\/st39\/sdk|poki-sdk|gamemonetize|sdkjs\.js|ga\.js|ima3\.js|cpmstar\.com|gamesnacks|fundingchoicesmessages\.google|googletagservices\.com|securepubads\.g\.doubleclick\.net/i.test(errorStack)) return;
     if (!optionalContextError(event)) reportStartupError("The game reported a startup script error.", event.filename || "");
   }, true);
   window.addEventListener("unhandledrejection", event => {

@@ -1291,6 +1291,7 @@
                     mySvg.addEventListener("load", function() {
                         // get the inner DOM of alpha.svg
                         var svgDoc = mySvg.contentDocument;
+                        if (!svgDoc) return;
                         // get the inner element by id
                         // var delta = svgDoc.getElementById("delta");
                         // add behaviour

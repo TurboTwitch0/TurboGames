@@ -1139,7 +1139,7 @@
     // Optional ad and analytics bootstraps must not block or delay a game.
     // Their globals are stubbed by player-compat.js when a page still calls them.
     const optionalUrl = /^(?:https?:)?\/\/(?:[a-z0-9-]+\.)*(?:googletagmanager\.com|google-analytics\.com|googlesyndication\.com|doubleclick\.net|googleadservices\.com|google\.com\/jsapi|apis\.google\.com\/js\/platform\.js|gamemonetize\.com|poki\.com|poki\.io|st39\.icu|cloudflareinsights\.com|imasdk\.googleapis\.com|2mdn\.net|yandex\.(?:ru|net|com)|adinplay\.com|btloader\.com|onesignal\.com|gameanalytics\.com|trackjs\.com|addthis\.com|crazygames\.com|gamedistribution\.com|gamepix\.com|cpmstar\.com|gamesnacks\.com|stormsw\.com|s3\.amazonaws\.com\/marketjs-us)/i;
-    const optionalPath = /(?:^|\/)(?:poki-sdk[^/]*\.js|poki-master-loader\.js|gmsoftsdk[^/]*\.js|poki3\.js|plugin-api-poki\.js|gameanalytics\.js|cloak\.js)(?:[?#]|$)|\/gh\/st39\/sdk(?:@|\/)|\/gh\/bubblfan\/fancade@[^/]+\/poki-sdk\.js|\/gh\/bubblfan\/google-class@[^/]+\/monster-tracks\/Jump_Gamemonetize\.js/i;
+    const optionalPath = /(?:^|\/)(?:poki-sdk[^/]*\.js|poki-master-loader\.js|gmsoftsdk[^/]*\.js|poki3\.js|gameanalytics\.js|cloak\.js)(?:[?#]|$)|\/gh\/st39\/sdk(?:@|\/)|\/gh\/bubblfan\/fancade@[^/]+\/poki-sdk\.js|\/gh\/bubblfan\/google-class@[^/]+\/monster-tracks\/Jump_Gamemonetize\.js/i;
     return html.replace(/<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>\s*<\/script>/gi, (tag, source) => {
       const url = source.trim();
       return optionalUrl.test(url) || optionalPath.test(url) ? "" : tag;

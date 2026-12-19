@@ -63,6 +63,14 @@
       </div>
       <canvas class="emscripten" id="canvas" tabindex="-1"></canvas>
     </div>
+    <script>
+      window.JumpGame = window.JumpGame || {
+        startup: function () {},
+        showInterstitial: function (options) { try { options && options.afterShowAd && options.afterShowAd(); } catch (e) {} },
+        showReward: function (options) { try { options && options.afterShowAd && options.afterShowAd(); } catch (e) {} },
+        navigate: function () {}
+      };
+    </script>
     <script
       type="text/javascript"
       src="https://cdn.jsdelivr.net/gh/bubblfan/google-class/monster-tracks/webapp/source_min.js"

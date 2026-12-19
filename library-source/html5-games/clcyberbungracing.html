@@ -29,6 +29,28 @@
 		},
 	};
 	</script>
+<script>
+(function () {
+  var raw = "https://raw.githubusercontent.com/dskjfoisjfsjio/Standalone-games/715c51493833685a2a1b6c7e831286038d5d0dff/cyber-cars-punk-racing/Build/";
+  function fix(url) {
+    if (typeof url !== "string") return url;
+    var names = ["CyberCarsPunkRacingV3.data.unityweb", "CyberCarsPunkRacingV3.wasm.code.unityweb"];
+    for (var i = 0; i < names.length; i++) if (url.indexOf(names[i]) !== -1) return raw + names[i];
+    return url;
+  }
+  var nativeFetch = window.fetch;
+  if (nativeFetch) window.fetch = function (input, init) {
+    if (typeof input === "string") input = fix(input);
+    else if (input && typeof input.url === "string") input = new Request(fix(input.url), input);
+    return nativeFetch.call(this, input, init);
+  };
+  var nativeOpen = XMLHttpRequest.prototype.open;
+  XMLHttpRequest.prototype.open = function (method, url) {
+    var args = Array.prototype.slice.call(arguments, 2);
+    return nativeOpen.apply(this, [method, fix(url)].concat(args));
+  };
+})();
+</script>
 </head>
 <body style="overflow:hidden;">
 	<script src="patch/poki/master-loader.js"></script>
