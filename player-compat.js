@@ -67,7 +67,7 @@
     if (typeof window.maeExportApis_ !== "function") window.maeExportApis_ = noop;
     if (!window.sdk) window.sdk = { showBanner: noop, showAd: noop, onEvent: noop, showRewardedAd: noop, showInterstitial: noop, showPopup: noop, gameLoadingFinished: noop, gameLoadingStart: noop, gameplayStart: noop, gameplayStop: noop, commercialBreak: noop };
     if (!window.YaGames) window.YaGames = { init: adInit };
-    if (!window.PokiSDK) window.PokiSDK = { init: resolved, gameLoadingStart: resolved, gameLoadingStop: resolved, gameLoadingFinished: resolved, gameLoadingDone: resolved, gameLoadingProgress: resolved, gameplayStart: resolved, gameplayStop: resolved, commercialBreak: resolved, rewardedBreak: () => Promise.resolve(false), showAd: resolved, showBanner: resolved, destroy: resolved, setDebug: resolved, setPlayerAge: resolved };
+    if (!window.PokiSDK) window.PokiSDK = { init: resolved, initWithVideoHB: resolved, gameLoadingStart: resolved, gameLoadingStop: resolved, gameLoadingFinished: resolved, gameLoadingDone: resolved, gameLoadingProgress: resolved, gameplayStart: resolved, gameplayStop: resolved, gameInteractive: resolved, roundStart: resolved, roundEnd: resolved, commercialBreak: resolved, rewardedBreak: () => Promise.resolve(false), showAd: resolved, displayAd: resolved, destroyAd: resolved, showBanner: resolved, destroy: resolved, customEvent: noop, happyTime: resolved, muteAd: resolved, setDebug: resolved, setDebugTouchOverlayController: resolved, setPlayerAge: resolved, togglePlayerAdvertisingConsent: resolved, logError: resolved, sendHighscore: resolved, getLeaderboard: resolved, getSharableURL: () => Promise.resolve(""), getURLParam: () => "" };
     if (!window.CrazyGames) window.CrazyGames = { SDK: { init: adInit, game: { loadingStart: resolved, loadingStop: resolved, loadingFinished: resolved, gameplayStart: resolved, gameplayStop: resolved, happytime: resolved, setGameContext: resolved, updateGameContext: resolved }, ad: { requestAd: (type, callback) => { try { callback?.(); } catch {} return resolved(); } }, data: { getItem: () => null, setItem: resolved, removeItem: resolved, clear: resolved }, user: { getUser: () => Promise.resolve(null), isUserSignedIn: () => false, showAuthPrompt: resolved }, banner: { requestBanner: resolved }, auth: { isUserSignedIn: () => false, getUser: () => Promise.resolve(null), showAuthPrompt: resolved } } };
     if (!window.adsbygoogle) window.adsbygoogle = [];
     if (!window.googletag) window.googletag = { cmd: [], pubads: () => ({ addEventListener: noop, refresh: noop, getSlots: () => [] }), enableServices: noop, display: noop, defineSlot: () => ({ addService: noop, setTargeting: noop }), apiReady: true };
@@ -563,6 +563,7 @@
     const candidates = [message, message.replace(/^Uncaught (?:SyntaxError: )?/, "")];
     const stack = String(raw?.stack || error?.error?.stack || error?.reason?.stack || "");
     if (/gmsoftsdk_v5\.js/i.test(stack)) return true;
+    if (/GenericFighterMaybe\.js/i.test(String(error?.filename || "") + " " + stack) && /reading 'duration'/i.test(message)) return true;
     if (/no supported source was found/i.test(message)) return true;
     if (/is not valid JSON/i.test(message)) return true;
     const tolerated = document.querySelector('meta[name="turbogames-tolerate-error"]')?.content;

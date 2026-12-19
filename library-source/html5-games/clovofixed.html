@@ -118,6 +118,21 @@
 })();
 </script>
 	<script src="GameAnalytics.js"></script>
+	<script>
+	(function () {
+		var ga = window.GameAnalytics;
+		if (typeof ga !== "function" && typeof ga !== "object") ga = function () {};
+		var noop = function () {};
+		try {
+			window.GameAnalytics = new Proxy(ga, { get: function (target, key) { return key in target ? target[key] : noop; } });
+		} catch (e) {
+			if (typeof ga.initialize !== "function") ga.initialize = noop;
+			if (typeof ga.setEnabledInfoLog !== "function") ga.setEnabledInfoLog = noop;
+			window.GameAnalytics = ga;
+		}
+	})();
+	window.device = window.device || { platform: "web" };
+	</script>
 	<script src="Tween.js"></script>
 	<script src="html2canvas.min.js"></script>
 	<script src="jquery.gritter.js"></script>

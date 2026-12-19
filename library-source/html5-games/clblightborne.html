@@ -211,8 +211,8 @@
           // Merge split .data and .wasm files
           // ADJUST THE PART COUNTS (1, X) TO MATCH YOUR ACTUAL SPLIT FILES
           return Promise.all([
-            mergeFiles(getParts("Build/Kong Build v1.4.1.data.unityweb", 1, 4)),
-            mergeFiles(getParts("Build/Kong Build v1.4.1.wasm.code.unityweb", 1, 2)),
+            mergeFiles(getParts("Build/Kong Build v1.4.1.data.unityweb", 1, 2)),
+            mergeFiles(getParts("Build/Kong Build v1.4.1.wasm.code.unityweb", 1, 1)),
             mergeFiles(getParts("Build/Kong Build v1.4.1.wasm.framework.unityweb", 1, 1))
           ]).then(([dataUrl, wasmCodeUrl, wasmFrameworkUrl]) => {
             // Update config with merged URLs
