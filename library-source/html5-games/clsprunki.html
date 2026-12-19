@@ -318,7 +318,7 @@
           ].filter((i) => i),
           (asset) =>
             new URL(
-              "https://cdn.jsdelivr.net/gh/bubblfan/sprunki/assets/" +
+              "https://cdn.jsdelivr.net/gh/bubblfan/sprunki@7ff2329186eb8b8c80d16826cd319e3c7d2cf776/assets/" +
                 asset.assetId +
                 "." +
                 asset.dataFormat,
@@ -350,7 +350,7 @@
             xhr.responseType = "arraybuffer";
             xhr.open(
               "GET",
-              "https://cdn.jsdelivr.net/gh/bubblfan/sprunki/assets/project.json",
+              "https://cdn.jsdelivr.net/gh/bubblfan/sprunki@7ff2329186eb8b8c80d16826cd319e3c7d2cf776/assets/project.json",
             );
             xhr.send();
           });
