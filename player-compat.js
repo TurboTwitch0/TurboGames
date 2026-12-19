@@ -16,6 +16,17 @@
   // scripts are gone or blocked. Provide inert stubs so those calls do not
   // stop the game itself from starting.
   try {
+    try {
+      const rawGetContext = HTMLCanvasElement.prototype.getContext;
+      if (rawGetContext && !rawGetContext.__tgPatched) {
+        const patchedGetContext = function (type, attrs) {
+          if (attrs && attrs.failIfMajorPerformanceCaveat) attrs = Object.assign({}, attrs, { failIfMajorPerformanceCaveat: false });
+          return rawGetContext.call(this, type, attrs);
+        };
+        patchedGetContext.__tgPatched = true;
+        HTMLCanvasElement.prototype.getContext = patchedGetContext;
+      }
+    } catch { /* WebGL probing still uses the native method. */ }
     const noop = () => {};
     const resolved = () => Promise.resolve();
     const emptyPlayer = {
