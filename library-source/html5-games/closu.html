@@ -10,7 +10,8 @@
 
 <head>
   <!-- Google tag (gtag.js) -->
-   <base href="https://cdn.jsdelivr.net/gh/bubblfan/osu/">
+   <base href="https://cdn.jsdelivr.net/gh/bubblfan/osu@20f1c2ffdbe62e4dfca478910fba4ab431e1ed7a/">
+<script>(function(){try{function fix(u){try{return String(u).replace(/https?:\/\/cdn\.sayobot\.cn:25225\//g,"https://osu.sayobot.cn/");}catch(e){return u;}}var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,"src");if(d&&d.set)Object.defineProperty(HTMLImageElement.prototype,"src",{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){return d.set.call(this,fix(v));}});var SA=Element.prototype.setAttribute;Element.prototype.setAttribute=function(n,v){if((n==="src"||n==="href"||n==="data"||n==="style")&&typeof v==="string"&&v.indexOf("cdn.sayobot.cn:25225")>-1)v=fix(v);return SA.call(this,n,v);};var F=window.fetch;if(F)window.fetch=function(u,o){try{if(typeof u==="string")u=fix(u);}catch(e){}return F.call(window,u,o);};var XO=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){var a=[].slice.call(arguments,2);return XO.apply(this,[m,fix(u)].concat(a));};}catch(e){}})();</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-GZ2M72GJ5S"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -86,6 +87,8 @@
 
   <div class="main-page" id="main-page">
   </div>
+  <div id="beatmap-list-history" style="display:none"></div>
+  <div id="beatmap-list-latest" style="display:none"></div>
   
 
   <script>

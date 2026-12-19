@@ -1,7 +1,7 @@
 {
   "method": "Parse inline classic and module JavaScript without execution; remote scripts not checked",
   "items": 3166,
-  "scripts": 8396,
+  "scripts": 8399,
   "modules": 35,
   "failures": []
 }

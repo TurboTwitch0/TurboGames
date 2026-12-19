@@ -1,59 +1,38 @@
 <!DOCTYPE html>
-
-
-<!-- Ultimate Game Stash file--> 
-<!-- For the regularly updating doc go to https://docs.google.com/document/d/1_FmH3BlSBQI7FGgAQL59-ZPe8eCxs35wel6JUyVaG8Q/ --> 
-
-
-<html><head>
-<meta name="turbogames-tolerate-error" content="Failed to fetch|NetworkError|network|Script error|AbortError|NotSupportedError|Load failed"><script src="//www.google.com/jsapi"></script><script>window.parent.maeExportApis_();</script>
-<base href="https://cdn.jsdelivr.net/gh/bubbls/ruffle@af5d66229a07f48d0752653e4f215ee779e28073/btts22/">
-
+<html>
+<head>
+    <script>(function(){try{var M={"images/dashatlas-sheet0.png":"g2.igroutka.ru/games/164/0opbnVXaIqKJxSfY/1/big_tower_tiny_square_2/images/dashatlas-sheet0.png","images/orangeportalentrance2-sheet0.png":"g2.igroutka.ru/games/164/0opbnVXaIqKJxSfY/1/big_tower_tiny_square_2/images/orangeportalentrance2-sheet0.png","media/jumpthingmenu.webm":"media/jump.webm"};function fix(u){try{var s=String(u);for(var k in M){if(s.slice(-k.length)===k)return s.slice(0,s.length-k.length)+M[k];}}catch(e){}return u;}var F=window.fetch;if(F)window.fetch=function(u,o){try{if(typeof u==="string")u=fix(u);}catch(e){}return F.call(window,u,o);};var XO=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){var a=[].slice.call(arguments,2);return XO.apply(this,[m,fix(u)].concat(a));};var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,"src");if(d&&d.set)Object.defineProperty(HTMLImageElement.prototype,"src",{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){return d.set.call(this,fix(v));}});var SA=Element.prototype.setAttribute;Element.prototype.setAttribute=function(n,v){if((n==="src"||n==="href")&&typeof v==="string")v=fix(v);return SA.call(this,n,v);};}catch(e){}})();</script>
+    <base href="https://cdn.jsdelivr.net/gh/broplsss/btts2@f7a6d903afd24490ef1613c271008123369b233e/">
+    <script>(function(){var BASE="https://cdn.jsdelivr.net/gh/broplsss/btts2@f7a6d903afd24490ef1613c271008123369b233e/";try{Object.defineProperty(window,"RuntimeInterface",{configurable:true,get:function(){return undefined;},set:function(C){var W=class extends C{constructor(o){o=o||{};if(!o.runtimeBaseUrl)o.runtimeBaseUrl=BASE;super(o);}};Object.defineProperty(window,"RuntimeInterface",{value:W,writable:true,configurable:true});}});}catch(e){}})();</script>
     <meta charset="UTF-8">
     <title>Big Tower Tiny Square 2</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
-	<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-MENBM6GSNY"></script><script>function gtag(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],gtag("js",new Date),gtag("config","G-MENBM6GSNY")</script>
 
-    <link rel="stylesheet" href="style.css" type="text/css">
-<style type="text/css">#button {
-  display:none;
-}
-.imgb_vis {
-  animation: imgb-animation 7s linear;
-}
-@keyframes imgb-animation {
-  10% {
-    transform: translateX(0);
-  }
-  20% {
-    transform: translateX(100px);
-  }
-  90% {
-    transform: translateX(100px);
-  }
-  100% {
-    transform: translateX(0);
-  }
-}</style><script type="module" src="c3runtime.js"></script></head><body style="">
+    <meta name="generator" content="Construct 3">
+    <meta name="author" content="EO Interactive Ltd.">
+    <meta name="description" content="Climb the Big Tower to Rescue Your Pineapple!">
+    <link rel="apple-touch-icon" sizes="128x128" href="icons/icon-128.png">
+    <link rel="apple-touch-icon" sizes="256x256" href="icons/icon-256.png">
+    <link rel="icon" type="image/png" href="icons/icon-256.png">
+
+    <link rel="stylesheet" href="style.css">
+
+
+</head>
+<body>
 
 <script src="box2d.wasm.js"></script>
-<script>
-  window.addEventListener("keydown", function(e) {
-      if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].indexOf(e.code) > -1) {
-          e.preventDefault();
-      }
-  }, false);
-</script>
+
 <noscript>
     <div id="notSupportedWrap">
         <h2 id="notSupportedTitle">This content requires JavaScript</h2>
         <p class="notSupportedMessage">JavaScript appears to be disabled. Please enable it to view this content.</p>
     </div>
 </noscript>
-<script src="supportcheck.js"></script>
-<script src="offlineclient.js" type="module"></script>
-<script src="main.js" type="module"></script>
-<script src="register-sw.js" type="module"></script>
+<script src="scripts/supportcheck.js"></script>
+<script src="scripts/offlineclient.js" type="module"></script>
+<script src="scripts/main.js" type="module"></script>
 
 
-
+</body>
+</html>
