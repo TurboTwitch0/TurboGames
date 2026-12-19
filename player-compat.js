@@ -59,6 +59,8 @@
       environment: { i18n: { lang: "en", tld: "com", langWithoutRegion: "en" }, app: { id: "" }, browser: { lang: "en", userAgent: navigator.userAgent }, payload: { get: () => Promise.resolve(null) }, client: { version: "" } },
       deviceInfo: { type: "desktop", mobile: false, tablet: false, isMobile: () => false, isTablet: () => false, isDesktop: () => true, isTV: () => false, getInfo: () => ({ type: "desktop", mobile: false, tablet: false }) }
     });
+    if (typeof window.showFullscrenAd !== "function") window.showFullscrenAd = noop;
+    if (typeof window.showFullscreenAd !== "function") window.showFullscreenAd = noop;
     if (typeof window.ym !== "function") window.ym = noop;
     if (typeof window.gtag !== "function") window.gtag = noop;
     if (!Array.isArray(window.dataLayer)) window.dataLayer = [];
@@ -486,6 +488,7 @@
       // Archived ad SDKs sometimes request a directory as a script. That is
       // never a game file and its 403 is not a loading failure.
       if (url.pathname.endsWith("/")) return;
+      if (url.protocol === "blob:") return;
       if (url.hostname === "cdn.jsdelivr.net" && /^\/projects\//i.test(url.pathname)) return;
       if (optionalHosts.test(url.hostname) || /\/gh\/st39\/sdk(?:@|\/)/i.test(url.pathname)
         || /\/gh\/(?:genizy|bubblfan)\/fancade(?:@|\/)/i.test(url.pathname)

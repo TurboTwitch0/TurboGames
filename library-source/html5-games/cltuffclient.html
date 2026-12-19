@@ -11,8 +11,8 @@
   <script>
     async function loadAndRun() {
       const urls = [
-        "https://cdn.jsdelivr.net/gh/shayderrr/eaglercraft@main/tuff/clTuff_Client_Offline_WASM.html.part1",
-        "https://cdn.jsdelivr.net/gh/shayderrr/eaglercraft@main/tuff/clTuff_Client_Offline_WASM.html.part2"
+        "https://cdn.jsdelivr.net/gh/shayderrr/eaglercraft@ba062f533d86966ff2bcddec4f5859aab7c23346/tuff/clTuff_Client_Offline_WASM.html.part1",
+        "https://cdn.jsdelivr.net/gh/shayderrr/eaglercraft@ba062f533d86966ff2bcddec4f5859aab7c23346/tuff/clTuff_Client_Offline_WASM.html.part2"
       ];
       let fullHtml = "";
       const parts = await Promise.all(urls.map(u => fetch(u).then(res => {
