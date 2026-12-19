@@ -75,16 +75,23 @@
     </div>
     <script>
       document.getElementById("game").style.display = "none";
-      function startGame() {
+      async function startGame() {
         document.getElementById("game").style.display = "block";
         document.getElementById("startButton").style.display = "none";
         EJS_player = "#game";
         EJS_core = "arcade";
+        EJS_gameName = "simpsons.zip";
         EJS_color = "#000000";
         EJS_startOnLoaded = true;
         EJS_pathtodata = "https://cdn.jsdelivr.net/gh/bubblfan/emu@master/";
-        EJS_gameUrl =
-          "https://cdn.jsdelivr.net/gh/Deformed-steve/emujsgames@main/simpsons.zip";
+        const source = "/api/proxy?url=https%3A%2F%2Farchive.org%2Fdownload%2Fsimpsons_mame%2Fsimpsons.zip";
+        try {
+          const response = await fetch(source);
+          if (!response.ok) throw new Error("ROM request failed");
+          EJS_gameUrl = URL.createObjectURL(await response.blob());
+        } catch (error) {
+          EJS_gameUrl = source;
+        }
         loadGame();
       }
       document

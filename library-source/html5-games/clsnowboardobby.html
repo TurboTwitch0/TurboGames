@@ -40,61 +40,24 @@ const STORE_NAME = 'GameFiles';
 const CACHE_DURATION = 90 * 24 * 60 * 60 * 1000; // 3 ay
 const FILE_URL = 'https://cdn.jsdelivr.net/gh/shayderrr/portsv2@main/1.xml';
 
-function openDB() {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, 1);
-    request.onupgradeneeded = (event) => {
-      const db = event.target.result;
-      db.createObjectStore(STORE_NAME, { keyPath: 'url' });
-    };
-    request.onsuccess = (event) => resolve(event.target.result);
-    request.onerror = (event) => reject(event.target.error);
-  });
-}
-
-async function saveToCache(url, content) {
-  const db = await openDB();
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction(STORE_NAME, 'readwrite');
-    const store = transaction.objectStore(STORE_NAME);
-    const request = store.put({ url: url, content: content, timestamp: Date.now() });
-    request.onsuccess = () => resolve();
-    request.onerror = () => reject(new Error('Cache error'));
-  });
-}
-
 async function getFileFromCache(url) {
-  const db = await openDB();
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction(STORE_NAME, 'readonly');
-    const store = transaction.objectStore(STORE_NAME);
-    const request = store.get(url);
-    request.onsuccess = async (event) => {
-      const data = event.target.result;
-      if (data && (Date.now() - data.timestamp) < CACHE_DURATION) {
-        resolve(data.content);
-      } else {
-        try {
-          const response = await fetch(url);
-          const text = await response.text();
-          await saveToCache(url, text);
-          resolve(text);
-        } catch (err) {
-          reject(err);
-        }
-      }
-    };
-    request.onerror = () => reject(new Error('DB error'));
-  });
+  const response = await fetch(url);
+  if (!response.ok) throw new Error('File request failed: ' + response.status);
+  const text = await response.text();
+  const start = text.indexOf('<![CDATA[');
+  const end = text.lastIndexOf(']]>');
+  let html = start >= 0 && end > start ? text.slice(start + 9, end) : text;
+  const base = 'https://cdn.jsdelivr.net/gh/papamamia/qarama@main/';
+  if (!/<base\b/i.test(html)) html = html.replace(/<head\b[^>]*>/i, tag => tag + '<base href="' + base + '">');
+  html = html.replace(/streamingAssetsUrl\s*:\s*["']StreamingAssets["']/g, 'streamingAssetsUrl: "' + base + 'StreamingAssets"');
+  return html;
 }
 
 // Directly load the game into the iframe on page load
 window.addEventListener('load', () => {
   const iframe = document.getElementById('fr');
   getFileFromCache(FILE_URL).then((text) => {
-    iframe.contentDocument.open();
-    iframe.contentDocument.write(text);
-    iframe.contentDocument.close();
+    iframe.srcdoc = text;
     iframe.style.display = 'block';
   }).catch((err) => {
     console.error('Error:', err);

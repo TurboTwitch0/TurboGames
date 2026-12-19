@@ -16,7 +16,8 @@
   const AUDIO = ["mp3", "ogg", "wav", "m4a", "aac", "flac", "opus"];
   const VIDEO = ["mp4", "webm", "ogv", "m4v"];
   const DATA = ["json", "wasm", "bin", "data", "atlas", "pck", "unityweb", "mem", "br", "txt"];
-  const ALL = Object.freeze([...new Set([...SCRIPT, ...STYLE, ...IMAGE, ...FONT, ...AUDIO, ...VIDEO, ...DATA])]);
+  const ROM = ["zip", "nes", "sfc", "smc", "md", "gen", "gba", "gb", "gbc", "7z"];
+  const ALL = Object.freeze([...new Set([...SCRIPT, ...STYLE, ...IMAGE, ...FONT, ...AUDIO, ...VIDEO, ...DATA, ...ROM])]);
 
   const destinations = Object.freeze([
     Object.freeze({
@@ -58,6 +59,12 @@
       purpose: "Browser packages from npm",
       probe: "https://unpkg.com/react@18.2.0/package.json",
       limitMb: 10, extensions: ALL
+    }),
+    Object.freeze({
+      id: "archive-org", name: "Internet Archive", host: "archive.org",
+      purpose: "Public archive game files",
+      probe: "https://archive.org/download/simpsons_mame/simpsons.zip",
+      limitMb: 4, extensions: ALL
     }),
     Object.freeze({
       id: "turbowarp", name: "TurboWarp Extensions", host: "extensions.turbowarp.org",

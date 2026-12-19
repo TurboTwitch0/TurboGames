@@ -12,43 +12,12 @@
     <meta name="robots" content="noindex, nofollow">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/bubbls/granny@212c543a85b243c4a0b92211f557e760d83d2292/TemplateData/style.css">
-    <script src="https://cdn.jsdelivr.net/gh/bubbls/granny@212c543a85b243c4a0b92211f557e760d83d2292/sdk.js"></script>
-    <!-- GameMonetize SDK Entegrasyonu -->
-    <script type="text/javascript">
-        window.SDK_OPTIONS = {
-            gameId: "jp112o3o4hzgrnc7zaewjkrfk282pul8",
-            onEvent: function (a) {
-                switch (a.name) {
-                    case "SDK_GAME_PAUSE":
-                        console.log("Oyun duraklatıldı, ses kapatılıyor...");
-                        if (typeof myGameInstance !== 'undefined' && myGameInstance) {
-                            myGameInstance.SendMessage('AudioManager', 'MuteAudio');
-                        }
-                        break;
-                    case "SDK_GAME_START":
-                        console.log("Reklam bitti, oyun devam ediyor...");
-                        if (typeof myGameInstance !== 'undefined' && myGameInstance) {
-                            myGameInstance.SendMessage('AudioManager', 'UnmuteAudio');
-                        }
-                        break;
-                    case "SDK_READY":
-                        console.log("SDK hazır.");
-                        break;
-                }
-            }
-        };
-        (function (a, b, c) {
-            var d = a.getElementsByTagName(b)[0];
-            a.getElementById(c) || (a = a.createElement(b), a.id = c, a.src = "https://cdn.jsdelivr.net/gh/testamalame/sef@main/sedk.js", d.parentNode.insertBefore(a, d));
-        })(document, "script", "gamemonetize-sdk");
-    </script>
     <style>
         body {
             margin: 0;
             padding: 0;
             overflow: hidden;
-            background: url('https://cdn.jsdelivr.net/gh/gru6nny/ohd@main/background.png') no-repeat center center fixed;
-            background-size: cover;
+            background: #111;
         }
         #unity-container {
             position: absolute;
@@ -128,18 +97,13 @@
                 partUrls.push(`${baseUrl}/${filePrefix}_part${i}.${extension}`);
             }
 
-            const buffers = [];
-            for (let i = 0; i < totalParts; i++) {
-                const response = await fetch(partUrls[i]);
-                if (!response.ok) {
-                    throw new Error(`Failed to load part: ${partUrls[i]}`);
-                }
+            const responses = await Promise.all(partUrls.map((url) => fetch(url)));
+            const buffers = await Promise.all(responses.map(async (response, i) => {
+                if (!response.ok) throw new Error(`Failed to load part: ${partUrls[i]}`);
                 const buffer = await response.arrayBuffer();
-                buffers.push(buffer);
-
-                const progress = ((i + 1) / totalParts) * 100;
-                document.querySelector("#unity-progress-bar-full").style.width = `${progress}%`;
-            }
+                document.querySelector("#unity-progress-bar-full").style.width = `${((i + 1) / totalParts) * 100}%`;
+                return buffer;
+            }));
 
             const totalLength = buffers.reduce((acc, buffer) => acc + buffer.byteLength, 0);
             const combinedBuffer = new Uint8Array(totalLength);
@@ -187,13 +151,15 @@
             }
         }
 
-        var buildUrl = "https://cdn.jsdelivr.net/gh/gru6nny/ohd@main/Build";
+        var buildUrl = "https://cdn.jsdelivr.net/gh/bubbls/granny@212c543a85b243c4a0b92211f557e760d83d2292/Build";
         var loaderUrl = buildUrl + "/Granny.loader.js";
 
         async function initializeGame() {
             try {
-                const dataBuffer = await mergeUnityWebFiles(buildUrl, "Granny", 2, "data");
-                const wasmBuffer = await mergeUnityWebFiles(buildUrl, "Granny", 2, "wasm");
+                const [dataBuffer, wasmBuffer] = await Promise.all([
+                    mergeUnityWebFiles(buildUrl, "Granny", 2, "data"),
+                    mergeUnityWebFiles(buildUrl, "Granny", 2, "wasm")
+                ]);
 
                 const dataBlobUrl = URL.createObjectURL(new Blob([dataBuffer], { type: "application/octet-stream" }));
                 const wasmBlobUrl = URL.createObjectURL(new Blob([wasmBuffer], { type: "application/octet-stream" }));
@@ -202,7 +168,7 @@
                     dataUrl: dataBlobUrl,
                     frameworkUrl: buildUrl + "/Granny.framework.js",
                     codeUrl: wasmBlobUrl,
-                    streamingAssetsUrl: "https://cdn.jsdelivr.net/gh/gru6nny/ohd@main/StreamingAssets",
+                    streamingAssetsUrl: "https://cdn.jsdelivr.net/gh/bubbls/granny@212c543a85b243c4a0b92211f557e760d83d2292/StreamingAssets",
                     companyName: "Anastasia Kazantseva",
                     productName: "Granny",
                     productVersion: "1.0",

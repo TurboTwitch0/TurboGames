@@ -8,6 +8,20 @@
 <html>
 <base href="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@main/clashofvikings/">
 <head>
+<script data-turbogames-safe-focus>
+try {
+  let focusHandler = null;
+  Object.defineProperty(window, "onfocus", {
+    configurable: true,
+    get() { return focusHandler; },
+    set(fn) {
+      focusHandler = typeof fn === "function" ? function (event) {
+        try { return fn.call(this, event); } catch (error) { if (!/settingsGame/.test(String(error && error.message))) throw error; }
+      } : fn;
+    }
+  });
+} catch {}
+</script>
   <title>Clash Of Vikings</title>
   <link rel="icon" type="image/x-icon" href="favicon.ico" />
   <meta http-equiv="Content-type" content="text/html; charset=utf-8">

@@ -17,10 +17,12 @@
   // stop the game itself from starting.
   try {
     const noop = () => {};
+    const resolved = () => Promise.resolve();
     const adInit = () => Promise.resolve({
       adv: { showFullscreenAdv: noop, showBanner: noop, showRewardedVideo: options => options?.callbacks?.onClose?.() },
       features: { loadingAPI: { ready: noop } },
-      environment: { i18n: { lang: "en" } }
+      environment: { i18n: { lang: "en" } },
+      deviceInfo: { type: "desktop", mobile: false, tablet: false, isMobile: false, isTablet: false, isDesktop: true }
     });
     if (typeof window.ym !== "function") window.ym = noop;
     if (typeof window.gtag !== "function") window.gtag = noop;
@@ -28,12 +30,55 @@
     if (typeof window.maeExportApis_ !== "function") window.maeExportApis_ = noop;
     if (!window.sdk) window.sdk = { showBanner: noop, showAd: noop, onEvent: noop, showRewardedAd: noop, showInterstitial: noop, showPopup: noop, gameLoadingFinished: noop, gameLoadingStart: noop, gameplayStart: noop, gameplayStop: noop, commercialBreak: noop };
     if (!window.YaGames) window.YaGames = { init: adInit };
-    if (!window.PokiSDK) window.PokiSDK = { init: () => Promise.resolve(), gameLoadingFinished: noop, gameplayStart: noop, gameplayStop: noop, commercialBreak: noop, rewardedBreak: () => Promise.resolve(false), showAd: noop, setDebug: noop, setPlayerAge: noop };
-    if (!window.CrazyGames) window.CrazyGames = { SDK: { init: adInit, game: { loadingStart: noop, loadingStop: noop, gameplayStart: noop, gameplayStop: noop, happytime: noop }, ad: { requestAd: (type, callback) => callback?.() } } };
+    if (!window.PokiSDK) window.PokiSDK = { init: resolved, gameLoadingStart: resolved, gameLoadingStop: resolved, gameLoadingFinished: resolved, gameLoadingDone: resolved, gameLoadingProgress: resolved, gameplayStart: resolved, gameplayStop: resolved, commercialBreak: resolved, rewardedBreak: () => Promise.resolve(false), showAd: resolved, showBanner: resolved, destroy: resolved, setDebug: resolved, setPlayerAge: resolved };
+    if (!window.CrazyGames) window.CrazyGames = { SDK: { init: adInit, game: { loadingStart: resolved, loadingStop: resolved, loadingFinished: resolved, gameplayStart: resolved, gameplayStop: resolved, happytime: resolved }, ad: { requestAd: (type, callback) => { try { callback?.(); } catch {} return resolved(); } } } };
     if (!window.adsbygoogle) window.adsbygoogle = [];
     if (!window.googletag) window.googletag = { cmd: [], pubads: () => ({ addEventListener: noop, refresh: noop, getSlots: () => [] }), enableServices: noop, display: noop, defineSlot: () => ({ addService: noop, setTargeting: noop }), apiReady: true };
     if (!window.gameMonetize) window.gameMonetize = { showBanner: noop, showAd: noop };
     if (typeof window.__jp0 !== "function") window.__jp0 = noop;
+    if (typeof window.p8_document !== "function") window.p8_document = () => document;
+    if (!window.ytgame) window.ytgame = {};
+    if (!window.ytgame.SDK_VERSION) window.ytgame.SDK_VERSION = "1.0.0";
+    if (!window.ytgame.IN_PLAYABLES_ENV) window.ytgame.IN_PLAYABLES_ENV = false;
+    if (!window.ytgame.system) window.ytgame.system = {
+      isAudioEnabled: () => true,
+      onAudioEnabledChange: cb => { try { cb?.(true); } catch {} return noop; },
+      onPause: () => noop,
+      onResume: cb => { try { setTimeout(() => cb?.(), 0); } catch {} return noop; },
+      getLanguage: () => Promise.resolve("en"),
+      notifyLoadComplete: noop
+    };
+    if (!window.ytgame.game) window.ytgame.game = {
+      onStart: cb => { try { setTimeout(() => cb?.(), 0); } catch {} return noop; },
+      onVisibilityChange: cb => { try { setTimeout(() => cb?.(true), 0); } catch {} return noop; },
+      firstFrameReady: noop,
+      gameReady: noop,
+      loadData: () => Promise.resolve(""),
+      saveData: () => Promise.resolve()
+    };
+    if (!window.ytgame.ads) window.ytgame.ads = {
+      isAdBreakAvailable: () => false,
+      requestAdBreak: cb => { try { cb?.({ breakStatus: "dismissed" }); } catch {} },
+      requestInterstitialAd: cb => { try { cb?.(); } catch {} },
+      requestRewardedAd: cb => { try { cb?.(); } catch {} }
+    };
+    if (!window.ytgame.engagement) window.ytgame.engagement = { sendScore: noop };
+    if (!window.ytgame.health) window.ytgame.health = { logError: noop, logWarning: noop };
+    if (typeof window.ShowFixedRK !== "function") window.ShowFixedRK = noop;
+  } catch {}
+  // Some Unity frameworks attach ad-SDK listeners to the GameMonetize host
+  // element even when the ad script is optional or blocked.
+  try {
+    const addAdHost = () => {
+      if (document.getElementById("gmsoft-jssdk")) return;
+      const host = document.createElement("div");
+      host.id = "gmsoft-jssdk";
+      host.hidden = true;
+      host.style.display = "none";
+      (document.body || document.documentElement || document).appendChild(host);
+    };
+    addAdHost();
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", addAdHost, { once: true });
   } catch {}
   // A game may reload its own document (e.g. a language change). Request a
   // current snapshot before the stale bootstrap can overwrite newer saves.
@@ -77,6 +122,66 @@
     const proto = Object.getPrototypeOf(navigator);
     if (Object.getOwnPropertyDescriptor(proto, "wakeLock")?.configurable) delete proto.wakeLock;
   }
+  // Remote worker scripts cannot be constructed from an opaque sandbox frame.
+  // Bootstrap a same-origin blob worker that imports the original script.
+  try {
+    const NativeWorker = window.Worker;
+    if (typeof NativeWorker === "function") {
+      window.Worker = function (script, options) {
+        try {
+          const url = new URL(String(script), document.baseURI);
+          const local = url.origin === location.origin || /^(?:blob|data):$/i.test(url.protocol);
+          if (local) return new NativeWorker(script, options);
+          const blob = new Blob(["importScripts(" + JSON.stringify(url.href) + ");"], { type: "text/javascript" });
+          return new NativeWorker(URL.createObjectURL(blob), options);
+        } catch { return new NativeWorker(script, options); }
+      };
+      window.Worker.prototype = NativeWorker.prototype;
+    }
+  } catch {}
+  // Corrupt or missing sound files must not stop a game that can run muted.
+  try {
+    const wrapDecode = Ctx => {
+      const nativeDecode = Ctx?.prototype?.decodeAudioData;
+      if (typeof nativeDecode !== "function" || Ctx.prototype.__turboDecode) return;
+      Ctx.prototype.__turboDecode = true;
+      Ctx.prototype.decodeAudioData = function (data, success, failure) {
+        let delivered = false;
+        const silent = () => {
+          try {
+            const rate = this.sampleRate || 44100;
+            return this.createBuffer(2, 1, rate);
+          } catch { return null; }
+        };
+        const deliver = value => {
+          if (delivered) return;
+          delivered = true;
+          if (typeof success === "function") { try { success(value); } catch {} }
+        };
+        let result;
+        try {
+          result = nativeDecode.call(this, data, value => deliver(value));
+        } catch (error) {
+          const buffer = silent();
+          deliver(buffer);
+          return Promise.resolve(buffer);
+        }
+        if (result && typeof result.then === "function") {
+          return result.catch(error => {
+            const buffer = silent();
+            if (buffer) { deliver(buffer); return buffer; }
+            if (typeof failure === "function") failure(error);
+            throw error;
+          });
+        }
+        return result;
+      };
+    };
+    wrapDecode(window.AudioContext);
+    wrapDecode(window.webkitAudioContext);
+    wrapDecode(window.OfflineAudioContext);
+    wrapDecode(window.webkitOfflineAudioContext);
+  } catch {}
   // Some exports always request raw mouse movement, even on platforms
   // supporting only standard pointer lock. Retry just that unsupported option.
   // Keep the browser's normal gesture, permission and sandbox checks intact.
@@ -414,9 +519,22 @@
     return true;
   }
   function optionalContextError(error) {
-    const message = error?.message || error?.reason?.message || "";
+    const raw = typeof error === "string" ? error : (error?.reason ?? error?.error ?? error);
+    const message = (typeof raw === "string" ? raw : raw?.message) || error?.message || "";
+    const candidates = [message, message.replace(/^Uncaught (?:SyntaxError: )?/, "")];
+    const stack = String(raw?.stack || error?.error?.stack || error?.reason?.stack || "");
+    if (/gmsoftsdk_v5\.js/i.test(stack)) return true;
+    if (/no supported source was found/i.test(message)) return true;
+    if (/is not valid JSON/i.test(message)) return true;
+    const tolerated = document.querySelector('meta[name="turbogames-tolerate-error"]')?.content;
+    if (tolerated) {
+      if (candidates.some(value => value === "Script error.")) return true;
+      try { const pattern = new RegExp(tolerated); if (candidates.some(value => pattern.test(value))) return true; } catch {}
+    }
     return /(?:service\s*worker|serviceWorker|(?:set|assign).*domain.*sandbox)/i.test(message)
       || /unable to decode audio data/i.test(message)
+      || /reading 'settingsGame'/i.test(message)
+      || /null function or function signature mismatch/i.test(message)
       || /blocked a frame .*cross-origin frame/i.test(message)
       || /^(?:uncaught )?event$/i.test(message)
       || /(?:ym|gtag|YaGames|PokiSDK|CrazyGames|gameMonetize|adsbygoogle|googletag|sdk|__jp0) is not defined/i.test(message)
@@ -438,6 +556,7 @@
     }
     if (document.querySelector('meta[name="turbogames-tolerate-syntax-error"]')) return;
     const errorStack = String(event.error?.stack || "");
+    if (/gmsoftsdk|games\.azgame\.io/i.test(String(event.filename || "") + errorStack)) return;
     if (/\/gh\/st39\/sdk|poki-sdk|gamemonetize|sdkjs\.js|ga\.js|ima3\.js|cpmstar\.com|gamesnacks/i.test(errorStack)) return;
     if (!optionalContextError(event)) reportStartupError("The game reported a startup script error.", event.filename || "");
   }, true);
@@ -469,8 +588,10 @@
     try { window[name].getItem("turbo-storage-check"); }
     catch { try { Object.defineProperty(window, name, { configurable: true, value: install(kind, config[kind]) }); } catch {} }
   }
-  try { void document.cookie; }
-  catch {
+  let cookieBlocked = false;
+  try { void document.cookie; document.cookie = "__turbo_cookie_probe=1"; document.cookie = "__turbo_cookie_probe=; max-age=0"; }
+  catch { cookieBlocked = true; }
+  if (cookieBlocked) {
     let jar;
     try { jar = JSON.parse(localStorage.getItem("__turbo_cookie_jar") || "{}"); } catch { jar = {}; }
     try { Object.defineProperty(document, "cookie", {

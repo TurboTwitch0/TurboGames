@@ -13,6 +13,12 @@
 		<link rel="stylesheet" href="mobile-addon.min.css" />
         
         <script src = "jszip.min.js"></script>
+        <script>
+        if (window.caches === undefined) {
+          const emptyCache = { match: async () => undefined, matchAll: async () => [], add: async () => {}, addAll: async () => {}, put: async () => {}, delete: async () => false, keys: async () => [] };
+          try { Object.defineProperty(window, "caches", { configurable: true, value: { open: async () => emptyCache, has: async () => false, delete: async () => false, keys: async () => [], match: async () => undefined } }); } catch {}
+        }
+        </script>
         
         <script>
         

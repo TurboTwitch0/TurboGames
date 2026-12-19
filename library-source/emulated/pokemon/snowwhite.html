@@ -3,7 +3,7 @@
     <script>
       window.gameconfig = {
         name: "Pokemon Snowy White Completed",
-        url: "https://cdn.jsdelivr.net/gh/Deformed-steve/emujsgames@main/Pokemon%20Snowy%20White%20Completed.gba",
+        url: "https://cdn.jsdelivr.net/gh/vbaemulator/GBA-Roms@main/Pokemon%20Snowy%20White%20completed.gba.zip",
         core: "gba",
         min: 1,
         max: 2,
@@ -40,7 +40,6 @@
         }
         return parts;
       }
-getParts("asd.js", 0, 100)
     </script>
     <style>
       body,
@@ -94,7 +93,7 @@ getParts("asd.js", 0, 100)
         }
       }
 
-      Promise.all([mergeFiles(parts, updateLoadingProgress)])
+      Promise.resolve([window.gameconfig.url])
         .then(([gameUrl]) => {
           document.getElementById("loading-progress").remove();
           document.getElementById("first-time").remove();

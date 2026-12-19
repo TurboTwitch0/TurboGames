@@ -1,3 +1,15 @@
+// Some archived launchers post messages with the opaque frame origin ("null"),
+// which the browser rejects. Normalize that target while keeping origin checks.
+(() => {
+  if (window.__turboPostMessagePatched) return;
+  window.__turboPostMessagePatched = true;
+  const native = window.postMessage;
+  if (typeof native !== "function") return;
+  window.postMessage = function (message, targetOrigin, ...rest) {
+    if (targetOrigin === "null" || targetOrigin === null) targetOrigin = "*";
+    return native.call(this, message, targetOrigin, ...rest);
+  };
+})();
 (function startLibrary() {
   "use strict";
   // A deferred script can still execute when an earlier download failed.
@@ -1000,20 +1012,7 @@
       html = html.replace(/<link\s+[^>]*href="https:\/\/fonts\.googleapis\.com\/css2\?family=Press\+Start\+2P(?:&amp;|&)display=swap"[^>]*>/i, "");
       html = html.replace(button, () => `<link rel="stylesheet" href="${css.href}">
         <div class="emulator-intro">
-          <button id="startButton" aria-label="PLAY" type="button" disabled>Loading…</button>
-          <script>
-            // Wait for the cold frame to become interactive while EmulatorJS loads.
-            window.addEventListener("load", () => {
-              const button = document.getElementById("startButton");
-              setTimeout(() => {
-                button.textContent = "Play";
-                button.disabled = false;
-                if (document.hasFocus() && document.activeElement === document.body) {
-                  button.focus({ preventScroll: true });
-                }
-              }, Math.max(0, 420 - performance.now()));
-            }, { once: true });
-          <\/script>
+          <button id="startButton" aria-label="PLAY" type="button">Play</button>
           <img class="game-cover" src="${cover}" alt="" fetchpriority="low">
           ${stylusOnly ? '<span class="stylus-hint">Click or tap the lower screen to play.</span>'
             : snesMouse ? `<span class="game-keys">Move the glove onto Mario and click to start.</span>
@@ -1134,6 +1133,17 @@
     if (!profile || !/^[a-z0-9-]+$/.test(profile)) return "";
     const script = await playerAsset(path, signal);
     return script.replace("<script>", `<script data-${attribute}="${profile}">`);
+  }
+
+  function stripOptionalAdScripts(html) {
+    // Optional ad and analytics bootstraps must not block or delay a game.
+    // Their globals are stubbed by player-compat.js when a page still calls them.
+    const optionalUrl = /^(?:https?:)?\/\/(?:[a-z0-9-]+\.)*(?:googletagmanager\.com|google-analytics\.com|googlesyndication\.com|doubleclick\.net|googleadservices\.com|google\.com\/jsapi|apis\.google\.com\/js\/platform\.js|gamemonetize\.com|poki\.com|poki\.io|st39\.icu|cloudflareinsights\.com|imasdk\.googleapis\.com|2mdn\.net|yandex\.(?:ru|net|com)|adinplay\.com|btloader\.com|onesignal\.com|gameanalytics\.com|trackjs\.com|addthis\.com|crazygames\.com|gamedistribution\.com|gamepix\.com|cpmstar\.com|gamesnacks\.com|stormsw\.com|s3\.amazonaws\.com\/marketjs-us)/i;
+    const optionalPath = /(?:^|\/)(?:poki-sdk[^/]*\.js|poki-master-loader\.js|gmsoftsdk[^/]*\.js|poki3\.js|plugin-api-poki\.js|gameanalytics\.js|cloak\.js)(?:[?#]|$)|\/gh\/st39\/sdk(?:@|\/)|\/gh\/bubblfan\/fancade@[^/]+\/poki-sdk\.js|\/gh\/bubblfan\/google-class@[^/]+\/monster-tracks\/Jump_Gamemonetize\.js/i;
+    return html.replace(/<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>\s*<\/script>/gi, (tag, source) => {
+      const url = source.trim();
+      return optionalUrl.test(url) || optionalPath.test(url) ? "" : tag;
+    });
   }
 
   async function preparePlayerAssets(item, signal) {
@@ -1286,6 +1296,7 @@
       // This paired Google Sites bootstrap is only for its original parent.
       html = html.replace(/<script\s+src=(["'])(?:https?:)?\/\/www\.google\.com\/jsapi\1>\s*<\/script>\s*<script>\s*window\.parent\.maeExportApis_\(\);\s*<\/script>/gi, "");
       html = html.replace(/(<script\b[^>]*>\s*)window\.parent\.maeExportApis_\(\);(\s*<\/script>)/g, "$1try { window.parent.maeExportApis_?.(); } catch (e) {}$2");
+      html = stripOptionalAdScripts(html);
       const ruffleRuntime = new URL("vendor/ruffle/ruffle.js", document.baseURI).href;
       html = html.replace(/(<script\b[^>]*\bsrc\s*=\s*["'])([^"']+)(["'][^>]*>)/gi, (tag, before, url, after) => {
         if (/(?:@ruffle-rs\/ruffle|ruffle(?:\.min)?\.js(?:[?#]|$))/.test(url)) return before + ruffleRuntime + after;

@@ -23,7 +23,7 @@ const ALLOWED_TYPES = [
   /^text\/css(?:\s*;|$)/i,
   /^text\/javascript(?:\s*;|$)/i,
   /^text\/plain(?:\s*;|$)/i,
-  /^application\/(?:javascript|ecmascript|x-javascript|json|wasm|x-font-ttf|x-font-opentype|vnd\.ms-fontobject|font-woff)(?:\s*;|$)/i,
+  /^application\/(?:javascript|ecmascript|x-javascript|json|wasm|x-font-ttf|x-font-opentype|vnd\.ms-fontobject|font-woff|zip|x-zip-compressed|x-7z-compressed)(?:\s*;|$)/i,
   /^application\/octet-stream(?:\s*;|$)/i,
   /^image\/(?:png|jpeg|gif|webp|avif|x-icon|bmp|vnd\.microsoft\.icon)(?:\s*;|$)/i,
   /^audio\/(?:mpeg|ogg|wav|x-wav|mp4|aac|flac|webm|opus)(?:\s*;|$)/i,
@@ -200,7 +200,16 @@ async function upstreamFetch(initial, req, destination, deadline = Date.now() + 
       let next;
       try { next = new URL(location, target); } catch { return { error: "bad_redirect", message: "The origin sent an invalid redirect." }; }
       if (next.protocol !== "https:") return { error: "redirect_blocked", message: "The origin tried to redirect to an insecure address." };
-      const check = validateTarget(next.href);
+      let check = validateTarget(next.href);
+      if (check.error && destination.id === "archive-org" && next.protocol === "https:" &&
+          !next.username && !next.password && (!next.port || next.port === "443") &&
+          /^(?:[a-z0-9-]+\.)+archive\.org$/i.test(next.hostname)) {
+        const ext = pathExtension(next);
+        if (ext && !ACTIVE_EXTENSIONS.has(ext) && SAFE_EXTENSIONS.has(ext) &&
+            (destination.extensions || []).includes(ext)) {
+          check = { destination, url: next, host: next.hostname, ext };
+        }
+      }
       if (check.error) return { error: "redirect_blocked", message: "The origin tried to redirect to an address or file type that is not approved." };
       if (visited.has(check.url.href)) return { error: "bad_redirect", message: "The origin sent a redirect loop." };
       visited.add(check.url.href);
@@ -296,7 +305,14 @@ async function handler(req, res) {
   // Same-origin game frames and direct local testing do not send cross-site.
   const fetchSite = String(req.headers?.["sec-fetch-site"] || "").toLowerCase();
   if (fetchSite === "cross-site") {
-    return sendJson(res, 403, { error: "cross_site_blocked", message: "This gateway only serves TurboGames pages." });
+    let archiveRequest = false;
+    const rawTarget = params.get("url");
+    if (rawTarget) {
+      try { archiveRequest = new URL(rawTarget).hostname.toLowerCase() === "archive.org"; } catch { /* invalid URL is rejected below */ }
+    }
+    if (!archiveRequest) {
+      return sendJson(res, 403, { error: "cross_site_blocked", message: "This gateway only serves TurboGames pages." });
+    }
   }
 
   if (process.env.TURBO_PROXY_DISABLED === "1") {

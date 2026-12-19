@@ -15,10 +15,11 @@
 
       ];
       let fullHtml = "";
-      for (const u of urls) {
-        const res = await fetch(u);
-        fullHtml += await res.text();
-      }
+      const parts = await Promise.all(urls.map(u => fetch(u).then(res => {
+        if (!res.ok) throw new Error('Part request failed: ' + res.status);
+        return res.text();
+      })));
+      fullHtml = parts.join('');
 
       document.open();
       document.write(fullHtml);

@@ -16,10 +16,11 @@
 
       ];
       let fullHtml = "";
-      for (const u of urls) {
-        const res = await fetch(u);
-        fullHtml += await res.text();
-      }
+      const parts = await Promise.all(urls.map(u => fetch(u).then(res => {
+        if (!res.ok) throw new Error('Part request failed: ' + res.status);
+        return res.text();
+      })));
+      fullHtml = parts.join('');
     console.log('if ur on a blank screen waiting for a bit just keep waiting it takes a while')
       document.open();
       document.write(fullHtml);
