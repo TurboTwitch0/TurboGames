@@ -1,0 +1,93 @@
+{
+    "asset" : {
+        "generator" : "Khronos glTF Blender I/O v1.0.5",
+        "version" : "2.0"
+    },
+    "scene" : 0,
+    "scenes" : [
+        {
+            "name" : "Scene",
+            "nodes" : [
+                0
+            ]
+        }
+    ],
+    "nodes" : [
+        {
+            "mesh" : 0,
+            "name" : "large",
+            "translation" : [
+                -1.9774821996688843,
+                0.5159104466438293,
+                -0.2666822373867035
+            ]
+        }
+    ],
+    "meshes" : [
+        {
+            "name" : "Mesh.001",
+            "primitives" : [
+                {
+                    "attributes" : {
+                        "POSITION" : 0,
+                        "NORMAL" : 1
+                    },
+                    "indices" : 2
+                }
+            ]
+        }
+    ],
+    "accessors" : [
+        {
+            "bufferView" : 0,
+            "componentType" : 5126,
+            "count" : 5687,
+            "max" : [
+                1.1923761367797852,
+                1.431788682937622,
+                1.8248599767684937
+            ],
+            "min" : [
+                -1.1921149492263794,
+                -0.8678645491600037,
+                -1.8288969993591309
+            ],
+            "type" : "VEC3"
+        },
+        {
+            "bufferView" : 1,
+            "componentType" : 5126,
+            "count" : 5687,
+            "type" : "VEC3"
+        },
+        {
+            "bufferView" : 2,
+            "componentType" : 5123,
+            "count" : 34110,
+            "type" : "SCALAR"
+        }
+    ],
+    "bufferViews" : [
+        {
+            "buffer" : 0,
+            "byteLength" : 68244,
+            "byteOffset" : 0
+        },
+        {
+            "buffer" : 0,
+            "byteLength" : 68244,
+            "byteOffset" : 68244
+        },
+        {
+            "buffer" : 0,
+            "byteLength" : 68220,
+            "byteOffset" : 136488
+        }
+    ],
+    "buffers" : [
+        {
+            "byteLength" : 204708,
+            "uri" : "1-cruash.bin"
+        }
+    ]
+}

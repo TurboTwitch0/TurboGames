@@ -102,7 +102,7 @@
   <iframe
     id="gameFrame"
     title="Paper.io 3D"
-    src="https://paperio.site/3d/"
+    src="../../vendor/paperio3d/index.html"
     allow="autoplay; fullscreen; gamepad; pointer-lock"
     allowfullscreen>
   </iframe>
@@ -111,7 +111,7 @@
     <div class="panel">
       <div class="logo">Paper.io 3D</div>
       <div class="spinner" aria-hidden="true"></div>
-      <div id="status" class="status">Fixed by @ThatGuy On discord</div>
+      <div id="status" class="status">Loading Paper.io 3D…</div>
       <div id="actions" class="actions">
         <button id="openGame" type="button">Open Game</button>
         <button id="reloadGame" class="secondary" type="button">Reload</button>
@@ -127,10 +127,10 @@
       var actions = document.getElementById("actions");
       var openGame = document.getElementById("openGame");
       var reloadGame = document.getElementById("reloadGame");
-      var gameUrl = "https://paperio.site/3d/";
+      var gameUrl = "../../vendor/paperio3d/index.html";
 
       var fallbackTimer = window.setTimeout(function () {
-        status.textContent = "Fixed by @ThatGuy On discord";
+        status.textContent = "Still loading Paper.io 3D…";
         actions.style.display = "flex";
       }, 8000);
 
@@ -147,7 +147,7 @@
 
       reloadGame.addEventListener("click", function () {
         actions.style.display = "none";
-        status.textContent = "Fixed by @ThatGuy On discord";
+        status.textContent = "Loading Paper.io 3D…";
         frame.src = gameUrl + "?reload=" + Date.now();
       });
     }());

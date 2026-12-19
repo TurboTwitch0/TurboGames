@@ -1,0 +1,88 @@
+{
+    "asset" : {
+        "generator" : "Khronos glTF Blender I/O v1.0.5",
+        "version" : "2.0"
+    },
+    "scene" : 0,
+    "scenes" : [
+        {
+            "name" : "Scene",
+            "nodes" : [
+                0
+            ]
+        }
+    ],
+    "nodes" : [
+        {
+            "mesh" : 0,
+            "name" : "Star"
+        }
+    ],
+    "meshes" : [
+        {
+            "name" : "Star.001",
+            "primitives" : [
+                {
+                    "attributes" : {
+                        "POSITION" : 0,
+                        "NORMAL" : 1
+                    },
+                    "indices" : 2
+                }
+            ]
+        }
+    ],
+    "accessors" : [
+        {
+            "bufferView" : 0,
+            "componentType" : 5126,
+            "count" : 3806,
+            "max" : [
+                0.582275390625,
+                1.5604888200759888,
+                1.4919281005859375
+            ],
+            "min" : [
+                -0.5824413299560547,
+                -1.295050859451294,
+                -1.4849976301193237
+            ],
+            "type" : "VEC3"
+        },
+        {
+            "bufferView" : 1,
+            "componentType" : 5126,
+            "count" : 3806,
+            "type" : "VEC3"
+        },
+        {
+            "bufferView" : 2,
+            "componentType" : 5123,
+            "count" : 22824,
+            "type" : "SCALAR"
+        }
+    ],
+    "bufferViews" : [
+        {
+            "buffer" : 0,
+            "byteLength" : 45672,
+            "byteOffset" : 0
+        },
+        {
+            "buffer" : 0,
+            "byteLength" : 45672,
+            "byteOffset" : 45672
+        },
+        {
+            "buffer" : 0,
+            "byteLength" : 45648,
+            "byteOffset" : 91344
+        }
+    ],
+    "buffers" : [
+        {
+            "byteLength" : 136992,
+            "uri" : "6-star-eq.bin"
+        }
+    ]
+}
