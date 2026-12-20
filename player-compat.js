@@ -576,6 +576,7 @@
       || /unable to decode audio data/i.test(message)
       || /Permissions check failed/i.test(message)
       || /play\(\) request was interrupted by a call to pause\(\)/i.test(message)
+      || /play\(\) failed because the user didn't interact with the document first/i.test(message)
       || /reading 'settingsGame'/i.test(message)
       || /null function or function signature mismatch/i.test(message)
       || /blocked a frame .*cross-origin frame/i.test(message)
