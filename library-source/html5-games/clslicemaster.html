@@ -7,11 +7,11 @@
 
 
 <html>
-<base href="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@
-73062e5/slice-master/">
+<base href="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@73062e5ae052723bc274ff27db24b7906c5b0269/slice-master/">
 <head>
   <meta name='viewport' content='width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover' />
   <meta charset='utf-8'>
+  <meta name="turbogames-tolerate-error" content="Script error\.">
   <link rel="stylesheet" type="text/css" href="styles.css"> 
   <link rel="manifest" href="manifest.json">
   <style></style>
@@ -52,7 +52,7 @@
 <body>
   <script src="__modules__.js"></script>
   <script src="__start__.js"></script>
-  <script src="__loading__.js"></script>
+  <script data-turbo-local src="clslicemaster-loading.js"></script>
   <script>
     function fnSendMsg(evt) {
       if (typeof window.parent.postMessage == 'function') {
