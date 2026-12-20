@@ -3,6 +3,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <base href="https://cdn.jsdelivr.net/gh/wasm-com/Ports@main/Pokemon%20Perdition/">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
     <title>Pokepasta Perdition - V. 1.5.1</title>
@@ -25,10 +26,11 @@
         <div id="status-notice"></div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/gh/wasm-com/Ports@main/Pokemon%20Perdition/Pokepasta%20Perdition%20-%20V.%201.5.1.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/wasm-com/Ports@main/Pokemon%20Perdition/Pokepasta%20Perdition%20-%20V.%201.5.1.js" onerror="this.onerror=null;this.src='https://rawcdn.githack.com/wasm-com/Ports/main/Pokemon%20Perdition/Pokepasta%20Perdition%20-%20V.%201.5.1.js'"></script>
 
     <script>
 const BASE_URL = 'https://cdn.jsdelivr.net/gh/wasm-com/Ports@main/Pokemon%20Perdition/';
+const FALLBACK_URL = 'https://rawcdn.githack.com/wasm-com/Ports/main/Pokemon%20Perdition/';
 const FILE_NAME = 'Pokepasta Perdition - V. 1.5.1';
 
 
@@ -39,9 +41,15 @@ async function assembleToBuffer(fileName, totalParts, zeroPad) {
     const parts = [];
     for (let i = 1; i <= totalParts; i++) {
         const partNum = zeroPad ? String(i).padStart(2, '0') : String(i);
-        const url = `${BASE_URL}${encodeURIComponent(fileName)}.part${partNum}`;
-        
-        const res = await fetch(url);
+                const relative = `${encodeURIComponent(fileName)}.part${partNum}`;
+        const url = BASE_URL + relative;
+        let res;
+        for (let attempt = 0; attempt < 3; attempt++) {
+            res = await fetch(url);
+            if (res.ok) break;
+            await new Promise(resolve => setTimeout(resolve, 600));
+        }
+        if (!res.ok) res = await fetch(FALLBACK_URL + relative);
         if (!res.ok) throw new Error(`Fetch Failed: ${url}`);
         
         parts.push(new Uint8Array(await res.arrayBuffer()));
