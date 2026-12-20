@@ -144,7 +144,7 @@
   const favoriteIntents = new Map();
   let recent = readLibrary("recent").slice(0, 24);
   let pendingRecent = [];
-  const normalize = text => text.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const normalize = text => text.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   const searchIndex = new Map();
   let titleCollator;
   const searchGenres = new Map([...genreNames].map(([id, label]) => [id, " " + id + " " + label]));
@@ -777,7 +777,20 @@
   }
   grid.addEventListener("focusin", event => {
     const card = event.target.closest(".game-card");
-    if (card) loadCardImage(card);
+    if (card) {
+      loadCardImage(card);
+      prefetchGame(byId.get(card.dataset.gameId), 150);
+    }
+  });
+  // Start the page download before the click lands. A short delay avoids
+  // downloading pages for cards the pointer only crosses on the way.
+  grid.addEventListener("pointerover", event => {
+    const card = event.target.closest?.(".game-card");
+    if (card && !card.contains(event.relatedTarget)) prefetchGame(byId.get(card.dataset.gameId));
+  });
+  grid.addEventListener("pointerdown", event => {
+    const card = event.target.closest?.(".game-card");
+    if (card) prefetchGame(byId.get(card.dataset.gameId), 0);
   });
   grid.addEventListener("click", event => {
     const button = event.target.closest("button");
@@ -1096,6 +1109,7 @@
   // Only these local support files are reused. Their code still runs in the
   // isolated frame with a new save store and a fresh nonce on every launch.
   const playerAssets = new Map();
+  const playerAssetLoads = new Map();
   // Only a listed script can be requested by catalog metadata. Confirm its
   // actual location in the downloaded page too, in case their versions differ.
   const playerHelpers = new Map([
@@ -1115,18 +1129,57 @@
     path => [new URL(path, document.baseURI).href, path]));
   async function playerAsset(path, signal) {
     if (playerAssets.has(path)) return playerAssets.get(path);
-    const css = path.endsWith(".css");
-    const mime = css ? /^text\/css\b/i : /^(?:application|text)\/(?:x-)?javascript\b/i;
-    const response = await fetchGamePage(new URL(path, document.baseURI), signal);
-    if (!response.ok || new URL(response.url).origin !== location.origin ||
-        !mime.test(response.headers.get("Content-Type") || "")) {
-      throw new Error("Player file unavailable");
-    }
-    const source = await response.text();
-    if (!source.trim() || /<\/(?:script|style)\b/i.test(source)) throw new Error("Invalid player file");
-    const tag = css ? `<style>${source}</style>` : `<script>\n${source}\n<\/script>`;
-    playerAssets.set(path, tag);
-    return tag;
+    if (playerAssetLoads.has(path)) return playerAssetLoads.get(path);
+    const load = (async () => {
+      const css = path.endsWith(".css");
+      const mime = css ? /^text\/css\b/i : /^(?:application|text)\/(?:x-)?javascript\b/i;
+      const response = await fetchGamePage(new URL(path, document.baseURI), signal);
+      if (!response.ok || new URL(response.url).origin !== location.origin ||
+          !mime.test(response.headers.get("Content-Type") || "")) {
+        throw new Error("Player file unavailable");
+      }
+      const source = await response.text();
+      if (!source.trim() || /<\/(?:script|style)\b/i.test(source)) throw new Error("Invalid player file");
+      const tag = css ? `<style>${source}</style>` : `<script>\n${source}\n<\/script>`;
+      playerAssets.set(path, tag);
+      return tag;
+    })();
+    playerAssetLoads.set(path, load);
+    try { return await load; } finally { playerAssetLoads.delete(path); }
+  }
+
+  // A hovered or focused card starts its page download early. The text is
+  // kept for a few cards and reused by the launch, so repeat opens are instant.
+  const prefetchedPages = new Map();
+  const prefetchTimers = new Map();
+  const prefetchPagesLimit = 3;
+  const prefetchMaxPageBytes = 6 * 1024 * 1024;
+  function prefetchGame(item, delay = 110) {
+    if (!item || prefetchedPages.has(item.id) || item.sourceStatus === "unavailable"
+        || item.directLaunch || officialPage(item) || libraryDeferred) return;
+    if (item.sourceBytes > prefetchMaxPageBytes || navigator.connection?.saveData) return;
+    const pending = prefetchTimers.get(item.id);
+    if (pending) clearTimeout(pending);
+    prefetchTimers.set(item.id, setTimeout(() => {
+      prefetchTimers.delete(item.id);
+      if (prefetchedPages.has(item.id) || prefetchedPages.size >= prefetchPagesLimit
+          || (dialog.open && activeItem?.id === item.id)) return;
+      const source = new URL(localSource(item), document.baseURI);
+      const entry = fetch(source).then(response => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        if ((Number(response.headers.get("content-length")) || 0) > prefetchMaxPageBytes) throw new Error("Game page is large");
+        return response.text();
+      }).then(html => {
+        if (html.length > prefetchMaxPageBytes) throw new Error("Game page is large");
+        return html;
+      }).catch(error => {
+        if (prefetchedPages.get(item.id) === entry) prefetchedPages.delete(item.id);
+        throw error;
+      });
+      entry.catch(() => {});
+      prefetchedPages.set(item.id, entry);
+      while (prefetchedPages.size > prefetchPagesLimit) prefetchedPages.delete(prefetchedPages.keys().next().value);
+    }, delay));
   }
 
   async function profileScript(path, attribute, profile, signal) {
@@ -1182,6 +1235,8 @@
     loadController?.abort();
     loadController = new AbortController();
     activeItem = item;
+    const queuedPrefetch = prefetchTimers.get(item.id);
+    if (queuedPrefetch) { clearTimeout(queuedPrefetch); prefetchTimers.delete(item.id); }
     syncPlayerTools(item);
     activeNonce = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`;
     const nonce = activeNonce;
@@ -1251,12 +1306,29 @@
       // A game must not start without its save bridge. Request known
       // dependencies with the game document and only retry the file that failed.
       const signal = requestController.signal;
-      const [response, support] = await Promise.all([
-        fetchGamePage(source, signal), preparePlayerAssets(item, signal)
-      ]);
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      let cachedPage = null;
+      const prefetched = localCopy ? null : prefetchedPages.get(item.id);
+      if (prefetched) {
+        prefetchedPages.delete(item.id);
+        cachedPage = await prefetched.catch(() => null);
+        if (activeNonce !== nonce) return;
+      }
+      let response = null;
+      let support;
+      if (cachedPage !== null) {
+        support = await preparePlayerAssets(item, signal);
+        if (activeNonce !== nonce) return;
+        progress.value = 100;
+        downloadStatus.textContent = "Opening the downloaded game page.";
+      } else {
+        [response, support] = await Promise.all([
+          fetchGamePage(source, signal), preparePlayerAssets(item, signal)
+        ]);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      }
       let html;
-      if (response.body?.getReader) {
+      if (cachedPage !== null) html = cachedPage;
+      else if (response.body?.getReader) {
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
         const chunks = [];
@@ -1281,6 +1353,10 @@
         if (contentLength > 0) progress.value = 100;
       } else html = await response.text();
       if (activeNonce !== nonce) return;
+      if (!localCopy && html.length <= prefetchMaxPageBytes) {
+        prefetchedPages.set(item.id, Promise.resolve(html));
+        while (prefetchedPages.size > prefetchPagesLimit) prefetchedPages.delete(prefetchedPages.keys().next().value);
+      }
       if (localCopy) {
         if (!html.includes('data-core=""')) throw new Error("File player unavailable");
         html = html.replace('data-core=""', `data-core="${item.fileCore}"`);
@@ -1553,21 +1629,27 @@
     writeFilters();
     render();
   }
-  // Build in small idle slices while the user gets ready to type. Direct
+  // Build the index in short idle slices before the first search. Direct
   // links and browsers without idle callbacks still index during lookup.
   let warmIndex = 0;
-  function warmSearch(deadline) {
-    if (document.activeElement !== search || searchIndex.size === items.length) return;
-    const limit = Math.min(warmIndex + 200, items.length);
-    while (warmIndex < limit && deadline.timeRemaining() > 2) searchEntry(items[warmIndex++]);
-    if (warmIndex < items.length) window.requestIdleCallback(warmSearch);
+  let warmScheduled = false;
+  function scheduleWarmSearch() {
+    if (warmScheduled || warmIndex >= items.length || !window.requestIdleCallback) return;
+    warmScheduled = true;
+    window.requestIdleCallback(warmSearch, { timeout: 1500 });
   }
-  search.addEventListener("focus", () => window.requestIdleCallback?.(warmSearch));
+  function warmSearch() {
+    warmScheduled = false;
+    const started = performance.now();
+    while (warmIndex < items.length && performance.now() - started < 4) searchEntry(items[warmIndex++]);
+    scheduleWarmSearch();
+  }
+  search.addEventListener("focus", scheduleWarmSearch);
   search.addEventListener("input", () => {
     document.querySelector("#clear-query").hidden = !search.value;
     dismissPick();
     clearTimeout(searchTimer);
-    searchTimer = setTimeout(applySearch, search.value.trim().length > 1 ? 55 : 85);
+    searchTimer = setTimeout(applySearch, search.value.trim().length > 1 ? 35 : 65);
   });
   search.addEventListener("keydown", event => {
     if (event.key !== "Enter" || event.isComposing || event.repeat || !search.value.trim()) return;
@@ -1682,8 +1764,10 @@
   });
   if (!libraryDeferred) initializeShowcase();
   if (featuredGames.length) {
+    const heroPlay = document.querySelector("#hero-play");
+    for (const type of ["pointerenter", "focus"]) heroPlay.addEventListener(type, () => prefetchGame(featuredGames[featuredIndex].item, type === "focus" ? 0 : 40));
     document.querySelector("#hero-save").addEventListener("click", () => toggleFavorite(featuredGames[featuredIndex].item));
-    document.querySelector("#hero-play").addEventListener("click", () => openItem(featuredGames[featuredIndex].item));
+    heroPlay.addEventListener("click", () => openItem(featuredGames[featuredIndex].item));
     document.querySelector("#featured-browse").addEventListener("click", () => {
       const selectedCategory = featuredGames[featuredIndex].item.category;
       resetCollection(selectedCategory);
@@ -1920,6 +2004,16 @@
   updateLibraryCounts();
   renderRecentShelf();
   render();
+  if (!libraryDeferred) {
+    // Warm the shared player scripts and the search index while the page is
+    // idle. A direct game link skips this work to reach the game sooner.
+    const preload = () => {
+      for (const path of ["vendor/indexeddb/indexeddb.js", "player-compat.js"]) playerAsset(path).catch(() => {});
+    };
+    if (window.requestIdleCallback) window.requestIdleCallback(preload, { timeout: 2500 });
+    else setTimeout(preload, 800);
+    scheduleWarmSearch();
+  }
   if (requested) openItem(requested, false);
   else if (parameters.has("play")) {
     libraryNote.textContent = "That title isn't in this catalog. Search the collection to find another.";
