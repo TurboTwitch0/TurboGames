@@ -12,6 +12,32 @@
   } catch { /* A game's own window name is preserved. */ }
   if (window.__TURBOGAMES_COMPAT_NONCE__ === config.nonce) return;
   window.__TURBOGAMES_COMPAT_NONCE__ = config.nonce;
+  // Some archived FNF mods ship placeholder HTML files in place of their font
+  // files. Valid fallback faces with the same family names stop those
+  // preloaders from stalling. Real font files declared later in the page win.
+  try {
+    const fontBase = "https://cdn.jsdelivr.net/gh/bubblfan/fridayfunk@65da3b8e88b909a8e27f8d750533a758d8dc54f3/";
+    const nokia = fontBase + "flixel/fonts/nokiafc22.ttf";
+    const vcr = fontBase + "assets/fonts/vcr.ttf";
+    const fallbackFaces = {
+      "Nokia Cellphone FC Small": nokia, "Monsterrat": fontBase + "flixel/fonts/monsterrat.ttf",
+      "VCR OSD Mono": vcr, "Pixel Arial 11 Bold": fontBase + "assets/fonts/pixel.otf",
+      "Ooky": nokia, "Deathblood 3D Italic": nokia, "Deathblood Academy": nokia,
+      "Deathblood Academy Italic": nokia, "Panton Black italic Caps": vcr,
+      "Pixelated Wingdings Regular": nokia, "Silkscreen": nokia, "Funkin": nokia,
+      "Funkin Bold": nokia, "Api Nyala": vcr, "Blenda Script": vcr,
+      "Continuum Bold": nokia, "Determination Alt": vcr, "East Sea Dokdo Regular": nokia,
+      "Frankenweenie": nokia, "Karma Suture": nokia, "Mario64 Regular": nokia,
+      "SM64 V2": nokia, "PhantomMuff 1": nokia, "PlazaStd": vcr,
+      "Sonic 1 Debug Regular": nokia, "Sonic 1 HUD Font Regular": nokia, "Sonic 3": nokia
+    };
+    const fallbackStyle = document.createElement("style");
+    fallbackStyle.id = "turbogames-fallback-fonts";
+    fallbackStyle.textContent = Object.entries(fallbackFaces)
+      .map(([name, src]) => `@font-face{font-family:"${name}";src:url("${src}");font-display:swap}`)
+      .join("");
+    (document.head || document.documentElement).appendChild(fallbackStyle);
+  } catch { /* Fonts are cosmetic; never block a game for this. */ }
   // Archived game pages often call optional ad/analytics SDKs whose remote
   // scripts are gone or blocked. Provide inert stubs so those calls do not
   // stop the game itself from starting.
@@ -475,7 +501,7 @@
   let readyAt = document.readyState === "loading" ? Infinity : Date.now();
   document.addEventListener("DOMContentLoaded", () => { readyAt = Date.now(); }, { once: true });
   let runtimeReports = 0;
-  const optionalHosts = /(?:^|\.)(?:google-analytics\.com|googletagmanager\.com|googlesyndication\.com|doubleclick\.net|googleadservices\.com|adinplay\.com|btloader\.com|onesignal\.com|mochibot\.com|imasdk\.googleapis\.com|google\.com|yandex\.ru|yandex\.net|poki\.com|poki\.io|gamemonetize\.com|gamedistribution\.com|crazygames\.com|sdk\.privacy-center\.org|cpmstar\.com|cloudflareinsights\.com|gamesnacks\.com|metarouter\.io|editmysite\.com)$/i;
+  const optionalHosts = /(?:^|\.)(?:google-analytics\.com|googletagmanager\.com|googlesyndication\.com|doubleclick\.net|googleadservices\.com|adinplay\.com|btloader\.com|onesignal\.com|mochibot\.com|imasdk\.googleapis\.com|google\.com|yandex\.ru|yandex\.net|poki\.com|poki\.io|gamemonetize\.com|gamedistribution\.com|crazygames\.com|sdk\.privacy-center\.org|cpmstar\.com|cloudflareinsights\.com|gamesnacks\.com|metarouter\.io|editmysite\.com|inmobi\.com)$/i;
   function reportStartupError(detail, source = "") {
     if (Date.now() - readyAt > 90000 || runtimeReports >= 3) return;
     let assetHost = "";
