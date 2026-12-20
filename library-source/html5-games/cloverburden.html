@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<base href="https://cdn.jsdelivr.net/gh/shayderrr/stardew_decomp@d1f2b598eae70ca98a4da3f1fdccc01900b61ead/web/">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 <title>Overburden</title>
@@ -110,7 +111,7 @@ body{color:white;background-color:black;overflow:hidden;touch-action:none;displa
         }
         return _origFetch.apply(this, arguments);
       };
-      await engine.init(BASE);
+      await engine.init(BASE + 'Overburden');
       engine.copyToFS('/Overburden.pck', pckBuffer);
       await engine.startGame({
         mainPack: '/Overburden.pck',

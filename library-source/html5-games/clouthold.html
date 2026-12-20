@@ -3,6 +3,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta name="turbogames-tolerate-error" content="GDExtension|godotsteam|user_prefs\.tres">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 <title>Outhold</title>
@@ -110,7 +111,7 @@ if (u.endsWith('.pck')) return Promise.resolve(new Response(pckBuffer, {headers:
 return _origFetch.apply(this, arguments);
 };
 const engine = new Engine(GODOT_CONFIG);
-await engine.init(BASE);
+await engine.init('https://cdn.jsdelivr.net/gh/shayderrr/stardew_decomp@d1f2b598eae70ca98a4da3f1fdccc01900b61ead/web/Overburden');
 engine.copyToFS('/' + RAW_NAME + '.pck', pckBuffer);
 engine.copyToFS('/' + SIDE_NAME, sideWasmBuf);
 engine.copyToFS('/' + SENTRY_LIB, sentryBuf);

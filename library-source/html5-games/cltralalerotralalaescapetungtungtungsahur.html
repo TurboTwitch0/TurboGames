@@ -252,8 +252,10 @@ window.fetch = function(resource, init) {
 
   if (typeof resource === "string") {
   //console.log(resource)
+    if (resource.includes("rt.gamepix.com")) return Promise.reject(new TypeError("GamePix server is not used"));
     resource = rewriteURL(resource);
   } else if (resource instanceof Request) {
+    if (resource.url.includes("rt.gamepix.com")) return Promise.reject(new TypeError("GamePix server is not used"));
     resource = new Request(rewriteURL(resource.url), resource);
   }
   return originalFetch.call(this, resource, init);
@@ -262,7 +264,8 @@ window.fetch = function(resource, init) {
 // XMLHttpRequest
 const originalOpen = XMLHttpRequest.prototype.open;
 XMLHttpRequest.prototype.open = function(method, url, ...rest) {
-  const newURL = rewriteURL(url);
+  // Keep the local gpx.json loader list. The live portal config removes it.
+  const newURL = String(url).includes("rt.gamepix.com") ? "data:application/json,%7B%22success%22%3Afalse%7D" : rewriteURL(url);
   return originalOpen.call(this, method, newURL, ...rest);
 };
 
