@@ -4,12 +4,36 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <title>Triachnid</title>
-  <style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#000}object{width:100vw;height:100vh;display:block}</style>
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
+    #container { width: 100%; height: 100%; }
+  </style>
 </head>
 <body>
-  <script src="https://cdn.jsdelivr.net/gh/u-cvlassrom-y/google@main/ruffle.js"></script>
-  <object type="application/x-shockwave-flash" data="https://cdn.jsdelivr.net/gh/Stinkalistic/UGS@main/SWFs/triachnid.swf" width="100%" height="100%">
-    <param name="movie" value="https://cdn.jsdelivr.net/gh/Stinkalistic/UGS@main/SWFs/triachnid.swf">
-  </object>
+  <div id="container"></div>
+  <script src="https://unpkg.com/@ruffle-rs/ruffle"></script>
+  <script>
+    window.RufflePlayer = window.RufflePlayer || {};
+    window.RufflePlayer.config = {
+      autoplay: "off",
+      letterbox: "on",
+      backgroundColor: null,
+      scale: "showAll",
+      allowFullscreen: true,
+      forceScale: true,
+      forceAlign: true,
+      splashScreen: true,
+      unmuteOverlay: "hidden"
+    };
+    window.addEventListener("load", function () {
+      var ruffle = window.RufflePlayer.newest();
+      var player = ruffle.createPlayer();
+      var container = document.getElementById("container");
+      container.appendChild(player);
+      player.load("https://cdn.jsdelivr.net/gh/Stinkalistic/UGS@main/SWFs/triachnid.swf");
+      player.style.width = "100%";
+      player.style.height = "100%";
+    });
+  </script>
 </body>
 </html>
