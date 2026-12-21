@@ -1,0 +1,815 @@
+{
+  "generated_at": "2026-12-21T04:01:02.514Z",
+  "catalog": {
+    "entries": 3166,
+    "unavailable": [
+      {
+        "id": "library-source/html5-games/clGeometryDashWave.html",
+        "title": "Also Geometry Dash Wave"
+      },
+      {
+        "id": "library-source/html5-games/clsolarsandbox.html",
+        "title": "Solar Sandbox"
+      }
+    ],
+    "local_audit": {
+      "catalog_problems": 0,
+      "syntax_failures": 0,
+      "missing_local_sources": 0,
+      "missing_images": 0,
+      "cover_files_exist": 2960
+    }
+  },
+  "summary": {
+    "tested_entries": 77,
+    "priority_titles": 8,
+    "fnf_sampled": 12,
+    "restored_emulators_ok": 57,
+    "restored_emulators_total": 57
+  },
+  "note": "Real-browser tests. Headless SwiftShader is slow and jsDelivr may rate-limit parallel pages; isolated retests separate real faults from load noise. Opening a menu is not counted as full gameplay. Logs/screenshots were session evidence and are not stored in this repository.",
+  "games": [
+    {
+      "name": "Friday Night Funkin: Aethos",
+      "id": "clfnfaethos",
+      "group": "FNF mod",
+      "loading": "PASS",
+      "gameplay": "PASS - options, freeplay, track select and song audio playback",
+      "errors": "Only Permissions Policy accelerometer console notice; 0 page errors; 0 failed files",
+      "repair": "No new repair; existing asset-recovery/track fix still passes aethos-check",
+      "evidence": "aethos-check"
+    },
+    {
+      "name": "Dead Plate",
+      "id": "cldeadplate",
+      "group": "RPG Maker MV",
+      "loading": "PASS - splash, title and Scene_Map map 2",
+      "gameplay": "Title -> New Game -> Scene_Map reached. Headless WebGL ran ~7 fps, so the 100-frame black intro filter and intro screens need a long wait; full playthrough not completed.",
+      "errors": "Before repair: SyntaxError \"Invalid or unexpected token\" from upstream js/plugins/volume%20setting.js, and false loading-error banner. After repair: 0 errors, 0 failed requests, 0 bad responses.",
+      "repair": "FIXED in launcher: removed the invalid \"volume setting\" plugin entry (a Ruby RGSS3 script in an RPG Maker MV JS plugin slot). Remaining 31 plugins load. Volume-control settings from that plugin are absent because it never ran as JavaScript.",
+      "evidence": "repair-regressions-check; rpg-deep browser test"
+    },
+    {
+      "name": "Cold Front",
+      "id": "clcoldfront",
+      "group": "RPG Maker MV",
+      "loading": "PASS - Scene_Title and Scene_Map map 4",
+      "gameplay": "Title -> New Game -> WARNING screen -> CONTROLS screen. Actual movement after the scripted intro was not reached before the timed test ended.",
+      "errors": "0 page errors; 0 failed requests; 0 bad responses",
+      "repair": "None needed",
+      "evidence": "real-browser test session (2026-12-21)"
+    },
+    {
+      "name": "Human Expenditure Program",
+      "id": "clhumanexpenditureprogram",
+      "group": "RPG Maker MV",
+      "loading": "PASS - logo -> title -> Scene_Map map 1",
+      "gameplay": "Reached map 1 with the opening dialogue visible and advancing on Enter; manual-save notice shown because saves are temporary.",
+      "errors": "0 page errors; 0 failed requests; 0 bad responses",
+      "repair": "None needed",
+      "evidence": "real-browser test session (2026-12-21)"
+    },
+    {
+      "name": "Saihate Station",
+      "id": "clsaihatestation",
+      "group": "RPG Maker MV",
+      "loading": "PASS - language select -> title map 95 -> load screen",
+      "gameplay": "English language option clicked successfully; title map and file screen open. New Game play was not reached because the default menu selection was Load.",
+      "errors": "0 page errors; 0 failed requests; 0 bad responses",
+      "repair": "None needed",
+      "evidence": "rpg-deep browser test"
+    },
+    {
+      "name": "Eaglercraft 26.2",
+      "id": "cleaglercraft262",
+      "group": "Eaglercraft / WASM-GC",
+      "loading": "PASS after repair - EPK assets (24,292 resources) -> Starting Minecraft",
+      "gameplay": "PASS loading to Edit Profile screen; profile screen and render start confirmed. Full world play not completed.",
+      "errors": "Before repair: CORS block/ERR_FAILED on eagler-inline-payload://assets.epk, then AggregateError from WebAssembly type conversion while reading the in-memory IndexedDB shim. After repair: only empty menu-music soundEvent warning; 0 failed requests.",
+      "repair": "FIXED: added XMLHttpRequest bridge for embedded inline payload URLs in the launcher, and gave only this self-contained local launcher native IndexedDB (same-origin sandbox) plus matching nonce-authenticated message handling in app.js.",
+      "evidence": "repair-regressions-check"
+    },
+    {
+      "name": "Eaglercraft Lite",
+      "id": "cleaglercraftlite",
+      "group": "Eaglercraft / WASM-GC modpack",
+      "loading": "PASS - slow first boot (~80 s in headless Chromium)",
+      "gameplay": "Loading reached modpack startup and Edit Profile screen; Forge mod registered warnings and missing textures are non-fatal.",
+      "errors": "Initial asset predicate warnings, Forge item migration warnings, missing texture/config messages; no failed requests",
+      "repair": "None needed",
+      "evidence": "eglite-wait browser test"
+    },
+    {
+      "name": "Friday Night Funkin",
+      "id": "clfridaynightfunkin",
+      "group": "FNF mod sample",
+      "loading": "PASS",
+      "gameplay": "Reached title/menu screen; full song not completed in this sample",
+      "errors": "Only accelerometer console notice",
+      "repair": "None needed",
+      "evidence": "fnf-audit browser sample"
+    },
+    {
+      "name": "Friday Night Funkin’ VS A.G.O.T.I",
+      "id": "clfnfagoti",
+      "group": "FNF mod sample",
+      "loading": "PASS",
+      "gameplay": "Isolated retest reached warning screen; parallel run was slow/black while loading",
+      "errors": "Missing upstream font files 404; fallback fonts loaded; isolated retest had 0 page errors",
+      "repair": "None needed",
+      "evidence": "fnf-audit browser sample"
+    },
+    {
+      "name": "Friday Night Funkin- Below The Depths",
+      "id": "clfnfbelowdepths",
+      "group": "FNF mod sample",
+      "loading": "PASS",
+      "gameplay": "Isolated retest reached warning screen (PsychEngine loaded)",
+      "errors": "Transient 404/ORB under parallel load; isolated retest loaded PsychEngine and warning screen; only /cdn-cgi/rum? 405 from jsDelivr",
+      "repair": "None needed",
+      "evidence": "fnf-audit browser sample"
+    },
+    {
+      "name": "Friday Night Funkin B-Sides",
+      "id": "clfnfbside",
+      "group": "FNF mod sample",
+      "loading": "PASS",
+      "gameplay": "Reached title/menu screen; full song not completed in this sample",
+      "errors": "Only accelerometer console notice",
+      "repair": "None needed",
+      "evidence": "fnf-audit browser sample"
+    },
+    {
+      "name": "Friday Night Funkin' - V.S Chara",
+      "id": "clfnfchara",
+      "group": "FNF mod sample",
+      "loading": "PASS",
+      "gameplay": "Isolated retest reached flashing-lights warning screen",
+      "errors": "Unpinned @latest source can rate-limit; transient 403 dropdown_mark.png and minified page error in parallel run; isolated retest 0 page errors",
+      "repair": "None needed",
+      "evidence": "fnf-audit browser sample"
+    },
+    {
+      "name": "FNF: Late Night City Tales",
+      "id": "clfnfcitytales",
+      "group": "FNF mod sample",
+      "loading": "PASS",
+      "gameplay": "HaxeFlixel loading screen shown",
+      "errors": "Fonts 404/403 and gf.json 403 in parallel run; fallback fonts loaded",
+      "repair": "None needed",
+      "evidence": "fnf-audit browser sample"
+    },
+    {
+      "name": "Friday Night Funkin VS Impostor: Desolation",
+      "id": "clfnfdesolation",
+      "group": "FNF mod sample",
+      "loading": "PASS",
+      "gameplay": "Reached title/menu screen; full song not completed in this sample",
+      "errors": "Only accelerometer console notice",
+      "repair": "None needed",
+      "evidence": "fnf-audit browser sample"
+    },
+    {
+      "name": "Friday Night Funkin': Vs. Sonic.Exe 3.0/4.0",
+      "id": "clfnfsonicexe4",
+      "group": "FNF mod sample",
+      "loading": "PASS",
+      "gameplay": "Reached title/menu screen; full song not completed in this sample",
+      "errors": "Only accelerometer console notice",
+      "repair": "None needed",
+      "evidence": "fnf-audit browser sample"
+    },
+    {
+      "name": "Friday Night Funkin vs. Tricky",
+      "id": "clfnftricky",
+      "group": "FNF mod sample",
+      "loading": "PASS",
+      "gameplay": "Ad screen has working Skip ad; after click reached Madness title screen",
+      "errors": "Font file 404s; fallback fonts loaded",
+      "repair": "None needed",
+      "evidence": "fnf-audit browser sample"
+    },
+    {
+      "name": "Friday Night Funkin vs. Whitty",
+      "id": "clfnfwhitty",
+      "group": "FNF mod sample",
+      "loading": "PASS",
+      "gameplay": "Reached title/menu screen; full song not completed in this sample",
+      "errors": "Only accelerometer console notice",
+      "repair": "None needed",
+      "evidence": "fnf-audit browser sample"
+    },
+    {
+      "name": "Friday Night Funkin vs. Zardy",
+      "id": "clfnfzardy",
+      "group": "FNF mod sample",
+      "loading": "PASS",
+      "gameplay": "Reached title/menu screen; full song not completed in this sample",
+      "errors": "Only accelerometer console notice",
+      "repair": "None needed",
+      "evidence": "fnf-audit browser sample"
+    },
+    {
+      "name": "Friday Night Funkin; Godot Web-Port",
+      "id": "clfnfgodot",
+      "group": "FNF mod sample",
+      "loading": "PASS",
+      "gameplay": "Reached Options / Gameplay menu",
+      "errors": "ffmpeg GDExtension not available for web.wasm32 (non-fatal for menu)",
+      "repair": "None needed",
+      "evidence": "fnf-audit browser sample"
+    },
+    {
+      "name": "Mega Man - Battle Chip Challenge",
+      "id": "library-source/emulated/gba/clmegamanbattlechipchallenge.html",
+      "group": "Restored emulator (gba)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Megamanbn5tc",
+      "id": "library-source/emulated/gba/clmegamanbn5tc.html",
+      "group": "Restored emulator (gba)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Megamanbn6cf",
+      "id": "library-source/emulated/gba/clmegamanbn6cf.html",
+      "group": "Restored emulator (gba)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Megamanbn5tp",
+      "id": "library-source/emulated/gba/clmegamanbn5tp.html",
+      "group": "Restored emulator (gba)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Mmbn3b",
+      "id": "library-source/emulated/gba/clmmbn3b.html",
+      "group": "Restored emulator (gba)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Megamanbn6cg",
+      "id": "library-source/emulated/gba/clmegamanbn6cg.html",
+      "group": "Restored emulator (gba)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Mega Man Battle Network 4 - Blue Moon",
+      "id": "library-source/emulated/gba/clmmbn4bm.html",
+      "group": "Restored emulator (gba)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Mega Man Battle Network 3 - White Version",
+      "id": "library-source/emulated/gba/clmmbn3w.html",
+      "group": "Restored emulator (gba)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Mega Man Battle Network 4 - Red Sun",
+      "id": "library-source/emulated/gba/clmmbn4rs.html",
+      "group": "Restored emulator (gba)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Mega Man Star Force 2 - Zerker x Ninja",
+      "id": "library-source/emulated/nds/clmmsf2zxn.html",
+      "group": "Restored emulator (nds)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Mega Man Star Force 2 - Zerker x Saurian",
+      "id": "library-source/emulated/nds/clmmsf2zxs.html",
+      "group": "Restored emulator (nds)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Mega Man Star Force 3 - Black Ace",
+      "id": "library-source/emulated/nds/clmmsf3ba.html",
+      "group": "Restored emulator (nds)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Mega Man Star Force - Dragon",
+      "id": "library-source/emulated/nds/clmmsfd.html",
+      "group": "Restored emulator (nds)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Mega Man Star Force 3 - Red Joker",
+      "id": "library-source/emulated/nds/clmmsf3rj.html",
+      "group": "Restored emulator (nds)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Mmsfl",
+      "id": "library-source/emulated/nds/clmmsfl.html",
+      "group": "Restored emulator (nds)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Astynax",
+      "id": "library-source/emulated/nes/clastynax.html",
+      "group": "Restored emulator (nes)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "BurgerTime",
+      "id": "library-source/emulated/nes/clburgertime.html",
+      "group": "Restored emulator (nes)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Mega Man Star Force - Pegasus",
+      "id": "library-source/emulated/nds/clmmsfp.html",
+      "group": "Restored emulator (nds)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Demon Blade",
+      "id": "library-source/emulated/nes/cldemonblade.html",
+      "group": "Restored emulator (nes)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "High Speed",
+      "id": "library-source/emulated/nes/clHighSpeed.html",
+      "group": "Restored emulator (nes)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "James Bond Jr",
+      "id": "library-source/emulated/nes/cljamesbondjr.html",
+      "group": "Restored emulator (nes)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Popeye",
+      "id": "library-source/emulated/nes/clpopeyepapi.html",
+      "group": "Restored emulator (nes)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Skate or Die",
+      "id": "library-source/emulated/nes/clskateordie.html",
+      "group": "Restored emulator (nes)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Solstice",
+      "id": "library-source/emulated/nes/clsolstice.html",
+      "group": "Restored emulator (nes)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Spy Hunter",
+      "id": "library-source/emulated/nes/clspyhunter.html",
+      "group": "Restored emulator (nes)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "The Lone Ranger",
+      "id": "library-source/emulated/nes/clTheLoneRanger.html",
+      "group": "Restored emulator (nes)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Snow Bros - Nick and Tom",
+      "id": "library-source/emulated/segaMD/clSnowBrosGenesis.html",
+      "group": "Restored emulator (segaMD)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Outrun",
+      "id": "library-source/emulated/segaMD/clOutrunGenesis.html",
+      "group": "Restored emulator (segaMD)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "The Jungle Book",
+      "id": "library-source/emulated/snes/cljunglebooksnes.html",
+      "group": "Restored emulator (snes)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Astyanax",
+      "id": "library-source/emulated/clastyanax.html",
+      "group": "Restored emulator (nes)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Maui Mallard in Cold Shadow",
+      "id": "library-source/emulated/snes/clmauimallard.html",
+      "group": "Restored emulator (snes)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Mega Man Battle Network 5 - Team Colonel",
+      "id": "library-source/emulated/clmmbn5tc.html",
+      "group": "Restored emulator (gba)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Mega Man Battle Network 5 - Team Protoman",
+      "id": "library-source/emulated/clmmbn5tp.html",
+      "group": "Restored emulator (gba)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Mega Man Battle Network 6 - Cybeast Falzar",
+      "id": "library-source/emulated/clmmbn6cf.html",
+      "group": "Restored emulator (gba)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Mega Man Battle Network 6 - Cybeast Gregar",
+      "id": "library-source/emulated/clmmbn6cg.html",
+      "group": "Restored emulator (gba)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Pokemon A Walk In The Forest Version",
+      "id": "library-source/emulated/clpawitf.html",
+      "group": "Restored emulator (mgba)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Pokemon Acko’s Mach Bike Challenge",
+      "id": "library-source/emulated/clpambc.html",
+      "group": "Restored emulator (other)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Pokemon Inkwell Version",
+      "id": "library-source/emulated/clpokemonInkwell.html",
+      "group": "Restored emulator (other)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Pokémon Lime",
+      "id": "library-source/emulated/clpokemonlime.html",
+      "group": "Restored emulator (other)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Pokemon: Moemon Emerald Vanilla+ (v1.1.0)",
+      "id": "library-source/emulated/clpmev+.html",
+      "group": "Restored emulator (mgba)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Pokémon Peach",
+      "id": "library-source/emulated/clpokemonpeach.html",
+      "group": "Restored emulator (other)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Pokemon Trade & Stache (v1.1)",
+      "id": "library-source/emulated/cltradeandstache.html",
+      "group": "Restored emulator (other)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Pokémon Snowy White",
+      "id": "library-source/emulated/clsnowywhite.html",
+      "group": "Restored emulator (other)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Pokemon TWO (v1.1)",
+      "id": "library-source/emulated/clpokemontwo.html",
+      "group": "Restored emulator (other)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Theimmortalnes",
+      "id": "library-source/emulated/nes/cltheimmortalnes.html",
+      "group": "Restored emulator (nes)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "The Immortal",
+      "id": "library-source/emulated/cltheimmortal.html",
+      "group": "Restored emulator (nes)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Simpsons Arcade",
+      "id": "library-source/emulated/arcade/clsimpsonsarcade.html",
+      "group": "Restored emulator (arcade)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Inkwell (v1.04)",
+      "id": "library-source/emulated/pokemon/clInkwell (v1.04).html",
+      "group": "Restored emulator (pokemon)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Acko's mach bike challenge (v1.0)",
+      "id": "library-source/emulated/pokemon/clAcko's Mach Bike Challenge (v1.0).html",
+      "group": "Restored emulator (pokemon)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "A walk in the forest (v1.0)",
+      "id": "library-source/emulated/pokemon/clA Walk in The Forest (v1.0).html",
+      "group": "Restored emulator (mgba)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Pokémon two (v1.1)",
+      "id": "library-source/emulated/pokemon/clPokémon TWO (v1.1).html",
+      "group": "Restored emulator (pokemon)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Moemon emerald vanilla+ (v1.1.0)",
+      "id": "library-source/emulated/pokemon/clMoemon Emerald Vanilla+ (v1.1.0).html",
+      "group": "Restored emulator (mgba)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Pokémon trade&'stache (v1.1)",
+      "id": "library-source/emulated/pokemon/clPokémon Trade&'Stache (V1.1).html",
+      "group": "Restored emulator (pokemon)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Lime",
+      "id": "library-source/emulated/pokemon/lime.html",
+      "group": "Restored emulator (pokemon)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Peach",
+      "id": "library-source/emulated/pokemon/peach.html",
+      "group": "Restored emulator (pokemon)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Pokémon Rose Gold",
+      "id": "library-source/emulated/pokemon/clrosegold.html",
+      "group": "Restored emulator (pokemon)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Snowwhite",
+      "id": "library-source/emulated/pokemon/snowwhite.html",
+      "group": "Restored emulator (pokemon)",
+      "loading": "PASS",
+      "gameplay": "PASS - frames advanced, screen changed from black, inputs and save state verified",
+      "errors": "None",
+      "repair": "Loaded restored ROM/source; no recovery shown",
+      "evidence": "emulator batch (57 entries)"
+    },
+    {
+      "name": "Basketball Stars",
+      "id": "basketball-stars",
+      "group": "Multiplayer HTML5",
+      "loading": "PASS",
+      "gameplay": "PASS - full two-player match, results screen and running rematch",
+      "errors": "None in final run",
+      "repair": "No new repair",
+      "evidence": "basketball-stars-check"
+    }
+  ],
+  "known_remaining_issues": [
+    "2 catalog entries remain unavailable because their original sources are gone: clGeometryDashWave.html and clsolarsandbox.html. No unrelated game was substituted.",
+    "clslitherio.html: external offlineClient.js and c2runtime.js on preview.editmysite.com fail with net::ERR_BLOCKED_BY_ORB; runtime stops with cr_createRuntime is not defined.",
+    "Eaglercraft/WASM clients clmodernclient.html and clebclient.html report \"JSPI is not enabled!\" in Chromium; clmodernclientv2.html is incomplete (from earlier audit, not changed here).",
+    "Online title Crazy Crash Landing (cldubstep) stops at external \"Are you not a robot?\" CAPTCHA.",
+    "Daily remote audit (2026-12-20): 3,258 reachable of 3,358 checked URL groups; 92 HTTP errors and 8 connection errors remain (100 issue groups) listed in reports/daily-status.json.",
+    "FNF Godot web port logs a missing FFmpeg GDExtension warning; sample reached its Options menu only.",
+    "showcase-check is a baseline failure at 390px because upgrade.css hides .hero-showcase at max-width 760; not changed.",
+    "Several long-running engine checks failed only under heavy parallel load or need an external fixture (Godot clkillover, engine clgolfbattle, Construct2 clchickenwar/clfireblob, Playables clparkingrush, Scratch clbloonsTD6scratch, archive rabbit-hole, file-player-check old unavailable expectation, check-unity-compat fixture server). Treat them as open follow-ups, not confirmed app faults.",
+    "Headless SwiftShader runs some WebGL/RPG Maker scenes very slowly (Dead Plate intro ~7 fps), so timed tests can stop before the end of long scripted intros."
+  ],
+  "scope": "Real-browser evidence for the 77 entries listed here, including 57 restored emulator titles, 12 sampled FNF mods, 8 named priority/verified titles and Basketball Stars. This is not a full playthrough of all 3,166 catalog entries."
+}

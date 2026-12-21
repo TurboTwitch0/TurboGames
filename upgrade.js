@@ -2503,6 +2503,7 @@ document.addEventListener("DOMContentLoaded",run);
       button.title = active ? "Exit focus mode (F)" : "Focus mode (F)";
       button.setAttribute("aria-label", active ? "Exit focus mode" : "Enter focus mode");
     }
+    try { $("#game-frame")?.contentWindow?.postMessage({ type: "turbogames:focus-mode", active }, "*"); } catch {}
     if (active) toast("Focus mode on. Press F or Esc to leave.", { icon: "🎯" });
   }
   function toggleFocusMode() {
@@ -2544,7 +2545,12 @@ document.addEventListener("DOMContentLoaded",run);
   function syncTouchControls() {
     buildTouchPad();
     const active = T.isGameOpen() ? T.getActiveItem() : null;
-    const ownTouch = Boolean(active && /library-source\/html5-games\/tgo-/.test(active.source || active.id || ""));
+    const activeSource = active?.source || active?.id || "";
+    const ownTouch = Boolean(active && (
+      /library-source\/html5-games\/tgo-/.test(activeSource)
+      || active.category === "emulator"
+      || /library-source\/html5-games\/(?:cl2048|cl1)\.html$/.test(activeSource)
+    ));
     const show = touchEnabled() && T.isGameOpen() && !ownTouch;
     document.body.classList.toggle("tg-touch-active", show);
     if (touchPad) touchPad.setAttribute("aria-hidden", String(!show));
@@ -2906,6 +2912,9 @@ document.addEventListener("DOMContentLoaded",run);
       if (event.ctrlKey || event.metaKey || event.altKey || typing) return;
       const key = event.key.toLowerCase();
       if (T.isGameOpen()) {
+        if (key === "escape" && document.body.classList.contains("tg-focus-mode") && !document.querySelector("dialog.tg-sheet[open]")) {
+          event.preventDefault(); setFocusMode(false); return;
+        }
         if (key === "f") { event.preventDefault(); toggleFocusMode(); }
         else if (key === "g" && !document.querySelector("dialog.tg-sheet[open]")) { event.preventDefault(); const item = T.getActiveItem(); if (item) openGameInfo(item); }
         return;
@@ -3008,6 +3017,8 @@ document.addEventListener("DOMContentLoaded",run);
     setFocusMode(false);
     syncTouchControls();
   });
+  window.addEventListener("turbo:leave-focus", () => setFocusMode(false));
+  window.addEventListener("turbo:focus-toggle", () => { if (T.isGameOpen()) toggleFocusMode(); });
   window.addEventListener("turbo:fail", event => { cancelFailedLaunch(event.detail?.item); });
   window.addEventListener("turbo:library", () => {
     checkAchievements();

@@ -875,3 +875,11 @@ body.tg-touch-active .tg-touch-controls { display: flex; }
   body.tg-focus-mode .game-dialog iframe { height: calc(100% - 105px); }
   body.tg-focus-mode .player-loading, body.tg-focus-mode .player-recovery { inset: 105px 0 0; }
 }
+@media (min-width: 461px) and (max-width: 620px) and (max-height: 520px) and (orientation: landscape) {
+  body.tg-focus-mode .game-dialog .dialog-bar {
+    height: 54px; grid-template-rows: 44px; align-content: center; gap: 0; padding: 0 10px 0 16px;
+  }
+  body.tg-focus-mode .game-dialog .dialog-title-wrap { display: none; }
+  body.tg-focus-mode .game-dialog iframe { height: calc(100% - 54px); }
+  body.tg-focus-mode .player-loading, body.tg-focus-mode .player-recovery { inset: 54px 0 0; }
+}

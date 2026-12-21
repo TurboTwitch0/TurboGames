@@ -474,6 +474,49 @@ Z12aSGrXHoYwXux247w3UelvBftWMZo0Wlbr3iVBUh8E3CfkL+41ZHFc3Qbaqn8YqSFHaWIH21A2KQEL
   };
 
   window.__eagReleaseInlineWasm = function () { cachedWasm = null; cachedMeshWasm = null; cachedServerWasm = null; };
+  // The runtime downloads its embedded EPK bundles with XMLHttpRequest.
+  // Chrome blocks the synthetic eagler-inline-payload:// scheme as CORS, so
+  // decode the embedded bundle and hand the same XHR a same-origin blob URL.
+  (function () {
+    var NativeXHR = window.XMLHttpRequest;
+    if (!NativeXHR) return;
+    function InlineXHR() {
+      var xhr = new NativeXHR();
+      var nativeOpen = xhr.open.bind(xhr);
+      var nativeSend = xhr.send.bind(xhr);
+      var pending = null;
+      xhr.open = function (method, url, async, user, password) {
+        var value = String(url);
+        if (value.indexOf(inlinePayloadPrefix) === 0) {
+          pending = { method: method, url: value, async: async, user: user, password: password };
+          return;
+        }
+        return nativeOpen(method, url, async, user, password);
+      };
+      xhr.send = function (body) {
+        if (!pending) return nativeSend(body);
+        var request = pending;
+        pending = null;
+        var name = request.url.slice(inlinePayloadPrefix.length).split(/[?#]/)[0];
+        var id = payloadIds[name];
+        function fail(error) {
+          try { xhr.dispatchEvent(new ProgressEvent("error")); xhr.dispatchEvent(new ProgressEvent("loadend")); }
+          catch (e) { console.error("[inline-payload] XHR failed", error); }
+        }
+        if (!id) { fail(new Error("unknown inline payload: " + name)); return; }
+        decodePayloadAsync(id).then(function (raw) {
+          var blobUrl = URL.createObjectURL(new Blob([raw], { type: "application/octet-stream" }));
+          xhr.addEventListener("loadend", function () { URL.revokeObjectURL(blobUrl); }, { once: true });
+          nativeOpen(request.method, blobUrl, request.async !== false, request.user, request.password);
+          nativeSend(body);
+        }, fail);
+      };
+      return xhr;
+    }
+    InlineXHR.prototype = NativeXHR.prototype;
+    for (var key in NativeXHR) { try { InlineXHR[key] = NativeXHR[key]; } catch (e) {} }
+    window.XMLHttpRequest = InlineXHR;
+  })();
   // Keep the worker self-contained. A file:// document has an opaque origin, so a worker
   // created from one blob:null URL cannot importScripts() a second blob:null runtime URL.
   window.__eaglerInlineWorkerBlobURL = URL.createObjectURL(new Blob([

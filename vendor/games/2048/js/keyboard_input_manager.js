@@ -76,7 +76,8 @@ KeyboardInputManager.prototype.listen = function () {
   var gameContainer = document.getElementsByClassName("game-container")[0];
   var handler       = Hammer(gameContainer, {
     drag_block_horizontal: true,
-    drag_block_vertical: true
+    drag_block_vertical: true,
+    swipe_velocity: .3
   });
   
   handler.on("swipe", function (event) {

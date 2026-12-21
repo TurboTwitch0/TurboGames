@@ -159,14 +159,19 @@ async function run() {
     const sourceURL = new URL(orbitSource.split('/').map(encodeURIComponent).join('/'), siteURL()).href;
     // Restart of a loaded game reuses its downloaded page, so it still works when the source is offline.
     let failSource = true;
-    const orbitRoute = async route => failSource
-      ? route.fulfill({ status: 503, contentType: 'text/plain', body: 'controlled test failure' }) : route.fallback();
+    let cachedReloadRequests = 0;
+    const orbitRoute = async route => {
+      cachedReloadRequests++;
+      return failSource
+        ? route.fulfill({ status: 503, contentType: 'text/plain', body: 'controlled test failure' }) : route.fallback();
+    };
     await page.route(sourceURL, orbitRoute);
     await page.locator('#reload-game').click();
     await page.locator('#player-loading').waitFor({ state: 'visible' });
     await gameOpen();
     await page.locator('#player-loading').waitFor({ state: 'hidden' });
     assert.equal(await page.locator('#player-recovery').isVisible(), false, 'Cached page restart must not fail while the source is offline');
+    assert.equal(cachedReloadRequests, 0, 'Cached page restart must reuse the downloaded page without contacting the offline source');
     await page.unroute(sourceURL, orbitRoute);
     // A cold page has no cached game page. A failed download must show the real recovery panel and Retry must download it.
     const cold = await context.newPage();
@@ -188,7 +193,7 @@ async function run() {
     assert.deepEqual(coldErrors, []);
     report.checks.push('Restart and Back/Forward reset stale sharing without losing favorites; a cached page restarts offline while an uncached game recovers through the actual Retry flow');
 
-    for (const [width, height, name] of [[1440, 1000, 'desktop'], [390, 844, 'mobile'], [320, 844, 'narrow'], [667, 375, 'landscape']]) {
+    for (const [width, height, name] of [[1440, 1000, 'desktop'], [390, 844, 'mobile'], [320, 844, 'narrow'], [560, 320, 'landscape560'], [667, 375, 'landscape']]) {
       await page.setViewportSize({ width, height });
       await noOverflow(name + ' document');
       const controls = await page.locator('.dialog-actions .icon-button').evaluateAll(nodes => nodes.map(node => {
@@ -223,7 +228,33 @@ async function run() {
       await page.screenshot({ path: screenshot });
       report.screenshots.push(screenshot);
     }
-    report.checks.push('Nine 44px controls (including Add to collection, game guide, and focus mode), consistent toolbar/frame/recovery offsets, usable game space, and sharing fit desktop,390px,320px,and landscape screens');
+    report.checks.push('Nine 44px controls (including Add to collection, game guide, and focus mode), consistent toolbar/frame/recovery offsets, usable game space, and sharing fit desktop,390px,320px,560x320 and landscape screens');
+
+    await page.setViewportSize({ width: 560, height: 320 });
+    await page.locator('#tg-focus-button').click();
+    await page.waitForFunction(() => document.body.classList.contains('tg-focus-mode'));
+    const compactFocus = await page.evaluate(() => {
+      const box = selector => {
+        const node = document.querySelector(selector);
+        const r = node.getBoundingClientRect();
+        return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height, display: getComputedStyle(node).display };
+      };
+      return { viewport: innerWidth, height: innerHeight, bar: box('.dialog-bar'), title: box('.dialog-title-wrap'), frame: box('#game-frame'),
+        buttons: [...document.querySelectorAll('.dialog-actions button')].map(node => {
+          const r = node.getBoundingClientRect();
+          return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height };
+        }) };
+    });
+    assert.ok(compactFocus.bar.height <= 54.5, 'Focus toolbar must stay compact at 560x320: ' + JSON.stringify(compactFocus.bar));
+    assert.equal(compactFocus.title.display, 'none', 'Compact focus mode hides the clipped title');
+    for (const button of compactFocus.buttons) {
+      assert.ok(button.width >= 44 && button.height >= 44 && button.left >= 0 && button.right <= compactFocus.viewport + 0.5
+        && button.top >= -0.5 && button.bottom <= compactFocus.height + 0.5, 'Focus toolbar button must fit at 560x320: ' + JSON.stringify(button));
+    }
+    assert.ok(Math.abs(compactFocus.frame.top - compactFocus.bar.bottom) < 1, 'Game frame must start after the compact focus toolbar');
+    await page.locator('#tg-focus-button').click();
+    await page.waitForFunction(() => !document.body.classList.contains('tg-focus-mode'));
+    report.checks.push('Focus mode keeps all nine controls usable and the game frame aligned at 560x320');
 
     // A transient row above the game used to move the Jet Rush restart
     // button during a tap. The real isolated IndexedDB triggers this notice.

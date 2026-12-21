@@ -70,6 +70,12 @@
   dialogTitle.after(saveTip);
   const openTab = document.querySelector("#open-game-tab");
   const gameSandbox = "allow-scripts allow-forms allow-pointer-lock allow-modals allow-popups allow-presentation allow-downloads";
+  // This self-contained local client keeps its world and resource-pack storage
+  // in native IndexedDB. The opaque sandbox replaces IndexedDB with an in-memory
+  // shim that its WebAssembly runtime cannot read, so it alone gets same-origin
+  // storage. It loads no external scripts.
+  const nativeStorageGames = new Set(["library-source/html5-games/cleaglercraft262.html"]);
+  const sandboxFor = item => nativeStorageGames.has(item?.source) ? `${gameSandbox} allow-same-origin` : gameSandbox;
   const creatorPage = item => window.TurboSourceRecovery.creatorHref(item.externalUrl);
   const officialPage = item => item.launchMode === "official" && creatorPage(item);
   const recoveryPage = item => item.sourceStatus === "unavailable" && creatorPage(item);
@@ -231,14 +237,24 @@
     catch { playerStatus.textContent = "Browser storage is unavailable. Saves will last for this tab."; }
   }
   window.addEventListener("message", event => {
-    if (!activeItem || event.source !== frame.contentWindow) return;
+    if (!activeItem) return;
     const message = event.data;
     if (!message || message.nonce !== activeNonce) return;
+    // A same-origin sandboxed frame can expose a distinct WindowProxy here.
+    // The per-launch nonce already authenticates its messages.
+    if (event.source !== frame.contentWindow && !nativeStorageGames.has(activeItem.source)) return;
+    if (message.type === "turbogames:focus-toggle") {
+      window.dispatchEvent(new CustomEvent("turbo:focus-toggle"));
+      return;
+    }
     if (message.type === "turbogames:escape") {
       // Only the focused local games opt in. Preserve the first Escape for
       // browser fullscreen and keep other games' own pause/menu shortcuts.
       if (localArcade(activeItem) && dialog.open && document.activeElement === frame
-          && !document.fullscreenElement && playerShare.hidden && recovery.hidden) closePlayer();
+          && !document.fullscreenElement && playerShare.hidden && recovery.hidden) {
+        if (document.body.classList.contains("tg-focus-mode")) window.dispatchEvent(new CustomEvent("turbo:leave-focus"));
+        else closePlayer();
+      }
       return;
     }
     if (message.type === "turbogames:reload") {
@@ -1093,16 +1109,16 @@
   // Retry temporary failures once for the local game document and its
   // shared support files. A missing file goes straight to recovery.
   async function fetchGamePage(source, signal) {
-    const options = { signal };
+    const options = signal ? { signal } : {};
     try {
       const response = await fetch(source, options);
       if (![408, 502, 503, 504].includes(response.status)) return response;
       response.body?.cancel().catch(() => {});
     } catch (error) {
-      if (signal.aborted || !(error instanceof TypeError)) throw error;
+      if (signal?.aborted || !(error instanceof TypeError)) throw error;
     }
     await new Promise(resolve => setTimeout(resolve, 400));
-    if (signal.aborted) throw signal.reason;
+    if (signal?.aborted) throw signal.reason;
     return fetch(source, options);
   }
 
@@ -1245,6 +1261,7 @@
     // A personal file might not match the original game or version. Keep
     // existing saves private and leave them intact, even on a failed boot.
     const config = { turboGames: 1, nonce, parentOrigin: location.origin, temporary: localCopy, openFL: item.openFL,
+      focusMode: document.body.classList.contains("tg-focus-mode"),
       local: localCopy ? {} : readSave(item), session: localCopy ? {} : sessionSaves.get(item.id) || {} };
     // Set srcdoc before insertion: a fresh iframe replaces its initial blank
     // document instead of adding child navigations to the browser Back stack.
@@ -1260,7 +1277,7 @@
     frame.title = item.title;
     // Each launch starts with the standard restrictions, including after a
     // script-free publisher link. Game scripts never inherit popup escape.
-    frame.setAttribute("sandbox", localCopy ? "allow-scripts allow-downloads" : gameSandbox);
+    frame.setAttribute("sandbox", localCopy ? "allow-scripts allow-downloads" : sandboxFor(item));
     if (recovery.contains(document.activeElement)) {
       reloadGame.focus({ preventScroll: true });
     }
@@ -1316,6 +1333,9 @@
       let response = null;
       let support;
       if (cachedPage !== null) {
+        // Keep the downloaded page available if a support file needs a retry.
+        prefetchedPages.set(item.id, Promise.resolve(cachedPage));
+        while (prefetchedPages.size > prefetchPagesLimit) prefetchedPages.delete(prefetchedPages.keys().next().value);
         support = await preparePlayerAssets(item, signal);
         if (activeNonce !== nonce) return;
         progress.value = 100;
@@ -1518,9 +1538,10 @@
     }
     loadItem(item);
   }
-  function restorePlayerFocus() {
+  function restorePlayerFocus(keepPending = false) {
     const previous = playerReturnFocus;
-    playerReturnFocus = undefined;
+    if (!keepPending) playerReturnFocus = undefined;
+    if (!previous) return;
     let target;
     if (previous?.gameId) {
       const cards = [...grid.children];
@@ -1540,6 +1561,8 @@
     }, 0);
   }
   function closePlayer() {
+    loadController?.abort();
+    if (document.body.classList.contains("tg-focus-mode")) window.dispatchEvent(new CustomEvent("turbo:leave-focus"));
     if (history.state?.turboPlayer) {
       // A game iframe can add history entries between the player and collection.
       const navigation = window.navigation;
@@ -1560,6 +1583,7 @@
       url.searchParams.delete("play");
       history.replaceState(history.state, "", url);
       dialog.close();
+      restorePlayerFocus(true);
     }
   }
   function focusReadyGame(trigger) {
@@ -1895,6 +1919,7 @@
   dialog.addEventListener("cancel", event => {
     event.preventDefault();
     if (!playerShare.hidden) closeSharePanel(true);
+    else if (document.body.classList.contains("tg-focus-mode")) window.dispatchEvent(new CustomEvent("turbo:leave-focus"));
     else closePlayer();
   });
   dialog.addEventListener("click", event => { if (event.target === dialog) closePlayer(); });
@@ -1905,7 +1930,10 @@
     render({ preserveGrid: dialog.open && !item });
     if (item) {
       if (!dialog.open || activeItem?.id !== item.id) openItem(item, false);
-    } else if (dialog.open) dialog.close();
+    } else if (dialog.open) {
+      dialog.close();
+      restorePlayerFocus(true);
+    }
   });
   fullscreenButton.addEventListener("blur", () => { focusAfterFullscreen = false; });
   fullscreenButton.addEventListener("click", async () => {

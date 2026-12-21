@@ -95,6 +95,13 @@
   }
 }
 
+/* Fallback for browsers without typed CSS division in zoom clamps. */
+@media (max-width: 480px) and (max-height: 320px) {
+  .game-container {
+    zoom: .74;
+  }
+}
+
 @media (min-width: 481px) and (orientation: landscape) and (max-height: 420px) {
   .container {
     display: grid;
@@ -119,5 +126,11 @@
 
   .container > :is(p:not(.game-intro), hr, .sharing) {
     grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 481px) and (orientation: landscape) and (max-height: 220px) {
+  .game-container {
+    zoom: .32;
   }
 }

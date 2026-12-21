@@ -153,11 +153,22 @@
   }
   // A native dialog cannot receive a key event from a focused iframe.
   // Enable this shortcut only for games that leave Escape to the player.
+  let turboFocusMode = Boolean(config.focusMode);
   if (config.closeOnEscape) {
+    window.addEventListener("message", event => {
+      if (event.source !== parent || event.data?.type !== "turbogames:focus-mode") return;
+      turboFocusMode = Boolean(event.data.active);
+    });
     window.addEventListener("keydown", event => {
-      if (event.key !== "Escape" || !event.isTrusted || event.repeat || event.isComposing
+      if (!event.isTrusted || event.repeat || event.isComposing
           || event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey
           || document.pointerLockElement || document.fullscreenElement || document.querySelector("dialog[open]")) return;
+      if (event.key.toLowerCase() === "f" && turboFocusMode) {
+        event.preventDefault();
+        parent.postMessage({ type: "turbogames:focus-toggle", nonce: config.nonce }, config.parentOrigin);
+        return;
+      }
+      if (event.key !== "Escape") return;
       event.preventDefault();
       parent.postMessage({ type: "turbogames:escape", nonce: config.nonce }, config.parentOrigin);
     });

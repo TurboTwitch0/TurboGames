@@ -130,9 +130,10 @@ async function run() {
         || input.boxShadow !== 'none';
     }, searchAppearance);
     assert.equal(await page.locator('#search').inputValue(), '');
+    // Focusing Play starts the real prefetch request, so hold it from first focus.
+    const delayed = await delayOrbitDownload();
     await focusByTab('#hero-play');
     await assertFocusRing('#hero-play');
-    const delayed = await delayOrbitDownload();
     await page.keyboard.press('Enter');
     await delayed.requestStarted;
     await waitForDialog(true);

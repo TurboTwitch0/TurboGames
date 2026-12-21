@@ -165,14 +165,18 @@ const ORIGINAL_IDS = ["snake-arena","pong-duel","brick-breaker-blitz","star-defe
     await page.click('#tg-focus-button');
     assert.equal(await page.evaluate(() => document.body.classList.contains('tg-focus-mode')), true);
     assert.equal(await page.locator('#close-dialog').isVisible(), true, 'Close stays visible in focus mode');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.body.classList.contains('tg-focus-mode'));
+    assert.equal(await page.locator('#game-dialog').evaluate(node => node.open), true, 'Escape leaves focus mode before closing the player');
     await page.click('#tg-focus-button');
-    assert.equal(await page.evaluate(() => document.body.classList.contains('tg-focus-mode')), false);
+    assert.equal(await page.evaluate(() => document.body.classList.contains('tg-focus-mode')), true);
     // The external touch pad stays off for games with their own touch controls.
     assert.equal(await page.evaluate(() => document.body.classList.contains('tg-touch-active')), false);
     await page.locator('#close-dialog').click();
     await page.waitForFunction(() => !document.querySelector('#game-dialog').open);
+    await page.waitForFunction(() => !document.body.classList.contains('tg-focus-mode'));
     await page.waitForTimeout(150);
-    report.checks.push('Player guide, five-star ratings, private notes, saved issue reports, focus mode and touch-key bridge work on a real game');
+    report.checks.push('Player guide, five-star ratings, private notes, saved issue reports, focus mode (Escape leaves focus, Close works from focus mode) and touch-key bridge work on a real game');
 
     // Original games real play check: Darts 3000 scores 600 for 12 bullseyes and ends.
     await page.evaluate(() => TurboApp.openItem(TurboApp.findItem('library-source/html5-games/tgo-darts-3000.html')));

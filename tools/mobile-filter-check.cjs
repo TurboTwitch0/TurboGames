@@ -119,6 +119,32 @@ const siteURL = values => {
       // viewport, leave enough of the cover visible to recognize and tap it.
       const visible = width === 320 ? first.height : Math.min(120, height - 246);
       assert.ok(first.y + visible <= height + 1, 'First cover too low at ' + width);
+      if (width === 560) {
+        const heading = await page.evaluate(() => {
+          const box = selector => { const r = document.querySelector(selector).getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height }; };
+          return { viewport: innerWidth, section: box('.section-heading'), title: box('#catalog-title'), count: box('#result-count'), random: box('#tg-random-button'), pick: box('#pick-game') };
+        });
+        assert.ok(heading.count.height < 24, 'Result count must stay on one line at 560x320: ' + JSON.stringify(heading));
+        assert.ok(heading.section.height <= 58, 'Heading must stay compact at 560x320');
+        for (const [name, box] of Object.entries({ count: heading.count, random: heading.random, pick: heading.pick })) {
+          assert.ok(box.left >= -0.5 && box.right <= heading.viewport + 0.5 && box.top >= heading.section.top - 0.5 && box.bottom <= heading.section.bottom + 0.5,
+            name + ' must fit inside the heading at 560x320: ' + JSON.stringify(heading));
+        }
+        assert.ok(heading.count.right <= heading.random.left + 0.5, 'Result count must not overlap the game picker at 560x320');
+        assert.ok(heading.random.right <= heading.pick.left + 0.5, 'Random game and Pick for me must not overlap at 560x320');
+      }
+    }
+    await page.setViewportSize({ width: 560, height: 320 });
+    await go({ view: 'all' });
+    const allHeading = await page.evaluate(() => {
+      const box = selector => { const r = document.querySelector(selector).getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height }; };
+      return { viewport: innerWidth, section: box('.section-heading'), count: box('#result-count'), random: box('#tg-random-button'), pick: box('#pick-game') };
+    });
+    assert.ok(allHeading.count.height < 24, 'All titles result count must stay on one line at 560x320: ' + JSON.stringify(allHeading));
+    assert.ok(allHeading.section.height <= 58, 'All titles heading must stay compact at 560x320');
+    for (const [name, box] of Object.entries({ count: allHeading.count, random: allHeading.random, pick: allHeading.pick })) {
+      assert.ok(box.left >= -0.5 && box.right <= allHeading.viewport + 0.5 && box.top >= allHeading.section.top - 0.5 && box.bottom <= allHeading.section.bottom + 0.5,
+        name + ' must fit inside the all-titles heading at 560x320: ' + JSON.stringify(allHeading));
     }
     await page.setViewportSize({ width: 320, height: 844 });
     report.checks.push('The multiplayer filter works on a phone and exposes the first row in both orientations');

@@ -195,11 +195,13 @@
   .topbar .searchbox kbd { display: none; }
   .catalog-section, .game-card :is(.card-launch, .save-game), #clear-search { scroll-margin-top: 72px; }
   .is-browsing .catalog-section { padding-top: 4px; }
-  .is-browsing .section-heading { display: flex; align-items: center; flex-wrap: nowrap; margin-bottom: 4px; }
-  .is-browsing .section-heading h2 { font-size: clamp(26px, 4vw, 32px); }
+  .is-browsing .section-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 4px; }
+  .is-browsing .section-heading h2 { flex: 0 0 auto; font-size: clamp(26px, 4vw, 32px); white-space: nowrap; }
   .is-browsing .tabs { padding: 3px; }
-  .section-heading .collection-summary { display: flex; width: auto; gap: 12px; justify-content: flex-end; flex-wrap: nowrap; }
-  .collection-summary .pick-game { flex-shrink: 0; }
+  .section-heading .collection-summary { display: flex; align-items: center; width: auto; flex: 1 1 auto; min-width: 0; gap: 6px 8px; justify-content: flex-end; flex-wrap: wrap; }
+  .section-heading .collection-summary .result-count { flex: 0 0 auto; max-width: none; margin: 0; font-size: 10px; white-space: nowrap; }
+  .collection-summary .pick-game { flex: 0 0 auto; min-height: 44px; padding: 9px 12px; gap: 6px; font-size: 10px; white-space: nowrap; }
+  .collection-summary .pick-game svg { display: none; }
   .collection-content { padding-top: 4px; }
   .browse-controls:has(.filter-summary:not([hidden])) { margin-bottom: 4px; }
   .collection-content .game-grid { grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 12px; }
