@@ -184,13 +184,47 @@
   const searchIndex = new Map();
   let titleCollator;
   const searchGenres = new Map([...genreNames].map(([id, label]) => [id, " " + id + " " + label]));
+  // Common short names and alternative titles map to each other. Both the
+  // query and the indexed text get the alternate form, so "fnf" finds
+  // "Friday Night Funkin" and "gta" finds "Grand Theft Auto".
+  const SEARCH_ALIASES = [
+    ["fnf", "friday night funkin"], ["fnaf", "five nights at freddy"],
+    ["gta", "grand theft auto"], ["smb", "super mario bros"],
+    ["btd", "bloons tower defense"], ["pvz", "plants vs zombies"],
+    ["cod", "call of duty"], ["tloz", "legend of zelda"],
+    ["ssb", "super smash bros"], ["mkw", "mario kart wii"],
+    ["mk8", "mario kart 8"], ["mario bros", "super mario bros"],
+    ["sonic", "sonic the hedgehog"], ["smash bros", "super smash bros"],
+    ["friday night funkin", "fnf"], ["five nights at freddy", "fnaf"],
+    ["grand theft auto", "gta"], ["super mario bros", "smb"],
+    ["bloons tower defense", "btd"], ["plants vs zombies", "pvz"],
+    ["call of duty", "cod"], ["legend of zelda", "tloz"],
+    ["super smash bros", "ssb"], ["mario kart wii", "mkw"],
+    ["mario kart 8", "mk8"], ["sonic the hedgehog", "sonic"]
+  ];
+  function hasPhrase(text, phrase) {
+    return (" " + text + " ").includes(" " + phrase + " ");
+  }
+  function searchVariants(normalized) {
+    const variants = new Set([normalized]);
+    const tokens = normalized.split(" ");
+    for (const [short, long] of SEARCH_ALIASES) {
+      if (short.includes(" ")) { if (hasPhrase(normalized, long)) variants.add(short); }
+      else if (tokens.includes(short)) variants.add(long);
+    }
+    return [...variants];
+  }
   function searchEntry(item) {
     let entry = searchIndex.get(item.id);
     if (!entry) {
       let fields = item.title + " " + item.category + " " + (item.tags || []).join(" ");
       for (const id of genresById.get(item.id)) fields += searchGenres.get(id) || "";
       const text = normalize(fields);
-      entry = { text, compact: text.replaceAll(" ", "") };
+      const title = normalize(item.title);
+      entry = {
+        text, compact: text.replaceAll(" ", ""), title,
+        compactTitle: title.replaceAll(" ", ""), words: text.split(" "), titleWords: title.split(" ")
+      };
       searchIndex.set(item.id, entry);
     }
     return entry;
@@ -445,6 +479,23 @@
     document.querySelector("#featured-title").textContent = selected.item.title;
     document.querySelector("#featured-description").textContent = selected.description;
     document.querySelector("#featured-meta").textContent = `${selected.type} · ${selected.controls}`;
+    const support = document.querySelector("#featured-support");
+    if (support) {
+      support.replaceChildren();
+      const genres = (genresById.get(selected.item.id) || []).map(id => genreNames.get(id)).filter(Boolean);
+      const tags = selected.item.tags || [];
+      const chips = [...new Set([
+        ...genres.map(label => label.replace(/ & .*/, "")),
+        tags.includes("multiplayer") ? (tags.includes("online") ? "Online multiplayer" : "Local multiplayer") : "",
+        tags.includes("touch") || selected.item.touchPad ? "Touch controls" : ""
+      ].filter(Boolean))].slice(0, 4);
+      for (const label of chips) {
+        const chip = document.createElement("span");
+        chip.className = "featured-chip";
+        chip.textContent = label;
+        support.append(chip);
+      }
+    }
     document.querySelector("#featured-position").textContent = `${featuredIndex + 1} of ${featuredGames.length}`;
     document.querySelector("#featured-status-title").textContent = ` — ${selected.item.title}`;
     document.querySelector(".welcome").style.setProperty("--stage-accent", selected.accent);
@@ -760,7 +811,35 @@
     updateTabs();
   }
 
-  function matchingItems(query, terms, compactQuery) {
+  // Bounded edit distance with adjacent swaps, used by fuzzy search fallback
+  // and spelling suggestions. Stops early when the limit is exceeded.
+  function editDistance(a, b, max) {
+    const la = a.length, lb = b.length;
+    if (Math.abs(la - lb) > max) return max + 1;
+    let prevPrev = null;
+    let prev = Array.from({ length: lb + 1 }, (_, i) => i);
+    for (let i = 1; i <= la; i += 1) {
+      const row = [i];
+      let min = i;
+      for (let j = 1; j <= lb; j += 1) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        let value = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + cost);
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+          value = Math.min(value, (prevPrev?.[j - 2] ?? max) + 1);
+        }
+        row[j] = value;
+        if (value < min) min = value;
+      }
+      if (min > max) return max + 1;
+      prevPrev = prev;
+      prev = row;
+    }
+    return prev[lb];
+  }
+  function fuzzyLimit(token) {
+    return token.length <= 5 ? 1 : token.length <= 8 ? 2 : 3;
+  }
+  function collectionScopeMatches(item) {
     // Genre counts on Popular describe the collection the genre shortcuts open.
     const matchesCollection = {
       popular: () => true,
@@ -770,14 +849,159 @@
       saved: item => favorites.has(item.id),
       recent: item => recent.includes(item.id)
     }[category] || (item => item.category === category);
-    const availableOnly = hideUnavailable.checked;
+    if (!matchesCollection(item)) return false;
+    if (hideUnavailable.checked && item.sourceStatus === "unavailable") return false;
+    if (window.TurboPlus?.accepts && !window.TurboPlus.accepts(item)) return false;
+    return true;
+  }
+  function variantMatches(entry, variant, compactVariant) {
+    if (entry.text.includes(variant) || entry.compact.includes(compactVariant)) return true;
+    return variant.split(" ").every(term => entry.text.includes(term));
+  }
+  function matchingItems(query, terms, compactQuery, variants) {
+    if (!query) return items.filter(collectionScopeMatches);
+    const forms = (variants && variants.length ? variants : [query]).map(variant => [variant, variant.replaceAll(" ", "")]);
     return items.filter(item => {
-      if (!matchesCollection(item) || (availableOnly && item.sourceStatus === "unavailable")) return false;
-      if (window.TurboPlus?.accepts && !window.TurboPlus.accepts(item)) return false;
-      if (!query) return true;
+      if (!collectionScopeMatches(item)) return false;
       const entry = searchEntry(item);
-      return terms.every(term => entry.text.includes(term)) || entry.compact.includes(compactQuery);
+      return forms.some(([variant, compact]) => variantMatches(entry, variant, compact));
     });
+  }
+  // When an exact search finds nothing, match close spellings of each word.
+  // This keeps normal substring search exact and still finds typos like
+  // "firday night funkin" or "minecrft".
+  function fuzzyMatchingItems(query) {
+    const tokens = query.split(" ").filter(Boolean);
+    if (!tokens.length || tokens.every(token => token.length < 3)) return [];
+    const ranked = [];
+    for (const item of items) {
+      if (!collectionScopeMatches(item)) continue;
+      const entry = searchEntry(item);
+      let total = 0;
+      let titleHits = 0;
+      let ok = true;
+      for (const token of tokens) {
+        if (entry.text.includes(token)) {
+          if (entry.title.includes(token)) titleHits += 1;
+          continue;
+        }
+        if (token.length < 3) { ok = false; break; }
+        const limit = fuzzyLimit(token);
+        let best = limit + 1;
+        for (const word of entry.words) {
+          if (Math.abs(word.length - token.length) > limit) continue;
+          const distance = editDistance(token, word, limit);
+          if (distance < best) best = distance;
+          if (best === 1 && token.length >= 4) break;
+        }
+        if (best > limit) { ok = false; break; }
+        total += best;
+        if (entry.titleWords.some(word => Math.abs(word.length - token.length) <= limit && editDistance(token, word, limit) <= limit)) titleHits += 1;
+      }
+      if (!ok) continue;
+      if (tokens.length > 1 && titleHits === 0) continue;
+      ranked.push({ item, total, titleHits });
+    }
+    ranked.sort((a, b) => b.titleHits - a.titleHits || a.total - b.total
+      || Number(a.item.sourceStatus === "unavailable") - Number(b.item.sourceStatus === "unavailable")
+      || Number(Boolean(b.item.featured)) - Number(Boolean(a.item.featured))
+      || titleCollatorFor().compare(a.item.title, b.item.title));
+    return ranked.map(entry => entry.item);
+  }
+  function titleCollatorFor() {
+    return (titleCollator ??= new Intl.Collator(undefined, { numeric: true, sensitivity: "base" }));
+  }
+  let searchVocabulary = null;
+  function spellingSuggestion(query) {
+    const tokens = normalize(query).split(" ").filter(Boolean);
+    if (!tokens.length) return "";
+    if (!searchVocabulary) {
+      const counts = new Map();
+      for (const item of items) {
+        for (const word of normalize(item.title).split(" ")) {
+          if (word.length < 3 || /^\d+$/.test(word)) continue;
+          counts.set(word, (counts.get(word) || 0) + 1);
+        }
+      }
+      searchVocabulary = [...counts.entries()];
+    }
+    const aliasShorts = new Set(SEARCH_ALIASES.filter(([short]) => !short.includes(" ")).map(([short]) => short));
+    let changed = false;
+    const fixed = tokens.map(token => {
+      if (token.length < 3 || aliasShorts.has(token)) return token;
+      const limit = fuzzyLimit(token);
+      let best = token;
+      let bestDistance = limit + 1;
+      let bestCount = 0;
+      for (const [word, freq] of searchVocabulary) {
+        if (word === token) return token;
+        if (word.startsWith(token)) return token;
+        if (Math.abs(word.length - token.length) > limit) continue;
+        const distance = editDistance(token, word, limit);
+        if (distance < bestDistance || (distance === bestDistance && freq > bestCount)) {
+          best = word; bestDistance = distance; bestCount = freq;
+        }
+      }
+      if (bestDistance <= limit) { changed = true; return best; }
+      return token;
+    });
+    if (!changed) return "";
+    const corrected = fixed.join(" ");
+    return corrected !== normalize(query) ? corrected : "";
+  }
+  function searchTitles(query, limit = 8) {
+    const normalized = normalize(query || "");
+    if (!normalized) return { exact: [], fuzzy: [], correction: "" };
+    const variants = searchVariants(normalized);
+    const scored = [];
+    for (const item of items) {
+      const entry = searchEntry(item);
+      let score = 0;
+      for (const variant of variants) {
+        const compact = variant.replaceAll(" ", "");
+        const terms = variant.split(" ").filter(Boolean);
+        if (entry.title === variant || entry.compactTitle === compact) score = Math.max(score, 10);
+        else if (entry.title.startsWith(variant)) score = Math.max(score, 8);
+        else if (variantMatches(entry, variant, compact)) score = Math.max(score, terms.length > 1 || entry.title.includes(variant) ? 5 : 4);
+      }
+      if (!score) continue;
+      if (item.sourceStatus === "unavailable") score -= 3;
+      if (item.featured) score += 0.4;
+      scored.push({ item, score });
+    }
+    scored.sort((a, b) => b.score - a.score || titleCollatorFor().compare(a.item.title, b.item.title));
+    const exact = scored.slice(0, limit).map(entry => entry.item);
+    const fuzzy = exact.length ? [] : fuzzyMatchingItemsUnscoped(normalized, limit);
+    return { exact, fuzzy, correction: exact.length ? "" : spellingSuggestion(query) };
+  }
+  function fuzzyMatchingItemsUnscoped(normalized, limit) {
+    const tokens = normalized.split(" ").filter(Boolean);
+    if (!tokens.length || tokens.every(token => token.length < 3)) return [];
+    const ranked = [];
+    for (const item of items) {
+      const entry = searchEntry(item);
+      let total = 0, titleHits = 0, ok = true;
+      for (const token of tokens) {
+        if (entry.text.includes(token)) { if (entry.title.includes(token)) titleHits += 1; continue; }
+        if (token.length < 3) { ok = false; break; }
+        const max = fuzzyLimit(token);
+        let best = max + 1;
+        for (const word of entry.words) {
+          if (Math.abs(word.length - token.length) > max) continue;
+          const distance = editDistance(token, word, max);
+          if (distance < best) best = distance;
+          if (best === 1 && token.length >= 4) break;
+        }
+        if (best > max) { ok = false; break; }
+        total += best;
+        if (entry.titleWords.some(word => Math.abs(word.length - token.length) <= max && editDistance(token, word, max) <= max)) titleHits += 1;
+      }
+      if (!ok || (tokens.length > 1 && titleHits === 0)) continue;
+      if (item.sourceStatus === "unavailable") total += 4;
+      ranked.push({ item, total, titleHits });
+    }
+    ranked.sort((a, b) => b.titleHits - a.titleHits || a.total - b.total || titleCollatorFor().compare(a.item.title, b.item.title));
+    return ranked.slice(0, limit).map(entry => entry.item);
   }
   function sortMatches(matches, query, terms, compactQuery) {
     const customOrder = window.TurboPlus?.sortMatches?.(matches, sort.value);
@@ -942,10 +1166,19 @@
     const query = normalize(search.value);
     const terms = query ? query.split(" ") : [];
     const compactQuery = query.replaceAll(" ", "");
-    const matches = matchingItems(query, terms, compactQuery);
+    const variants = query ? searchVariants(query) : [];
+    let matches = matchingItems(query, terms, compactQuery, variants);
+    let fuzzyUsed = false;
+    if (!matches.length && query) {
+      const fuzzy = fuzzyMatchingItems(query);
+      if (fuzzy.length) { matches = fuzzy; fuzzyUsed = true; }
+    }
+    const correction = query ? spellingSuggestion(search.value) : "";
+    const showAssist = Boolean(query) && (!matches.length || fuzzyUsed || (correction && matches.length <= 5));
     const scoped = matches.filter(item => (category !== "popular" || item.featured)
       && (genre === "all" || genresById.get(item.id).includes(genre)));
     visible = sortMatches(scoped, query, terms, compactQuery);
+    updateSearchAssist(matches.length, fuzzyUsed, correction, showAssist);
     updateGenres(matches);
     updateDiscoveryTools();
     document.body.classList.toggle("is-browsing", category !== "popular" || genre !== "all" || Boolean(search.value.trim()));
@@ -959,9 +1192,14 @@
     count.textContent = `${visible.length.toLocaleString()} ${visible.length === 1 ? "item" : "items"} · ${categoryNames[category]}${genre !== "all" ? ` · ${genreNames.get(genre)}` : ""}`;
     updateMobileFilterSummary();
     const noLibrary = !search.value.trim() && (category === "saved" && favorites.size === 0 || category === "recent" && recent.length === 0);
-    emptyIconNode.textContent = noLibrary ? category === "saved" ? "♡" : "↶" : "⌕";
-    emptyTitleNode.textContent = noLibrary ? category === "saved" ? "Nothing saved yet" : "No recent titles" : "No matches";
-    emptyDescriptionNode.textContent = noLibrary ? category === "saved" ? "Tap a heart to save a title." : "Open a game to add it here." : "Try another search or reset the filters.";
+    const noSavedMatch = Boolean(search.value.trim()) && category === "saved" && favorites.size > 0;
+    emptyIconNode.textContent = noLibrary ? category === "saved" ? "♡" : "↶" : noSavedMatch ? "♡" : "⌕";
+    emptyTitleNode.textContent = noLibrary ? category === "saved" ? "Nothing saved yet" : "No recent titles" : noSavedMatch ? "No saved matches" : "No matches";
+    emptyDescriptionNode.textContent = noLibrary
+      ? category === "saved" ? "Tap a heart to save a title. Saved games stay in this browser." : "Open a game to add it here."
+      : noSavedMatch ? "None of your saved games match this search. Try another word or browse all titles."
+      : search.value.trim() ? (matches.length ? "No titles match every filter. Clear a filter to widen the results." : "Check the spelling, try fewer words, or reset the filters.")
+      : "Try a genre, another filter, or reset everything.";
     clearSearchNode.textContent = noLibrary ? "Browse all" : "Reset filters";
     empty.hidden = visible.length > 0;
     grid.hidden = visible.length === 0;
@@ -976,6 +1214,21 @@
     window.dispatchEvent(new CustomEvent("turbo:render"));
   }
 
+  function updateSearchAssist(matchCount, fuzzyUsed, correction, show) {
+    const box = document.querySelector("#search-assist");
+    const text = document.querySelector("#search-assist-text");
+    const apply = document.querySelector("#search-assist-apply");
+    if (!box || !text || !apply) return;
+    const term = search.value.trim();
+    if (!term || !show) { box.hidden = true; return; }
+    box.hidden = false;
+    if (!matchCount) text.textContent = correction ? `No exact matches for “${term}”. Did you mean “${correction}”?` : `No exact matches for “${term}”.`;
+    else if (fuzzyUsed) text.textContent = `No exact match for “${term}”. Showing close matches.${correction ? ` Did you mean “${correction}”?` : ""}`;
+    else text.textContent = `Showing matches for “${term}”.${correction ? ` Did you mean “${correction}”?` : ""}`;
+    apply.hidden = !correction;
+    apply.textContent = correction ? `Search for “${correction}”` : "";
+    apply.dataset.correction = correction || "";
+  }
   function updateMobileFilterSummary() {
     const active = Number(genre !== "all") + Number(sort.value !== "recommended") + Number(hideUnavailable.checked) + (window.TurboPlus?.activeCount?.() || 0);
     mobileFilterCountNode.textContent = active;
@@ -1823,6 +2076,17 @@
     document.querySelector("#catalog").scrollIntoView({ block: "start" });
     tabs.find(tab => tab.dataset.category === category)?.focus({ preventScroll: true });
   }));
+  document.querySelector("#search-assist-apply")?.addEventListener("click", event => {
+    const correction = event.currentTarget.dataset.correction;
+    if (!correction) return;
+    clearTimeout(searchTimer);
+    search.value = correction;
+    if (category === "popular") { category = "all"; updateTabs(); }
+    writeFilters();
+    render();
+    const target = grid.querySelector(".card-launch") || document.querySelector("#clear-search");
+    target?.focus({ preventScroll: true });
+  });
   document.querySelector("#clear-query").addEventListener("click", () => {
     clearTimeout(searchTimer);
     search.value = "";
@@ -2097,6 +2361,7 @@
     favorites,
     findItem: id => byId.get(id),
     toggleFavorite,
+    searchTitles,
     setSearchQuery(value) {
       clearTimeout(searchTimer);
       search.value = value;

@@ -949,3 +949,85 @@ body.tg-touch-hidden .tg-touch-layer, body.tg-touch-hidden .tg-touch-tools, body
   body.tg-focus-mode .game-dialog iframe { height: calc(100% - 54px); }
   body.tg-focus-mode .player-loading, body.tg-focus-mode .player-recovery { inset: 54px 0 0; }
 }
+
+/* Homepage refresh: library-first layout, shelves, search assist and collections search. */
+html[data-home="library"] .welcome,
+html[data-home="library"] #feature-ribbon,
+html[data-home="library"] #recent-shelf,
+html[data-home="library"] #tg-shelves,
+html[data-home="library"] #catalog-ad { display: none !important; }
+html[data-home="library"] .catalog-section { padding-top: 20px; scroll-margin-top: 96px; }
+html[data-home="library"] .browse-controls { margin-top: 4px; }
+@media (max-width: 520px) {
+  html[data-home="library"] .catalog-section { padding-top: 14px; scroll-margin-top: 130px; }
+}
+
+.featured-support { display: flex; flex-wrap: wrap; gap: 6px; margin: -8px 0 16px; }
+.featured-chip {
+  display: inline-flex; align-items: center; min-height: 24px; padding: 4px 9px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--panel-raised);
+  color: var(--muted); font: 9px var(--mono); letter-spacing: .5px; text-transform: uppercase;
+}
+
+.search-assist {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 16px; padding: 12px 16px;
+  border: 1px solid color-mix(in srgb, var(--lime) 40%, var(--line)); border-radius: 14px;
+  background: color-mix(in srgb, var(--lime) 8%, var(--panel));
+}
+.search-assist p { margin: 0; font-size: 13px; line-height: 1.5; }
+.search-assist .text-button { color: var(--lime); white-space: normal; text-align: left; }
+
+.tg-suggest-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-right: 4px; }
+.tg-suggest-head .tg-suggest-label { margin: 4px 8px; }
+.tg-suggest-clear {
+  min-height: 32px; padding: 4px 8px; border: 0; border-radius: 8px; background: transparent;
+  color: var(--muted); font-size: 11px; text-decoration: underline;
+}
+.tg-suggest-clear:hover { color: var(--lime); }
+.tg-suggestion-correct { background: color-mix(in srgb, var(--lime) 9%, transparent); }
+.tg-suggestion-saved, .tg-suggestion-collection { color: var(--ink); }
+.tg-suggestion-saved .tg-suggestion-title, .tg-suggestion-collection .tg-suggestion-title { color: var(--lime); }
+
+.tg-genre-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 10px;
+}
+.tg-genre-tile {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+  min-height: 64px; padding: 13px 14px; border: 1px solid var(--line); border-radius: 15px;
+  background: var(--panel-raised); color: var(--ink); text-align: left;
+  transition: border-color .16s, background .16s, transform .16s;
+}
+.tg-genre-tile:hover { border-color: var(--lime); background: color-mix(in srgb, var(--panel-raised) 80%, var(--lime)); transform: translateY(-2px); }
+.tg-genre-tile-name { font-size: 13px; font-weight: 700; line-height: 1.2; }
+.tg-genre-tile-count { color: var(--muted); font: 10px var(--mono); }
+.tg-chip-count {
+  margin-left: 4px; padding: 1px 5px; border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--muted); font: 9px var(--mono);
+}
+.tg-chip[aria-pressed="true"] .tg-chip-count { color: var(--bg); background: color-mix(in srgb, var(--ink) 55%, transparent); }
+
+.tg-col-search { margin: 0 0 8px; }
+.tg-col-search input {
+  width: 100%; min-height: 44px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--panel-raised); color: var(--ink); font-size: 12px;
+}
+.tg-col-search input::placeholder { color: var(--muted); }
+
+/* Optional motion: shelves and cards glide in only when Smooth motion is on. */
+@keyframes tg-shelf-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+html[data-motion="on"]:not([data-lowpower="on"]) .tg-shelf { animation: tg-shelf-rise .3s ease both; }
+html[data-motion="on"]:not([data-lowpower="on"]) .tg-shelf-track > * { animation: tg-shelf-rise .32s ease both; }
+
+@media (max-width: 520px) {
+  .tg-genre-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .tg-genre-tile { min-height: 56px; padding: 10px 11px; }
+  .tg-genre-tile-name { font-size: 12px; }
+  .search-assist { padding: 10px 12px; }
+  .search-assist p { font-size: 12px; }
+  .tg-genre-tile:hover { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-motion="on"]:not([data-lowpower="on"]) .tg-shelf,
+  html[data-motion="on"]:not([data-lowpower="on"]) .tg-shelf-track > * { animation: none !important; }
+  .tg-genre-tile:hover { transform: none; }
+}

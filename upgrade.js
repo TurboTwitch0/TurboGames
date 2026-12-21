@@ -90,19 +90,21 @@
   ];
   const HOME_SECTIONS = [
     { id: "daily", label: "Daily pick" },
-    { id: "challenges", label: "Daily & weekly challenges" },
-    { id: "continue", label: "Continue playing" },
+    { id: "continue", label: "Recently played" },
+    { id: "favorites", label: "Your favorites" },
     { id: "recommended", label: "Recommended for you" },
-    { id: "trending", label: "Trending now" },
+    { id: "categories", label: "Browse by category" },
     { id: "recent", label: "Recently added" },
-    { id: "updated", label: "Recently updated" },
+    { id: "updated", label: "Recently repaired games" },
     { id: "friends", label: "Play with friends" },
+    { id: "challenges", label: "Daily & weekly challenges" },
+    { id: "trending", label: "Trending now" },
     { id: "collections", label: "Your collections" }
   ];
   const HOME_KEYS = HOME_SECTIONS.map(section => section.id);
   const defaultPrefs = {
     theme: "lime", density: "comfortable", motion: "on", glow: "on", proxy: false,
-    accent: "", lowPower: false, touch: "auto",
+    accent: "", lowPower: false, touch: "auto", homeLayout: "discover",
     sections: [...HOME_KEYS], hiddenSections: []
   };
   function loadPrefs() {
@@ -117,6 +119,7 @@
       if (typeof raw.accent === "string" && /^#[0-9a-f]{6}$/i.test(raw.accent)) prefs.accent = raw.accent.toLowerCase();
       prefs.lowPower = raw.lowPower === true;
       if (["auto", "on", "off"].includes(raw.touch)) prefs.touch = raw.touch;
+      if (["discover", "library"].includes(raw.homeLayout)) prefs.homeLayout = raw.homeLayout;
       if (Array.isArray(raw.sections)) {
         const valid = [...new Set(raw.sections.filter(key => HOME_KEYS.includes(key)))];
         for (const key of HOME_KEYS) if (!valid.includes(key)) valid.push(key);
@@ -139,6 +142,9 @@
     root.dataset.motion = prefs.motion;
     root.dataset.glow = prefs.glow;
     root.dataset.lowpower = prefs.lowPower ? "on" : "off";
+    const libraryFirst = prefs.homeLayout === "library" || new URLSearchParams(location.search).get("home") === "library";
+    root.dataset.home = libraryFirst ? "library" : "discover";
+    if (document.body) document.body.classList.toggle("is-library-first", libraryFirst);
     if (prefs.accent) root.style.setProperty("--lime", prefs.accent);
     else root.style.removeProperty("--lime");
     const themeColor = document.querySelector('meta[name="theme-color"]');
@@ -653,10 +659,13 @@
   // ---------------------------------------------------------------------------
   // Advanced filters. app.js calls these hooks during matching and sorting.
   // ---------------------------------------------------------------------------
-  const advDefaults = { players: "any", where: "any", size: "any", platform: "any" };
+  const advDefaults = { players: "any", touch: "any", controller: "any", engine: "any", where: "any", size: "any", platform: "any" };
   const adv = { ...advDefaults };
   const advLabels = {
-    players: { single: "1 player", multi: "2+ players" },
+    players: { single: "1 player", multi: "Multiplayer" },
+    touch: { yes: "Touch controls" },
+    controller: { yes: "Controller ready" },
+    engine: { arcade: "Turbo Arcade", html5: "HTML5", flash: "Flash", emulator: "Emulator", construct: "Construct", scratch: "Scratch", godot: "Godot" },
     where: { here: "Runs here", online: "Opens online", missing: "Needs a source" },
     size: { quick: "Quick load", large: "Large game" },
     platform: { flash: "Flash", html5: "HTML5", nes: "NES", snes: "SNES", gba: "GBA", nds: "Nintendo DS", n64: "N64", psx: "PlayStation", sega: "Sega", atari: "Atari 2600", dos: "DOS", arcade: "Arcade" }
@@ -665,6 +674,37 @@
     nes: ["nes"], snes: ["snes"], gba: ["gba"], nds: ["nds"], n64: ["n64"], psx: ["psx"],
     sega: ["segaMD", "segaGG", "segaMS"], atari: ["atari2600"], dos: ["dos"], arcade: ["arcade"]
   };
+  // Honest capability checks based on catalog metadata. Touch: games tagged for
+  // touch, native touch pads, emulators with on-screen controls and the original
+  // TurboGames Arcade set. Controller: emulator players and guides that name a
+  // controller or gamepad.
+  function hasTouchSupport(item) {
+    if (!item) return false;
+    const tags = Array.isArray(item.tags) ? item.tags : [];
+    const source = item.source || item.id || "";
+    return tags.includes("touch") || Boolean(item.touchPad)
+      || item.category === "emulator" || Boolean(item.emulatorLauncher)
+      || item.playerAssets === "nds" || item.playerAssets === "arcade"
+      || source.startsWith("games/") || source.startsWith("library-source/html5-games/tgo-")
+      || /^library-source\/(?:html5-games|flash)\/cl(?:2048|1\.|superliquidsoccer|doodlejumpgoober)/.test(source);
+  }
+  function supportsController(item) {
+    if (!item) return false;
+    return item.category === "emulator" || Boolean(item.emulatorLauncher) || /controller|gamepad/i.test(item.controls || "");
+  }
+  function engineOf(item) {
+    const id = item.id || "";
+    const source = item.source || id;
+    const tags = Array.isArray(item.tags) ? item.tags : [];
+    if (item.category === "emulator" || item.emulatorLauncher) return "emulator";
+    if (item.playerAssets === "construct" || tags.includes("construct") || /construct/i.test(source)) return "construct";
+    if (/scratch/i.test(source) || tags.includes("scratch")) return "scratch";
+    if (/godot/i.test(source) || tags.includes("godot")) return "godot";
+    if (item.category === "flash" || tags.includes("flash")) return "flash";
+    if (tags.includes("original") || tags.includes("turbo original") || source.startsWith("games/") || id.startsWith("library-source/html5-games/tgo-")) return "arcade";
+    if (tags.includes("html5") || tags.includes("html5-games") || item.category === "games") return "html5";
+    return "other";
+  }
   function platformMatches(item, platform) {
     if (platform === "any") return true;
     const tags = Array.isArray(item.tags) ? item.tags : [];
@@ -675,6 +715,9 @@
   function accepts(item) {
     if (adv.players === "single" && isMultiplayer(item)) return false;
     if (adv.players === "multi" && !isMultiplayer(item)) return false;
+    if (adv.touch === "yes" && !hasTouchSupport(item)) return false;
+    if (adv.controller === "yes" && !supportsController(item)) return false;
+    if (adv.engine !== "any" && engineOf(item) !== adv.engine) return false;
     if (adv.where === "here" && !runsHere(item)) return false;
     if (adv.where === "online" && !item.externalUrl) return false;
     if (adv.where === "missing" && item.sourceStatus !== "unavailable") return false;
@@ -1067,6 +1110,33 @@
     const art = el("div", { class: "tg-daily-art" }, coverImage(item, 360, false), el("span", { class: "tg-daily-tag" }, playedToday ? "Played today" : "Today's pick"));
     return el("section", { class: "tg-daily", "aria-labelledby": "tg-daily-title" }, art, copy);
   }
+  function recentPlayedIds() {
+    try {
+      const raw = JSON.parse(localStorage.getItem("turbogames:recent") || "[]");
+      return Array.isArray(raw) ? raw.filter(id => typeof id === "string" && itemsById.has(id)) : [];
+    } catch { return []; }
+  }
+  function recentlyPlayedItems(limit = 10) {
+    const seen = new Set();
+    const list = [];
+    for (const id of recentPlayedIds()) {
+      const item = itemsById.get(id);
+      if (!item || seen.has(id) || !isAvailable(item)) continue;
+      seen.add(id);
+      list.push(item);
+      if (list.length >= limit) break;
+    }
+    if (list.length < limit) {
+      for (const [id] of Object.entries(stats.games).sort((a, b) => (b[1].last || 0) - (a[1].last || 0))) {
+        const item = itemsById.get(id);
+        if (!item || seen.has(id) || !isAvailable(item)) continue;
+        seen.add(id);
+        list.push(item);
+        if (list.length >= limit) break;
+      }
+    }
+    return list;
+  }
   function recentlyAddedItems(limit = 10) {
     return items.filter(item => item.isNew && isAvailable(item) && item.category !== "apps" && item.category !== "misc")
       .slice().sort((a, b) => String(b.addedAt || "").localeCompare(String(a.addedAt || ""))).slice(0, limit);
@@ -1109,20 +1179,65 @@
       daily: () => dailyCard(),
       challenges: () => challengeCard(),
       continue: () => {
-        const list = continueItems();
+        const list = recentlyPlayedItems(10);
         if (!list.length) return null;
+        const returnToRecent = () => {
+          document.querySelector('.tab[data-category="recent"]')?.click();
+          document.querySelector("#catalog")?.scrollIntoView({ block: "start" });
+        };
         return shelfSection({
-          id: "continue", eyebrow: "Pick up where you left off", title: "Continue playing",
+          id: "continue", eyebrow: "Pick up where you left off", title: "Recently played",
+          subtitle: "Games you opened on this device, newest first.",
           items: list,
-          actions: el("button", { type: "button", class: "text-button", onclick: () => document.querySelector('.tab[data-category="recent"]')?.click() }, "Recent history", el("span", { "aria-hidden": "true" }, " →"))
+          actions: el("button", { type: "button", class: "text-button", onclick: returnToRecent }, "View history", el("span", { "aria-hidden": "true" }, " →"))
         });
+      },
+      favorites: () => {
+        const list = [...(T.favorites || [])].map(id => itemsById.get(id)).filter(item => item && isAvailable(item)).slice(0, 12);
+        if (!list.length) return null;
+        const openSaved = () => {
+          document.querySelector('.tab[data-category="saved"]')?.click();
+          document.querySelector("#catalog")?.scrollIntoView({ block: "start" });
+        };
+        return shelfSection({
+          id: "favorites", eyebrow: "Quick access", title: "Your favorites",
+          subtitle: `${list.length} saved ${list.length === 1 ? "title" : "titles"} on this device.`,
+          items: list,
+          actions: el("button", { type: "button", class: "text-button", onclick: openSaved }, "Open saved", el("span", { "aria-hidden": "true" }, " →"))
+        });
+      },
+      categories: () => {
+        const counts = new Map([...genreNames.keys()].filter(id => id !== "all").map(id => [id, 0]));
+        for (const item of items) {
+          if (!isAvailable(item)) continue;
+          for (const id of genresById.get(item.id) || []) if (counts.has(id)) counts.set(id, counts.get(id) + 1);
+        }
+        const tiles = el("div", { class: "tg-genre-grid" });
+        for (const [id, total] of [...counts.entries()].sort((a, b) => b[1] - a[1])) {
+          if (!total) continue;
+          tiles.append(el("button", {
+            type: "button", class: "tg-genre-tile", onclick: () => T.showGenre(id),
+            "aria-label": `Browse ${genreNames.get(id)}: ${total} titles`
+          },
+            el("span", { class: "tg-genre-tile-name" }, genreNames.get(id)),
+            el("span", { class: "tg-genre-tile-count" }, `${total.toLocaleString()} ${total === 1 ? "title" : "titles"}`)));
+        }
+        if (!tiles.children.length) return null;
+        return el("section", { class: "tg-shelf tg-shelf-categories", "aria-labelledby": "categories-title", dataset: { shelf: "categories" } },
+          el("header", { class: "tg-shelf-head" },
+            el("div", { class: "tg-shelf-title" },
+              el("p", { class: "eyebrow" }, "Game categories"),
+              el("h2", { id: "categories-title" }, "Browse by category")),
+            el("div", { class: "tg-shelf-actions" },
+              el("button", { type: "button", class: "text-button", onclick: () => T.showGenre("all") }, "All genres", el("span", { "aria-hidden": "true" }, " →")))),
+          tiles);
       },
       recommended: () => {
         const list = recommendedItems(10);
         if (!list.length) return null;
         return shelfSection({
           id: "recommended", eyebrow: "Matches your taste", title: "Recommended for you",
-          subtitle: (T.favorites?.size || playlists.length || Object.keys(stats.games).length || Object.keys(ratings).length) ? "Based on your plays, ratings, saved games and collections." : "Start playing, rating and saving games to tune these picks.",
+          subtitle: (T.favorites?.size || playlists.length || Object.keys(stats.games).length || Object.keys(ratings).length) ? "Based on your plays, ratings, saved games and collections on this device." : "Staff picks to start you off. Play, rate or save games to tune these picks on this device.",
           items: list,
           actions: el("button", { type: "button", class: "text-button", onclick: () => openRandom("any") }, "Surprise me", el("span", { "aria-hidden": "true" }, " ↻"))
         });
@@ -1142,7 +1257,7 @@
         if (!list.length) return null;
         return shelfSection({
           id: "recent", eyebrow: "Fresh in the catalog", title: "Recently added",
-          subtitle: "New titles marked by the catalog team.",
+          subtitle: "New games and apps added to the catalog.",
           items: list,
           actions: el("button", { type: "button", class: "text-button", onclick: () => { T.showGenre("all"); document.querySelector("#catalog")?.scrollIntoView({ block: "start" }); } }, "Browse all", el("span", { "aria-hidden": "true" }, " →"))
         });
@@ -1151,25 +1266,33 @@
         const list = recentlyUpdatedItems(10);
         if (!list.length) return null;
         return shelfSection({
-          id: "updated", eyebrow: "Repaired and improved", title: "Recently updated",
-          subtitle: "Existing games with recent compatibility or source fixes.",
+          id: "updated", eyebrow: "Recently updated", title: "Recently repaired",
+          subtitle: "Recently updated games with source or compatibility repairs.",
           items: list
         });
       },
       friends: () => {
         const friends = multiplayerPool();
         if (!friends.length) return null;
+        const basePool = items.filter(item => isAvailable(item) && isMultiplayer(item));
+        const counts = {
+          all: basePool.length,
+          online: basePool.filter(isOnline).length,
+          local: basePool.filter(isLocalMulti).length,
+          coop: basePool.filter(isCoop).length
+        };
         const chips = el("div", { class: "tg-chip-row", role: "group", "aria-label": "Multiplayer type" });
         for (const [value, label] of [["all", "All"], ["online", "Online"], ["local", "Same device"], ["coop", "Co-op"]]) {
           chips.append(el("button", {
             type: "button", class: "tg-chip", "aria-pressed": String(multiFilter === value),
+            "aria-label": `${label}: ${counts[value]} titles`,
             onclick: () => { multiFilter = value; renderShelves(); const button = shelvesRoot.querySelector(`.tg-chip[aria-pressed="true"]`); button?.focus({ preventScroll: true }); }
-          }, label));
+          }, el("span", {}, label), el("span", { class: "tg-chip-count" }, counts[value].toLocaleString())));
         }
         return shelfSection({
           id: "friends", eyebrow: "Multiplayer discovery", title: "Play with friends",
-          subtitle: `${friends.length} ${friends.length === 1 ? "title" : "titles"} · Online rooms or local matches on one device.`,
-          items: friends.slice(0, 10), className: "tg-shelf-friends",
+          subtitle: `${friends.length} of ${counts.all.toLocaleString()} multiplayer ${counts.all === 1 ? "title" : "titles"} in this view. Online titles use rooms or links; same-device titles use one screen.`,
+          items: friends.slice(0, 12), className: "tg-shelf-friends",
           actions: el("div", { class: "tg-shelf-action-stack" }, chips, el("button", { type: "button", class: "text-button", onclick: () => { multiFilter = "all"; T.showGenre("multiplayer"); } }, "Browse all multiplayer", el("span", { "aria-hidden": "true" }, " →")))
         });
       },
@@ -1263,26 +1386,8 @@
     return searchIndex;
   }
   function querySuggestions(query) {
-    const index = buildSearchIndex();
-    const normalized = normalize(query);
-    if (!normalized) return [];
-    const terms = normalized.split(" ").filter(Boolean);
-    const compact = normalized.replaceAll(" ", "");
-    const scored = [];
-    for (const entry of index) {
-      let score = 0;
-      if (entry.title === normalized || entry.compactTitle === compact) score = 10;
-      else if (entry.title.startsWith(normalized)) score = 8;
-      else if (entry.title.includes(normalized) || entry.compactTitle.includes(compact)) score = 5;
-      else if (terms.every(term => entry.title.includes(term))) score = 4;
-      else if (terms.every(term => entry.text.includes(term))) score = 2;
-      if (!score) continue;
-      if (entry.item.sourceStatus === "unavailable") score -= 3;
-      if (entry.item.featured) score += 0.4;
-      scored.push({ entry, score });
-    }
-    scored.sort((a, b) => b.score - a.score || a.entry.item.title.localeCompare(b.entry.item.title));
-    return scored.slice(0, 8).map(match => match.entry.item);
+    const result = T.searchTitles ? T.searchTitles(query, 8) : { exact: [], fuzzy: [], correction: "" };
+    return { ...result, items: result.exact.length ? result.exact : result.fuzzy };
   }
   function ensureSuggestionBox() {
     if (!searchBox || suggestionBox) return;
@@ -1301,6 +1406,22 @@
         if (term) rememberSearch(term);
         hideSuggestions();
         T.setSearchQuery(searchInput.value);
+      } else if (row.dataset.correct) {
+        searchInput.value = value;
+        hideSuggestions();
+        T.setSearchQuery(value);
+        rememberSearch(value);
+      } else if (row.dataset.action === "saved") {
+        searchInput.value = value;
+        hideSuggestions();
+        document.querySelector('.tab[data-category="saved"]')?.click();
+        T.setSearchQuery(value);
+        rememberSearch(value);
+      } else if (row.dataset.collection) {
+        searchInput.value = value;
+        hideSuggestions();
+        rememberSearch(value);
+        openCollections(row.dataset.collection, value);
       } else if (row.dataset.recent) {
         searchInput.value = value;
         hideSuggestions();
@@ -1335,7 +1456,9 @@
     suggestionIndex = -1;
     if (!query) {
       if (!recentSearches.length) { hideSuggestions(); return; }
-      suggestionBox.append(el("p", { class: "tg-suggest-label" }, "Recent searches"));
+      suggestionBox.append(el("div", { class: "tg-suggest-head" },
+        el("p", { class: "tg-suggest-label" }, "Recent searches"),
+        el("button", { type: "button", class: "tg-suggest-clear", onclick: () => { recentSearches = []; store.set("plus:searches", []); refreshSuggestions(); searchInput?.focus({ preventScroll: true }); } }, "Clear")));
       recentSearches.forEach(term => {
         const button = el("button", { type: "button", class: "tg-suggestion tg-suggestion-recent", role: "option", "aria-selected": "false", dataset: { suggestion: term, recent: "1", index: String(suggestionRows.length) } },
           el("span", { class: "tg-suggestion-icon", html: svg("clock") }),
@@ -1348,20 +1471,54 @@
       searchInput.setAttribute("aria-expanded", "true");
       return;
     }
-    const matches = querySuggestions(query);
+    const result = querySuggestions(query);
+    const useFuzzy = !result.exact.length && result.fuzzy.length > 0;
+    const matches = result.items;
+    const pushRow = (button, id) => {
+      button.id = `tg-suggestion-${suggestionRows.length + 1}`;
+      suggestionRows.push(button);
+      suggestionBox.append(button);
+      return button;
+    };
+    if (result.correction) {
+      pushRow(el("button", { type: "button", class: "tg-suggestion tg-suggestion-recent tg-suggestion-correct", role: "option", "aria-selected": "false", dataset: { suggestion: result.correction, correct: "1", index: String(suggestionRows.length) } },
+        el("span", { class: "tg-suggestion-icon", html: svg("check") }),
+        el("span", { class: "tg-suggestion-title" }, `Did you mean “${result.correction}”?`),
+        el("span", { class: "tg-suggestion-meta" }, "Corrected search")));
+    }
     if (!matches.length) {
-      suggestionBox.append(el("p", { class: "tg-suggest-empty" }, "No quick matches. Press Enter to search all titles."));
+      if (!result.correction) suggestionBox.append(el("p", { class: "tg-suggest-empty" }, "No quick matches. Press Enter to search all titles."));
     } else {
-      suggestionBox.append(el("p", { class: "tg-suggest-label" }, "Games"));
+      suggestionBox.append(el("p", { class: "tg-suggest-label" }, useFuzzy ? "Close matches" : "Games"));
       for (const item of matches) {
-        const button = el("button", { type: "button", class: "tg-suggestion", role: "option", "aria-selected": "false", dataset: { suggestion: item.title, gameId: item.id, index: String(suggestionRows.length) } },
+        const meta = useFuzzy ? `Close match · ${genreText(item)}` : genreText(item);
+        pushRow(el("button", { type: "button", class: "tg-suggestion", role: "option", "aria-selected": "false", dataset: { suggestion: item.title, gameId: item.id, index: String(suggestionRows.length) } },
           coverImage(item, 32, true),
           el("span", { class: "tg-suggestion-title" }, item.title),
-          el("span", { class: "tg-suggestion-meta" }, genreText(item)));
-        suggestionRows.push(button);
-        button.id = `tg-suggestion-${suggestionRows.length}`;
-        suggestionBox.append(button);
+          el("span", { class: "tg-suggestion-meta" }, meta)));
       }
+    }
+    // Search inside the saved library and collections without leaving the box.
+    const savedMatches = matches.filter(item => T.favorites?.has(item.id)).length;
+    if (savedMatches) {
+      pushRow(el("button", { type: "button", class: "tg-suggestion tg-suggestion-all tg-suggestion-saved", role: "option", "aria-selected": "false", dataset: { suggestion: query, action: "saved", index: String(suggestionRows.length) } },
+        el("span", { class: "tg-suggestion-icon", html: svg("heart") }),
+        el("span", { class: "tg-suggestion-title" }, `Search favorites for “${query.slice(0, 34)}”`),
+        el("span", { class: "tg-suggestion-meta" }, `${savedMatches} saved`)));
+    }
+    const normalizedQuery = normalize(query);
+    const matchingIds = new Set(matches.map(item => item.id));
+    let collectionRows = 0;
+    for (const list of playlists) {
+      if (collectionRows >= 2) break;
+      const inside = list.games.filter(id => matchingIds.has(id)).length;
+      const nameMatch = normalizedQuery && normalize(list.name).includes(normalizedQuery);
+      if (!inside && !nameMatch) continue;
+      collectionRows += 1;
+      pushRow(el("button", { type: "button", class: "tg-suggestion tg-suggestion-all tg-suggestion-collection", role: "option", "aria-selected": "false", dataset: { suggestion: query, collection: list.id, index: String(suggestionRows.length) } },
+        el("span", { class: "tg-suggestion-icon", html: svg("folder") }),
+        el("span", { class: "tg-suggestion-title" }, `Search “${list.name}”`),
+        el("span", { class: "tg-suggestion-meta" }, inside ? `${inside} matching` : `${list.games.length} ${list.games.length === 1 ? "game" : "games"}`)));
     }
     const all = el("button", { type: "button", class: "tg-suggestion tg-suggestion-all", role: "option", "aria-selected": "false", dataset: { suggestion: "__all__", index: String(suggestionRows.length) } },
       el("span", { class: "tg-suggestion-icon", html: svg("arrow") }),
@@ -1426,6 +1583,7 @@
   let sharedPreview = null;
   let pendingDeleteId = null;
   let pickerItem = null;
+  let collectionQuery = "";
   function createPlaylist(name, games = []) {
     const clean = String(name || "").trim().slice(0, 40) || "New collection";
     const list = { id: makeId(), name: clean, games: [...new Set(games.filter(id => itemsById.has(id)))].slice(0, 300), createdAt: Date.now(), updatedAt: Date.now() };
@@ -1471,7 +1629,8 @@
     }
     if (ids.length) sharedPreview = { id: "shared-preview", name: "Shared collection", games: ids, shared: true };
   }
-  function openCollections(select) {
+  function openCollections(select, query = "") {
+    collectionQuery = typeof query === "string" ? query.trim().slice(0, 60) : "";
     ensureSharedPreview();
     if (select === "new") selectedCollectionId = "new";
     else if (select && (playlists.some(list => list.id === select) || (sharedPreview && select === "shared-preview"))) selectedCollectionId = select;
@@ -1491,6 +1650,30 @@
     body.replaceChildren();
     const layout = el("div", { class: "tg-collections-layout" });
     const sidebar = el("div", { class: "tg-col-sidebar" });
+    const normalizedCollectionQuery = normalize(collectionQuery);
+    const queryTokens = normalizedCollectionQuery.split(" ").filter(Boolean);
+    const gameMatchesQuery = item => !queryTokens.length || (() => {
+      const text = normalize([item.title, ...(item.tags || []), ...(genresById.get(item.id) || [])].join(" "));
+      return queryTokens.every(token => text.includes(token));
+    })();
+    const listMatchesQuery = list => !queryTokens.length
+      || normalize(list.name).includes(normalizedCollectionQuery)
+      || list.games.some(id => { const item = itemsById.get(id); return item && gameMatchesQuery(item); });
+    const collectionSearch = el("input", {
+      id: "tg-col-search", type: "search", value: collectionQuery, maxLength: 60,
+      placeholder: "Search collections and games", autocomplete: "off",
+      "aria-label": "Search collections and games"
+    });
+    collectionSearch.addEventListener("input", () => {
+      collectionQuery = collectionSearch.value;
+      renderCollections();
+      const next = $("#tg-col-search");
+      if (next) {
+        next.focus({ preventScroll: true });
+        try { next.setSelectionRange(next.value.length, next.value.length); } catch { /* search inputs can block selection in some browsers. */ }
+      }
+    });
+    sidebar.append(el("div", { class: "tg-col-search" }, collectionSearch));
     const createForm = el("form", { class: "tg-new-collection" });
     const nameInput = el("input", { type: "text", maxLength: 40, placeholder: "New collection name", "aria-label": "New collection name", autocomplete: "off" });
     const createButton = el("button", { type: "submit", class: "tg-small-primary" }, "Create");
@@ -1508,7 +1691,7 @@
     });
     sidebar.append(createForm);
     const listBox = el("div", { class: "tg-col-list" });
-    if (sharedPreview) {
+    if (sharedPreview && listMatchesQuery(sharedPreview)) {
       listBox.append(el("button", { type: "button", class: `tg-col-item${selectedCollectionId === "shared-preview" ? " is-active" : ""}`, "aria-pressed": String(selectedCollectionId === "shared-preview"), onclick: () => { selectedCollectionId = "shared-preview"; renderCollections(); } },
         el("span", { class: "tg-col-item-name" }, sharedPreview.name),
         el("span", { class: "tg-col-item-count" }, String(sharedPreview.games.length))));
@@ -1516,13 +1699,19 @@
     if (!playlists.length && !sharedPreview) {
       listBox.append(el("p", { class: "tg-col-hint" }, "You have no collections yet. Create one to group games for later."));
     }
+    let shownLists = 0;
     for (const list of playlists) {
+      if (!listMatchesQuery(list)) continue;
+      shownLists += 1;
       const thumbs = el("span", { class: "tg-col-item-thumbs", "aria-hidden": "true" });
       for (const id of list.games.slice(0, 2)) { const item = itemsById.get(id); if (item) thumbs.append(coverImage(item, 40)); }
       listBox.append(el("button", { type: "button", class: `tg-col-item${list.id === selectedCollectionId ? " is-active" : ""}`, "aria-pressed": String(list.id === selectedCollectionId), onclick: () => { selectedCollectionId = list.id; pendingDeleteId = null; renderCollections(); } },
         thumbs,
         el("span", { class: "tg-col-item-name" }, list.name),
         el("span", { class: "tg-col-item-count" }, String(list.games.length))));
+    }
+    if (collectionQuery && playlists.length && !shownLists && !(sharedPreview && listMatchesQuery(sharedPreview))) {
+      listBox.append(el("p", { class: "tg-col-hint" }, `No collections match “${collectionQuery}”.`));
     }
     sidebar.append(listBox);
     layout.append(sidebar);
@@ -1585,11 +1774,21 @@
         header.append(el("div", { class: "tg-col-actions" }, playFirst, shuffle, shareButton, delButton));
       }
       detail.append(header);
-      const countLine = el("p", { class: "tg-col-count" }, `${active.games.length} ${active.games.length === 1 ? "game" : "games"} · ${active.games.length ? "Play, shuffle or remove titles below." : "Add games with the + button on any card."}`);
+      const activeNameMatches = Boolean(queryTokens.length) && normalize(active.name).includes(normalizedCollectionQuery);
+      const shownGames = activeNameMatches
+        ? active.games.filter(id => itemsById.has(id))
+        : active.games.filter(id => { const item = itemsById.get(id); return item && gameMatchesQuery(item); });
+      const countLine = el("p", { class: "tg-col-count" }, queryTokens.length && !activeNameMatches
+        ? `${shownGames.length} of ${active.games.length} ${active.games.length === 1 ? "game" : "games"} match “${collectionQuery}”.`
+        : `${active.games.length} ${active.games.length === 1 ? "game" : "games"} · ${active.games.length ? "Play, shuffle or remove titles below." : "Add games with the + button on any card."}`);
       detail.append(countLine);
-      if (active.games.length) {
+      if (active.games.length && !shownGames.length) {
+        detail.append(el("div", { class: "tg-col-empty-state tg-col-empty-small" },
+          el("p", {}, `No games in this collection match “${collectionQuery}”.`),
+          el("button", { type: "button", class: "tg-small-ghost", onclick: () => { collectionQuery = ""; renderCollections(); } }, "Clear search")));
+      } else if (active.games.length) {
         const list = el("div", { class: "tg-col-games" });
-        active.games.forEach((id, index) => {
+        shownGames.forEach((id, index) => {
           const item = itemsById.get(id);
           if (!item) return;
           const row = el("div", { class: "tg-col-game" },
@@ -1786,13 +1985,16 @@
       return el("label", { class: "tg-field", for: `tg-adv-${key}` }, el("span", {}, label), select);
     };
     form.append(
-      adds("players", "Players", [["any", "Any number"], ["single", "Single player"], ["multi", "2+ players"]]),
+      adds("players", "Players", [["any", "Any number"], ["single", "Single player"], ["multi", "Multiplayer (2+)"]]),
+      adds("touch", "Touch support", [["any", "Any touch support"], ["yes", "Works with touch controls"]]),
+      adds("controller", "Controller support", [["any", "Any controller support"], ["yes", "Works with a controller"]]),
+      adds("engine", "Game engine", [["any", "Any engine"], ["arcade", "Turbo Arcade (HTML5)"], ["html5", "HTML5"], ["flash", "Flash (Ruffle)"], ["emulator", "Emulator"], ["construct", "Construct"], ["scratch", "Scratch"], ["godot", "Godot"]]),
       adds("where", "How it opens", [["any", "Anywhere"], ["here", "Runs on TurboGames"], ["online", "Opens the game site"], ["missing", "Needs a new source"]]),
       adds("size", "Download size", [["any", "Any size"], ["quick", "Quick load (under 2 MB)"], ["large", "Large game (2 MB+)"]])
     );
     const platforms = [["any", "Any platform"], ["arcade", "Arcade"], ["flash", "Flash"], ["html5", "HTML5"], ["nes", "NES"], ["snes", "SNES"], ["gba", "Game Boy Advance"], ["nds", "Nintendo DS"], ["n64", "Nintendo 64"], ["psx", "PlayStation"], ["sega", "Sega"], ["atari", "Atari 2600"], ["dos", "DOS"]];
     form.append(adds("platform", "Platform or format", platforms));
-    const note = el("p", { class: "tg-adv-note" }, "Filters combine with the tabs, search and genre buttons. They also update the page link, so you can share the filtered view.");
+    const note = el("p", { class: "tg-adv-note" }, "Filters combine with the tabs, search and genre buttons. They also update the page link, so you can share the filtered view. Touch and controller filters use game tags, player type and control guides in the catalog.");
     const reset = el("button", { type: "button", class: "secondary-action tg-compact-action", onclick: () => { resetFilters(); onAdvancedChanged(); renderAdvanced(); } }, "Reset filters");
     const done = el("button", { type: "button", class: "primary-action tg-compact-action", onclick: () => $("#tg-advanced-dialog").close() }, "Show results");
     form.append(note, el("div", { class: "tg-advanced-actions" }, reset, done));
@@ -1860,9 +2062,20 @@
       segment("Motion", "motion", [["on", "Smooth"], ["off", "Calm"]], prefs.motion, value => { prefs.motion = value; savePrefs(); applyTheme(true); renderTheme(); }),
       segment("Background glow", "glow", [["on", "On"], ["off", "Off"]], prefs.glow, value => { prefs.glow = value; savePrefs(); applyTheme(true); renderTheme(); }),
       segment("Low-performance mode", "lowPower", [["off", "Off"], ["on", "On"]], prefs.lowPower ? "on" : "off", value => { prefs.lowPower = value === "on"; savePrefs(); applyTheme(true); renderTheme(); toast(prefs.lowPower ? "Low-performance mode on. Heavy effects are reduced." : "Low-performance mode off."); }),
+      segment("Homepage layout", "homeLayout", [["discover", "Discover"], ["library", "Library first"]], prefs.homeLayout === "library" || new URLSearchParams(location.search).get("home") === "library" ? "library" : "discover", value => {
+        prefs.homeLayout = value;
+        const url = new URL(location.href);
+        url.searchParams.delete("home");
+        history.replaceState(history.state, "", url);
+        savePrefs(); applyTheme(true); renderTheme(); renderShelves();
+        toast(value === "library" ? "Library first on. Games open right below the header." : "Discover layout on. Featured shelves are back.");
+      }),
       segment("Touch controls", "touch", [["auto", "Auto"], ["on", "On"], ["off", "Off"]], prefs.touch, value => { prefs.touch = value; savePrefs(); applyTheme(true); renderTheme(); syncTouchControls(); })
     );
     body.append(el("p", { class: "tg-section-label" }, "Layout, motion and performance"), options);
+    body.append(el("p", { class: "tg-muted-note" }, prefs.homeLayout === "library" || new URLSearchParams(location.search).get("home") === "library"
+      ? "Library first hides the featured hero and shelves so the search bar and game grid come first. Open this panel to switch back."
+      : "Choose Library first to hide the featured hero and shelves so search and the game grid come first."));
 
     // Homepage section customisation: reorder or hide discovery shelves.
     const sectionList = el("div", { class: "tg-section-editor" });
@@ -3120,7 +3333,7 @@ document.addEventListener("DOMContentLoaded",run);
       { icon: "folder", title: "Collections", note: playlists.length ? `${playlists.length} playlist${playlists.length === 1 ? "" : "s"} · ${s.playlistGames} ${s.playlistGames === 1 ? "game" : "games"}` : "Build custom playlists", onClick: () => openCollections() },
       { icon: "dice", title: "Surprise me", note: "Spin up a random game", onClick: () => openRandom("any") },
       { icon: "trophy", title: "Stats & achievements", note: `${unlocked} / ${ACHIEVEMENTS.length} unlocked · ${formatDuration(s.totalMs, true)} played`, onClick: openStats },
-      { icon: "palette", title: "Themes & homepage", note: `${theme.name}${prefs.accent ? " + custom accent" : ""} · ${prefs.lowPower ? "Low-power mode" : prefs.density === "compact" ? "Compact grid" : "Comfortable grid"}`, onClick: openThemes },
+      { icon: "palette", title: "Themes & homepage", note: `${theme.name}${prefs.accent ? " + custom accent" : ""} · ${prefs.homeLayout === "library" ? "Library first" : prefs.lowPower ? "Low-power mode" : prefs.density === "compact" ? "Compact grid" : "Comfortable grid"}`, onClick: openThemes },
       { icon: "shield", title: "Proxies", note: prefs.proxy ? "Routing on · fallback ready" : "Safe gateway for game files", onClick: openProxies },
       { icon: "users", title: "Play with friends", note: `${multiplayerPool().length} online and local multiplayer titles`, onClick: () => { $("#tg-hub-dialog").close(); multiFilter = "all"; T.showGenre("multiplayer"); } },
       { icon: "save", title: "Backup & restore", note: "Export or import your library", onClick: openBackup },
@@ -3201,7 +3414,7 @@ document.addEventListener("DOMContentLoaded",run);
       playlists, stats, ratings, profile, reports: reports.slice(0, 50),
       look: {
         theme: prefs.theme, density: prefs.density, motion: prefs.motion, glow: prefs.glow,
-        accent: prefs.accent, lowPower: prefs.lowPower, touch: prefs.touch,
+        accent: prefs.accent, lowPower: prefs.lowPower, touch: prefs.touch, homeLayout: prefs.homeLayout,
         sections: prefs.sections, hiddenSections: prefs.hiddenSections
       }
     };
@@ -3371,6 +3584,7 @@ document.addEventListener("DOMContentLoaded",run);
       if (typeof data.look.accent === "string" && data.look.accent === "") prefs.accent = "";
       if (typeof data.look.lowPower === "boolean") prefs.lowPower = data.look.lowPower;
       if (["auto", "on", "off"].includes(data.look.touch)) prefs.touch = data.look.touch;
+      if (["discover", "library"].includes(data.look.homeLayout)) prefs.homeLayout = data.look.homeLayout;
       if (Array.isArray(data.look.sections)) { const valid = [...new Set(data.look.sections.filter(key => HOME_KEYS.includes(key)))]; for (const key of HOME_KEYS) if (!valid.includes(key)) valid.push(key); prefs.sections = valid; }
       if (Array.isArray(data.look.hiddenSections)) prefs.hiddenSections = [...new Set(data.look.hiddenSections.filter(key => HOME_KEYS.includes(key)))];
       savePrefs(); applyTheme(true);

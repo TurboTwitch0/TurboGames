@@ -1,0 +1,80 @@
+{
+  "passed": true,
+  "site": "http://127.0.0.1:8002",
+  "method": "Real Chromium checks against the full 3,166-title catalog on desktop, phone and tablet viewports, plus CPU-throttled search timing.",
+  "expectedCounts": {
+    "touch": 1308,
+    "controller": 1233,
+    "multiplayer": 46,
+    "arcade": 69,
+    "html5": 1299,
+    "construct": 17
+  },
+  "checks": [
+    "Homepage shelves show recent plays, favorites, recommendations, real category counts, recently added, recently repaired, and multiplayer discovery with real counts and working chips.",
+    "Featured game cards show real genre and mode chips that update with the carousel.",
+    "Search fixes typos and misspellings, uses alternate names (fnf, gta), keeps normal searches exact, shows a did-you-mean bar, and applies the correction.",
+    "Keyboard arrows highlight suggestions, Enter applies the highlighted correction, and recent searches are saved.",
+    "Suggestions search saved games and collections; the collections panel has its own live search.",
+    "Multiplayer, touch, controller and engine filters match the real catalog counts and update the URL and active filter chips.",
+    "Library first is an option in Themes & layout, persists after reload, hides the hero and shelves, and puts the game grid right below the header. Calm motion disables shelf animation.",
+    "Customizable homepage sections include recently played, favorites, categories and repaired games, and hide/show still works.",
+    "Search stays responsive: desktop max 54 ms, 6x slower CPU max 262 ms (index warm, includes one frame).",
+    "Slash key focuses search and the empty state reset button restores the catalog with keyboard support.",
+    "Desktop, tablet and phone layouts (320 to 1440px) have no horizontal overflow; Library first shows the first game card above the fold."
+  ],
+  "timings": {
+    "desktopMs": [
+      9,
+      27,
+      54,
+      34,
+      20
+    ],
+    "slowCpu6xMs": [
+      56,
+      152,
+      262,
+      218,
+      44
+    ]
+  },
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 1000,
+      "libraryCardTop": 416,
+      "overflow": 0,
+      "discoverOverflow": 0
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "libraryCardTop": 554,
+      "overflow": 0,
+      "discoverOverflow": 0
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "libraryCardTop": 605,
+      "overflow": 0,
+      "discoverOverflow": 0
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "libraryCardTop": 440,
+      "overflow": 0,
+      "discoverOverflow": 0
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "libraryCardTop": 434,
+      "overflow": 0,
+      "discoverOverflow": 0
+    }
+  ],
+  "issues": []
+}
