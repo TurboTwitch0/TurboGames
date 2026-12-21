@@ -145,7 +145,7 @@
       if (s.y < 18) { s.y = 18; s.vy = Math.max(0, s.vy); }
       const gy = this.ground(s.x);
       if (s.y + 16 >= gy) {
-        const onPad = s.x > this.pad[0] + 14 && s.x < this.pad[1] - 14;
+        const onPad = s.x > s.pad[0] + 14 && s.x < s.pad[1] - 14;
         const ok = onPad && Math.abs(s.vy) < 52 && Math.abs(s.vx) < 42 && Math.abs(s.a) < 0.24;
         if (ok) { add(Math.round(200 + s.fuel * 2)); end(`Soft touchdown! Fuel bonus included. Score ${Math.round(TGO.S.score)}.`); }
         else end(onPad ? "Too fast or tilted — the lander tipped over." : "You landed on the rocks, not the pad.");
@@ -172,18 +172,22 @@
 
   TGO.def({
     id: "tank-duel", title: "Tank Duel", genres: ["action", "multiplayer", "arcade"],
-    controls: "Player 1: A / D rotate, W / S drive, Space fires. Player 2: Left / Right rotate, Up / Down drive, Enter fires. First to 3 hits wins.",
+    controls: "Player 1: A / D rotate, W / S drive, Space fires. Player 2: Left / Right rotate, Up / Down drive, Enter fires. The right tank is a computer until you use its controls. First to 3 hits wins.",
     touch: { dpad: true, up: "w", down: "s", left: "a", right: "d", action: " ", actionLabel: "FIRE" },
     init(s) {
       s.obstacles = [{ x: 430, y: 150, w: 100, h: 70 }, { x: 430, y: 380, w: 100, h: 70 }, { x: 270, y: 280, w: 80, h: 40 }, { x: 610, y: 280, w: 80, h: 40 }];
       s.tanks = [{ x: 130, y: H / 2, a: 0, hp: 3, cd: 0 }, { x: W - 130, y: H / 2, a: Math.PI, hp: 3, cd: 0 }];
-      s.bullets = []; s.resetTimer = 0;
+      s.bullets = []; s.resetTimer = 0; s.rightUsed = false; s.aiCd = 0.8;
+    },
+    key(s, k, down) {
+      if (down && ["arrowleft", "arrowright", "arrowup", "arrowdown", "enter"].includes(k)) s.rightUsed = true;
     },
     update(s, dt) {
       if (s.resetTimer > 0) { s.resetTimer -= dt; if (s.resetTimer <= 0) resetTanks(s); return; }
       const [p1, p2] = s.tanks;
       drive(p1, dt, key("a"), key("d"), key("w"), key("s"), key(" "), s);
-      drive(p2, dt, key("arrowleft"), key("arrowright"), key("arrowup"), key("arrowdown"), key("enter"), s);
+      if (s.rightUsed) drive(p2, dt, key("arrowleft"), key("arrowright"), key("arrowup"), key("arrowdown"), key("enter"), s);
+      else driveTankAI(p2, p1, dt, s);
       for (const b of s.bullets) { b.x += Math.cos(b.a) * 560 * dt; b.y += Math.sin(b.a) * 560 * dt; b.life -= dt; }
       s.bullets = s.bullets.filter(b => b.life > 0 && b.x > 0 && b.x < W && b.y > 0 && b.y < H && !s.obstacles.some(o => b.x > o.x && b.x < o.x + o.w && b.y > o.y && b.y < o.y + o.h));
       for (const b of s.bullets) {
@@ -218,6 +222,7 @@
         for (let h = 0; h < 3; h++) { c.fillStyle = h < t.hp ? (i === 0 ? "#d6ff64" : "#6ee7f2") : "#ffffff22"; c.fillRect(24 + i * (W - 170) + h * 18, 20, 14, 8); }
       });
       for (const b of s.bullets) { c.fillStyle = "#ffb86b"; c.beginPath(); c.arc(b.x, b.y, 6, 0, 7); c.fill(); }
+      text(c, s.rightUsed ? "P2" : "CPU", W - 28, H - 18, 12, "#8fa0b8", "right");
     }
   });
   function drive(tank, dt, left, right, fwd, back, fire, s) {
@@ -226,6 +231,37 @@
     if (move) { tank.x += Math.cos(tank.a) * 150 * move * dt; tank.y += Math.sin(tank.a) * 150 * move * dt; }
     tank.cd -= dt;
     if (fire && tank.cd <= 0) { tank.cd = 0.45; s.bullets.push({ x: tank.x + Math.cos(tank.a) * 34, y: tank.y + Math.sin(tank.a) * 34, a: tank.a, life: 2.2, owner: s.tanks.indexOf(tank) }); }
+  }
+  function lineBlocked(ax, ay, bx, by, obstacles) {
+    for (let i = 2; i <= 30; i++) {
+      const t = i / 32, x = ax + (bx - ax) * t, y = ay + (by - ay) * t;
+      if (obstacles.some(o => x > o.x && x < o.x + o.w && y > o.y && y < o.y + o.h)) return true;
+    }
+    return false;
+  }
+  function driveTankAI(tank, enemy, dt, s) {
+    s.aiCd = (s.aiCd ?? 0.8) - dt;
+    const blocked = lineBlocked(tank.x, tank.y, enemy.x, enemy.y, s.obstacles);
+    let aimX = enemy.x, aimY = enemy.y, waypoint = null, wpDist = 0;
+    if (blocked) {
+      for (const cand of [{ x: 560, y: 90 }, { x: 560, y: 510 }]) {
+        if (lineBlocked(cand.x, cand.y, enemy.x, enemy.y, s.obstacles)) continue;
+        if (!waypoint || Math.abs(cand.y - tank.y) < Math.abs(waypoint.y - tank.y)) waypoint = cand;
+      }
+      if (waypoint) {
+        wpDist = Math.hypot(waypoint.x - tank.x, waypoint.y - tank.y);
+        if (wpDist > 34) { aimX = waypoint.x; aimY = waypoint.y; }
+      }
+    }
+    const dx = aimX - tank.x, dy = aimY - tank.y, dist = Math.hypot(enemy.x - tank.x, enemy.y - tank.y) || 1;
+    let diff = Math.atan2(dy, dx) - tank.a;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    const aligned = Math.abs(diff) < 0.16;
+    const fire = !blocked && aligned && dist < 650 && s.aiCd <= 0;
+    if (fire) s.aiCd = 1.05 + Math.random() * 0.4;
+    const approach = blocked ? wpDist > 34 : dist > 300;
+    drive(tank, dt, diff < -0.06, diff > 0.06, aligned && approach, !blocked && dist < 150, fire, s);
   }
   function resetTanks(s) {
     s.tanks[0].x = 130; s.tanks[0].y = H / 2; s.tanks[0].a = 0;

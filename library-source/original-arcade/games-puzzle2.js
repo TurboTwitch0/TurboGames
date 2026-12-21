@@ -235,8 +235,9 @@
       if (x < 0 || y < 0 || x > 7 || y > 7) return;
       const piece = s.board[y][x];
       if (piece && piece.who === 1) { s.sel = { x, y }; s.moves = movesFor(s.board, x, y); return; }
-      if (s.sel && s.moves.some(m => m.x === x && m.y === y)) {
-        applyMove(s.board, s.sel, { x, y });
+      const chosen = s.sel && s.moves.find(m => m.x === x && m.y === y);
+      if (chosen) {
+        applyMove(s.board, s.sel, chosen);
         s.sel = null; s.moves = [];
         if (s.board.flat().filter(p => p && p.who === 2).length === 0) { s.done = true; add(60); end("You captured every dark piece. You win!"); return; }
         s.cpu = 0.45;
@@ -279,7 +280,7 @@
   });
   function movesFor(board, x, y) {
     const p = board[y][x]; if (!p) return [];
-    const dirs = p.king ? [[-1, -1], [-1, 1], [1, -1], [1, 1]] : p.who === 1 ? [[-1, -1], [-1, 1]] : [[1, -1], [1, 1]];
+    const dirs = p.king ? [[-1, -1], [1, -1], [-1, 1], [1, 1]] : p.who === 1 ? [[-1, -1], [1, -1]] : [[-1, 1], [1, 1]];
     const moves = [];
     for (const [dx, dy] of dirs) {
       const nx = x + dx, ny = y + dy;

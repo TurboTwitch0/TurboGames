@@ -592,11 +592,14 @@
     if (/GenericFighterMaybe\.js/i.test(String(error?.filename || "") + " " + stack) && /reading 'duration'/i.test(message)) return true;
     if (/sdk\.enjoy4fun\.com/i.test(stack) || /reading 'adsScriptLoaded'/i.test(message)) return true;
     if (/no supported source was found/i.test(message)) return true;
-    if (/is not valid JSON/i.test(message)) return true;
+    // A page can opt in to its one verified optional remote-script error by
+    // naming the exact message in meta. Never skip every opaque script error.
     const tolerated = document.querySelector('meta[name="turbogames-tolerate-error"]')?.content;
     if (tolerated) {
-      if (candidates.some(value => value === "Script error.")) return true;
-      try { const pattern = new RegExp(tolerated); if (candidates.some(value => pattern.test(value))) return true; } catch {}
+      try {
+        const pattern = new RegExp(tolerated);
+        if (candidates.some(value => pattern.test(value))) return true;
+      } catch { /* An invalid pattern tolerates nothing. */ }
     }
     return /(?:service\s*worker|serviceWorker|(?:set|assign).*domain.*sandbox)/i.test(message)
       || /unable to decode audio data/i.test(message)
@@ -625,14 +628,12 @@
       }
       return;
     }
-    if (document.querySelector('meta[name="turbogames-tolerate-syntax-error"]')) return;
     const errorStack = String(event.error?.stack || "");
     if (/gmsoftsdk|games\.azgame\.io/i.test(String(event.filename || "") + errorStack)) return;
     if (/\/gh\/st39\/sdk|poki-sdk|gamemonetize|sdkjs\.js|ga\.js|ima3\.js|cpmstar\.com|gamesnacks|fundingchoicesmessages\.google|googletagservices\.com|securepubads\.g\.doubleclick\.net/i.test(errorStack)) return;
     if (!optionalContextError(event)) reportStartupError("The game reported a startup script error.", event.filename || "");
   }, true);
   window.addEventListener("unhandledrejection", event => {
-    if (document.querySelector('meta[name="turbogames-tolerate-syntax-error"]')) return;
     if (!optionalContextError(event.reason)) reportStartupError("A game startup operation failed.");
   });
   function install(kind, initial) {

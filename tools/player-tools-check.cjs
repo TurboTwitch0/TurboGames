@@ -157,16 +157,36 @@ async function run() {
     assert.equal(await page.locator('#game-share-link').inputValue(), link);
     const orbitSource = await page.evaluate(() => window.TURBO_CATALOG.find(item => item.id === 'orbit-breaker').source);
     const sourceURL = new URL(orbitSource.split('/').map(encodeURIComponent).join('/'), siteURL()).href;
+    // Restart of a loaded game reuses its downloaded page, so it still works when the source is offline.
     let failSource = true;
-    await page.route(sourceURL, async route => failSource
-      ? route.fulfill({ status: 503, contentType: 'text/plain', body: 'controlled test failure' }) : route.fallback());
+    const orbitRoute = async route => failSource
+      ? route.fulfill({ status: 503, contentType: 'text/plain', body: 'controlled test failure' }) : route.fallback();
+    await page.route(sourceURL, orbitRoute);
     await page.locator('#reload-game').click();
-    await page.locator('#player-recovery').waitFor({ state: 'visible' });
-    failSource = false;
-    await page.locator('#retry-game').click();
+    await page.locator('#player-loading').waitFor({ state: 'visible' });
     await gameOpen();
-    await page.unroute(sourceURL);
-    report.checks.push('Restart and Back/Forward reset stale sharing without losing favorites; a controlled failed download recovers through the actual Retry flow');
+    await page.locator('#player-loading').waitFor({ state: 'hidden' });
+    assert.equal(await page.locator('#player-recovery').isVisible(), false, 'Cached page restart must not fail while the source is offline');
+    await page.unroute(sourceURL, orbitRoute);
+    // A cold page has no cached game page. A failed download must show the real recovery panel and Retry must download it.
+    const cold = await context.newPage();
+    cold.setDefaultTimeout(15000);
+    const coldErrors = [];
+    cold.on('pageerror', error => coldErrors.push(error.message));
+    const coldRoute = async route => failSource
+      ? route.fulfill({ status: 503, contentType: 'text/plain', body: 'controlled test failure' }) : route.fallback();
+    await cold.route(sourceURL, coldRoute);
+    await cold.goto(siteURL({ play: 'orbit-breaker' }), { waitUntil: 'domcontentloaded' });
+    await cold.locator('#player-recovery').waitFor({ state: 'visible' });
+    assert.equal(await cold.locator('#retry-game').isVisible(), true, 'A failed uncached download must offer Retry');
+    failSource = false;
+    await cold.locator('#retry-game').click();
+    await cold.frameLocator('#game-frame').locator('#board').waitFor({ state: 'visible' });
+    await cold.locator('#player-loading').waitFor({ state: 'hidden' });
+    await cold.locator('#player-recovery').waitFor({ state: 'hidden' });
+    await cold.close();
+    assert.deepEqual(coldErrors, []);
+    report.checks.push('Restart and Back/Forward reset stale sharing without losing favorites; a cached page restarts offline while an uncached game recovers through the actual Retry flow');
 
     for (const [width, height, name] of [[1440, 1000, 'desktop'], [390, 844, 'mobile'], [320, 844, 'narrow'], [667, 375, 'landscape']]) {
       await page.setViewportSize({ width, height });

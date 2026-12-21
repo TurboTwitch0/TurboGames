@@ -160,9 +160,11 @@ const ORIGINAL_IDS = ["snake-arena","pong-duel","brick-breaker-blitz","star-defe
     assert.equal(savedReports.length, 1);
     assert.ok(savedReports[0].gameId.endsWith('tgo-snake-arena.html'));
     await page.locator('#tg-gameinfo-dialog .tg-info-footer button', { hasText: 'Close' }).click();
+    await page.waitForFunction(() => !document.querySelector('#tg-gameinfo-dialog').open);
     await page.waitForTimeout(150);
     await page.click('#tg-focus-button');
     assert.equal(await page.evaluate(() => document.body.classList.contains('tg-focus-mode')), true);
+    assert.equal(await page.locator('#close-dialog').isVisible(), true, 'Close stays visible in focus mode');
     await page.click('#tg-focus-button');
     assert.equal(await page.evaluate(() => document.body.classList.contains('tg-focus-mode')), false);
     // The external touch pad stays off for games with their own touch controls.

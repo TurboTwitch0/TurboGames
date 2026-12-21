@@ -38,7 +38,7 @@
       const ang = Math.atan2(dy, dx);
       const target = s.cp * Math.PI / 2;
       let diff = ang - target; while (diff > Math.PI) diff -= Math.PI * 2; while (diff < -Math.PI) diff += Math.PI * 2;
-      if (Math.abs(diff) < 0.32 && TGO.S.time - s.lapStart > 2) {
+      if (Math.abs(diff) < 0.32) {
         s.cp += 1; add(15);
         if (s.cp >= s.cpCount) {
           const lapTime = TGO.S.time - s.lapStart; s.lapStart = TGO.S.time;

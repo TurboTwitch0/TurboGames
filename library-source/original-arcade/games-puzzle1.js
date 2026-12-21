@@ -162,9 +162,9 @@
       if (s.cpu > 0) {
         s.cpu -= dt;
         if (s.cpu <= 0) {
-          let col = -1;
-          for (const c of [3, 2, 4, 1, 5, 0, 6]) if (drop(s, c, 2)) { col = c; break; }
+          const col = chooseFourColumn(s);
           if (col < 0) { s.done = true; end("It is a draw."); return; }
+          drop(s, col, 2);
           if (checkFour(s, 2)) { s.done = true; end("The computer connected four."); return; }
           if (full(s)) { s.done = true; end("It is a draw."); }
         }
@@ -172,10 +172,7 @@
     },
     draw(s, c) {
       c.fillStyle = "#0b1320"; c.fillRect(0, 0, W, H);
-      let chosen = -1;
-      for (const col of [3, 2, 4, 1, 5, 0, 6]) if (!fullCol(s, col) && wouldWin(s, col, 2)) { chosen = col; break; }
-      if (chosen < 0) for (const col of [3, 2, 4, 1, 5, 0, 6]) if (!fullCol(s, col) && wouldWin(s, col, 1)) { chosen = col; break; }
-      if (chosen < 0) for (const col of [3, 2, 4, 1, 5, 0, 6]) if (!fullCol(s, col)) { chosen = col; break; }
+      const chosen = chooseFourColumn(s);
       if (chosen >= 0 && s.cpu > 0) { c.fillStyle = "#ffe66d88"; c.beginPath(); c.arc(s.ox + chosen * s.cell + s.cell / 2, 38, 18, 0, 7); c.fill(); }
       c.fillStyle = "#2857a8"; roundRect(c, s.ox - 12, s.oy - 12, 528, 456, 20); c.fill();
       for (let r = 0; r < 6; r++) for (let col = 0; col < 7; col++) {
@@ -207,6 +204,14 @@
     let r = -1; for (let y = 5; y >= 0; y--) if (!s.board[y][col]) { r = y; break; }
     if (r < 0) return false;
     s.board[r][col] = who; const win = checkFour(s, who); s.board[r][col] = 0; return win;
+  }
+  function chooseFourColumn(s) {
+    const order = [3, 2, 4, 1, 5, 0, 6];
+    for (const who of [2, 1]) {
+      for (const col of order) if (!fullCol(s, col) && wouldWin(s, col, who)) return col;
+    }
+    for (const col of order) if (!fullCol(s, col)) return col;
+    return -1;
   }
 
   TGO.def({
@@ -252,7 +257,7 @@
 
   TGO.def({
     id: "minesweeper", title: "Minesweeper", genres: ["puzzle", "strategy"],
-    controls: "Click or tap a square to reveal it. Right-click, long-press, or press F on a selected square to place a flag. Clear every safe square.",
+    controls: "Click or tap a square to reveal it. Right-click or long-press a square to flag it, or press F to toggle flag mode. Clear every safe square.",
     touch: { dpad: false, action: false },
     init(s) {
       s.n = 9; s.cell = 56; s.ox = (W - 504) / 2; s.oy = 62; s.mines = 10; s.started = false; s.over = false; s.flagMode = false;
@@ -277,6 +282,7 @@
       const x = Math.floor((p.x - s.ox) / s.cell), y = Math.floor((p.y - s.oy) / s.cell);
       return x >= 0 && y >= 0 && x < 9 && y < 9 ? { x, y } : null;
     },
+    press(s, k) { if (!s.over && k === "f") s.flagMode = !s.flagMode; },
     down(s, p, event) {
       if (s.over) return;
       const cell = this.cellAt(s, p); if (!cell) return;
@@ -324,7 +330,7 @@
         else if (!cell.rev && cell.flag) text(c, "⚑", px + 28, py + 29, 25, "#ff6b6b");
       }
       text(c, `Mines ${s.mines} · Flags ${s.board.flat().filter(c => c.flag).length}`, 22, 28, 15, "#d6ff64", "left");
-      text(c, "Right-click / long press = flag", W - 22, 28, 12, "#6f8199", "right");
+      text(c, s.flagMode ? "Flag mode ON — tap a square" : "Right-click / long press / F = flag", W - 22, 28, 12, s.flagMode ? "#ffe66d" : "#6f8199", "right");
     }
   });
 })();

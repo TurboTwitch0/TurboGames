@@ -8,7 +8,6 @@
 <base href="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@9cf433220236bb0471ab3a68ec8fe3e0a2799e36/babel%20tower/">
 <script>(function(){try{var M={"art/art.json":"art/art2.json","art/art.png":"art/art2.png"};function fix(u){try{var s=String(u);for(var k in M){if(s.slice(-k.length)===k)return s.slice(0,s.length-k.length)+M[k];}}catch(e){}return u;}var F=window.fetch;if(F)window.fetch=function(u,o){try{if(typeof u==="string")u=fix(u);}catch(e){}return F.call(window,u,o);};var XO=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){var a=[].slice.call(arguments,2);return XO.apply(this,[m,fix(u)].concat(a));};var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,"src");if(d&&d.set)Object.defineProperty(HTMLImageElement.prototype,"src",{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){return d.set.call(this,fix(v));}});var SA=Element.prototype.setAttribute;Element.prototype.setAttribute=function(n,v){if((n==="src"||n==="href")&&typeof v==="string")v=fix(v);return SA.call(this,n,v);};}catch(e){}})();</script>
 <head>
-<meta name="turbogames-tolerate-error" content="b is not defined">
 
   <!-- Global site tag (gtag.js) - Google Analytics -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=UA-143673559-1"></script>

@@ -42,7 +42,8 @@
     if (TGO.S.over) return;
     TGO.S.over = true;
     TGO.S.msg = message || `Game over — score ${Math.floor(TGO.S.score)}`;
-    if (TGO.S.score > TGO.S.best) { TGO.S.best = Math.floor(TGO.S.score); saveBest(); }
+    if (TGO.S.score > TGO.S.best) TGO.S.best = Math.floor(TGO.S.score);
+    saveBest();
     showOverlay();
   };
   TGO.add = function (n) { TGO.S.score += n || 1; if (TGO.S.score > TGO.S.best) TGO.S.best = Math.floor(TGO.S.score); };

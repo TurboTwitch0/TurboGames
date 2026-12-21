@@ -12,7 +12,9 @@
       s.level = 0; s.moves = 0;
       s.levels = [
         ["#########", "# . . . #", "#       #", "# $ $ $ #", "#       #", "#   @   #", "#       #", "#########"],
-        ["##########", "#   #    #", "# . # .  #", "# $   $  #", "#   @    #", "# .  $   #", "#        #", "##########"]
+        ["##########", "#   #    #", "# . # .  #", "# $   $  #", "#   @    #", "# .  $   #", "#        #", "##########"],
+        ["#########", "#   #   #", "# . # . #", "#  $ $  #", "#   @   #", "#  $ $  #", "# .   . #", "#########"],
+        ["##########", "#  .  .  #", "#  $  $  #", "#   @    #", "#  $  $  #", "#  .  .  #", "#        #", "##########"]
       ];
       loadSokoban(s);
     },
@@ -809,7 +811,7 @@
   // 11. Mini Putt
   TGO.def({
     id: "mini-putt", title: "Mini Putt", genres: ["sports", "arcade"],
-    controls: "Press, drag, or tap where you want the ball to go and release. Longer aim lines hit harder. Sink all three holes.",
+    controls: "Press, drag, or tap where you want the ball to go and release. Longer aim lines hit harder. Sink all five holes.",
     init(s) { s.hole = 0; s.strokes = 0; s.total = 0; s.done = false; loadPutt(s); },
     down(s, p) { if (s.done || s.moving) return; s.aim = { x: p.x, y: p.y }; s.aiming = true; },
     move(s, p) { if (s.aiming) s.aim = { x: p.x, y: p.y }; },
@@ -845,7 +847,7 @@
         if (hd < 15 && Math.hypot(b.vx, b.vy) < 430) {
           add(120 + Math.max(0, 60 - s.strokes * 8));
           s.hole++; s.strokes = 0;
-          if (s.hole >= s.holes.length) { s.done = true; add(150); end(`Round complete in ${s.total} strokes!`); return; }
+          if (s.hole >= s.holes.length) { s.hole = s.holes.length - 1; s.done = true; add(150); end(`Round complete in ${s.total} strokes!`); return; }
           loadPutt(s); return;
         }
       }
@@ -878,7 +880,9 @@
     const layouts = [
       { holes: [{ x: 740, y: 150 }], walls: [{ x: 430, y: 280, w: 80, h: 140 }], start: { x: 220, y: 480 } },
       { holes: [{ x: 250, y: 140 }], walls: [{ x: 500, y: 100, w: 80, h: 190 }, { x: 300, y: 330, w: 180, h: 60 }], start: { x: 200, y: 500 } },
-      { holes: [{ x: 760, y: 480 }], walls: [{ x: 390, y: 250, w: 240, h: 60 }, { x: 580, y: 360, w: 60, h: 140 }], start: { x: 200, y: 470 } }
+      { holes: [{ x: 760, y: 480 }], walls: [{ x: 390, y: 250, w: 240, h: 60 }, { x: 580, y: 360, w: 60, h: 140 }], start: { x: 200, y: 470 } },
+      { holes: [{ x: 760, y: 150 }], walls: [{ x: 400, y: 200, w: 70, h: 220 }, { x: 560, y: 420, w: 170, h: 56 }], start: { x: 200, y: 500 } },
+      { holes: [{ x: 700, y: 140 }], walls: [{ x: 520, y: 300, w: 70, h: 170 }], start: { x: 480, y: 510 } }
     ];
     s.holes = layouts.map(l => l.holes[0]); s.walls = layouts[s.hole].walls;
     const start = layouts[s.hole].start;
@@ -908,7 +912,7 @@
       s.flash = Math.max(0, s.flash - dt);
       if (s.charging) s.charge = Math.min(1, s.charge + dt / 1.1);
       if (s.flying) {
-        const a = s.flying; a.vy += 260 * dt; a.x += a.vx * dt; a.y += a.vy * dt;
+        const a = s.flying; a.vx += s.wind * 0.9 * dt; a.vy += 260 * dt; a.x += a.vx * dt; a.y += a.vy * dt;
         if (a.x >= 800) {
           const diff = Math.abs(a.y - s.targetY);
           const pts = diff < 18 ? 10 : diff < 42 ? 8 : diff < 72 ? 6 : diff < 105 ? 4 : diff < 145 ? 2 : 0;
@@ -1085,7 +1089,12 @@
       s.gateTimer -= dt;
       if (s.gateTimer <= 0) {
         s.gateTimer = Math.max(0.72, 1.25 - s.distance / 7000);
-        const gap = Math.max(120, 178 - s.distance / 140), cx = rand(gap / 2 + 70, W - gap / 2 - 70);
+        const gap = Math.max(120, 178 - s.distance / 140);
+        let cx = W / 2;
+        for (let attempt = 0; attempt < 8; attempt++) {
+          cx = rand(gap / 2 + 70, W - gap / 2 - 70);
+          if (!s.trees.some(t => t.y < 160 && Math.abs(t.x - cx) < gap / 2 + 34)) break;
+        }
         s.gates.push({ x: cx, gap, y: -40, scored: false });
       }
       s.treeTimer -= dt;
@@ -1168,7 +1177,7 @@
       }
       if (s.phase === "ready") { s.react += dt; return; }
       if (s.phase === "run") {
-        s.time += dt; s.react += dt;
+        s.time += dt;
         const gearMax = [0, 30, 48, 66, 84][s.gear] || 84;
         const sweet = s.gear < 4 && s.rpm >= 7600 && s.rpm <= 9200;
         const accel = (s.gear === 1 ? 46 : 28) * (s.rpm > 9300 ? 0.2 : 1);
