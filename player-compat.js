@@ -727,22 +727,43 @@
     window.__turboMemoryIndexedDB = true;
   }
   // On-screen touch controls from the TurboGames player send key events here.
-  window.addEventListener("message", event => {
-    if (event.source !== window.parent || event.origin !== config.parentOrigin) return;
-    const data = event.data;
-    if (!data || data.type !== "turbogames:touch-key" || typeof data.key !== "string") return;
-    const codes = { ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Enter: 13, " ": 32, z: 90, x: 88, Z: 90, X: 88 };
-    const key = data.key;
-    const code = key.length === 1 ? `Key${key.toUpperCase()}` : key === " " ? "Space" : key;
-    const keyCode = codes[key] || 0;
-    const type = data.down ? "keydown" : "keyup";
-    const init = { key, code, keyCode, which: keyCode, bubbles: true, cancelable: true };
+  const touchPressed = new Set();
+  const touchCodes = { ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Enter: 13, " ": 32, Escape: 27, Shift: 16, Tab: 9, z: 90, x: 88, Z: 90, X: 88, c: 67, C: 67, v: 86, V: 86 };
+  function dispatchTouchKey(key, down) {
+    if (typeof key !== "string" || !key || key.length > 20) return;
+    if (down) {
+      if (touchPressed.has(key)) return;
+      touchPressed.add(key);
+    } else {
+      if (!touchPressed.has(key)) return;
+      touchPressed.delete(key);
+    }
+    const code = key.length === 1 ? (key === " " ? "Space" : `Key${key.toUpperCase()}`) : key;
+    const keyCode = touchCodes[key] || 0;
+    const type = down ? "keydown" : "keyup";
+    const init = { key, code, keyCode, which: keyCode, bubbles: true, cancelable: true, composed: true };
     try {
       const ev = new KeyboardEvent(type, init);
       try { Object.defineProperty(ev, "keyCode", { get: () => keyCode }); Object.defineProperty(ev, "which", { get: () => keyCode }); } catch {}
-      document.dispatchEvent(ev);
+      const active = document.activeElement;
+      const target = active && active !== document.documentElement && active !== document.body ? active : (document.body || document.documentElement);
+      target.dispatchEvent(ev);
     } catch {}
+  }
+  function releaseTouchKeys() {
+    for (const key of [...touchPressed]) dispatchTouchKey(key, false);
+  }
+  window.addEventListener("message", event => {
+    if (event.source !== window.parent || event.origin !== config.parentOrigin) return;
+    const data = event.data;
+    if (!data || typeof data.type !== "string") return;
+    if (data.type === "turbogames:touch-release-all") { releaseTouchKeys(); return; }
+    if (data.type !== "turbogames:touch-key" || typeof data.key !== "string") return;
+    dispatchTouchKey(data.key, Boolean(data.down));
   });
+  window.addEventListener("blur", releaseTouchKeys);
+  window.addEventListener("pagehide", releaseTouchKeys);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) releaseTouchKeys(); });
 
   if (nativeLaunch) {
     // The parent cannot inspect a sandboxed native document. This confirms

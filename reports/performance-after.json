@@ -1,0 +1,3260 @@
+{
+  "passed": true,
+  "startedAt": "2026-12-21T15:24:14.746Z",
+  "commit": "356675f6fc518d01e896f564db85568f98134fe5",
+  "dirtyWorktree": true,
+  "method": "Controlled local Chromium benchmark. 390x844 viewport, DPR 1, 4x CPU slowdown. Cold = new browser context with empty cache; warm = reload in the same context. Metrics are read 750 ms after the first 96 cards enter the DOM. Slow runs add 150 ms latency and 300 KB/s download with cache disabled. Search is input-to-grid-mutation time after idle. Game startup opens the real 2048 launcher, closes it, measures closed idle CPU, then reopens it from its real card.",
+  "site": "http://127.0.0.1:8002/",
+  "settings": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "cpuSlowdown": 4,
+    "runs": 5,
+    "slowRuns": 3,
+    "gameId": "library-source/html5-games/cl2048.html",
+    "sampleWindowAfterFirstCardsMs": 750,
+    "slowNetwork": {
+      "latencyMs": 150,
+      "downloadBytesPerSecond": 307200
+    }
+  },
+  "cold": [
+    {
+      "trial": 1,
+      "fcpMs": 168,
+      "lcpMs": 168,
+      "domContentLoadedMs": 294.4,
+      "loadMs": 338.9,
+      "cardsReadyMs": 257.6,
+      "sampledAtMs": 1012.2,
+      "largestLongTaskMs": 135,
+      "totalLongTaskMs": 299,
+      "imageEncodedBytes": 45640,
+      "imageTransferBytes": 47740,
+      "imageRequests": 8,
+      "compactImageRequests": 1,
+      "imageResponses": 7,
+      "runtimePrefetchRequests": 0,
+      "scriptEncodedBytes": 1455277,
+      "cssEncodedBytes": 131631,
+      "resourceCount": 22,
+      "requestsStarted": 23,
+      "cards": 58,
+      "cardsWithSrc": 2,
+      "domNodes": 1839,
+      "longTasks": [
+        {
+          "start": 70,
+          "duration": 84
+        },
+        {
+          "start": 162,
+          "duration": 135
+        },
+        {
+          "start": 557,
+          "duration": 80
+        }
+      ],
+      "resources": [
+        {
+          "path": "/brand.css",
+          "type": "link",
+          "bytes": 526,
+          "start": 12,
+          "duration": 4
+        },
+        {
+          "path": "/styles.css",
+          "type": "link",
+          "bytes": 35802,
+          "start": 12,
+          "duration": 6
+        },
+        {
+          "path": "/library.css",
+          "type": "link",
+          "bytes": 16970,
+          "start": 12,
+          "duration": 6
+        },
+        {
+          "path": "/player-tools.css",
+          "type": "link",
+          "bytes": 7255,
+          "start": 12,
+          "duration": 8
+        },
+        {
+          "path": "/upgrade.css",
+          "type": "link",
+          "bytes": 71078,
+          "start": 12,
+          "duration": 8
+        },
+        {
+          "path": "/assets/brand/orbit-preview.webp",
+          "type": "link",
+          "bytes": 10190,
+          "start": 13,
+          "duration": 7
+        },
+        {
+          "path": "/game-categories.js",
+          "type": "script",
+          "bytes": 5830,
+          "start": 13,
+          "duration": 24
+        },
+        {
+          "path": "/catalog.js",
+          "type": "script",
+          "bytes": 1114074,
+          "start": 13,
+          "duration": 26
+        },
+        {
+          "path": "/source-recovery.js",
+          "type": "script",
+          "bytes": 805,
+          "start": 13,
+          "duration": 44
+        },
+        {
+          "path": "/cover-art.js",
+          "type": "script",
+          "bytes": 7499,
+          "start": 13,
+          "duration": 44
+        },
+        {
+          "path": "/app.js",
+          "type": "script",
+          "bytes": 111570,
+          "start": 13,
+          "duration": 45
+        },
+        {
+          "path": "/proxy-destinations.js",
+          "type": "script",
+          "bytes": 3560,
+          "start": 13,
+          "duration": 44
+        },
+        {
+          "path": "/upgrade.js",
+          "type": "script",
+          "bytes": 209063,
+          "start": 14,
+          "duration": 44
+        },
+        {
+          "path": "/ads-config.js",
+          "type": "script",
+          "bytes": 351,
+          "start": 14,
+          "duration": 43
+        },
+        {
+          "path": "/ads.js",
+          "type": "script",
+          "bytes": 2525,
+          "start": 14,
+          "duration": 51
+        },
+        {
+          "path": "/assets/fallback-cover.svg",
+          "type": "img",
+          "bytes": 748,
+          "start": 14,
+          "duration": 6
+        },
+        {
+          "path": "/assets/brand/turbogames-mark.svg",
+          "type": "img",
+          "bytes": 490,
+          "start": 14,
+          "duration": 51
+        },
+        {
+          "path": "/assets/covers/thumbs/99fd0e540ea68b93da58ccbb.webp",
+          "type": "img",
+          "bytes": 7752,
+          "start": 258,
+          "duration": 1
+        },
+        {
+          "path": "/assets/covers/thumbs/a583264573f2b8deaf84ed81.webp",
+          "type": "img",
+          "bytes": 3214,
+          "start": 259,
+          "duration": 1
+        },
+        {
+          "path": "/assets/covers/arcade/realmz-io.svg",
+          "type": "img",
+          "bytes": 3716,
+          "start": 377,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/ad7c35c734918610a7df498f.webp",
+          "type": "img",
+          "bytes": 13842,
+          "start": 377,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/f69d46f38b58a716e5679fc9-360.webp",
+          "type": "img",
+          "bytes": 15878,
+          "start": 557,
+          "duration": 2
+        }
+      ],
+      "jsHeapMB": 4.16,
+      "documents": 6
+    },
+    {
+      "trial": 2,
+      "fcpMs": 188,
+      "lcpMs": 188,
+      "domContentLoadedMs": 324.7,
+      "loadMs": 395.3,
+      "cardsReadyMs": 282.6,
+      "sampledAtMs": 1036.6,
+      "largestLongTaskMs": 144,
+      "totalLongTaskMs": 339,
+      "imageEncodedBytes": 45640,
+      "imageTransferBytes": 47740,
+      "imageRequests": 8,
+      "compactImageRequests": 1,
+      "imageResponses": 7,
+      "runtimePrefetchRequests": 0,
+      "scriptEncodedBytes": 1455277,
+      "cssEncodedBytes": 131631,
+      "resourceCount": 22,
+      "requestsStarted": 23,
+      "cards": 58,
+      "cardsWithSrc": 2,
+      "domNodes": 1839,
+      "longTasks": [
+        {
+          "start": 71,
+          "duration": 107
+        },
+        {
+          "start": 183,
+          "duration": 144
+        },
+        {
+          "start": 593,
+          "duration": 88
+        }
+      ],
+      "resources": [
+        {
+          "path": "/brand.css",
+          "type": "link",
+          "bytes": 526,
+          "start": 10,
+          "duration": 3
+        },
+        {
+          "path": "/styles.css",
+          "type": "link",
+          "bytes": 35802,
+          "start": 10,
+          "duration": 6
+        },
+        {
+          "path": "/library.css",
+          "type": "link",
+          "bytes": 16970,
+          "start": 10,
+          "duration": 6
+        },
+        {
+          "path": "/player-tools.css",
+          "type": "link",
+          "bytes": 7255,
+          "start": 10,
+          "duration": 7
+        },
+        {
+          "path": "/upgrade.css",
+          "type": "link",
+          "bytes": 71078,
+          "start": 11,
+          "duration": 7
+        },
+        {
+          "path": "/assets/brand/orbit-preview.webp",
+          "type": "link",
+          "bytes": 10190,
+          "start": 11,
+          "duration": 6
+        },
+        {
+          "path": "/game-categories.js",
+          "type": "script",
+          "bytes": 5830,
+          "start": 11,
+          "duration": 22
+        },
+        {
+          "path": "/catalog.js",
+          "type": "script",
+          "bytes": 1114074,
+          "start": 11,
+          "duration": 24
+        },
+        {
+          "path": "/cover-art.js",
+          "type": "script",
+          "bytes": 7499,
+          "start": 12,
+          "duration": 37
+        },
+        {
+          "path": "/source-recovery.js",
+          "type": "script",
+          "bytes": 805,
+          "start": 12,
+          "duration": 41
+        },
+        {
+          "path": "/app.js",
+          "type": "script",
+          "bytes": 111570,
+          "start": 12,
+          "duration": 44
+        },
+        {
+          "path": "/proxy-destinations.js",
+          "type": "script",
+          "bytes": 3560,
+          "start": 12,
+          "duration": 41
+        },
+        {
+          "path": "/upgrade.js",
+          "type": "script",
+          "bytes": 209063,
+          "start": 13,
+          "duration": 43
+        },
+        {
+          "path": "/ads-config.js",
+          "type": "script",
+          "bytes": 351,
+          "start": 13,
+          "duration": 40
+        },
+        {
+          "path": "/ads.js",
+          "type": "script",
+          "bytes": 2525,
+          "start": 14,
+          "duration": 42
+        },
+        {
+          "path": "/assets/brand/turbogames-mark.svg",
+          "type": "img",
+          "bytes": 490,
+          "start": 14,
+          "duration": 44
+        },
+        {
+          "path": "/assets/fallback-cover.svg",
+          "type": "img",
+          "bytes": 748,
+          "start": 14,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/99fd0e540ea68b93da58ccbb.webp",
+          "type": "img",
+          "bytes": 7752,
+          "start": 283,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/thumbs/a583264573f2b8deaf84ed81.webp",
+          "type": "img",
+          "bytes": 3214,
+          "start": 284,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/arcade/realmz-io.svg",
+          "type": "img",
+          "bytes": 3716,
+          "start": 411,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/thumbs/ad7c35c734918610a7df498f.webp",
+          "type": "img",
+          "bytes": 13842,
+          "start": 411,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/f69d46f38b58a716e5679fc9-360.webp",
+          "type": "img",
+          "bytes": 15878,
+          "start": 592,
+          "duration": 2
+        }
+      ],
+      "jsHeapMB": 4.16,
+      "documents": 6
+    },
+    {
+      "trial": 3,
+      "fcpMs": 192,
+      "lcpMs": 192,
+      "domContentLoadedMs": 367.9,
+      "loadMs": 431.4,
+      "cardsReadyMs": 321.9,
+      "sampledAtMs": 1079.8,
+      "largestLongTaskMs": 183,
+      "totalLongTaskMs": 451,
+      "imageEncodedBytes": 45640,
+      "imageTransferBytes": 47740,
+      "imageRequests": 8,
+      "compactImageRequests": 1,
+      "imageResponses": 7,
+      "runtimePrefetchRequests": 0,
+      "scriptEncodedBytes": 1455277,
+      "cssEncodedBytes": 131631,
+      "resourceCount": 22,
+      "requestsStarted": 23,
+      "cards": 58,
+      "cardsWithSrc": 2,
+      "domNodes": 1839,
+      "longTasks": [
+        {
+          "start": 69,
+          "duration": 113
+        },
+        {
+          "start": 188,
+          "duration": 183
+        },
+        {
+          "start": 627,
+          "duration": 101
+        },
+        {
+          "start": 731,
+          "duration": 54
+        }
+      ],
+      "resources": [
+        {
+          "path": "/brand.css",
+          "type": "link",
+          "bytes": 526,
+          "start": 10,
+          "duration": 3
+        },
+        {
+          "path": "/styles.css",
+          "type": "link",
+          "bytes": 35802,
+          "start": 10,
+          "duration": 3
+        },
+        {
+          "path": "/library.css",
+          "type": "link",
+          "bytes": 16970,
+          "start": 10,
+          "duration": 3
+        },
+        {
+          "path": "/player-tools.css",
+          "type": "link",
+          "bytes": 7255,
+          "start": 11,
+          "duration": 6
+        },
+        {
+          "path": "/upgrade.css",
+          "type": "link",
+          "bytes": 71078,
+          "start": 12,
+          "duration": 6
+        },
+        {
+          "path": "/assets/brand/orbit-preview.webp",
+          "type": "link",
+          "bytes": 10190,
+          "start": 12,
+          "duration": 6
+        },
+        {
+          "path": "/catalog.js",
+          "type": "script",
+          "bytes": 1114074,
+          "start": 12,
+          "duration": 27
+        },
+        {
+          "path": "/game-categories.js",
+          "type": "script",
+          "bytes": 5830,
+          "start": 12,
+          "duration": 24
+        },
+        {
+          "path": "/cover-art.js",
+          "type": "script",
+          "bytes": 7499,
+          "start": 12,
+          "duration": 32
+        },
+        {
+          "path": "/source-recovery.js",
+          "type": "script",
+          "bytes": 805,
+          "start": 12,
+          "duration": 38
+        },
+        {
+          "path": "/app.js",
+          "type": "script",
+          "bytes": 111570,
+          "start": 12,
+          "duration": 40
+        },
+        {
+          "path": "/ads-config.js",
+          "type": "script",
+          "bytes": 351,
+          "start": 13,
+          "duration": 39
+        },
+        {
+          "path": "/proxy-destinations.js",
+          "type": "script",
+          "bytes": 3560,
+          "start": 13,
+          "duration": 39
+        },
+        {
+          "path": "/upgrade.js",
+          "type": "script",
+          "bytes": 209063,
+          "start": 13,
+          "duration": 41
+        },
+        {
+          "path": "/assets/brand/turbogames-mark.svg",
+          "type": "img",
+          "bytes": 490,
+          "start": 13,
+          "duration": 42
+        },
+        {
+          "path": "/ads.js",
+          "type": "script",
+          "bytes": 2525,
+          "start": 13,
+          "duration": 38
+        },
+        {
+          "path": "/assets/fallback-cover.svg",
+          "type": "img",
+          "bytes": 748,
+          "start": 14,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/thumbs/99fd0e540ea68b93da58ccbb.webp",
+          "type": "img",
+          "bytes": 7752,
+          "start": 323,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/a583264573f2b8deaf84ed81.webp",
+          "type": "img",
+          "bytes": 3214,
+          "start": 323,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/realmz-io.svg",
+          "type": "img",
+          "bytes": 3716,
+          "start": 445,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/thumbs/ad7c35c734918610a7df498f.webp",
+          "type": "img",
+          "bytes": 13842,
+          "start": 445,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/f69d46f38b58a716e5679fc9-360.webp",
+          "type": "img",
+          "bytes": 15878,
+          "start": 627,
+          "duration": 2
+        }
+      ],
+      "jsHeapMB": 4.16,
+      "documents": 6
+    },
+    {
+      "trial": 4,
+      "fcpMs": 140,
+      "lcpMs": 140,
+      "domContentLoadedMs": 252.2,
+      "loadMs": 285.1,
+      "cardsReadyMs": 220,
+      "sampledAtMs": 973.5,
+      "largestLongTaskMs": 120,
+      "totalLongTaskMs": 268,
+      "imageEncodedBytes": 45640,
+      "imageTransferBytes": 47740,
+      "imageRequests": 8,
+      "compactImageRequests": 1,
+      "imageResponses": 7,
+      "runtimePrefetchRequests": 0,
+      "scriptEncodedBytes": 1455277,
+      "cssEncodedBytes": 131631,
+      "resourceCount": 22,
+      "requestsStarted": 23,
+      "cards": 58,
+      "cardsWithSrc": 2,
+      "domNodes": 1839,
+      "longTasks": [
+        {
+          "start": 62,
+          "duration": 70
+        },
+        {
+          "start": 134,
+          "duration": 120
+        },
+        {
+          "start": 485,
+          "duration": 78
+        }
+      ],
+      "resources": [
+        {
+          "path": "/brand.css",
+          "type": "link",
+          "bytes": 526,
+          "start": 8,
+          "duration": 3
+        },
+        {
+          "path": "/styles.css",
+          "type": "link",
+          "bytes": 35802,
+          "start": 8,
+          "duration": 6
+        },
+        {
+          "path": "/library.css",
+          "type": "link",
+          "bytes": 16970,
+          "start": 8,
+          "duration": 6
+        },
+        {
+          "path": "/player-tools.css",
+          "type": "link",
+          "bytes": 7255,
+          "start": 8,
+          "duration": 6
+        },
+        {
+          "path": "/upgrade.css",
+          "type": "link",
+          "bytes": 71078,
+          "start": 8,
+          "duration": 6
+        },
+        {
+          "path": "/assets/brand/orbit-preview.webp",
+          "type": "link",
+          "bytes": 10190,
+          "start": 8,
+          "duration": 6
+        },
+        {
+          "path": "/catalog.js",
+          "type": "script",
+          "bytes": 1114074,
+          "start": 9,
+          "duration": 22
+        },
+        {
+          "path": "/game-categories.js",
+          "type": "script",
+          "bytes": 5830,
+          "start": 10,
+          "duration": 19
+        },
+        {
+          "path": "/cover-art.js",
+          "type": "script",
+          "bytes": 7499,
+          "start": 10,
+          "duration": 33
+        },
+        {
+          "path": "/source-recovery.js",
+          "type": "script",
+          "bytes": 805,
+          "start": 10,
+          "duration": 33
+        },
+        {
+          "path": "/proxy-destinations.js",
+          "type": "script",
+          "bytes": 3560,
+          "start": 10,
+          "duration": 39
+        },
+        {
+          "path": "/app.js",
+          "type": "script",
+          "bytes": 111570,
+          "start": 10,
+          "duration": 41
+        },
+        {
+          "path": "/upgrade.js",
+          "type": "script",
+          "bytes": 209063,
+          "start": 10,
+          "duration": 41
+        },
+        {
+          "path": "/ads-config.js",
+          "type": "script",
+          "bytes": 351,
+          "start": 10,
+          "duration": 39
+        },
+        {
+          "path": "/assets/brand/turbogames-mark.svg",
+          "type": "img",
+          "bytes": 490,
+          "start": 11,
+          "duration": 39
+        },
+        {
+          "path": "/ads.js",
+          "type": "script",
+          "bytes": 2525,
+          "start": 11,
+          "duration": 39
+        },
+        {
+          "path": "/assets/fallback-cover.svg",
+          "type": "img",
+          "bytes": 748,
+          "start": 11,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/99fd0e540ea68b93da58ccbb.webp",
+          "type": "img",
+          "bytes": 7752,
+          "start": 220,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/a583264573f2b8deaf84ed81.webp",
+          "type": "img",
+          "bytes": 3214,
+          "start": 221,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/arcade/realmz-io.svg",
+          "type": "img",
+          "bytes": 3716,
+          "start": 317,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/thumbs/ad7c35c734918610a7df498f.webp",
+          "type": "img",
+          "bytes": 13842,
+          "start": 317,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/thumbs/f69d46f38b58a716e5679fc9-360.webp",
+          "type": "img",
+          "bytes": 15878,
+          "start": 485,
+          "duration": 2
+        }
+      ],
+      "jsHeapMB": 4.16,
+      "documents": 6
+    },
+    {
+      "trial": 5,
+      "fcpMs": 160,
+      "lcpMs": 160,
+      "domContentLoadedMs": 289.4,
+      "loadMs": 343.5,
+      "cardsReadyMs": 252.2,
+      "sampledAtMs": 1006,
+      "largestLongTaskMs": 138,
+      "totalLongTaskMs": 300,
+      "imageEncodedBytes": 45640,
+      "imageTransferBytes": 47740,
+      "imageRequests": 8,
+      "compactImageRequests": 1,
+      "imageResponses": 7,
+      "runtimePrefetchRequests": 0,
+      "scriptEncodedBytes": 1455277,
+      "cssEncodedBytes": 131631,
+      "resourceCount": 22,
+      "requestsStarted": 23,
+      "cards": 58,
+      "cardsWithSrc": 2,
+      "domNodes": 1839,
+      "longTasks": [
+        {
+          "start": 67,
+          "duration": 82
+        },
+        {
+          "start": 153,
+          "duration": 138
+        },
+        {
+          "start": 533,
+          "duration": 80
+        }
+      ],
+      "resources": [
+        {
+          "path": "/brand.css",
+          "type": "link",
+          "bytes": 526,
+          "start": 15,
+          "duration": 3
+        },
+        {
+          "path": "/styles.css",
+          "type": "link",
+          "bytes": 35802,
+          "start": 15,
+          "duration": 9
+        },
+        {
+          "path": "/library.css",
+          "type": "link",
+          "bytes": 16970,
+          "start": 15,
+          "duration": 9
+        },
+        {
+          "path": "/player-tools.css",
+          "type": "link",
+          "bytes": 7255,
+          "start": 16,
+          "duration": 8
+        },
+        {
+          "path": "/upgrade.css",
+          "type": "link",
+          "bytes": 71078,
+          "start": 16,
+          "duration": 8
+        },
+        {
+          "path": "/assets/brand/orbit-preview.webp",
+          "type": "link",
+          "bytes": 10190,
+          "start": 16,
+          "duration": 8
+        },
+        {
+          "path": "/catalog.js",
+          "type": "script",
+          "bytes": 1114074,
+          "start": 16,
+          "duration": 21
+        },
+        {
+          "path": "/game-categories.js",
+          "type": "script",
+          "bytes": 5830,
+          "start": 16,
+          "duration": 18
+        },
+        {
+          "path": "/source-recovery.js",
+          "type": "script",
+          "bytes": 805,
+          "start": 17,
+          "duration": 35
+        },
+        {
+          "path": "/proxy-destinations.js",
+          "type": "script",
+          "bytes": 3560,
+          "start": 17,
+          "duration": 36
+        },
+        {
+          "path": "/cover-art.js",
+          "type": "script",
+          "bytes": 7499,
+          "start": 17,
+          "duration": 36
+        },
+        {
+          "path": "/app.js",
+          "type": "script",
+          "bytes": 111570,
+          "start": 17,
+          "duration": 37
+        },
+        {
+          "path": "/ads-config.js",
+          "type": "script",
+          "bytes": 351,
+          "start": 17,
+          "duration": 36
+        },
+        {
+          "path": "/upgrade.js",
+          "type": "script",
+          "bytes": 209063,
+          "start": 17,
+          "duration": 38
+        },
+        {
+          "path": "/ads.js",
+          "type": "script",
+          "bytes": 2525,
+          "start": 17,
+          "duration": 40
+        },
+        {
+          "path": "/assets/brand/turbogames-mark.svg",
+          "type": "img",
+          "bytes": 490,
+          "start": 17,
+          "duration": 39
+        },
+        {
+          "path": "/assets/fallback-cover.svg",
+          "type": "img",
+          "bytes": 748,
+          "start": 18,
+          "duration": 6
+        },
+        {
+          "path": "/assets/covers/thumbs/99fd0e540ea68b93da58ccbb.webp",
+          "type": "img",
+          "bytes": 7752,
+          "start": 252,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/a583264573f2b8deaf84ed81.webp",
+          "type": "img",
+          "bytes": 3214,
+          "start": 253,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/ad7c35c734918610a7df498f.webp",
+          "type": "img",
+          "bytes": 13842,
+          "start": 355,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/realmz-io.svg",
+          "type": "img",
+          "bytes": 3716,
+          "start": 355,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/f69d46f38b58a716e5679fc9-360.webp",
+          "type": "img",
+          "bytes": 15878,
+          "start": 533,
+          "duration": 2
+        }
+      ],
+      "jsHeapMB": 4.16,
+      "documents": 6
+    }
+  ],
+  "warm": [
+    {
+      "trial": 1,
+      "fcpMs": 184,
+      "lcpMs": 184,
+      "domContentLoadedMs": 257.3,
+      "loadMs": 303.9,
+      "cardsReadyMs": 244.4,
+      "sampledAtMs": 998,
+      "largestLongTaskMs": 81,
+      "totalLongTaskMs": 216,
+      "imageEncodedBytes": 45640,
+      "imageTransferBytes": 47740,
+      "imageRequests": 16,
+      "compactImageRequests": 1,
+      "imageResponses": 7,
+      "runtimePrefetchRequests": 0,
+      "scriptEncodedBytes": 1455277,
+      "cssEncodedBytes": 131631,
+      "resourceCount": 22,
+      "requestsStarted": 46,
+      "cards": 58,
+      "cardsWithSrc": 2,
+      "domNodes": 1839,
+      "longTasks": [
+        {
+          "start": 111,
+          "duration": 66
+        },
+        {
+          "start": 189,
+          "duration": 69
+        },
+        {
+          "start": 504,
+          "duration": 81
+        }
+      ],
+      "resources": [
+        {
+          "path": "/brand.css",
+          "type": "link",
+          "bytes": 526,
+          "start": 16,
+          "duration": 13
+        },
+        {
+          "path": "/styles.css",
+          "type": "link",
+          "bytes": 35802,
+          "start": 16,
+          "duration": 15
+        },
+        {
+          "path": "/library.css",
+          "type": "link",
+          "bytes": 16970,
+          "start": 16,
+          "duration": 15
+        },
+        {
+          "path": "/player-tools.css",
+          "type": "link",
+          "bytes": 7255,
+          "start": 16,
+          "duration": 15
+        },
+        {
+          "path": "/upgrade.css",
+          "type": "link",
+          "bytes": 71078,
+          "start": 16,
+          "duration": 15
+        },
+        {
+          "path": "/assets/brand/orbit-preview.webp",
+          "type": "link",
+          "bytes": 10190,
+          "start": 16,
+          "duration": 15
+        },
+        {
+          "path": "/game-categories.js",
+          "type": "script",
+          "bytes": 5830,
+          "start": 16,
+          "duration": 64
+        },
+        {
+          "path": "/catalog.js",
+          "type": "script",
+          "bytes": 1114074,
+          "start": 16,
+          "duration": 66
+        },
+        {
+          "path": "/cover-art.js",
+          "type": "script",
+          "bytes": 7499,
+          "start": 17,
+          "duration": 75
+        },
+        {
+          "path": "/source-recovery.js",
+          "type": "script",
+          "bytes": 805,
+          "start": 17,
+          "duration": 74
+        },
+        {
+          "path": "/app.js",
+          "type": "script",
+          "bytes": 111570,
+          "start": 17,
+          "duration": 77
+        },
+        {
+          "path": "/proxy-destinations.js",
+          "type": "script",
+          "bytes": 3560,
+          "start": 17,
+          "duration": 74
+        },
+        {
+          "path": "/upgrade.js",
+          "type": "script",
+          "bytes": 209063,
+          "start": 18,
+          "duration": 77
+        },
+        {
+          "path": "/assets/brand/turbogames-mark.svg",
+          "type": "img",
+          "bytes": 490,
+          "start": 18,
+          "duration": 79
+        },
+        {
+          "path": "/ads-config.js",
+          "type": "script",
+          "bytes": 351,
+          "start": 18,
+          "duration": 76
+        },
+        {
+          "path": "/ads.js",
+          "type": "script",
+          "bytes": 2525,
+          "start": 18,
+          "duration": 79
+        },
+        {
+          "path": "/assets/fallback-cover.svg",
+          "type": "img",
+          "bytes": 748,
+          "start": 18,
+          "duration": 14
+        },
+        {
+          "path": "/assets/covers/thumbs/99fd0e540ea68b93da58ccbb.webp",
+          "type": "img",
+          "bytes": 7752,
+          "start": 210,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/a583264573f2b8deaf84ed81.webp",
+          "type": "img",
+          "bytes": 3214,
+          "start": 211,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/arcade/realmz-io.svg",
+          "type": "img",
+          "bytes": 3716,
+          "start": 325,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/thumbs/ad7c35c734918610a7df498f.webp",
+          "type": "img",
+          "bytes": 13842,
+          "start": 326,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/f69d46f38b58a716e5679fc9-360.webp",
+          "type": "img",
+          "bytes": 15878,
+          "start": 473,
+          "duration": 2
+        }
+      ],
+      "jsHeapMB": 4.16,
+      "documents": 6
+    },
+    {
+      "trial": 2,
+      "fcpMs": 128,
+      "lcpMs": 128,
+      "domContentLoadedMs": 201.1,
+      "loadMs": 244.1,
+      "cardsReadyMs": 189,
+      "sampledAtMs": 952.4,
+      "largestLongTaskMs": 85,
+      "totalLongTaskMs": 216,
+      "imageEncodedBytes": 45640,
+      "imageTransferBytes": 47740,
+      "imageRequests": 16,
+      "compactImageRequests": 1,
+      "imageResponses": 7,
+      "runtimePrefetchRequests": 0,
+      "scriptEncodedBytes": 1455277,
+      "cssEncodedBytes": 131631,
+      "resourceCount": 22,
+      "requestsStarted": 46,
+      "cards": 58,
+      "cardsWithSrc": 2,
+      "domNodes": 1839,
+      "longTasks": [
+        {
+          "start": 50,
+          "duration": 70
+        },
+        {
+          "start": 139,
+          "duration": 61
+        },
+        {
+          "start": 450,
+          "duration": 85
+        }
+      ],
+      "resources": [
+        {
+          "path": "/brand.css",
+          "type": "link",
+          "bytes": 526,
+          "start": 15,
+          "duration": 2
+        },
+        {
+          "path": "/styles.css",
+          "type": "link",
+          "bytes": 35802,
+          "start": 15,
+          "duration": 6
+        },
+        {
+          "path": "/library.css",
+          "type": "link",
+          "bytes": 16970,
+          "start": 16,
+          "duration": 5
+        },
+        {
+          "path": "/player-tools.css",
+          "type": "link",
+          "bytes": 7255,
+          "start": 16,
+          "duration": 5
+        },
+        {
+          "path": "/upgrade.css",
+          "type": "link",
+          "bytes": 71078,
+          "start": 16,
+          "duration": 5
+        },
+        {
+          "path": "/assets/brand/orbit-preview.webp",
+          "type": "link",
+          "bytes": 10190,
+          "start": 17,
+          "duration": 4
+        },
+        {
+          "path": "/catalog.js",
+          "type": "script",
+          "bytes": 1114074,
+          "start": 17,
+          "duration": 25
+        },
+        {
+          "path": "/game-categories.js",
+          "type": "script",
+          "bytes": 5830,
+          "start": 17,
+          "duration": 24
+        },
+        {
+          "path": "/cover-art.js",
+          "type": "script",
+          "bytes": 7499,
+          "start": 17,
+          "duration": 37
+        },
+        {
+          "path": "/source-recovery.js",
+          "type": "script",
+          "bytes": 805,
+          "start": 17,
+          "duration": 36
+        },
+        {
+          "path": "/app.js",
+          "type": "script",
+          "bytes": 111570,
+          "start": 17,
+          "duration": 39
+        },
+        {
+          "path": "/proxy-destinations.js",
+          "type": "script",
+          "bytes": 3560,
+          "start": 17,
+          "duration": 36
+        },
+        {
+          "path": "/upgrade.js",
+          "type": "script",
+          "bytes": 209063,
+          "start": 17,
+          "duration": 39
+        },
+        {
+          "path": "/ads-config.js",
+          "type": "script",
+          "bytes": 351,
+          "start": 18,
+          "duration": 36
+        },
+        {
+          "path": "/ads.js",
+          "type": "script",
+          "bytes": 2525,
+          "start": 18,
+          "duration": 41
+        },
+        {
+          "path": "/assets/fallback-cover.svg",
+          "type": "img",
+          "bytes": 748,
+          "start": 18,
+          "duration": 4
+        },
+        {
+          "path": "/assets/brand/turbogames-mark.svg",
+          "type": "img",
+          "bytes": 490,
+          "start": 18,
+          "duration": 41
+        },
+        {
+          "path": "/assets/covers/thumbs/99fd0e540ea68b93da58ccbb.webp",
+          "type": "img",
+          "bytes": 7752,
+          "start": 160,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/thumbs/a583264573f2b8deaf84ed81.webp",
+          "type": "img",
+          "bytes": 3214,
+          "start": 160,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/arcade/realmz-io.svg",
+          "type": "img",
+          "bytes": 3716,
+          "start": 266,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/ad7c35c734918610a7df498f.webp",
+          "type": "img",
+          "bytes": 13842,
+          "start": 266,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/f69d46f38b58a716e5679fc9-360.webp",
+          "type": "img",
+          "bytes": 15878,
+          "start": 414,
+          "duration": 2
+        }
+      ],
+      "jsHeapMB": 4.15,
+      "documents": 6
+    },
+    {
+      "trial": 3,
+      "fcpMs": 136,
+      "lcpMs": 136,
+      "domContentLoadedMs": 204.7,
+      "loadMs": 246.4,
+      "cardsReadyMs": 178,
+      "sampledAtMs": 931.1,
+      "largestLongTaskMs": 87,
+      "totalLongTaskMs": 228,
+      "imageEncodedBytes": 45640,
+      "imageTransferBytes": 47740,
+      "imageRequests": 16,
+      "compactImageRequests": 1,
+      "imageResponses": 7,
+      "runtimePrefetchRequests": 0,
+      "scriptEncodedBytes": 1455277,
+      "cssEncodedBytes": 131631,
+      "resourceCount": 22,
+      "requestsStarted": 46,
+      "cards": 58,
+      "cardsWithSrc": 2,
+      "domNodes": 1839,
+      "longTasks": [
+        {
+          "start": 43,
+          "duration": 87
+        },
+        {
+          "start": 139,
+          "duration": 67
+        },
+        {
+          "start": 436,
+          "duration": 74
+        }
+      ],
+      "resources": [
+        {
+          "path": "/brand.css",
+          "type": "link",
+          "bytes": 526,
+          "start": 13,
+          "duration": 3
+        },
+        {
+          "path": "/styles.css",
+          "type": "link",
+          "bytes": 35802,
+          "start": 13,
+          "duration": 7
+        },
+        {
+          "path": "/library.css",
+          "type": "link",
+          "bytes": 16970,
+          "start": 13,
+          "duration": 7
+        },
+        {
+          "path": "/player-tools.css",
+          "type": "link",
+          "bytes": 7255,
+          "start": 13,
+          "duration": 7
+        },
+        {
+          "path": "/upgrade.css",
+          "type": "link",
+          "bytes": 71078,
+          "start": 13,
+          "duration": 8
+        },
+        {
+          "path": "/assets/brand/orbit-preview.webp",
+          "type": "link",
+          "bytes": 10190,
+          "start": 13,
+          "duration": 7
+        },
+        {
+          "path": "/catalog.js",
+          "type": "script",
+          "bytes": 1114074,
+          "start": 13,
+          "duration": 24
+        },
+        {
+          "path": "/game-categories.js",
+          "type": "script",
+          "bytes": 5830,
+          "start": 14,
+          "duration": 18
+        },
+        {
+          "path": "/source-recovery.js",
+          "type": "script",
+          "bytes": 805,
+          "start": 14,
+          "duration": 29
+        },
+        {
+          "path": "/cover-art.js",
+          "type": "script",
+          "bytes": 7499,
+          "start": 14,
+          "duration": 30
+        },
+        {
+          "path": "/proxy-destinations.js",
+          "type": "script",
+          "bytes": 3560,
+          "start": 15,
+          "duration": 29
+        },
+        {
+          "path": "/app.js",
+          "type": "script",
+          "bytes": 111570,
+          "start": 15,
+          "duration": 30
+        },
+        {
+          "path": "/upgrade.js",
+          "type": "script",
+          "bytes": 209063,
+          "start": 15,
+          "duration": 33
+        },
+        {
+          "path": "/ads.js",
+          "type": "script",
+          "bytes": 2525,
+          "start": 15,
+          "duration": 34
+        },
+        {
+          "path": "/ads-config.js",
+          "type": "script",
+          "bytes": 351,
+          "start": 15,
+          "duration": 33
+        },
+        {
+          "path": "/assets/fallback-cover.svg",
+          "type": "img",
+          "bytes": 748,
+          "start": 15,
+          "duration": 5
+        },
+        {
+          "path": "/assets/brand/turbogames-mark.svg",
+          "type": "img",
+          "bytes": 490,
+          "start": 15,
+          "duration": 34
+        },
+        {
+          "path": "/assets/covers/thumbs/99fd0e540ea68b93da58ccbb.webp",
+          "type": "img",
+          "bytes": 7752,
+          "start": 157,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/a583264573f2b8deaf84ed81.webp",
+          "type": "img",
+          "bytes": 3214,
+          "start": 157,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/realmz-io.svg",
+          "type": "img",
+          "bytes": 3716,
+          "start": 266,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/thumbs/ad7c35c734918610a7df498f.webp",
+          "type": "img",
+          "bytes": 13842,
+          "start": 266,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/f69d46f38b58a716e5679fc9-360.webp",
+          "type": "img",
+          "bytes": 15878,
+          "start": 406,
+          "duration": 2
+        }
+      ],
+      "jsHeapMB": 4.16,
+      "documents": 6
+    },
+    {
+      "trial": 4,
+      "fcpMs": 96,
+      "lcpMs": 96,
+      "domContentLoadedMs": 186.4,
+      "loadMs": 220.7,
+      "cardsReadyMs": 175.4,
+      "sampledAtMs": 928.6,
+      "largestLongTaskMs": 72,
+      "totalLongTaskMs": 127,
+      "imageEncodedBytes": 45640,
+      "imageTransferBytes": 47740,
+      "imageRequests": 16,
+      "compactImageRequests": 1,
+      "imageResponses": 7,
+      "runtimePrefetchRequests": 0,
+      "scriptEncodedBytes": 1455277,
+      "cssEncodedBytes": 131631,
+      "resourceCount": 22,
+      "requestsStarted": 46,
+      "cards": 58,
+      "cardsWithSrc": 2,
+      "domNodes": 1839,
+      "longTasks": [
+        {
+          "start": 133,
+          "duration": 55
+        },
+        {
+          "start": 394,
+          "duration": 72
+        }
+      ],
+      "resources": [
+        {
+          "path": "/brand.css",
+          "type": "link",
+          "bytes": 526,
+          "start": 14,
+          "duration": 2
+        },
+        {
+          "path": "/styles.css",
+          "type": "link",
+          "bytes": 35802,
+          "start": 15,
+          "duration": 5
+        },
+        {
+          "path": "/library.css",
+          "type": "link",
+          "bytes": 16970,
+          "start": 15,
+          "duration": 5
+        },
+        {
+          "path": "/player-tools.css",
+          "type": "link",
+          "bytes": 7255,
+          "start": 15,
+          "duration": 6
+        },
+        {
+          "path": "/upgrade.css",
+          "type": "link",
+          "bytes": 71078,
+          "start": 16,
+          "duration": 5
+        },
+        {
+          "path": "/assets/brand/orbit-preview.webp",
+          "type": "link",
+          "bytes": 10190,
+          "start": 16,
+          "duration": 5
+        },
+        {
+          "path": "/catalog.js",
+          "type": "script",
+          "bytes": 1114074,
+          "start": 16,
+          "duration": 21
+        },
+        {
+          "path": "/game-categories.js",
+          "type": "script",
+          "bytes": 5830,
+          "start": 17,
+          "duration": 18
+        },
+        {
+          "path": "/cover-art.js",
+          "type": "script",
+          "bytes": 7499,
+          "start": 17,
+          "duration": 34
+        },
+        {
+          "path": "/source-recovery.js",
+          "type": "script",
+          "bytes": 805,
+          "start": 17,
+          "duration": 34
+        },
+        {
+          "path": "/app.js",
+          "type": "script",
+          "bytes": 111570,
+          "start": 17,
+          "duration": 34
+        },
+        {
+          "path": "/proxy-destinations.js",
+          "type": "script",
+          "bytes": 3560,
+          "start": 18,
+          "duration": 33
+        },
+        {
+          "path": "/upgrade.js",
+          "type": "script",
+          "bytes": 209063,
+          "start": 18,
+          "duration": 34
+        },
+        {
+          "path": "/ads-config.js",
+          "type": "script",
+          "bytes": 351,
+          "start": 18,
+          "duration": 33
+        },
+        {
+          "path": "/ads.js",
+          "type": "script",
+          "bytes": 2525,
+          "start": 18,
+          "duration": 35
+        },
+        {
+          "path": "/assets/brand/turbogames-mark.svg",
+          "type": "img",
+          "bytes": 490,
+          "start": 18,
+          "duration": 35
+        },
+        {
+          "path": "/assets/fallback-cover.svg",
+          "type": "img",
+          "bytes": 748,
+          "start": 19,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/thumbs/99fd0e540ea68b93da58ccbb.webp",
+          "type": "img",
+          "bytes": 7752,
+          "start": 154,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/thumbs/a583264573f2b8deaf84ed81.webp",
+          "type": "img",
+          "bytes": 3214,
+          "start": 154,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/arcade/realmz-io.svg",
+          "type": "img",
+          "bytes": 3716,
+          "start": 238,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/thumbs/ad7c35c734918610a7df498f.webp",
+          "type": "img",
+          "bytes": 13842,
+          "start": 238,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/thumbs/f69d46f38b58a716e5679fc9-360.webp",
+          "type": "img",
+          "bytes": 15878,
+          "start": 365,
+          "duration": 2
+        }
+      ],
+      "jsHeapMB": 4.15,
+      "documents": 6
+    },
+    {
+      "trial": 5,
+      "fcpMs": 140,
+      "lcpMs": 140,
+      "domContentLoadedMs": 223,
+      "loadMs": 272.6,
+      "cardsReadyMs": 208.7,
+      "sampledAtMs": 963.3,
+      "largestLongTaskMs": 92,
+      "totalLongTaskMs": 240,
+      "imageEncodedBytes": 45640,
+      "imageTransferBytes": 47740,
+      "imageRequests": 16,
+      "compactImageRequests": 1,
+      "imageResponses": 7,
+      "runtimePrefetchRequests": 0,
+      "scriptEncodedBytes": 1455277,
+      "cssEncodedBytes": 131631,
+      "resourceCount": 22,
+      "requestsStarted": 46,
+      "cards": 58,
+      "cardsWithSrc": 2,
+      "domNodes": 1839,
+      "longTasks": [
+        {
+          "start": 50,
+          "duration": 85
+        },
+        {
+          "start": 162,
+          "duration": 63
+        },
+        {
+          "start": 473,
+          "duration": 92
+        }
+      ],
+      "resources": [
+        {
+          "path": "/brand.css",
+          "type": "link",
+          "bytes": 526,
+          "start": 14,
+          "duration": 3
+        },
+        {
+          "path": "/styles.css",
+          "type": "link",
+          "bytes": 35802,
+          "start": 14,
+          "duration": 4
+        },
+        {
+          "path": "/library.css",
+          "type": "link",
+          "bytes": 16970,
+          "start": 14,
+          "duration": 5
+        },
+        {
+          "path": "/player-tools.css",
+          "type": "link",
+          "bytes": 7255,
+          "start": 15,
+          "duration": 5
+        },
+        {
+          "path": "/upgrade.css",
+          "type": "link",
+          "bytes": 71078,
+          "start": 15,
+          "duration": 6
+        },
+        {
+          "path": "/assets/brand/orbit-preview.webp",
+          "type": "link",
+          "bytes": 10190,
+          "start": 15,
+          "duration": 5
+        },
+        {
+          "path": "/game-categories.js",
+          "type": "script",
+          "bytes": 5830,
+          "start": 15,
+          "duration": 14
+        },
+        {
+          "path": "/cover-art.js",
+          "type": "script",
+          "bytes": 7499,
+          "start": 15,
+          "duration": 24
+        },
+        {
+          "path": "/catalog.js",
+          "type": "script",
+          "bytes": 1114074,
+          "start": 15,
+          "duration": 17
+        },
+        {
+          "path": "/proxy-destinations.js",
+          "type": "script",
+          "bytes": 3560,
+          "start": 15,
+          "duration": 37
+        },
+        {
+          "path": "/app.js",
+          "type": "script",
+          "bytes": 111570,
+          "start": 15,
+          "duration": 37
+        },
+        {
+          "path": "/source-recovery.js",
+          "type": "script",
+          "bytes": 805,
+          "start": 15,
+          "duration": 36
+        },
+        {
+          "path": "/ads-config.js",
+          "type": "script",
+          "bytes": 351,
+          "start": 16,
+          "duration": 36
+        },
+        {
+          "path": "/upgrade.js",
+          "type": "script",
+          "bytes": 209063,
+          "start": 16,
+          "duration": 37
+        },
+        {
+          "path": "/ads.js",
+          "type": "script",
+          "bytes": 2525,
+          "start": 16,
+          "duration": 36
+        },
+        {
+          "path": "/assets/fallback-cover.svg",
+          "type": "img",
+          "bytes": 748,
+          "start": 16,
+          "duration": 5
+        },
+        {
+          "path": "/assets/brand/turbogames-mark.svg",
+          "type": "img",
+          "bytes": 490,
+          "start": 16,
+          "duration": 38
+        },
+        {
+          "path": "/assets/covers/thumbs/99fd0e540ea68b93da58ccbb.webp",
+          "type": "img",
+          "bytes": 7752,
+          "start": 175,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/thumbs/a583264573f2b8deaf84ed81.webp",
+          "type": "img",
+          "bytes": 3214,
+          "start": 176,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/arcade/realmz-io.svg",
+          "type": "img",
+          "bytes": 3716,
+          "start": 291,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/ad7c35c734918610a7df498f.webp",
+          "type": "img",
+          "bytes": 13842,
+          "start": 291,
+          "duration": 7
+        },
+        {
+          "path": "/assets/covers/thumbs/f69d46f38b58a716e5679fc9-360.webp",
+          "type": "img",
+          "bytes": 15878,
+          "start": 428,
+          "duration": 3
+        }
+      ],
+      "jsHeapMB": 4.15,
+      "documents": 6
+    }
+  ],
+  "slow": [
+    {
+      "trial": 1,
+      "fcpMs": 952,
+      "lcpMs": 952,
+      "domContentLoadedMs": 5816.7,
+      "loadMs": 5965.3,
+      "cardsReadyMs": 5765.8,
+      "sampledAtMs": 6519.4,
+      "largestLongTaskMs": 207,
+      "totalLongTaskMs": 474,
+      "imageEncodedBytes": 45640,
+      "imageTransferBytes": 47740,
+      "imageRequests": 8,
+      "compactImageRequests": 1,
+      "imageResponses": 7,
+      "runtimePrefetchRequests": 0,
+      "scriptEncodedBytes": 1455277,
+      "cssEncodedBytes": 131631,
+      "resourceCount": 22,
+      "requestsStarted": 23,
+      "cards": 58,
+      "cardsWithSrc": 2,
+      "domNodes": 1839,
+      "longTasks": [
+        {
+          "start": 822,
+          "duration": 117
+        },
+        {
+          "start": 5614,
+          "duration": 207
+        },
+        {
+          "start": 6037,
+          "duration": 54
+        },
+        {
+          "start": 6102,
+          "duration": 96
+        }
+      ],
+      "resources": [
+        {
+          "path": "/brand.css",
+          "type": "link",
+          "bytes": 526,
+          "start": 167,
+          "duration": 155
+        },
+        {
+          "path": "/styles.css",
+          "type": "link",
+          "bytes": 35802,
+          "start": 168,
+          "duration": 505
+        },
+        {
+          "path": "/player-tools.css",
+          "type": "link",
+          "bytes": 7255,
+          "start": 168,
+          "duration": 246
+        },
+        {
+          "path": "/library.css",
+          "type": "link",
+          "bytes": 16970,
+          "start": 168,
+          "duration": 383
+        },
+        {
+          "path": "/assets/brand/orbit-preview.webp",
+          "type": "link",
+          "bytes": 10190,
+          "start": 168,
+          "duration": 387
+        },
+        {
+          "path": "/upgrade.css",
+          "type": "link",
+          "bytes": 71078,
+          "start": 168,
+          "duration": 627
+        },
+        {
+          "path": "/game-categories.js",
+          "type": "script",
+          "bytes": 5830,
+          "start": 169,
+          "duration": 885
+        },
+        {
+          "path": "/catalog.js",
+          "type": "script",
+          "bytes": 1114074,
+          "start": 169,
+          "duration": 5426
+        },
+        {
+          "path": "/source-recovery.js",
+          "type": "script",
+          "bytes": 805,
+          "start": 169,
+          "duration": 804
+        },
+        {
+          "path": "/cover-art.js",
+          "type": "script",
+          "bytes": 7499,
+          "start": 169,
+          "duration": 910
+        },
+        {
+          "path": "/proxy-destinations.js",
+          "type": "script",
+          "bytes": 3560,
+          "start": 169,
+          "duration": 861
+        },
+        {
+          "path": "/app.js",
+          "type": "script",
+          "bytes": 111570,
+          "start": 169,
+          "duration": 1895
+        },
+        {
+          "path": "/upgrade.js",
+          "type": "script",
+          "bytes": 209063,
+          "start": 169,
+          "duration": 2686
+        },
+        {
+          "path": "/ads-config.js",
+          "type": "script",
+          "bytes": 351,
+          "start": 185,
+          "duration": 1036
+        },
+        {
+          "path": "/assets/brand/turbogames-mark.svg",
+          "type": "img",
+          "bytes": 490,
+          "start": 185,
+          "duration": 953
+        },
+        {
+          "path": "/ads.js",
+          "type": "script",
+          "bytes": 2525,
+          "start": 185,
+          "duration": 1080
+        },
+        {
+          "path": "/assets/fallback-cover.svg",
+          "type": "img",
+          "bytes": 748,
+          "start": 216,
+          "duration": 277
+        },
+        {
+          "path": "/assets/covers/thumbs/99fd0e540ea68b93da58ccbb.webp",
+          "type": "img",
+          "bytes": 7752,
+          "start": 5767,
+          "duration": 193
+        },
+        {
+          "path": "/assets/covers/thumbs/a583264573f2b8deaf84ed81.webp",
+          "type": "img",
+          "bytes": 3214,
+          "start": 5767,
+          "duration": 178
+        },
+        {
+          "path": "/assets/covers/arcade/realmz-io.svg",
+          "type": "img",
+          "bytes": 3716,
+          "start": 5915,
+          "duration": 177
+        },
+        {
+          "path": "/assets/covers/thumbs/ad7c35c734918610a7df498f.webp",
+          "type": "img",
+          "bytes": 13842,
+          "start": 5915,
+          "duration": 216
+        },
+        {
+          "path": "/assets/covers/thumbs/f69d46f38b58a716e5679fc9-360.webp",
+          "type": "img",
+          "bytes": 15878,
+          "start": 6091,
+          "duration": 201
+        }
+      ],
+      "jsHeapMB": 4.17,
+      "documents": 6
+    },
+    {
+      "trial": 2,
+      "fcpMs": 924,
+      "lcpMs": 924,
+      "domContentLoadedMs": 5774.7,
+      "loadMs": 5933.4,
+      "cardsReadyMs": 5738.2,
+      "sampledAtMs": 6491,
+      "largestLongTaskMs": 171,
+      "totalLongTaskMs": 543,
+      "imageEncodedBytes": 45640,
+      "imageTransferBytes": 47740,
+      "imageRequests": 8,
+      "compactImageRequests": 1,
+      "imageResponses": 7,
+      "runtimePrefetchRequests": 0,
+      "scriptEncodedBytes": 1455277,
+      "cssEncodedBytes": 131631,
+      "resourceCount": 22,
+      "requestsStarted": 23,
+      "cards": 58,
+      "cardsWithSrc": 2,
+      "domNodes": 1839,
+      "longTasks": [
+        {
+          "start": 815,
+          "duration": 95
+        },
+        {
+          "start": 5608,
+          "duration": 171
+        },
+        {
+          "start": 5779,
+          "duration": 62
+        },
+        {
+          "start": 6009,
+          "duration": 63
+        },
+        {
+          "start": 6082,
+          "duration": 102
+        },
+        {
+          "start": 6189,
+          "duration": 50
+        }
+      ],
+      "resources": [
+        {
+          "path": "/brand.css",
+          "type": "link",
+          "bytes": 526,
+          "start": 168,
+          "duration": 154
+        },
+        {
+          "path": "/styles.css",
+          "type": "link",
+          "bytes": 35802,
+          "start": 169,
+          "duration": 504
+        },
+        {
+          "path": "/library.css",
+          "type": "link",
+          "bytes": 16970,
+          "start": 169,
+          "duration": 382
+        },
+        {
+          "path": "/player-tools.css",
+          "type": "link",
+          "bytes": 7255,
+          "start": 170,
+          "duration": 245
+        },
+        {
+          "path": "/upgrade.css",
+          "type": "link",
+          "bytes": 71078,
+          "start": 170,
+          "duration": 625
+        },
+        {
+          "path": "/assets/brand/orbit-preview.webp",
+          "type": "link",
+          "bytes": 10190,
+          "start": 171,
+          "duration": 386
+        },
+        {
+          "path": "/game-categories.js",
+          "type": "script",
+          "bytes": 5830,
+          "start": 171,
+          "duration": 883
+        },
+        {
+          "path": "/catalog.js",
+          "type": "script",
+          "bytes": 1114074,
+          "start": 171,
+          "duration": 5424
+        },
+        {
+          "path": "/cover-art.js",
+          "type": "script",
+          "bytes": 7499,
+          "start": 172,
+          "duration": 907
+        },
+        {
+          "path": "/source-recovery.js",
+          "type": "script",
+          "bytes": 805,
+          "start": 172,
+          "duration": 800
+        },
+        {
+          "path": "/app.js",
+          "type": "script",
+          "bytes": 111570,
+          "start": 172,
+          "duration": 1892
+        },
+        {
+          "path": "/proxy-destinations.js",
+          "type": "script",
+          "bytes": 3560,
+          "start": 172,
+          "duration": 857
+        },
+        {
+          "path": "/upgrade.js",
+          "type": "script",
+          "bytes": 209063,
+          "start": 173,
+          "duration": 2678
+        },
+        {
+          "path": "/ads-config.js",
+          "type": "script",
+          "bytes": 351,
+          "start": 191,
+          "duration": 1030
+        },
+        {
+          "path": "/assets/brand/turbogames-mark.svg",
+          "type": "img",
+          "bytes": 490,
+          "start": 192,
+          "duration": 946
+        },
+        {
+          "path": "/ads.js",
+          "type": "script",
+          "bytes": 2525,
+          "start": 192,
+          "duration": 1072
+        },
+        {
+          "path": "/assets/fallback-cover.svg",
+          "type": "img",
+          "bytes": 748,
+          "start": 216,
+          "duration": 278
+        },
+        {
+          "path": "/assets/covers/thumbs/99fd0e540ea68b93da58ccbb.webp",
+          "type": "img",
+          "bytes": 7752,
+          "start": 5739,
+          "duration": 193
+        },
+        {
+          "path": "/assets/covers/thumbs/a583264573f2b8deaf84ed81.webp",
+          "type": "img",
+          "bytes": 3214,
+          "start": 5740,
+          "duration": 177
+        },
+        {
+          "path": "/assets/covers/arcade/realmz-io.svg",
+          "type": "img",
+          "bytes": 3716,
+          "start": 5882,
+          "duration": 171
+        },
+        {
+          "path": "/assets/covers/thumbs/ad7c35c734918610a7df498f.webp",
+          "type": "img",
+          "bytes": 13842,
+          "start": 5882,
+          "duration": 210
+        },
+        {
+          "path": "/assets/covers/thumbs/f69d46f38b58a716e5679fc9-360.webp",
+          "type": "img",
+          "bytes": 15878,
+          "start": 6073,
+          "duration": 206
+        }
+      ],
+      "jsHeapMB": 4.17,
+      "documents": 6
+    },
+    {
+      "trial": 3,
+      "fcpMs": 952,
+      "lcpMs": 952,
+      "domContentLoadedMs": 5785.6,
+      "loadMs": 5935.8,
+      "cardsReadyMs": 5736.9,
+      "sampledAtMs": 6491.1,
+      "largestLongTaskMs": 173,
+      "totalLongTaskMs": 436,
+      "imageEncodedBytes": 45640,
+      "imageTransferBytes": 47740,
+      "imageRequests": 8,
+      "compactImageRequests": 1,
+      "imageResponses": 7,
+      "runtimePrefetchRequests": 0,
+      "scriptEncodedBytes": 1455277,
+      "cssEncodedBytes": 131631,
+      "resourceCount": 22,
+      "requestsStarted": 23,
+      "cards": 58,
+      "cardsWithSrc": 2,
+      "domNodes": 1839,
+      "longTasks": [
+        {
+          "start": 825,
+          "duration": 115
+        },
+        {
+          "start": 5615,
+          "duration": 173
+        },
+        {
+          "start": 6033,
+          "duration": 95
+        },
+        {
+          "start": 6139,
+          "duration": 53
+        }
+      ],
+      "resources": [
+        {
+          "path": "/brand.css",
+          "type": "link",
+          "bytes": 526,
+          "start": 176,
+          "duration": 157
+        },
+        {
+          "path": "/styles.css",
+          "type": "link",
+          "bytes": 35802,
+          "start": 176,
+          "duration": 507
+        },
+        {
+          "path": "/library.css",
+          "type": "link",
+          "bytes": 16970,
+          "start": 177,
+          "duration": 389
+        },
+        {
+          "path": "/player-tools.css",
+          "type": "link",
+          "bytes": 7255,
+          "start": 177,
+          "duration": 247
+        },
+        {
+          "path": "/upgrade.css",
+          "type": "link",
+          "bytes": 71078,
+          "start": 177,
+          "duration": 628
+        },
+        {
+          "path": "/assets/brand/orbit-preview.webp",
+          "type": "link",
+          "bytes": 10190,
+          "start": 177,
+          "duration": 379
+        },
+        {
+          "path": "/game-categories.js",
+          "type": "script",
+          "bytes": 5830,
+          "start": 178,
+          "duration": 886
+        },
+        {
+          "path": "/cover-art.js",
+          "type": "script",
+          "bytes": 7499,
+          "start": 178,
+          "duration": 911
+        },
+        {
+          "path": "/catalog.js",
+          "type": "script",
+          "bytes": 1114074,
+          "start": 178,
+          "duration": 5426
+        },
+        {
+          "path": "/source-recovery.js",
+          "type": "script",
+          "bytes": 805,
+          "start": 178,
+          "duration": 805
+        },
+        {
+          "path": "/app.js",
+          "type": "script",
+          "bytes": 111570,
+          "start": 178,
+          "duration": 1897
+        },
+        {
+          "path": "/proxy-destinations.js",
+          "type": "script",
+          "bytes": 3560,
+          "start": 178,
+          "duration": 862
+        },
+        {
+          "path": "/upgrade.js",
+          "type": "script",
+          "bytes": 209063,
+          "start": 178,
+          "duration": 2683
+        },
+        {
+          "path": "/ads-config.js",
+          "type": "script",
+          "bytes": 351,
+          "start": 178,
+          "duration": 1053
+        },
+        {
+          "path": "/ads.js",
+          "type": "script",
+          "bytes": 2525,
+          "start": 178,
+          "duration": 1095
+        },
+        {
+          "path": "/assets/brand/turbogames-mark.svg",
+          "type": "img",
+          "bytes": 490,
+          "start": 183,
+          "duration": 965
+        },
+        {
+          "path": "/assets/fallback-cover.svg",
+          "type": "img",
+          "bytes": 748,
+          "start": 215,
+          "duration": 293
+        },
+        {
+          "path": "/assets/covers/thumbs/99fd0e540ea68b93da58ccbb.webp",
+          "type": "img",
+          "bytes": 7752,
+          "start": 5738,
+          "duration": 193
+        },
+        {
+          "path": "/assets/covers/thumbs/a583264573f2b8deaf84ed81.webp",
+          "type": "img",
+          "bytes": 3214,
+          "start": 5738,
+          "duration": 179
+        },
+        {
+          "path": "/assets/covers/arcade/realmz-io.svg",
+          "type": "img",
+          "bytes": 3716,
+          "start": 5869,
+          "duration": 174
+        },
+        {
+          "path": "/assets/covers/thumbs/ad7c35c734918610a7df498f.webp",
+          "type": "img",
+          "bytes": 13842,
+          "start": 5870,
+          "duration": 213
+        },
+        {
+          "path": "/assets/covers/thumbs/f69d46f38b58a716e5679fc9-360.webp",
+          "type": "img",
+          "bytes": 15878,
+          "start": 6031,
+          "duration": 203
+        }
+      ],
+      "jsHeapMB": 4.17,
+      "documents": 6
+    }
+  ],
+  "search": {
+    "warm": [
+      {
+        "trial": 1,
+        "results": [
+          {
+            "query": "snake",
+            "wallMs": 209,
+            "duration": 72.4,
+            "resultCount": "4 items · All titles",
+            "cards": 4,
+            "imagesWithSrc": 4
+          },
+          {
+            "query": "car",
+            "wallMs": 126,
+            "duration": 32.4,
+            "resultCount": "45 items · All titles",
+            "cards": 45,
+            "imagesWithSrc": 4
+          },
+          {
+            "query": "zombie",
+            "wallMs": 126,
+            "duration": 56.1,
+            "resultCount": "14 items · All titles",
+            "cards": 14,
+            "imagesWithSrc": 6
+          },
+          {
+            "query": "2048",
+            "wallMs": 66,
+            "duration": 26.7,
+            "resultCount": "2 items · All titles",
+            "cards": 2,
+            "imagesWithSrc": 2
+          }
+        ]
+      },
+      {
+        "trial": 2,
+        "results": [
+          {
+            "query": "snake",
+            "wallMs": 216,
+            "duration": 76,
+            "resultCount": "4 items · All titles",
+            "cards": 4,
+            "imagesWithSrc": 4
+          },
+          {
+            "query": "car",
+            "wallMs": 144,
+            "duration": 48.4,
+            "resultCount": "45 items · All titles",
+            "cards": 45,
+            "imagesWithSrc": 6
+          },
+          {
+            "query": "zombie",
+            "wallMs": 125,
+            "duration": 54.5,
+            "resultCount": "14 items · All titles",
+            "cards": 14,
+            "imagesWithSrc": 6
+          },
+          {
+            "query": "2048",
+            "wallMs": 54,
+            "duration": 24.2,
+            "resultCount": "2 items · All titles",
+            "cards": 2,
+            "imagesWithSrc": 2
+          }
+        ]
+      },
+      {
+        "trial": 3,
+        "results": [
+          {
+            "query": "snake",
+            "wallMs": 169,
+            "duration": 58.6,
+            "resultCount": "4 items · All titles",
+            "cards": 4,
+            "imagesWithSrc": 4
+          },
+          {
+            "query": "car",
+            "wallMs": 117,
+            "duration": 62.7,
+            "resultCount": "45 items · All titles",
+            "cards": 45,
+            "imagesWithSrc": 6
+          },
+          {
+            "query": "zombie",
+            "wallMs": 107,
+            "duration": 61.6,
+            "resultCount": "14 items · All titles",
+            "cards": 14,
+            "imagesWithSrc": 6
+          },
+          {
+            "query": "2048",
+            "wallMs": 43,
+            "duration": 19.1,
+            "resultCount": "2 items · All titles",
+            "cards": 2,
+            "imagesWithSrc": 2
+          }
+        ]
+      },
+      {
+        "trial": 4,
+        "results": [
+          {
+            "query": "snake",
+            "wallMs": 204,
+            "duration": 98.5,
+            "resultCount": "4 items · All titles",
+            "cards": 4,
+            "imagesWithSrc": 4
+          },
+          {
+            "query": "car",
+            "wallMs": 110,
+            "duration": 58.3,
+            "resultCount": "45 items · All titles",
+            "cards": 45,
+            "imagesWithSrc": 6
+          },
+          {
+            "query": "zombie",
+            "wallMs": 151,
+            "duration": 68.3,
+            "resultCount": "14 items · All titles",
+            "cards": 14,
+            "imagesWithSrc": 6
+          },
+          {
+            "query": "2048",
+            "wallMs": 55,
+            "duration": 25.2,
+            "resultCount": "2 items · All titles",
+            "cards": 2,
+            "imagesWithSrc": 2
+          }
+        ]
+      },
+      {
+        "trial": 5,
+        "results": [
+          {
+            "query": "snake",
+            "wallMs": 229,
+            "duration": 73.4,
+            "resultCount": "4 items · All titles",
+            "cards": 4,
+            "imagesWithSrc": 4
+          },
+          {
+            "query": "car",
+            "wallMs": 166,
+            "duration": 59.5,
+            "resultCount": "45 items · All titles",
+            "cards": 45,
+            "imagesWithSrc": 6
+          },
+          {
+            "query": "zombie",
+            "wallMs": 176,
+            "duration": 78.9,
+            "resultCount": "14 items · All titles",
+            "cards": 14,
+            "imagesWithSrc": 6
+          },
+          {
+            "query": "2048",
+            "wallMs": 59,
+            "duration": 25.5,
+            "resultCount": "2 items · All titles",
+            "cards": 2,
+            "imagesWithSrc": 2
+          }
+        ]
+      }
+    ],
+    "cold": [
+      {
+        "trial": 1,
+        "results": [
+          {
+            "query": "snake",
+            "wallMs": 195,
+            "duration": 101.7,
+            "resultCount": "4 items · All titles",
+            "cards": 4,
+            "imagesWithSrc": 4
+          },
+          {
+            "query": "car",
+            "wallMs": 176,
+            "duration": 66.5,
+            "resultCount": "45 items · All titles",
+            "cards": 45,
+            "imagesWithSrc": 6
+          },
+          {
+            "query": "zombie",
+            "wallMs": 112,
+            "duration": 45.9,
+            "resultCount": "14 items · All titles",
+            "cards": 14,
+            "imagesWithSrc": 6
+          },
+          {
+            "query": "2048",
+            "wallMs": 73,
+            "duration": 24.8,
+            "resultCount": "2 items · All titles",
+            "cards": 2,
+            "imagesWithSrc": 2
+          }
+        ]
+      },
+      {
+        "trial": 2,
+        "results": [
+          {
+            "query": "snake",
+            "wallMs": 231,
+            "duration": 127,
+            "resultCount": "4 items · All titles",
+            "cards": 4,
+            "imagesWithSrc": 4
+          },
+          {
+            "query": "car",
+            "wallMs": 154,
+            "duration": 54.9,
+            "resultCount": "45 items · All titles",
+            "cards": 45,
+            "imagesWithSrc": 6
+          },
+          {
+            "query": "zombie",
+            "wallMs": 151,
+            "duration": 39.5,
+            "resultCount": "14 items · All titles",
+            "cards": 14,
+            "imagesWithSrc": 6
+          },
+          {
+            "query": "2048",
+            "wallMs": 47,
+            "duration": 15.6,
+            "resultCount": "2 items · All titles",
+            "cards": 2,
+            "imagesWithSrc": 2
+          }
+        ]
+      },
+      {
+        "trial": 3,
+        "results": [
+          {
+            "query": "snake",
+            "wallMs": 225,
+            "duration": 118.9,
+            "resultCount": "4 items · All titles",
+            "cards": 4,
+            "imagesWithSrc": 4
+          },
+          {
+            "query": "car",
+            "wallMs": 203,
+            "duration": 60.6,
+            "resultCount": "45 items · All titles",
+            "cards": 45,
+            "imagesWithSrc": 6
+          },
+          {
+            "query": "zombie",
+            "wallMs": 135,
+            "duration": 47.2,
+            "resultCount": "14 items · All titles",
+            "cards": 14,
+            "imagesWithSrc": 6
+          },
+          {
+            "query": "2048",
+            "wallMs": 70,
+            "duration": 30.8,
+            "resultCount": "2 items · All titles",
+            "cards": 2,
+            "imagesWithSrc": 2
+          }
+        ]
+      }
+    ]
+  },
+  "scroll": {
+    "scrollMs": 1011.6,
+    "frames": 41,
+    "avgFrameMs": 24.67,
+    "p95FrameMs": 66.7,
+    "longTaskMs": 157,
+    "scrollY": 1394
+  },
+  "game": {
+    "gameId": "library-source/html5-games/cl2048.html",
+    "firstOpen": {
+      "readyMs": 548.3,
+      "gamePageRequests": 1,
+      "iframeCount": 1,
+      "jsHeapMB": 3.16
+    },
+    "closed": {
+      "closeWaitMs": 442.6,
+      "iframeCount": 0,
+      "dialogOpen": false
+    },
+    "closedIdleCpuMs": 236.45,
+    "reopen": {
+      "readyMs": 200.3,
+      "gamePageRequests": 1,
+      "iframeCount": 1
+    },
+    "closedAgainMs": 141.8,
+    "closedIdleCpuMsAfterReopen": 51.59,
+    "closedHeapMB": 4.68
+  },
+  "summary": {
+    "cold": {
+      "fcpMs": {
+        "median": 168,
+        "mean": 169.6,
+        "min": 140,
+        "max": 192
+      },
+      "lcpMs": {
+        "median": 168,
+        "mean": 169.6,
+        "min": 140,
+        "max": 192
+      },
+      "domContentLoadedMs": {
+        "median": 294.4,
+        "mean": 305.72,
+        "min": 252.2,
+        "max": 367.9
+      },
+      "loadMs": {
+        "median": 343.5,
+        "mean": 358.84,
+        "min": 285.1,
+        "max": 431.4
+      },
+      "cardsReadyMs": {
+        "median": 257.6,
+        "mean": 266.86,
+        "min": 220,
+        "max": 321.9
+      },
+      "largestLongTaskMs": {
+        "median": 138,
+        "mean": 144,
+        "min": 120,
+        "max": 183
+      },
+      "totalLongTaskMs": {
+        "median": 300,
+        "mean": 331.4,
+        "min": 268,
+        "max": 451
+      },
+      "jsHeapMB": {
+        "median": 4.16,
+        "mean": 4.16,
+        "min": 4.16,
+        "max": 4.16
+      },
+      "imageEncodedBytes": {
+        "median": 45640,
+        "mean": 45640,
+        "min": 45640,
+        "max": 45640
+      },
+      "imageRequests": {
+        "median": 8,
+        "mean": 8,
+        "min": 8,
+        "max": 8
+      },
+      "imageResponses": {
+        "median": 7,
+        "mean": 7,
+        "min": 7,
+        "max": 7
+      },
+      "compactImageRequests": {
+        "median": 1,
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "runtimePrefetchRequests": {
+        "median": 0,
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "scriptEncodedBytes": {
+        "median": 1455277,
+        "mean": 1455277,
+        "min": 1455277,
+        "max": 1455277
+      },
+      "cssEncodedBytes": {
+        "median": 131631,
+        "mean": 131631,
+        "min": 131631,
+        "max": 131631
+      },
+      "resourceCount": {
+        "median": 22,
+        "mean": 22,
+        "min": 22,
+        "max": 22
+      },
+      "cardsWithSrc": {
+        "median": 2,
+        "mean": 2,
+        "min": 2,
+        "max": 2
+      }
+    },
+    "warm": {
+      "fcpMs": {
+        "median": 136,
+        "mean": 136.8,
+        "min": 96,
+        "max": 184
+      },
+      "lcpMs": {
+        "median": 136,
+        "mean": 136.8,
+        "min": 96,
+        "max": 184
+      },
+      "domContentLoadedMs": {
+        "median": 204.7,
+        "mean": 214.5,
+        "min": 186.4,
+        "max": 257.3
+      },
+      "loadMs": {
+        "median": 246.4,
+        "mean": 257.54,
+        "min": 220.7,
+        "max": 303.9
+      },
+      "cardsReadyMs": {
+        "median": 189,
+        "mean": 199.1,
+        "min": 175.4,
+        "max": 244.4
+      },
+      "largestLongTaskMs": {
+        "median": 85,
+        "mean": 83.4,
+        "min": 72,
+        "max": 92
+      },
+      "totalLongTaskMs": {
+        "median": 216,
+        "mean": 205.4,
+        "min": 127,
+        "max": 240
+      },
+      "jsHeapMB": {
+        "median": 4.15,
+        "mean": 4.15,
+        "min": 4.15,
+        "max": 4.16
+      },
+      "imageEncodedBytes": {
+        "median": 45640,
+        "mean": 45640,
+        "min": 45640,
+        "max": 45640
+      },
+      "imageRequests": {
+        "median": 16,
+        "mean": 16,
+        "min": 16,
+        "max": 16
+      },
+      "imageResponses": {
+        "median": 7,
+        "mean": 7,
+        "min": 7,
+        "max": 7
+      },
+      "compactImageRequests": {
+        "median": 1,
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "runtimePrefetchRequests": {
+        "median": 0,
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "scriptEncodedBytes": {
+        "median": 1455277,
+        "mean": 1455277,
+        "min": 1455277,
+        "max": 1455277
+      },
+      "cssEncodedBytes": {
+        "median": 131631,
+        "mean": 131631,
+        "min": 131631,
+        "max": 131631
+      },
+      "resourceCount": {
+        "median": 22,
+        "mean": 22,
+        "min": 22,
+        "max": 22
+      },
+      "cardsWithSrc": {
+        "median": 2,
+        "mean": 2,
+        "min": 2,
+        "max": 2
+      }
+    },
+    "slow": {
+      "fcpMs": {
+        "median": 952,
+        "mean": 942.67,
+        "min": 924,
+        "max": 952
+      },
+      "lcpMs": {
+        "median": 952,
+        "mean": 942.67,
+        "min": 924,
+        "max": 952
+      },
+      "domContentLoadedMs": {
+        "median": 5785.6,
+        "mean": 5792.33,
+        "min": 5774.7,
+        "max": 5816.7
+      },
+      "loadMs": {
+        "median": 5935.8,
+        "mean": 5944.83,
+        "min": 5933.4,
+        "max": 5965.3
+      },
+      "cardsReadyMs": {
+        "median": 5738.2,
+        "mean": 5746.97,
+        "min": 5736.9,
+        "max": 5765.8
+      },
+      "largestLongTaskMs": {
+        "median": 173,
+        "mean": 183.67,
+        "min": 171,
+        "max": 207
+      },
+      "totalLongTaskMs": {
+        "median": 474,
+        "mean": 484.33,
+        "min": 436,
+        "max": 543
+      },
+      "jsHeapMB": {
+        "median": 4.17,
+        "mean": 4.17,
+        "min": 4.17,
+        "max": 4.17
+      },
+      "imageEncodedBytes": {
+        "median": 45640,
+        "mean": 45640,
+        "min": 45640,
+        "max": 45640
+      },
+      "imageRequests": {
+        "median": 8,
+        "mean": 8,
+        "min": 8,
+        "max": 8
+      },
+      "imageResponses": {
+        "median": 7,
+        "mean": 7,
+        "min": 7,
+        "max": 7
+      },
+      "compactImageRequests": {
+        "median": 1,
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "runtimePrefetchRequests": {
+        "median": 0,
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "scriptEncodedBytes": {
+        "median": 1455277,
+        "mean": 1455277,
+        "min": 1455277,
+        "max": 1455277
+      },
+      "cssEncodedBytes": {
+        "median": 131631,
+        "mean": 131631,
+        "min": 131631,
+        "max": 131631
+      },
+      "resourceCount": {
+        "median": 22,
+        "mean": 22,
+        "min": 22,
+        "max": 22
+      },
+      "cardsWithSrc": {
+        "median": 2,
+        "mean": 2,
+        "min": 2,
+        "max": 2
+      }
+    },
+    "searchWarmMs": {
+      "median": 58.6
+    },
+    "searchSlowMs": {
+      "median": 54.9
+    }
+  },
+  "checks": [
+    "At least five cold and five warm homepage runs completed",
+    "Every cold run built the same catalog cards (58)",
+    "Paint timing and image metrics were recorded",
+    "No game runtime files were downloaded before a game was requested",
+    "Compact cover images were requested",
+    "Closed game removed its iframe and closed the dialog",
+    "Previously played game reopened from its card using the cached page"
+  ],
+  "finishedAt": "2026-12-21T15:25:18.136Z"
+}

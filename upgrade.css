@@ -94,7 +94,7 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
 .searchbox { position: relative; }
 .tg-suggestions {
   position: absolute; top: calc(100% + 8px); left: 0; right: 0; z-index: 45;
-  display: grid; gap: 2px; max-height: min(420px, 70dvh); overflow: auto; padding: 8px;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; max-height: min(420px, 70dvh); overflow: auto; padding: 8px;
   border: 1px solid var(--line); border-radius: 16px; background: var(--panel);
   box-shadow: 0 24px 70px #000c, 0 0 0 1px #ffffff0a inset;
   animation: tg-pop .16s ease-out both;
@@ -102,14 +102,14 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
 .tg-suggest-label { margin: 4px 8px 4px; color: var(--muted); font: 9px var(--mono); letter-spacing: 1.2px; text-transform: uppercase; }
 .tg-suggest-empty { margin: 0; padding: 10px 10px 6px; color: var(--muted); font-size: 12px; }
 .tg-suggestion {
-  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 6px 10px;
+  display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; max-width: 100%; min-height: 44px; padding: 6px 10px; overflow: hidden;
   border: 0; border-radius: 10px; background: transparent; color: var(--ink);
   font-size: 12px; text-align: left; transition: background .14s;
 }
 .tg-suggestion:hover, .tg-suggestion.is-active { background: var(--panel-raised); }
 .tg-suggestion img { flex: 0 0 30px; width: 30px; height: 30px; border-radius: 7px; object-fit: cover; }
 .tg-suggestion-title { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 650; }
-.tg-suggestion-meta { flex-shrink: 0; color: var(--muted); font-size: 10px; }
+.tg-suggestion-meta { flex-shrink: 0; max-width: 40%; overflow: hidden; color: var(--muted); font-size: 10px; white-space: nowrap; text-overflow: ellipsis; }
 .tg-suggestion-icon { display: grid; place-items: center; flex: 0 0 26px; width: 26px; height: 26px; border-radius: 7px; background: var(--panel-raised); }
 .tg-suggestion-icon svg { width: 14px; height: 14px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .tg-suggestion-all { color: var(--lime); }
@@ -141,14 +141,22 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
 .card-collect:hover { background: var(--panel-raised); border-color: var(--lime); color: var(--lime); transform: translateY(-2px) scale(1.04); }
 .card-collect:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
 @media (max-width: 520px) {
-  .card-collect { top: 56px; right: 7px; width: 36px; height: 36px; border-radius: 12px; }
+  .card-collect { top: 56px; right: 7px; width: 44px; height: 44px; border-radius: 13px; }
 }
 @media (max-width: 520px) {
-  .section-heading .collection-summary { display: flex; flex-wrap: wrap; width: 100%; justify-content: space-between; gap: 8px; }
-  .section-heading .collection-summary .result-count { flex-basis: 100%; max-width: none; margin: 0; }
-  .section-heading .collection-summary .pick-game { flex: 1 1 0; min-width: 0; padding: 9px 9px; gap: 6px; font-size: 10px; white-space: nowrap; }
-  .section-heading .collection-summary .pick-game svg { width: 17px; height: 17px; }
+  .section-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin-bottom: 16px; }
+  .section-heading h2 { flex: 1 1 100%; font-size: 31px; line-height: 1.05; letter-spacing: -1.2px; }
+  .section-heading .collection-summary { display: flex; flex: 1 1 100%; flex-wrap: nowrap; align-items: center; width: 100%; justify-content: space-between; gap: 7px; }
+  .section-heading .collection-summary .result-count { flex: 0 1 auto; min-width: 0; max-width: none; margin: 0; overflow: hidden; font-size: 9px; white-space: nowrap; text-overflow: ellipsis; }
+  .section-heading .collection-summary .pick-game { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 9px 6px; gap: 5px; font-size: 10px; white-space: nowrap; }
+  .section-heading .collection-summary .pick-game svg { width: 16px; height: 16px; }
   .section-heading .collection-summary .pick-game .arrow-up-right { display: none; }
+}
+@media (min-width: 621px) and (max-width: 1024px) and (min-height: 521px) {
+  .catalog-layout > .tabs { flex-wrap: wrap; overflow-x: visible; }
+  .catalog-layout > .tabs .tab { flex: 1 1 auto; min-height: 46px; padding-inline: 13px; text-align: center; }
+  .game-card .save-game, .game-card .card-collect { width: 44px; height: 44px; }
+  .play-game, .pick-game, .tab, .quick-searches button, .collection-filters select { min-height: 46px; }
 }
 .player-collect svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .player-share-extra { display: flex; justify-content: flex-end; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
@@ -822,43 +830,101 @@ body.tg-focus-mode .dialog-title-wrap h2 { font-size: 12px; }
 }
 
 /* On-screen touch controls for keyboard games */
-.tg-touch-controls { display: none; position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; padding: 0 14px calc(14px + env(safe-area-inset-bottom, 0px)); justify-content: space-between; align-items: flex-end; pointer-events: none; }
-body.tg-touch-active .tg-touch-controls { display: flex; }
-.tg-touch-dpad { display: grid; grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(3, 48px); gap: 4px; pointer-events: auto; }
-.tg-touch-key {
-  display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 1px solid #ffffff40;
-  border-radius: 14px; background: #0e1013b8; color: #fff; font: 700 15px var(--mono);
-  touch-action: none; user-select: none; -webkit-user-select: none; backdrop-filter: blur(5px); opacity: .82;
+.tg-touch-controls {
+  display: none; position: absolute; left: 0; right: 0; top: 0; z-index: 9; pointer-events: none;
+  touch-action: none; overscroll-behavior: contain; --tg-touch-opacity: .72;
 }
-.tg-touch-key.is-down { background: var(--lime); color: var(--bg); opacity: 1; transform: scale(.96); }
-.tg-touch-dpad .up { grid-column: 2; grid-row: 1; }
-.tg-touch-dpad .left { grid-column: 1; grid-row: 2; }
-.tg-touch-dpad .right { grid-column: 3; grid-row: 2; }
-.tg-touch-dpad .down { grid-column: 2; grid-row: 3; }
-.tg-touch-actions { display: flex; align-items: flex-end; gap: 10px; pointer-events: auto; }
-.tg-touch-buttons { display: flex; align-items: flex-end; gap: 7px; }
-.tg-touch-key.b { margin-bottom: 18px; }
-.tg-touch-key.a, .tg-touch-key.b { width: 56px; height: 56px; border-radius: 50%; font-size: 19px; }
-.tg-touch-key.start { width: 54px; height: 38px; border-radius: 12px; font-size: 10px; }
+body.tg-touch-active .tg-touch-controls { display: block; }
+body.tg-touch-active { overscroll-behavior: none; }
+.tg-touch-layer { position: absolute; inset: 0; pointer-events: none; }
+.tg-touch-control { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; touch-action: none; }
+.tg-touch-key {
+  display: grid; place-items: center; width: 100%; height: 100%; padding: 0; border: 1px solid #ffffff52;
+  border-radius: 14px; background: #0e1013c9; color: #fff; font: 700 15px var(--mono);
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  opacity: var(--tg-touch-opacity); box-shadow: 0 2px 10px #0005;
+  transition: opacity .12s, background .1s, transform .08s, color .1s;
+}
+.tg-touch-key.is-round { border-radius: 50%; }
+.tg-touch-key.is-down { background: var(--lime); border-color: var(--lime); color: var(--bg); opacity: 1; transform: scale(.94); }
+.tg-touch-key-label { pointer-events: none; line-height: 1; }
+.tg-touch-key > svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.tg-touch-key.a, .tg-touch-key.b { font-size: 17px; }
+.tg-touch-key.fire { font-size: 11px; letter-spacing: .2px; }
+.tg-touch-key.start { border-radius: 14px; font-size: 11px; }
+.tg-touch-control .tg-touch-stick {
+  position: relative; border-radius: 50%; border-width: 2px;
+  background: radial-gradient(circle at 50% 50%, #1c222bd6 0 46%, #0c0f14de 47% 100%);
+}
+.tg-touch-stick-ring { position: absolute; inset: 12%; border-radius: 50%; border: 1px dashed #ffffff2b; pointer-events: none; }
+.tg-touch-stick-knob {
+  position: absolute; left: 50%; top: 50%; width: 38%; height: 38%; margin: -19% 0 0 -19%;
+  border-radius: 50%; background: color-mix(in srgb, var(--lime) 78%, #0e1013); border: 2px solid #ffffffb0;
+  box-shadow: 0 3px 12px #0008; pointer-events: none; transition: transform .08s ease-out;
+}
+.tg-touch-stick.is-down {
+  background: radial-gradient(circle at 50% 50%, #1c222bd6 0 46%, #0c0f14de 47% 100%);
+  color: #fff; transform: none;
+}
+.tg-touch-stick.is-down .tg-touch-stick-knob { transition: none; }
+.tg-touch-tools { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; pointer-events: auto; }
+.tg-touch-tool {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; padding: 0 11px;
+  border: 1px solid #ffffff45; border-radius: 12px; background: #0e1013cf; color: #fff;
+  font: 700 11px var(--mono); touch-action: none; cursor: pointer; opacity: .84;
+  transition: background .12s, color .12s, opacity .12s;
+}
+.tg-touch-tool svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.tg-touch-tool:active, .tg-touch-tool:hover { background: var(--lime); border-color: var(--lime); color: var(--bg); opacity: 1; }
+.tg-touch-show {
+  display: none; position: absolute; top: 8px; right: 8px; align-items: center; min-height: 44px; padding: 0 14px;
+  border: 1px solid #ffffff45; border-radius: 12px; background: #0e1013cf; color: #fff; font: 700 11px var(--mono);
+  pointer-events: auto; touch-action: none; opacity: .84; cursor: pointer;
+}
+body.tg-touch-hidden .tg-touch-show { display: inline-flex; }
+body.tg-touch-hidden .tg-touch-layer, body.tg-touch-hidden .tg-touch-tools, body.tg-touch-hidden .tg-touch-editbar { display: none; }
+.tg-touch-editbar {
+  display: none; position: absolute; top: 8px; left: 50%; transform: translateX(-50%); align-items: center; gap: 5px;
+  max-width: calc(100% - 16px); padding: 4px 5px 4px 11px; border: 1px solid #ffffff40; border-radius: 14px;
+  background: #0e1013eb; color: #fff; pointer-events: auto; white-space: nowrap; box-shadow: 0 8px 22px #0008;
+}
+.tg-touch-controls.is-editing .tg-touch-editbar { display: flex; }
+.tg-touch-controls.is-editing .tg-touch-tools { display: none; }
+.tg-touch-editlabel { overflow: hidden; color: #d8dee9; font: 600 10px var(--mono); text-overflow: ellipsis; }
+.tg-touch-editbar .tg-touch-tool { height: 40px; min-width: 44px; }
+.tg-touch-controls.is-editing .tg-touch-control { outline: 1px dashed #ffffff80; outline-offset: 3px; border-radius: 9px; }
+.tg-touch-controls.is-editing .tg-touch-key { opacity: .92; }
+.tg-touch-controls.is-editing .tg-touch-key.is-down { transform: none; }
+.tg-touch-resize {
+  display: none; position: absolute; right: -10px; bottom: -10px; width: 32px; height: 32px; border-radius: 50%;
+  background: var(--lime); border: 2px solid #0b1018; box-shadow: 0 2px 8px #0009; pointer-events: auto;
+  touch-action: none; cursor: nwse-resize;
+}
+.tg-touch-resize::after { content: ""; position: absolute; inset: 8px; border-right: 2px solid #0b1018; border-bottom: 2px solid #0b1018; border-radius: 2px; }
+.tg-touch-controls.is-editing .tg-touch-resize { display: block; }
+
+/* Touch control settings sheet */
+.tg-sheet.tg-touch-settings { width: min(620px, calc(100vw - 24px)); }
+.tg-touch-settings-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.tg-touch-slider { align-items: center; }
+.tg-touch-settings .tg-segment-button { min-height: 44px; padding: 9px 14px; }
+.tg-touch-settings .tg-segment { flex-wrap: wrap; }
+.tg-touch-settings .tg-pref-row { gap: 10px; }
+.tg-touch-range { display: flex; flex: 1 1 190px; align-items: center; justify-content: flex-end; gap: 10px; }
+.tg-touch-range input { flex: 1; max-width: 220px; min-height: 36px; accent-color: var(--lime); }
+.tg-touch-output { min-width: 44px; color: var(--lime); font: 700 11px var(--mono); text-align: right; }
 @media (max-width: 520px) {
-  .tg-profile-options { grid-template-columns: 1fr; }
-  .tg-challenge-grid { grid-template-columns: 1fr; }
-  .tg-info-guide { grid-template-columns: 1fr; }
-  .tg-info-head img { flex-basis: 62px; width: 62px; height: 62px; border-radius: 14px; }
-  .tg-touch-controls { padding-left: 8px; padding-right: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
-  .tg-touch-dpad { grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); }
-  .tg-touch-key { width: 44px; height: 44px; border-radius: 12px; }
-  .tg-touch-key.a, .tg-touch-key.b { width: 52px; height: 52px; }
-  .tg-touch-key.start { width: 48px; height: 36px; }
-  .tg-note-row, .tg-report-row { flex-wrap: wrap; }
-  .tg-info-actions > * { flex: 1 1 auto; }
-  .tg-section-edit-row { padding: 6px 8px 6px 10px; }
+  .tg-touch-editlabel { display: none; }
+  .tg-touch-editbar { padding-left: 5px; }
+  .tg-sheet.tg-touch-settings { width: calc(100vw - 16px); }
+  .tg-touch-settings-actions { gap: 7px; }
+  .tg-touch-settings-actions .primary-action, .tg-touch-settings-actions .secondary-action { width: auto; min-width: 0; min-height: 46px; padding: 10px 8px; font-size: 11px; }
+  .tg-touch-range input { min-height: 44px; }
 }
 @media (max-height: 520px) and (orientation: landscape) {
-  .tg-touch-dpad { grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(3, 40px); }
-  .tg-touch-key { width: 40px; height: 40px; }
-  .tg-touch-key.a, .tg-touch-key.b { width: 48px; height: 48px; }
-  .tg-touch-controls { padding-bottom: 6px; }
+  .tg-touch-editbar { top: 4px; }
+  .tg-touch-tools { top: 4px; right: 4px; }
+  .tg-touch-show { top: 4px; right: 4px; }
 }
 
 /* Rendering speed for large catalogs: skip layout and paint for off-screen cards. */

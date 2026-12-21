@@ -22,12 +22,12 @@
     },
     "after": {
       "app.js": {
-        "bytes": 100259,
-        "sha256": "1feb223428f5d3621bcbb976efe632662bc299e69d699e3d4d1d973b663d75d1"
+        "bytes": 111570,
+        "sha256": "aab03900976625f080328c62fa16cf3ee8eb94dcfe726d1f03486801770c38eb"
       },
       "catalog.js": {
-        "bytes": 1110553,
-        "sha256": "7a56fd0b42261edd359ff8c210cfeb2776e485519412bb5cc4f6e864c9ce4721"
+        "bytes": 1114074,
+        "sha256": "4658d94fe6a03160213f2b7edcba43b19b9bb5c5cdc5e9a87fecc25a7a218257"
       }
     }
   },
@@ -41,33 +41,33 @@
     {
       "mode": "before",
       "trial": 1,
-      "fcpMs": 250,
-      "cardsReadyMs": 582.4000000003725,
-      "sampledAtMs": 1337.5999999996275,
-      "largestLongTaskMs": 291,
-      "totalLongTaskMs": 639,
-      "imageEncodedBodyBytes": 2919284,
-      "imageResponsesCompleted": 48,
-      "completedResources": 64,
+      "fcpMs": 152,
+      "cardsReadyMs": 301,
+      "sampledAtMs": 1053.9000000003725,
+      "largestLongTaskMs": 162,
+      "totalLongTaskMs": 350,
+      "imageEncodedBodyBytes": 2909094,
+      "imageResponsesCompleted": 47,
+      "completedResources": 63,
       "catalogCount": 3099,
       "visibleCards": 39,
       "longTasks": [
         {
-          "start": 106.69999999925494,
-          "duration": 127
+          "start": 60.90000000037253,
+          "duration": 83
         },
         {
-          "start": 315.90000000037253,
-          "duration": 291
+          "start": 152.80000000074506,
+          "duration": 162
         },
         {
-          "start": 911.5,
-          "duration": 221
+          "start": 613.3000000007451,
+          "duration": 105
         }
       ],
-      "requestsStarted": 65,
+      "requestsStarted": 64,
       "imageRequestsStarted": 48,
-      "searchUpdateMs": 155.5,
+      "searchUpdateMs": 140.5,
       "queries": {
         "Orbit Breaker": {
           "resultCount": 1,
@@ -98,293 +98,261 @@
     {
       "mode": "after",
       "trial": 1,
-      "fcpMs": 219.30000000074506,
-      "cardsReadyMs": 453.09999999962747,
-      "sampledAtMs": 1338.199999999255,
-      "largestLongTaskMs": 174,
-      "totalLongTaskMs": 665,
-      "imageEncodedBodyBytes": 128361,
-      "imageResponsesCompleted": 22,
-      "completedResources": 37,
-      "catalogCount": 3150,
+      "fcpMs": 156,
+      "cardsReadyMs": 267,
+      "sampledAtMs": 1019.6000000014901,
+      "largestLongTaskMs": 141,
+      "totalLongTaskMs": 301,
+      "imageEncodedBodyBytes": 45640,
+      "imageResponsesCompleted": 7,
+      "completedResources": 22,
+      "catalogCount": 3166,
       "visibleCards": 58,
       "longTasks": [
         {
-          "start": 105,
-          "duration": 102
+          "start": 70.20000000111759,
+          "duration": 73
         },
         {
-          "start": 312.40000000037253,
-          "duration": 174
+          "start": 159.80000000074506,
+          "duration": 141
         },
         {
-          "start": 780.4000000003725,
+          "start": 540.5,
+          "duration": 87
+        }
+      ],
+      "requestsStarted": 23,
+      "imageRequestsStarted": 8,
+      "searchUpdateMs": 24.199999999254942,
+      "queries": {
+        "Orbit Breaker": {
+          "resultCount": 1,
+          "renderedIds": [
+            "orbit-breaker"
+          ]
+        },
+        "tetris": {
+          "resultCount": 7,
+          "renderedIds": [
+            "library-source/emulated/arcade/cltetrisgrandmaster2.html",
+            "library-source/emulated/cltetrisgb.html",
+            "library-source/emulated/gba/cltetrisgba.html",
+            "library-source/emulated/n64/cltetris64.html",
+            "library-source/emulated/nes/cltengentetris.html",
+            "library-source/emulated/nes/cltetris.html",
+            "library-source/emulated/snes/cltetrisattack.html"
+          ]
+        },
+        "hextris": {
+          "resultCount": 1,
+          "renderedIds": [
+            "library-source/html5-games/clhextris.html"
+          ]
+        }
+      }
+    },
+    {
+      "mode": "before",
+      "trial": 2,
+      "fcpMs": 164,
+      "cardsReadyMs": 314.59999999962747,
+      "sampledAtMs": 1067.199999999255,
+      "largestLongTaskMs": 155,
+      "totalLongTaskMs": 348,
+      "imageEncodedBodyBytes": 2909094,
+      "imageResponsesCompleted": 47,
+      "completedResources": 63,
+      "catalogCount": 3099,
+      "visibleCards": 39,
+      "longTasks": [
+        {
+          "start": 55.19999999925494,
+          "duration": 95
+        },
+        {
+          "start": 167.09999999962747,
+          "duration": 155
+        },
+        {
+          "start": 626.6999999992549,
+          "duration": 98
+        }
+      ],
+      "requestsStarted": 64,
+      "imageRequestsStarted": 48,
+      "searchUpdateMs": 145.90000000037253,
+      "queries": {
+        "Orbit Breaker": {
+          "resultCount": 1,
+          "renderedIds": [
+            "orbit-breaker"
+          ]
+        },
+        "tetris": {
+          "resultCount": 7,
+          "renderedIds": [
+            "library-source/emulated/arcade/cltetrisgrandmaster2.html",
+            "library-source/emulated/cltetrisgb.html",
+            "library-source/emulated/gba/cltetrisgba.html",
+            "library-source/emulated/n64/cltetris64.html",
+            "library-source/emulated/nes/cltengentetris.html",
+            "library-source/emulated/nes/cltetris.html",
+            "library-source/emulated/snes/cltetrisattack.html"
+          ]
+        },
+        "hextris": {
+          "resultCount": 1,
+          "renderedIds": [
+            "library-source/html5-games/clhextris.html"
+          ]
+        }
+      }
+    },
+    {
+      "mode": "after",
+      "trial": 2,
+      "fcpMs": 164,
+      "cardsReadyMs": 263.09999999962747,
+      "sampledAtMs": 1014.7999999988824,
+      "largestLongTaskMs": 133,
+      "totalLongTaskMs": 291,
+      "imageEncodedBodyBytes": 45640,
+      "imageResponsesCompleted": 7,
+      "completedResources": 22,
+      "catalogCount": 3166,
+      "visibleCards": 58,
+      "longTasks": [
+        {
+          "start": 72.19999999925494,
+          "duration": 81
+        },
+        {
+          "start": 168.19999999925494,
+          "duration": 133
+        },
+        {
+          "start": 536.2999999988824,
+          "duration": 77
+        }
+      ],
+      "requestsStarted": 23,
+      "imageRequestsStarted": 8,
+      "searchUpdateMs": 55.40000000037253,
+      "queries": {
+        "Orbit Breaker": {
+          "resultCount": 1,
+          "renderedIds": [
+            "orbit-breaker"
+          ]
+        },
+        "tetris": {
+          "resultCount": 7,
+          "renderedIds": [
+            "library-source/emulated/arcade/cltetrisgrandmaster2.html",
+            "library-source/emulated/cltetrisgb.html",
+            "library-source/emulated/gba/cltetrisgba.html",
+            "library-source/emulated/n64/cltetris64.html",
+            "library-source/emulated/nes/cltengentetris.html",
+            "library-source/emulated/nes/cltetris.html",
+            "library-source/emulated/snes/cltetrisattack.html"
+          ]
+        },
+        "hextris": {
+          "resultCount": 1,
+          "renderedIds": [
+            "library-source/html5-games/clhextris.html"
+          ]
+        }
+      }
+    },
+    {
+      "mode": "before",
+      "trial": 3,
+      "fcpMs": 156,
+      "cardsReadyMs": 304.09999999962747,
+      "sampledAtMs": 1055.7999999988824,
+      "largestLongTaskMs": 165,
+      "totalLongTaskMs": 341,
+      "imageEncodedBodyBytes": 2909094,
+      "imageResponsesCompleted": 47,
+      "completedResources": 63,
+      "catalogCount": 3099,
+      "visibleCards": 39,
+      "longTasks": [
+        {
+          "start": 69.29999999888241,
+          "duration": 77
+        },
+        {
+          "start": 152.5,
+          "duration": 165
+        },
+        {
+          "start": 615.9000000003725,
+          "duration": 99
+        }
+      ],
+      "requestsStarted": 64,
+      "imageRequestsStarted": 48,
+      "searchUpdateMs": 140.5,
+      "queries": {
+        "Orbit Breaker": {
+          "resultCount": 1,
+          "renderedIds": [
+            "orbit-breaker"
+          ]
+        },
+        "tetris": {
+          "resultCount": 7,
+          "renderedIds": [
+            "library-source/emulated/arcade/cltetrisgrandmaster2.html",
+            "library-source/emulated/cltetrisgb.html",
+            "library-source/emulated/gba/cltetrisgba.html",
+            "library-source/emulated/n64/cltetris64.html",
+            "library-source/emulated/nes/cltengentetris.html",
+            "library-source/emulated/nes/cltetris.html",
+            "library-source/emulated/snes/cltetrisattack.html"
+          ]
+        },
+        "hextris": {
+          "resultCount": 1,
+          "renderedIds": [
+            "library-source/html5-games/clhextris.html"
+          ]
+        }
+      }
+    },
+    {
+      "mode": "after",
+      "trial": 3,
+      "fcpMs": 140,
+      "cardsReadyMs": 222,
+      "sampledAtMs": 974.5,
+      "largestLongTaskMs": 85,
+      "totalLongTaskMs": 236,
+      "imageEncodedBodyBytes": 45640,
+      "imageResponsesCompleted": 7,
+      "completedResources": 22,
+      "catalogCount": 3166,
+      "visibleCards": 58,
+      "longTasks": [
+        {
+          "start": 44.29999999888241,
           "duration": 83
         },
         {
-          "start": 863.9000000003725,
-          "duration": 168
+          "start": 136.90000000037253,
+          "duration": 85
         },
         {
-          "start": 1152.9000000003725,
-          "duration": 80
-        },
-        {
-          "start": 1245,
-          "duration": 58
+          "start": 481.09999999962747,
+          "duration": 68
         }
       ],
-      "requestsStarted": 38,
-      "imageRequestsStarted": 22,
-      "searchUpdateMs": 105.80000000074506,
-      "queries": {
-        "Orbit Breaker": {
-          "resultCount": 1,
-          "renderedIds": [
-            "orbit-breaker"
-          ]
-        },
-        "tetris": {
-          "resultCount": 7,
-          "renderedIds": [
-            "library-source/emulated/arcade/cltetrisgrandmaster2.html",
-            "library-source/emulated/cltetrisgb.html",
-            "library-source/emulated/gba/cltetrisgba.html",
-            "library-source/emulated/n64/cltetris64.html",
-            "library-source/emulated/nes/cltengentetris.html",
-            "library-source/emulated/nes/cltetris.html",
-            "library-source/emulated/snes/cltetrisattack.html"
-          ]
-        },
-        "hextris": {
-          "resultCount": 1,
-          "renderedIds": [
-            "library-source/html5-games/clhextris.html"
-          ]
-        }
-      }
-    },
-    {
-      "mode": "before",
-      "trial": 2,
-      "fcpMs": 249.7000000011176,
-      "cardsReadyMs": 500.30000000074506,
-      "sampledAtMs": 1254.300000000745,
-      "largestLongTaskMs": 242,
-      "totalLongTaskMs": 529,
-      "imageEncodedBodyBytes": 2919284,
-      "imageResponsesCompleted": 48,
-      "completedResources": 64,
-      "catalogCount": 3099,
-      "visibleCards": 39,
-      "longTasks": [
-        {
-          "start": 98.60000000149012,
-          "duration": 128
-        },
-        {
-          "start": 273.7000000011176,
-          "duration": 242
-        },
-        {
-          "start": 819.8000000007451,
-          "duration": 159
-        }
-      ],
-      "requestsStarted": 65,
-      "imageRequestsStarted": 48,
-      "searchUpdateMs": 150.7999999988824,
-      "queries": {
-        "Orbit Breaker": {
-          "resultCount": 1,
-          "renderedIds": [
-            "orbit-breaker"
-          ]
-        },
-        "tetris": {
-          "resultCount": 7,
-          "renderedIds": [
-            "library-source/emulated/arcade/cltetrisgrandmaster2.html",
-            "library-source/emulated/cltetrisgb.html",
-            "library-source/emulated/gba/cltetrisgba.html",
-            "library-source/emulated/n64/cltetris64.html",
-            "library-source/emulated/nes/cltengentetris.html",
-            "library-source/emulated/nes/cltetris.html",
-            "library-source/emulated/snes/cltetrisattack.html"
-          ]
-        },
-        "hextris": {
-          "resultCount": 1,
-          "renderedIds": [
-            "library-source/html5-games/clhextris.html"
-          ]
-        }
-      }
-    },
-    {
-      "mode": "after",
-      "trial": 2,
-      "fcpMs": 236.7000000011176,
-      "cardsReadyMs": 388,
-      "sampledAtMs": 1159.9000000003725,
-      "largestLongTaskMs": 160,
-      "totalLongTaskMs": 558,
-      "imageEncodedBodyBytes": 128361,
-      "imageResponsesCompleted": 22,
-      "completedResources": 37,
-      "catalogCount": 3150,
-      "visibleCards": 58,
-      "longTasks": [
-        {
-          "start": 101.30000000074506,
-          "duration": 123
-        },
-        {
-          "start": 255,
-          "duration": 160
-        },
-        {
-          "start": 702.9000000003725,
-          "duration": 74
-        },
-        {
-          "start": 777.8000000007451,
-          "duration": 143
-        },
-        {
-          "start": 1041.800000000745,
-          "duration": 58
-        }
-      ],
-      "requestsStarted": 38,
-      "imageRequestsStarted": 22,
-      "searchUpdateMs": 85.40000000037253,
-      "queries": {
-        "Orbit Breaker": {
-          "resultCount": 1,
-          "renderedIds": [
-            "orbit-breaker"
-          ]
-        },
-        "tetris": {
-          "resultCount": 7,
-          "renderedIds": [
-            "library-source/emulated/arcade/cltetrisgrandmaster2.html",
-            "library-source/emulated/cltetrisgb.html",
-            "library-source/emulated/gba/cltetrisgba.html",
-            "library-source/emulated/n64/cltetris64.html",
-            "library-source/emulated/nes/cltengentetris.html",
-            "library-source/emulated/nes/cltetris.html",
-            "library-source/emulated/snes/cltetrisattack.html"
-          ]
-        },
-        "hextris": {
-          "resultCount": 1,
-          "renderedIds": [
-            "library-source/html5-games/clhextris.html"
-          ]
-        }
-      }
-    },
-    {
-      "mode": "before",
-      "trial": 3,
-      "fcpMs": 242,
-      "cardsReadyMs": 469.80000000074506,
-      "sampledAtMs": 1223.300000000745,
-      "largestLongTaskMs": 238,
-      "totalLongTaskMs": 565,
-      "imageEncodedBodyBytes": 2919284,
-      "imageResponsesCompleted": 48,
-      "completedResources": 64,
-      "catalogCount": 3099,
-      "visibleCards": 39,
-      "longTasks": [
-        {
-          "start": 96.10000000149012,
-          "duration": 123
-        },
-        {
-          "start": 241.90000000037253,
-          "duration": 238
-        },
-        {
-          "start": 790.1000000014901,
-          "duration": 204
-        }
-      ],
-      "requestsStarted": 65,
-      "imageRequestsStarted": 48,
-      "searchUpdateMs": 168.5,
-      "queries": {
-        "Orbit Breaker": {
-          "resultCount": 1,
-          "renderedIds": [
-            "orbit-breaker"
-          ]
-        },
-        "tetris": {
-          "resultCount": 7,
-          "renderedIds": [
-            "library-source/emulated/arcade/cltetrisgrandmaster2.html",
-            "library-source/emulated/cltetrisgb.html",
-            "library-source/emulated/gba/cltetrisgba.html",
-            "library-source/emulated/n64/cltetris64.html",
-            "library-source/emulated/nes/cltengentetris.html",
-            "library-source/emulated/nes/cltetris.html",
-            "library-source/emulated/snes/cltetrisattack.html"
-          ]
-        },
-        "hextris": {
-          "resultCount": 1,
-          "renderedIds": [
-            "library-source/html5-games/clhextris.html"
-          ]
-        }
-      }
-    },
-    {
-      "mode": "after",
-      "trial": 3,
-      "fcpMs": 235,
-      "cardsReadyMs": 371.59999999962747,
-      "sampledAtMs": 1162.0999999996275,
-      "largestLongTaskMs": 149,
-      "totalLongTaskMs": 577,
-      "imageEncodedBodyBytes": 128361,
-      "imageResponsesCompleted": 22,
-      "completedResources": 37,
-      "catalogCount": 3150,
-      "visibleCards": 58,
-      "longTasks": [
-        {
-          "start": 101.90000000037253,
-          "duration": 114
-        },
-        {
-          "start": 244.2999999988824,
-          "duration": 149
-        },
-        {
-          "start": 396.90000000037253,
-          "duration": 61
-        },
-        {
-          "start": 719.1999999992549,
-          "duration": 70
-        },
-        {
-          "start": 789.7999999988824,
-          "duration": 109
-        },
-        {
-          "start": 999.5999999996275,
-          "duration": 74
-        }
-      ],
-      "requestsStarted": 38,
-      "imageRequestsStarted": 22,
-      "searchUpdateMs": 113.19999999925494,
+      "requestsStarted": 23,
+      "imageRequestsStarted": 8,
+      "searchUpdateMs": 48.40000000037253,
       "queries": {
         "Orbit Breaker": {
           "resultCount": 1,
@@ -419,37 +387,37 @@
   ],
   "medians": {
     "before": {
-      "fcpMs": 249.7,
-      "cardsReadyMs": 500.3,
-      "searchUpdateMs": 155.5,
-      "largestLongTaskMs": 242,
-      "totalLongTaskMs": 565,
-      "imageEncodedBodyBytes": 2919284,
-      "requestsStarted": 65,
+      "fcpMs": 156,
+      "cardsReadyMs": 304.1,
+      "searchUpdateMs": 140.5,
+      "largestLongTaskMs": 162,
+      "totalLongTaskMs": 348,
+      "imageEncodedBodyBytes": 2909094,
+      "requestsStarted": 64,
       "imageRequestsStarted": 48,
-      "completedResources": 64
+      "completedResources": 63
     },
     "after": {
-      "fcpMs": 235,
-      "cardsReadyMs": 388,
-      "searchUpdateMs": 105.8,
-      "largestLongTaskMs": 160,
-      "totalLongTaskMs": 577,
-      "imageEncodedBodyBytes": 128361,
-      "requestsStarted": 38,
-      "imageRequestsStarted": 22,
-      "completedResources": 37
+      "fcpMs": 156,
+      "cardsReadyMs": 263.1,
+      "searchUpdateMs": 48.4,
+      "largestLongTaskMs": 133,
+      "totalLongTaskMs": 291,
+      "imageEncodedBodyBytes": 45640,
+      "requestsStarted": 23,
+      "imageRequestsStarted": 8,
+      "completedResources": 22
     }
   },
   "reductionPercent": {
-    "fcpMs": 5.89,
-    "cardsReadyMs": 22.45,
-    "searchUpdateMs": 31.96,
-    "largestLongTaskMs": 33.88,
-    "totalLongTaskMs": -2.12,
-    "imageEncodedBodyBytes": 95.6,
-    "requestsStarted": 41.54,
-    "imageRequestsStarted": 54.17,
-    "completedResources": 42.19
+    "fcpMs": 0,
+    "cardsReadyMs": 13.48,
+    "searchUpdateMs": 65.55,
+    "largestLongTaskMs": 17.9,
+    "totalLongTaskMs": 16.38,
+    "imageEncodedBodyBytes": 98.43,
+    "requestsStarted": 64.06,
+    "imageRequestsStarted": 83.33,
+    "completedResources": 65.08
   }
 }

@@ -145,8 +145,8 @@
       @media (max-width:560px){
         #tgo-title{font-size:12px}.tgo-stat span{display:none}#tgo-hud{gap:5px;padding:6px 7px}#tgo-hud button{padding:0 8px}
         .tgo-hint{font-size:10px;padding:3px 6px 5px}
-        .tgo-pad{left:6px;bottom:6px;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,42px)}
-        .tgo-btn{width:42px;height:42px}.tgo-act{right:8px;bottom:12px}.tgo-act .tgo-btn{width:56px;height:56px}
+        .tgo-pad{left:6px;bottom:6px;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px)}
+        .tgo-btn{width:44px;height:44px}.tgo-act{right:8px;bottom:12px}.tgo-act .tgo-btn{width:56px;height:56px}
       }
       @media (hover:hover) and (pointer:fine){ #tgo-touch{display:none} }
       @media (max-height:430px){ .tgo-hint{display:none} #tgo-hud{min-height:38px;padding-top:2px;padding-bottom:2px} #tgo-stage{padding:4px} }

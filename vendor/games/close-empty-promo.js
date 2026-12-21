@@ -6,6 +6,11 @@
       if (countdown) countdown.textContent = "0";
   }
 
+  // Empty banner containers must not block touches on the game canvas.
+  const style = document.createElement("style");
+  style.textContent = "#preroll_banner_container { pointer-events: none !important; } #preroll_banner_container iframe, #preroll_banner_container a, #preroll_banner_container button { pointer-events: auto !important; }";
+  (document.head || document.documentElement).append(style);
+
   window.googletag = window.googletag || { cmd: [] };
   window.googletag.cmd.push(function () {
       window.googletag.pubads().addEventListener("slotRenderEnded", function (event) {

@@ -211,3 +211,9 @@
   .mobile-filter-content { padding: 19px 17px; }
   .mobile-filter-footer { padding: 13px 17px 17px; }
 }
+/* Phones and tablets: avoid full-page blur passes while scrolling. */
+@media (max-width: 760px), (pointer: coarse) {
+  .topbar { backdrop-filter: none; -webkit-backdrop-filter: none; background: #0b1018f7; }
+  .save-game { backdrop-filter: none; -webkit-backdrop-filter: none; background: #0e1013f2; }
+}
+html[data-lowpower="on"] .topbar { background: var(--bg); }

@@ -68,7 +68,10 @@
     link: "m10 13 4-4M8.5 15.5l-1 1a4.2 4.2 0 0 1-6-6l4-4a4.2 4.2 0 0 1 6 0M15.5 8.5l1-1a4.2 4.2 0 0 1 6 6l-4 4a4.2 4.2 0 0 1-6 0",
     star: "m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9Z",
     focus: "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M9 9h6v6H9Z",
-    info: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 8v5m0-8h.01"
+    info: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 8v5m0-8h.01",
+    eyeOff: "M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A9.7 9.7 0 0 1 12 5c5 0 8.5 4.5 9.5 7a12 12 0 0 1-2.2 3.3M6.2 6.2A12 12 0 0 0 2.5 12c1 2.5 4.5 7 9.5 7 1.4 0 2.7-.3 3.9-.9",
+    sliders: "M4 7h9M17 7h3M4 17h3M11 17h9M15 4v6M9 14v6",
+    fullscreen: "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"
   };
   const svg = (name, cls = "") => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" aria-hidden="true"><path d="${svgPaths[name] || ""}"/></svg>`;
 
@@ -143,6 +146,7 @@
     const theme = THEMES.find(entry => entry.id === prefs.theme) || THEMES[0];
     $('meta[name="theme-color"]')?.setAttribute("content", theme.colors[0]);
     document.body?.classList.toggle("tg-touch-active", touchEnabled());
+    window.dispatchEvent(new CustomEvent("turbo:look", { detail: { lowPower: prefs.lowPower } }));
   }
 
   function makeId(prefix = "c") {
@@ -832,19 +836,54 @@
     }
     return item.image;
   }
+  // Shelf covers load only when their own card is near the viewport. Native
+  // lazy loading still fetched every card in an off-screen horizontal row.
+  const pendingCovers = new WeakMap();
+  const reduceImages = () => Boolean(navigator.connection?.saveData || root.dataset.lowpower === "on"
+    || /(^|-)2g$/.test(navigator.connection?.effectiveType || ""));
+  function showCover(image) {
+    const data = pendingCovers.get(image);
+    if (!data) return;
+    pendingCovers.delete(image);
+    coverLoader?.unobserve(image);
+    if (data.srcset) { image.srcset = data.srcset; image.sizes = data.sizes; }
+    image.src = data.source;
+  }
+  const coverLoader = typeof IntersectionObserver === "function" ? new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting && entry.target.isConnected) showCover(entry.target);
+    }
+  }, { rootMargin: reduceImages() ? "0px" : "100px 60px" }) : null;
   function coverImage(item, width = 400, lazy = true) {
-    const image = el("img", {
-      src: coverFor(item),
+    const source = coverFor(item);
+    const compact = /\.(?:webp|jpe?g|png)(?:[?#].*)?$/i.test(source)
+      ? source.replace(/\.(?:webp|jpe?g|png)([?#].*)?$/i, "-360.webp$1") : "";
+    const props = {
       alt: "",
       width,
       height: width,
-      loading: lazy ? "lazy" : "eager",
       decoding: "async",
       class: item?.imageFit === "contain" ? "tg-cover is-contained" : "tg-cover"
-    });
+    };
+    const defer = lazy && coverLoader;
+    if (!defer) props.src = source;
+    if (compact && !defer) {
+      props.srcset = `${compact} 360w, ${source} 384w`;
+      props.sizes = width <= 120 ? "64px" : "(max-width: 760px) 32vw, 200px";
+    }
+    if (lazy) props.fetchpriority = "low";
+    const image = el("img", props);
     image.addEventListener("error", () => {
-      if (image.getAttribute("src") !== "assets/fallback-cover.svg") image.src = "assets/fallback-cover.svg";
+      if (image.getAttribute("src") !== "assets/fallback-cover.svg") {
+        image.removeAttribute("srcset");
+        image.removeAttribute("sizes");
+        image.src = "assets/fallback-cover.svg";
+      }
     }, { once: true });
+    if (defer) {
+      pendingCovers.set(image, { source, srcset: compact ? `${compact} 360w, ${source} 384w` : "", sizes: width <= 120 ? "64px" : "(max-width: 760px) 32vw, 200px" });
+      coverLoader.observe(image);
+    }
     return image;
   }
   function genreText(item) {
@@ -2512,48 +2551,531 @@ document.addEventListener("DOMContentLoaded",run);
   }
 
   // On-screen touch pad for keyboard games on phones and tablets.
+  const TOUCH_CONTROLS = {
+    up: { key: "ArrowUp", label: "Up", text: "", arrow: "m6 14 6-6 6 6", cls: "up", w: 46, h: 46, minW: 36, maxW: 120 },
+    left: { key: "ArrowLeft", label: "Left", text: "", arrow: "m14 6-6 6 6 6", cls: "left", w: 46, h: 46, minW: 36, maxW: 120 },
+    right: { key: "ArrowRight", label: "Right", text: "", arrow: "m10 6 6 6-6 6", cls: "right", w: 46, h: 46, minW: 36, maxW: 120 },
+    down: { key: "ArrowDown", label: "Down", text: "", arrow: "m6 10 6 6 6-6", cls: "down", w: 46, h: 46, minW: 36, maxW: 120 },
+    stick: { key: null, label: "Movement joystick", text: "", cls: "stick", w: 136, h: 136, minW: 92, maxW: 200 },
+    a: { key: "z", label: "A button", text: "A", cls: "a", w: 58, h: 58, minW: 36, maxW: 140, round: true },
+    b: { key: "x", label: "B button", text: "B", cls: "b", w: 52, h: 52, minW: 36, maxW: 140, round: true },
+    fire: { key: " ", label: "Fire or jump button", text: "Fire", cls: "fire", w: 50, h: 50, minW: 36, maxW: 140, round: true },
+    start: { key: "Enter", label: "Start", text: "Start", cls: "start", w: 62, h: 46, minW: 48, maxW: 160 }
+  };
+  const TOUCH_ORDER = ["up", "left", "right", "down", "stick", "a", "b", "fire", "start"];
+  const TOUCH_STORE_PREFIX = "plus:touch:";
+  const TOUCH_HOLD_MS = 60;
+  let touchPad, touchLayer, touchCtx = null;
+  let touchItem = null, touchLayout = null, touchEditing = false, touchRaf = 0;
+  const touchControlEls = new Map();
+  const touchPointers = new Map();
+  const touchKeyState = new Map();
+  const touchHeldKeys = new Set();
+  const touchStick = { pointerId: null, keys: new Set() };
+
+  function clampNumber(value, min, max, fallback) {
+    return Math.max(min, Math.min(max, Number.isFinite(value) ? value : fallback));
+  }
+  function touchDefaultLayout() {
+    return { v: 1, mode: "auto", hand: "right", size: 1, opacity: 0.72, hidden: false, controls: {} };
+  }
+  function sanitizeTouchLayout(raw) {
+    const layout = touchDefaultLayout();
+    if (!raw || typeof raw !== "object") return layout;
+    if (["auto", "dpad", "joystick"].includes(raw.mode)) layout.mode = raw.mode;
+    if (raw.hand === "left") layout.hand = "left";
+    layout.size = clampNumber(Number(raw.size), 0.7, 1.5, 1);
+    layout.opacity = clampNumber(Number(raw.opacity), 0.2, 1, 0.72);
+    layout.hidden = Boolean(raw.hidden);
+    if (raw.controls && typeof raw.controls === "object") {
+      for (const id of TOUCH_ORDER) {
+        const saved = raw.controls[id];
+        if (!saved || typeof saved !== "object") continue;
+        const def = TOUCH_CONTROLS[id];
+        const entry = {};
+        if (Number.isFinite(Number(saved.x))) entry.x = clampNumber(Number(saved.x), 0, 1, 0.5);
+        if (Number.isFinite(Number(saved.y))) entry.y = clampNumber(Number(saved.y), 0, 1, 0.5);
+        if (Number.isFinite(Number(saved.w))) entry.w = clampNumber(Number(saved.w), def.minW, def.maxW, def.w);
+        if (Object.keys(entry).length) layout.controls[id] = entry;
+      }
+    }
+    return layout;
+  }
+  function loadTouchLayout(gameId) {
+    return sanitizeTouchLayout(store.get(TOUCH_STORE_PREFIX + gameId, null));
+  }
+  function saveTouchLayout() {
+    if (touchItem && touchLayout) store.set(TOUCH_STORE_PREFIX + touchItem.id, touchLayout);
+  }
+  function resetTouchLayout() {
+    if (!touchItem) return;
+    try { localStorage.removeItem("turbogames:" + TOUCH_STORE_PREFIX + touchItem.id); } catch {}
+    touchLayout = touchDefaultLayout();
+    setTouchEditing(false);
+    layoutTouchControls();
+    if (dialogIsOpen("tg-touch-dialog")) renderTouchSettings();
+    syncTouchControls();
+    toast("Touch controls reset for this game.", { icon: "↺" });
+  }
+  function ownsNativeTouch(item) {
+    if (!item) return false;
+    const source = item.source || item.id || "";
+    if (item.touchPad) return true;
+    if (/library-source\/html5-games\/tgo-/.test(source)) return true;
+    if (item.category === "emulator" || item.playerAssets === "arcade") return true;
+    if (item.playerAssets === "nds" || item.playerAssets === "cabinet") return true;
+    if (/library-source\/(?:html5-games|flash)\/(?:cl2048[^/]*|cl1|clsuperliquidsoccer|cldoodlejumpgoober|clsonic\d*mobile)\.html$/i.test(source)) return true;
+    return Array.isArray(item.tags) && item.tags.some(tag => String(tag).toLowerCase() === "touch");
+  }
+  function touchAutoMode(item) {
+    const genres = (genresById.get(item?.id) || []).map(String);
+    const tags = (item?.tags || []).map(tag => String(tag).toLowerCase());
+    const words = genres.concat(tags);
+    return words.some(word => ["racing", "driving", "platformer", "shooter", "action", "runner", "run", "flying", "flight"].includes(word)) ? "joystick" : "dpad";
+  }
+  function touchMode() {
+    if (!touchLayout) return "dpad";
+    return touchLayout.mode === "auto" ? touchAutoMode(touchItem) : touchLayout.mode;
+  }
   function sendTouchKey(key, down) {
     const frame = $("#game-frame");
     try { frame?.contentWindow?.postMessage({ type: "turbogames:touch-key", key, down: Boolean(down) }, "*"); } catch {}
   }
-  let touchPad;
+  function sendTouchReleaseAll() {
+    const frame = $("#game-frame");
+    try { frame?.contentWindow?.postMessage({ type: "turbogames:touch-release-all" }, "*"); } catch {}
+  }
+  function touchPressKey(key, pointerId, button) {
+    if (!key || touchPointers.has(pointerId)) touchReleasePointer(pointerId, true);
+    let state = touchKeyState.get(key);
+    if (!state) { state = { count: 0, downAt: 0, timer: 0 }; touchKeyState.set(key, state); }
+    if (state.timer) { clearTimeout(state.timer); state.timer = 0; }
+    if (state.count === 0) {
+      state.downAt = performance.now();
+      touchHeldKeys.add(key);
+      sendTouchKey(key, true);
+    }
+    state.count += 1;
+    touchPointers.set(pointerId, { key, button });
+    if (button) button.classList.add("is-down");
+  }
+  function touchReleasePointer(pointerId, immediate = false) {
+    const entry = touchPointers.get(pointerId);
+    if (!entry) return;
+    touchPointers.delete(pointerId);
+    entry.button?.classList.remove("is-down");
+    const state = touchKeyState.get(entry.key);
+    if (!state) return;
+    state.count = Math.max(0, state.count - 1);
+    if (state.count > 0) return;
+    const finish = () => {
+      const current = touchKeyState.get(entry.key);
+      if (!current || current.count > 0 || current.timer) return;
+      touchKeyState.delete(entry.key);
+      touchHeldKeys.delete(entry.key);
+      sendTouchKey(entry.key, false);
+    };
+    if (immediate) {
+      if (state.timer) { clearTimeout(state.timer); state.timer = 0; }
+      finish();
+      return;
+    }
+    // Keep very short taps visible for at least a few frames so games that read
+    // keys in their update loop do not miss them.
+    const wait = Math.max(0, TOUCH_HOLD_MS - (performance.now() - state.downAt));
+    if (wait <= 0) { finish(); return; }
+    if (state.timer) clearTimeout(state.timer);
+    state.timer = setTimeout(() => { state.timer = 0; finish(); }, wait);
+  }
+  function releaseAllTouchKeys(immediate = true) {
+    for (const state of touchKeyState.values()) if (state.timer) clearTimeout(state.timer);
+    touchKeyState.clear();
+    touchPointers.clear();
+    for (const entry of touchControlEls.values()) entry.button.classList.remove("is-down");
+    touchStick.pointerId = null;
+    touchStick.keys.clear();
+    const knob = touchControlEls.get("stick")?.button.querySelector(".tg-touch-stick-knob");
+    if (knob) knob.style.transform = "";
+    for (const key of [...touchHeldKeys]) sendTouchKey(key, false);
+    touchHeldKeys.clear();
+    sendTouchReleaseAll();
+  }
+  function positionTouchPad() {
+    const surface = $("#player-surface");
+    if (!surface || !touchPad) return null;
+    const surfaceRect = surface.getBoundingClientRect();
+    const bar = surface.querySelector(".dialog-bar");
+    const barRect = bar?.getBoundingClientRect();
+    const top = barRect ? Math.max(0, barRect.bottom - surfaceRect.top) : 0;
+    const height = Math.max(120, surfaceRect.height - top);
+    touchPad.style.top = `${Math.round(top)}px`;
+    touchPad.style.height = `${Math.round(height)}px`;
+    return { W: Math.max(1, surfaceRect.width), H: Math.round(height), top };
+  }
+  function touchScaleFor(ctx) {
+    const shortLandscape = ctx.H < 250 ? 0.86 : 1;
+    const scale = clampNumber(Math.min(ctx.W, ctx.H) / 390, 0.94, 1.22, 1) * clampNumber(Number(touchLayout?.size), 0.7, 1.5, 1) * (ctx.H < 430 ? 0.95 : 1) * shortLandscape;
+    return Math.max(0.72, scale);
+  }
+  function layoutTouchControls() {
+    if (!touchPad || !touchLayout) return;
+    const ctx = positionTouchPad();
+    if (!ctx) return;
+    const scale = touchScaleFor(ctx);
+    ctx.scale = scale;
+    touchCtx = ctx;
+    const mode = touchMode();
+    const dirLeft = touchLayout.hand !== "left";
+    const shown = mode === "joystick" ? ["stick", "a", "b", "fire", "start"] : ["up", "left", "right", "down", "a", "b", "fire", "start"];
+    const dims = {};
+    for (const id of TOUCH_ORDER) {
+      const def = TOUCH_CONTROLS[id];
+      const override = touchLayout.controls[id] || {};
+      const baseW = override.w || def.w;
+      const baseH = baseW * (def.h / def.w);
+      let width = Math.max(44, baseW * scale);
+      let height = Math.max(44, baseH * scale);
+      if (id === "start") { width = Math.max(52, width); height = Math.max(44, height); }
+      dims[id] = { w: width, h: height, baseW };
+    }
+    const u = scale;
+    const step = Math.max(48, 47 * u);
+    const dirHalfW = dims.up.w / 2, dirHalfH = dims.up.h / 2;
+    const dirCX = dirLeft ? Math.max(78 * u, dirHalfW + 6 + step) : Math.min(ctx.W - 78 * u, ctx.W - (dirHalfW + 6 + step));
+    const dirCY = Math.min(ctx.H - 82 * u, ctx.H - dirHalfH - 6 - step);
+    const actX = dirLeft ? ctx.W - 82 * u : 82 * u;
+    const sign = dirLeft ? 1 : -1;
+    const defaults = {
+      up: { x: dirCX, y: dirCY - step }, down: { x: dirCX, y: dirCY + step },
+      left: { x: dirCX - step, y: dirCY }, right: { x: dirCX + step, y: dirCY },
+      stick: { x: dirCX, y: ctx.H - 94 * u },
+      a: { x: actX + sign * 16 * u, y: ctx.H - 66 * u },
+      b: { x: actX - sign * 48 * u, y: ctx.H - 108 * u },
+      fire: { x: actX + sign * 16 * u, y: ctx.H - 136 * u },
+      start: { x: actX - sign * 48 * u, y: ctx.H - 48 * u }
+    };
+    for (const id of TOUCH_ORDER) {
+      const entry = touchControlEls.get(id);
+      const dim = dims[id];
+      entry.wrap.style.display = shown.includes(id) ? "" : "none";
+      if (!shown.includes(id)) { entry.cx = 0; entry.cy = 0; continue; }
+      const override = touchLayout.controls[id] || {};
+      const px = Number.isFinite(override.x) ? override.x * ctx.W : defaults[id].x;
+      const py = Number.isFinite(override.y) ? override.y * ctx.H : defaults[id].y;
+      const halfW = dim.w / 2, halfH = dim.h / 2;
+      const minX = Math.min(halfW + 4, ctx.W / 2), maxX = Math.max(ctx.W - halfW - 4, ctx.W / 2);
+      const minY = Math.min(halfH + 4, ctx.H / 2), maxY = Math.max(ctx.H - halfH - 4, ctx.H / 2);
+      const cx = clampNumber(px, minX, maxX, ctx.W / 2);
+      const cy = clampNumber(py, minY, maxY, ctx.H / 2);
+      entry.wrap.style.left = `${cx}px`;
+      entry.wrap.style.top = `${cy}px`;
+      entry.wrap.style.width = `${dim.w}px`;
+      entry.wrap.style.height = `${dim.h}px`;
+      entry.cx = cx / ctx.W;
+      entry.cy = cy / ctx.H;
+      entry.displayW = dim.w;
+      entry.displayH = dim.h;
+      entry.baseW = dim.baseW;
+    }
+    touchPad.classList.toggle("is-editing", touchEditing);
+    touchPad.style.setProperty("--tg-touch-opacity", String(touchLayout.opacity));
+  }
+  function scheduleTouchLayout() {
+    if (touchRaf) return;
+    touchRaf = requestAnimationFrame(() => {
+      touchRaf = 0;
+      if (T.isGameOpen() && touchLayout) layoutTouchControls();
+    });
+  }
+  function stickPoint(event) {
+    const entry = touchControlEls.get("stick");
+    if (!entry) return;
+    const rect = entry.button.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+    const dx = event.clientX - cx, dy = event.clientY - cy;
+    const dist = Math.hypot(dx, dy);
+    const travel = rect.width * 0.32;
+    const knobScale = dist > 0 ? Math.min(1, travel / dist) : 0;
+    const knob = entry.button.querySelector(".tg-touch-stick-knob");
+    if (knob) knob.style.transform = `translate(${dx * knobScale}px, ${dy * knobScale}px)`;
+    const keys = new Set();
+    if (dist > rect.width * 0.13) {
+      const ax = dx / dist, ay = dy / dist, threshold = 0.38;
+      if (ax > threshold) keys.add("ArrowRight");
+      if (ax < -threshold) keys.add("ArrowLeft");
+      if (ay > threshold) keys.add("ArrowDown");
+      if (ay < -threshold) keys.add("ArrowUp");
+    }
+    const button = entry.button;
+    for (const key of [...touchStick.keys]) {
+      if (keys.has(key)) continue;
+      touchStick.keys.delete(key);
+      touchReleasePointer("stick:" + key, false);
+    }
+    for (const key of keys) {
+      if (touchStick.keys.has(key)) continue;
+      touchStick.keys.add(key);
+      touchPressKey(key, "stick:" + key, button);
+    }
+    if (touchStick.keys.size) button.classList.add("is-down");
+  }
+  function endTouchStick(event, immediate) {
+    if (touchStick.pointerId !== event.pointerId) return;
+    touchStick.pointerId = null;
+    for (const key of [...touchStick.keys]) {
+      touchStick.keys.delete(key);
+      touchReleasePointer("stick:" + key, immediate);
+    }
+    const knob = touchControlEls.get("stick")?.button.querySelector(".tg-touch-stick-knob");
+    if (knob) knob.style.transform = "";
+  }
+  function startTouchStick(event) {
+    event.preventDefault();
+    const entry = touchControlEls.get("stick");
+    if (!entry || touchStick.pointerId !== null) return;
+    touchStick.pointerId = event.pointerId;
+    try { entry.button.setPointerCapture(event.pointerId); } catch {}
+    stickPoint(event);
+  }
+  function startTouchDrag(event, id) {
+    event.preventDefault();
+    event.stopPropagation();
+    const entry = touchControlEls.get(id);
+    const ctx = touchCtx;
+    if (!entry || !ctx) return;
+    const start = { x: event.clientX, y: event.clientY, cx: entry.cx, cy: entry.cy };
+    const pointerId = event.pointerId;
+    let moved = false;
+    const move = moveEvent => {
+      if (moveEvent.pointerId !== pointerId) return;
+      moveEvent.preventDefault();
+      const nx = clampNumber(start.cx + (moveEvent.clientX - start.x) / ctx.W, 0, 1, start.cx);
+      const ny = clampNumber(start.cy + (moveEvent.clientY - start.y) / ctx.H, 0, 1, start.cy);
+      touchLayout.controls[id] = Object.assign({}, touchLayout.controls[id], { x: nx, y: ny });
+      moved = true;
+      layoutTouchControls();
+    };
+    const finish = finishEvent => {
+      if (finishEvent.pointerId !== pointerId) return;
+      window.removeEventListener("pointermove", move, true);
+      window.removeEventListener("pointerup", finish, true);
+      window.removeEventListener("pointercancel", finish, true);
+      if (moved) saveTouchLayout();
+    };
+    window.addEventListener("pointermove", move, true);
+    window.addEventListener("pointerup", finish, true);
+    window.addEventListener("pointercancel", finish, true);
+  }
+  function startTouchResize(event, id) {
+    event.preventDefault();
+    event.stopPropagation();
+    const entry = touchControlEls.get(id);
+    const ctx = touchCtx, def = TOUCH_CONTROLS[id];
+    if (!entry || !ctx || !def) return;
+    const start = { x: event.clientX, y: event.clientY, baseW: entry.baseW, cx: entry.cx, cy: entry.cy };
+    const pointerId = event.pointerId;
+    let changed = false;
+    const move = moveEvent => {
+      if (moveEvent.pointerId !== pointerId) return;
+      moveEvent.preventDefault();
+      const delta = ((moveEvent.clientX - start.x) + (moveEvent.clientY - start.y)) / 2;
+      const nextBase = clampNumber(start.baseW + (delta * 2) / ctx.scale, def.minW, def.maxW, start.baseW);
+      touchLayout.controls[id] = Object.assign({}, touchLayout.controls[id], { x: start.cx, y: start.cy, w: nextBase });
+      changed = true;
+      layoutTouchControls();
+    };
+    const finish = finishEvent => {
+      if (finishEvent.pointerId !== pointerId) return;
+      window.removeEventListener("pointermove", move, true);
+      window.removeEventListener("pointerup", finish, true);
+      window.removeEventListener("pointercancel", finish, true);
+      if (changed) saveTouchLayout();
+    };
+    window.addEventListener("pointermove", move, true);
+    window.addEventListener("pointerup", finish, true);
+    window.addEventListener("pointercancel", finish, true);
+  }
+  function bindTouchControl(id) {
+    const entry = touchControlEls.get(id);
+    const { wrap, button, handle, def } = entry;
+    if (id === "stick") {
+      button.addEventListener("pointerdown", event => {
+        if (event.pointerType === "mouse" && event.button !== 0) return;
+        if (touchEditing) { startTouchDrag(event, id); return; }
+        startTouchStick(event);
+      });
+      button.addEventListener("pointermove", event => { if (touchStick.pointerId === event.pointerId) stickPoint(event); });
+      button.addEventListener("pointerup", event => endTouchStick(event, false));
+      button.addEventListener("pointercancel", event => endTouchStick(event, true));
+      button.addEventListener("lostpointercapture", event => endTouchStick(event, true));
+    } else {
+      button.addEventListener("pointerdown", event => {
+        if (event.pointerType === "mouse" && event.button !== 0) return;
+        if (touchEditing) { startTouchDrag(event, id); return; }
+        event.preventDefault();
+        try { button.setPointerCapture(event.pointerId); } catch {}
+        touchPressKey(def.key, event.pointerId, button);
+      });
+      button.addEventListener("pointerup", event => touchReleasePointer(event.pointerId, false));
+      button.addEventListener("pointercancel", event => touchReleasePointer(event.pointerId, true));
+      button.addEventListener("lostpointercapture", event => touchReleasePointer(event.pointerId, true));
+    }
+    handle.addEventListener("pointerdown", event => {
+      if (!touchEditing) return;
+      startTouchResize(event, id);
+    });
+    button.addEventListener("contextmenu", event => event.preventDefault());
+    wrap.addEventListener("dragstart", event => event.preventDefault());
+  }
   function buildTouchPad() {
     if (touchPad) return;
     const surface = $("#player-surface");
     if (!surface) return;
     touchPad = el("div", { id: "tg-touch-controls", class: "tg-touch-controls", "aria-label": "On-screen touch controls" });
-    const makeButton = (key, label, cls) => {
-      const button = el("button", { type: "button", class: `tg-touch-key ${cls}`, "aria-label": label, title: label }, label);
-      const down = event => { event.preventDefault(); button.setPointerCapture?.(event.pointerId); button.classList.add("is-down"); sendTouchKey(key, true); };
-      const up = event => { event.preventDefault(); button.classList.remove("is-down"); sendTouchKey(key, false); };
-      button.addEventListener("pointerdown", down);
-      button.addEventListener("pointerup", up);
-      button.addEventListener("pointercancel", up);
-      button.addEventListener("lostpointercapture", up);
-      button.addEventListener("contextmenu", event => event.preventDefault());
-      return button;
-    };
-    const dpad = el("div", { class: "tg-touch-dpad" },
-      makeButton("ArrowUp", "Up", "up"), makeButton("ArrowLeft", "Left", "left"),
-      makeButton("ArrowRight", "Right", "right"), makeButton("ArrowDown", "Down", "down"));
-    const actions = el("div", { class: "tg-touch-actions" },
-      el("span", { class: "tg-touch-buttons" }, makeButton("x", "B button", "b"), makeButton("z", "A button", "a")),
-      makeButton("Enter", "Start", "start"));
-    touchPad.append(dpad, actions);
+    touchLayer = el("div", { class: "tg-touch-layer" });
+    touchPad.append(touchLayer);
+    for (const id of TOUCH_ORDER) {
+      const def = TOUCH_CONTROLS[id];
+      const wrap = el("div", { class: `tg-touch-control tg-touch-${def.cls}`, dataset: { control: id } });
+      const button = el("button", { type: "button", class: `tg-touch-key ${def.cls}${def.round ? " is-round" : ""}`, "aria-label": def.label, title: def.label });
+      if (id === "stick") {
+        button.classList.add("tg-touch-stick");
+        button.append(el("span", { class: "tg-touch-stick-ring", "aria-hidden": "true" }), el("span", { class: "tg-touch-stick-knob", "aria-hidden": "true" }));
+      } else if (def.arrow) {
+        button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${def.arrow}"/></svg>`;
+      } else {
+        button.append(el("span", { class: "tg-touch-key-label", "aria-hidden": "true" }, def.text));
+      }
+      const handle = el("span", { class: "tg-touch-resize", "aria-hidden": "true" });
+      wrap.append(button, handle);
+      touchLayer.append(wrap);
+      touchControlEls.set(id, { wrap, button, handle, def, cx: 0.5, cy: 0.5, baseW: def.w, displayW: def.w, displayH: def.h });
+    }
+    const hideButton = el("button", { type: "button", class: "tg-touch-tool", id: "tg-touch-hide", "aria-label": "Hide touch controls", title: "Hide touch controls", html: svg("eyeOff") });
+    hideButton.addEventListener("click", () => {
+      if (!touchLayout) return;
+      touchLayout.hidden = true;
+      saveTouchLayout();
+      setTouchEditing(false);
+      releaseAllTouchKeys(true);
+      syncTouchControls();
+    });
+    const settingsButton = el("button", { type: "button", class: "tg-touch-tool", id: "tg-touch-settings", "aria-label": "Touch control settings", title: "Touch control settings", html: svg("sliders") });
+    settingsButton.addEventListener("click", openTouchSettings);
+    const tools = el("div", { id: "tg-touch-tools", class: "tg-touch-tools" }, hideButton, settingsButton);
+    const showButton = el("button", { type: "button", class: "tg-touch-show", id: "tg-touch-show", "aria-label": "Show touch controls" }, "Show controls");
+    showButton.addEventListener("click", () => {
+      if (!touchLayout) return;
+      touchLayout.hidden = false;
+      saveTouchLayout();
+      syncTouchControls();
+    });
+    const editBar = el("div", { class: "tg-touch-editbar", id: "tg-touch-editbar" },
+      el("span", { class: "tg-touch-editlabel" }, "Drag to move · corner dot to resize"),
+      el("button", { type: "button", class: "tg-touch-tool tg-touch-done", id: "tg-touch-done", onclick: () => setTouchEditing(false) }, "Done"),
+      el("button", { type: "button", class: "tg-touch-tool", id: "tg-touch-edit-reset", onclick: resetTouchLayout }, "Reset"),
+      el("button", { type: "button", class: "tg-touch-tool", id: "tg-touch-edit-fullscreen", "aria-label": "Go fullscreen", title: "Go fullscreen", html: svg("fullscreen"), onclick: () => $("#fullscreen-button")?.click() }));
+    touchPad.append(tools, showButton, editBar);
     surface.append(touchPad);
+    for (const id of TOUCH_ORDER) bindTouchControl(id);
+    if (typeof ResizeObserver === "function") {
+      const observer = new ResizeObserver(scheduleTouchLayout);
+      observer.observe(surface);
+      const bar = surface.querySelector(".dialog-bar");
+      if (bar) observer.observe(bar);
+    }
+    window.addEventListener("resize", scheduleTouchLayout, { passive: true });
+    window.addEventListener("orientationchange", scheduleTouchLayout, { passive: true });
+    window.visualViewport?.addEventListener("resize", scheduleTouchLayout, { passive: true });
+    document.addEventListener("fullscreenchange", scheduleTouchLayout);
+    window.addEventListener("blur", () => releaseAllTouchKeys(true));
+    document.addEventListener("visibilitychange", () => { if (document.hidden) releaseAllTouchKeys(true); });
+    window.addEventListener("pagehide", () => releaseAllTouchKeys(true));
+    document.addEventListener("click", event => { if (event.target.closest?.("#reload-game")) releaseAllTouchKeys(true); });
+  }
+  function setTouchEditing(on) {
+    touchEditing = Boolean(on) && Boolean(touchItem);
+    releaseAllTouchKeys(true);
+    touchPad?.classList.toggle("is-editing", touchEditing);
+    if (touchEditing) toast("Drag controls to move them. Drag the corner dot to resize.", { icon: "🎮" });
+    layoutTouchControls();
+  }
+  function renderTouchSettings() {
+    const body = $("#tg-touch-dialog-body");
+    if (!body || !touchItem || !touchLayout) return;
+    body.replaceChildren();
+    const intro = el("p", { class: "tg-muted-note" }, `These settings and positions save for ${touchItem.title} only. Right-handed puts movement on the left; left-handed puts movement on the right.`);
+    const modeRow = segment("Control style", "touch-mode", [["auto", "Auto"], ["dpad", "D-pad"], ["joystick", "Joystick"]], touchLayout.mode, value => {
+      touchLayout.mode = value;
+      saveTouchLayout();
+      layoutTouchControls();
+      renderTouchSettings();
+    });
+    const handRow = segment("Handedness", "touch-hand", [["right", "Right-handed"], ["left", "Left-handed"]], touchLayout.hand, value => {
+      touchLayout.hand = value;
+      saveTouchLayout();
+      layoutTouchControls();
+      renderTouchSettings();
+    });
+    const slider = (label, key, min, max, step) => {
+      const output = el("output", { class: "tg-touch-output" }, `${Math.round(touchLayout[key] * 100)}%`);
+      const input = el("input", { type: "range", min, max, step, value: Math.round(touchLayout[key] * 100), "aria-label": label });
+      input.addEventListener("input", () => {
+        touchLayout[key] = Number(input.value) / 100;
+        output.textContent = `${input.value}%`;
+        layoutTouchControls();
+      });
+      input.addEventListener("change", saveTouchLayout);
+      return el("label", { class: "tg-pref-row tg-touch-slider" }, el("span", { class: "tg-pref-label" }, label), el("span", { class: "tg-touch-range" }, input, output));
+    };
+    const editButton = el("button", { type: "button", class: "primary-action tg-compact-action", id: "tg-touch-edit", onclick: () => {
+      $("#tg-touch-dialog")?.close();
+      setTouchEditing(true);
+    } }, "Edit layout");
+    const fullscreenButton = el("button", { type: "button", class: "secondary-action tg-compact-action", id: "tg-touch-fullscreen", onclick: () => {
+      $("#tg-touch-dialog")?.close();
+      $("#fullscreen-button")?.click();
+    } }, "Fullscreen");
+    const resetButton = el("button", { type: "button", class: "secondary-action tg-compact-action", id: "tg-touch-reset", onclick: resetTouchLayout }, "Reset to default");
+    const doneButton = el("button", { type: "button", class: "secondary-action tg-compact-action", onclick: () => $("#tg-touch-dialog")?.close() }, "Done");
+    body.append(
+      intro, modeRow, handRow,
+      slider("Button size", "size", 70, 150, 5),
+      slider("Transparency", "opacity", 20, 100, 5),
+      el("p", { class: "tg-muted-note" }, "Auto uses a joystick for action, driving and platform games, and a D-pad for other games. Joystick supports diagonal movement. To move or resize a button, choose Edit layout, drag the button, then drag its corner dot."),
+      el("div", { class: "tg-touch-settings-actions" }, editButton, fullscreenButton, resetButton, doneButton)
+    );
+  }
+  function openTouchSettings() {
+    if (!touchItem || !touchLayout) return;
+    releaseAllTouchKeys(true);
+    const dialog = ensureDialog("tg-touch-dialog", "Touch controls", "Control layout");
+    dialog.classList.add("tg-touch-settings");
+    renderTouchSettings();
+    openSheet(dialog);
   }
   function syncTouchControls() {
     buildTouchPad();
     const active = T.isGameOpen() ? T.getActiveItem() : null;
-    const activeSource = active?.source || active?.id || "";
-    const ownTouch = Boolean(active && (
-      /library-source\/html5-games\/tgo-/.test(activeSource)
-      || active.category === "emulator"
-      || /library-source\/html5-games\/(?:cl2048|cl1)\.html$/.test(activeSource)
-    ));
-    const show = touchEnabled() && T.isGameOpen() && !ownTouch;
-    document.body.classList.toggle("tg-touch-active", show);
-    if (touchPad) touchPad.setAttribute("aria-hidden", String(!show));
+    const applicable = Boolean(touchEnabled() && active && !ownsNativeTouch(active));
+    const id = active?.id || null;
+    if (id !== (touchItem?.id || null)) {
+      releaseAllTouchKeys(true);
+      touchEditing = false;
+      touchItem = active || null;
+      touchLayout = active ? loadTouchLayout(active.id) : null;
+    }
+    if (!applicable) {
+      releaseAllTouchKeys(true);
+      touchEditing = false;
+    }
+    document.body.classList.toggle("tg-touch-active", applicable);
+    document.body.classList.toggle("tg-touch-hidden", Boolean(applicable && touchLayout?.hidden));
+    if (touchPad) {
+      touchPad.setAttribute("aria-hidden", String(!applicable));
+      touchPad.classList.toggle("is-editing", Boolean(applicable && touchEditing));
+    }
+    if (applicable) layoutTouchControls();
   }
   function wirePlayerExtras() {
     const actions = $(".dialog-actions");
@@ -2912,6 +3434,9 @@ document.addEventListener("DOMContentLoaded",run);
       if (event.ctrlKey || event.metaKey || event.altKey || typing) return;
       const key = event.key.toLowerCase();
       if (T.isGameOpen()) {
+        if (key === "escape" && touchEditing) {
+          event.preventDefault(); event.stopPropagation(); setTouchEditing(false); return;
+        }
         if (key === "escape" && document.body.classList.contains("tg-focus-mode") && !document.querySelector("dialog.tg-sheet[open]")) {
           event.preventDefault(); setFocusMode(false); return;
         }
@@ -3007,19 +3532,23 @@ document.addEventListener("DOMContentLoaded",run);
 
   window.addEventListener("turbo:open", event => {
     if (event.detail?.item) { beginPlay(event.detail.item); hideSuggestions(); }
+    releaseAllTouchKeys(true);
+    syncTouchControls();
     setTimeout(syncTouchControls, 90);
   });
   window.addEventListener("turbo:ready", event => {
     if (event.detail?.item) markSessionReady(event.detail.item);
+    syncTouchControls();
   });
   window.addEventListener("turbo:close", () => {
     finishSession();
     setFocusMode(false);
+    releaseAllTouchKeys(true);
     syncTouchControls();
   });
   window.addEventListener("turbo:leave-focus", () => setFocusMode(false));
   window.addEventListener("turbo:focus-toggle", () => { if (T.isGameOpen()) toggleFocusMode(); });
-  window.addEventListener("turbo:fail", event => { cancelFailedLaunch(event.detail?.item); });
+  window.addEventListener("turbo:fail", event => { releaseAllTouchKeys(true); cancelFailedLaunch(event.detail?.item); syncTouchControls(); });
   window.addEventListener("turbo:library", () => {
     checkAchievements();
     renderShelves();

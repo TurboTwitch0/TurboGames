@@ -1,0 +1,169 @@
+{
+  "passed": true,
+  "site": "http://127.0.0.1:8002",
+  "method": "Real Chromium touch input (CDP multi-touch and Playwright tap) on phone and tablet sizes, real games, and saved per-game layouts.",
+  "checks": [
+    "Touch controls at 7 sizes plus fullscreen: 44px+ targets, inside game area, no overlap, no stuck keys, quick taps kept, multi-touch and cancel work.",
+    "Joystick layout also fits at 320x568, 560x320, 844x390 and tablet 768x1024.",
+    "Native-touch games (Super Liquid Soccer, Doodle Jump, 2048, emulator) keep their own controls and the external pad stays hidden.",
+    "Homepage headings, cards, covers, favorite buttons, search suggestions and search flow fit phones and tablets without overflow.",
+    "Mobile filter sheet keeps 46px targets and applies genre and sort to the real catalog.",
+    "Phone tabs and the Hub menu open, close and keep 44px targets."
+  ],
+  "viewports": [
+    {
+      "width": 320,
+      "height": 568,
+      "mode": "dpad",
+      "controls": 8,
+      "minTarget": 44,
+      "overlayTop": 175,
+      "barBottom": 175
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "mode": "dpad",
+      "controls": 8,
+      "minTarget": 44,
+      "overlayTop": 175,
+      "barBottom": 175
+    },
+    {
+      "width": 560,
+      "height": 320,
+      "mode": "dpad",
+      "controls": 8,
+      "minTarget": 44,
+      "overlayTop": 126,
+      "barBottom": 126
+    },
+    {
+      "width": 667,
+      "height": 375,
+      "mode": "dpad",
+      "controls": 8,
+      "minTarget": 44,
+      "overlayTop": 78,
+      "barBottom": 78
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "mode": "dpad",
+      "controls": 8,
+      "minTarget": 44,
+      "overlayTop": 79,
+      "barBottom": 79
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "mode": "dpad",
+      "controls": 8,
+      "minTarget": 56,
+      "overlayTop": 201,
+      "barBottom": 201
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "mode": "dpad",
+      "controls": 8,
+      "minTarget": 56,
+      "overlayTop": 110,
+      "barBottom": 110
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "mode": "joystick",
+      "controls": 5,
+      "minTarget": 44,
+      "overlayTop": 175,
+      "barBottom": 175
+    },
+    {
+      "width": 560,
+      "height": 320,
+      "mode": "joystick",
+      "controls": 5,
+      "minTarget": 44,
+      "overlayTop": 126,
+      "barBottom": 126
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "mode": "joystick",
+      "controls": 5,
+      "minTarget": 44,
+      "overlayTop": 79,
+      "barBottom": 79
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "mode": "joystick",
+      "controls": 5,
+      "minTarget": 56,
+      "overlayTop": 201,
+      "barBottom": 201
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "page": "homepage",
+      "cardWidth": 140,
+      "headingHeight": 33,
+      "tabsScroll": "scroll"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "page": "homepage",
+      "cardWidth": 171,
+      "headingHeight": 33,
+      "tabsScroll": "scroll"
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "page": "homepage",
+      "cardWidth": 222,
+      "headingHeight": 34,
+      "tabsScroll": "wrap"
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "page": "homepage",
+      "cardWidth": 221,
+      "headingHeight": 45,
+      "tabsScroll": "wrap"
+    }
+  ],
+  "gameplay": [
+    {
+      "game": "Soul Jumper",
+      "type": "platformer (HTML5, generic touch pad)",
+      "result": "hero moved x 64 -> 181, jumped to y 163; keys released"
+    },
+    {
+      "game": "Skyline Sprint",
+      "type": "racing (native touch canvas controls)",
+      "result": "boost changed speed 87 km/h -> 205 km/h, drag steering used, clock 18.4 s -> 16.8 s"
+    },
+    {
+      "game": "Star Defenders",
+      "type": "shooting (native touch pad, TGO original)",
+      "result": "touch arrow + held FIRE reached score 15; no stuck keys"
+    },
+    {
+      "game": "Run",
+      "type": "Flash (Ruffle, external touch pad)",
+      "result": "tapped Play and Adventure, held Right + Fire to run and jump; touch buttons pressed and released"
+    }
+  ],
+  "issues": []
+}

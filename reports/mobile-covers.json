@@ -1,0 +1,10 @@
+{
+  "images": 2426,
+  "missing": [],
+  "original_bytes": 37705963,
+  "compact_bytes": 25278928,
+  "reduction_percent": 33.0,
+  "edge": 360,
+  "quality": 68,
+  "method": "360px max edge, WebP68; catalog originals unchanged; used with srcset, sizes and lazy loading"
+}

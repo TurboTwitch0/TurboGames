@@ -7,8 +7,9 @@
     "Keyboard copy keeps focus while pending and after success, ignores repeat activation, and leaves newer focus alone after denial",
     "A denied clipboard request selects the link with honest recovery; Escape or Close dismisses Share first and restores keyboard focus",
     "The active game Save button stays synchronized with real favorite changes made in another tab",
-    "Restart and Back/Forward reset stale sharing without losing favorites; a controlled failed download recovers through the actual Retry flow",
-    "Nine 44px controls (including Add to collection, game guide, and focus mode), consistent toolbar/frame/recovery offsets, usable game space, and sharing fit desktop,390px,320px,and landscape screens",
+    "Restart and Back/Forward reset stale sharing without losing favorites; a cached page restarts offline while an uncached game recovers through the actual Retry flow",
+    "Nine 44px controls (including Add to collection, game guide, and focus mode), consistent toolbar/frame/recovery offsets, usable game space, and sharing fit desktop,390px,320px,560x320 and landscape screens",
+    "Focus mode keeps all nine controls usable and the game frame aligned at 560x320",
     "Manual save tips stay inside the toolbar without covering or resizing the game",
     "Fullscreen label, icon state, and pressed state track the actual API and revert on exit; blocked fullscreen retains the new-tab recovery",
     "2048 keeps in-game Escape and responds to arrow keys without a click on the board",
@@ -21,6 +22,7 @@
     "/tmp/turbogames-player-tools-desktop.png",
     "/tmp/turbogames-player-tools-mobile.png",
     "/tmp/turbogames-player-tools-narrow.png",
+    "/tmp/turbogames-player-tools-landscape560.png",
     "/tmp/turbogames-player-tools-landscape.png"
   ]
 }

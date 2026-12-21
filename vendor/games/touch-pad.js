@@ -63,7 +63,7 @@
         @media (max-aspect-ratio: 1/1) {
           /* Keep the top and bottom bars clear of the centered 16:9 field. */
           :host { --key:clamp(44px, min(16vw, 15.7vh - 9.4vw - 6px), 60px);
-            --side:clamp(98px, min(38vw, 47vh - 29vw), 144px);
+            --side:clamp(90px, min(38vw, 47vh - 29vw), 144px);
             --bottom:max(env(safe-area-inset-bottom), 2.8vh);
             --above:max(6px, 50vh - 28.125vw - 56px); }
           #tools { top:var(--above); }

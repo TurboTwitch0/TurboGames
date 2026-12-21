@@ -20,7 +20,7 @@ async function openGame(page, category) {
 }
 
 async function startGame(page, frame, touch) {
-  const play = frame.getByRole('link', { name: 'Play', exact: true });
+  const play = frame.locator('#mainMenu .button').filter({ hasText: 'Play' }).first();
   await page.bringToFront();
   if (touch) await play.tap();
   else await play.click();

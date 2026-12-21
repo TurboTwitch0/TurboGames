@@ -53,13 +53,19 @@ const game = source => {
       assert.deepEqual(errors,[]);
       console.log(source,"started with virtual controls",info.parts.length,"parts");
     }
-    const unavailable = "nds/claceattorneymilesedgeworth";
+    const unavailableInfo = await page.evaluate(() => {
+      const item = window.TURBO_CATALOG.find(entry => entry.sourceStatus === "unavailable");
+      return item ? { id: item.id, source: item.source } : null;
+    });
+    assert.ok(unavailableInfo, "The catalog must keep a known unavailable title");
     const requests = [];
     page.on("request",req=>requests.push(req.url()));
-    await page.goto(game(unavailable),{waitUntil:"domcontentloaded"});
+    const unavailableUrl = new URL(site);
+    unavailableUrl.searchParams.set("play", unavailableInfo.id);
+    await page.goto(unavailableUrl.href,{waitUntil:"domcontentloaded"});
     await page.waitForSelector("#player-recovery:not([hidden])");
-    assert.match(await page.locator("#recovery-description").textContent(),/required game file/);
-    assert.equal(requests.some(url=>url.includes("/milesedgeworth/")),false);
+    assert.match(await page.locator("#recovery-description").textContent(),/required game file|original game files were removed/i);
+    assert.equal(requests.some(url=>decodeURIComponent(new URL(url).pathname).includes(unavailableInfo.source)),false);
     assert.equal(await page.locator("#retry-game").isVisible(),false);
     console.log("Missing file explanation passed");
     if (["localhost","127.0.0.1"].includes(site.hostname)) {

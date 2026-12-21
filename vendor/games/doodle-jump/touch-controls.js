@@ -15,7 +15,7 @@
   canvas.addEventListener("pointerdown", event => {
     if (event.pointerType !== "touch" || steeringPointer !== null) return;
     steeringPointer = event.pointerId;
-    canvas.setPointerCapture(steeringPointer);
+    try { canvas.setPointerCapture(steeringPointer); } catch (error) {}
     updateSteering(event);
   });
 

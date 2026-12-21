@@ -1,0 +1,5428 @@
+{
+  "passed": true,
+  "startedAt": "2026-12-21T05:46:41.114Z",
+  "commit": "356675f6fc518d01e896f564db85568f98134fe5",
+  "dirtyWorktree": true,
+  "method": "Controlled local Chromium benchmark. 390x844 viewport, DPR 1, 4x CPU slowdown. Cold = new browser context with empty cache; warm = reload in the same context. Metrics are read 750 ms after the first 96 cards enter the DOM. Slow runs add 150 ms latency and 300 KB/s download with cache disabled. Search is input-to-grid-mutation time after idle. Game startup opens the real 2048 launcher, closes it, measures closed idle CPU, then reopens it from its real card.",
+  "site": "http://127.0.0.1:8003/",
+  "settings": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "cpuSlowdown": 4,
+    "runs": 5,
+    "slowRuns": 3,
+    "gameId": "library-source/html5-games/cl2048.html",
+    "sampleWindowAfterFirstCardsMs": 750,
+    "slowNetwork": {
+      "latencyMs": 150,
+      "downloadBytesPerSecond": 307200
+    }
+  },
+  "cold": [
+    {
+      "trial": 1,
+      "fcpMs": 151.5,
+      "lcpMs": 151.5,
+      "domContentLoadedMs": 259.3,
+      "loadMs": 292.9,
+      "cardsReadyMs": 242,
+      "sampledAtMs": 995.9,
+      "largestLongTaskMs": 106,
+      "totalLongTaskMs": 268,
+      "imageEncodedBytes": 126026,
+      "imageTransferBytes": 132326,
+      "imageRequests": 21,
+      "compactImageRequests": 0,
+      "imageResponses": 21,
+      "runtimePrefetchRequests": 2,
+      "scriptEncodedBytes": 248812,
+      "cssEncodedBytes": 27125,
+      "resourceCount": 37,
+      "requestsStarted": 38,
+      "cards": 58,
+      "cardsWithSrc": 4,
+      "domNodes": 1791,
+      "longTasks": [
+        {
+          "start": 53,
+          "duration": 89
+        },
+        {
+          "start": 153,
+          "duration": 106
+        },
+        {
+          "start": 530,
+          "duration": 73
+        }
+      ],
+      "resources": [
+        {
+          "path": "/brand.css",
+          "type": "link",
+          "bytes": 338,
+          "start": 11,
+          "duration": 4
+        },
+        {
+          "path": "/styles.css",
+          "type": "link",
+          "bytes": 8380,
+          "start": 12,
+          "duration": 7
+        },
+        {
+          "path": "/library.css",
+          "type": "link",
+          "bytes": 3726,
+          "start": 12,
+          "duration": 6
+        },
+        {
+          "path": "/player-tools.css",
+          "type": "link",
+          "bytes": 2269,
+          "start": 13,
+          "duration": 6
+        },
+        {
+          "path": "/upgrade.css",
+          "type": "link",
+          "bytes": 12412,
+          "start": 13,
+          "duration": 6
+        },
+        {
+          "path": "/game-categories.js",
+          "type": "script",
+          "bytes": 2598,
+          "start": 13,
+          "duration": 27
+        },
+        {
+          "path": "/cover-art.js",
+          "type": "script",
+          "bytes": 2845,
+          "start": 13,
+          "duration": 53
+        },
+        {
+          "path": "/source-recovery.js",
+          "type": "script",
+          "bytes": 434,
+          "start": 13,
+          "duration": 53
+        },
+        {
+          "path": "/catalog.js",
+          "type": "script",
+          "bytes": 135676,
+          "start": 13,
+          "duration": 45
+        },
+        {
+          "path": "/app.js",
+          "type": "script",
+          "bytes": 28676,
+          "start": 13,
+          "duration": 57
+        },
+        {
+          "path": "/proxy-destinations.js",
+          "type": "script",
+          "bytes": 1192,
+          "start": 14,
+          "duration": 53
+        },
+        {
+          "path": "/upgrade.js",
+          "type": "script",
+          "bytes": 46723,
+          "start": 14,
+          "duration": 56
+        },
+        {
+          "path": "/ads-config.js",
+          "type": "script",
+          "bytes": 282,
+          "start": 14,
+          "duration": 55
+        },
+        {
+          "path": "/ads.js",
+          "type": "script",
+          "bytes": 805,
+          "start": 14,
+          "duration": 57
+        },
+        {
+          "path": "/assets/brand/turbogames-mark.svg",
+          "type": "img",
+          "bytes": 344,
+          "start": 14,
+          "duration": 58
+        },
+        {
+          "path": "/assets/fallback-cover.svg",
+          "type": "img",
+          "bytes": 447,
+          "start": 15,
+          "duration": 5
+        },
+        {
+          "path": "/assets/brand/orbit-preview.webp",
+          "type": "img",
+          "bytes": 10190,
+          "start": 242,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/thumbs/99fd0e540ea68b93da58ccbb.webp",
+          "type": "img",
+          "bytes": 7752,
+          "start": 243,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/thumbs/a583264573f2b8deaf84ed81.webp",
+          "type": "img",
+          "bytes": 3214,
+          "start": 243,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/arcade/realmz-io.svg",
+          "type": "img",
+          "bytes": 1525,
+          "start": 324,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/thumbs/ad7c35c734918610a7df498f.webp",
+          "type": "img",
+          "bytes": 13842,
+          "start": 324,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/thumbs/ba811b172922bb11ae1c6af1.webp",
+          "type": "img",
+          "bytes": 13184,
+          "start": 324,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/arcade/skyline-sprint.svg",
+          "type": "img",
+          "bytes": 1351,
+          "start": 325,
+          "duration": 4
+        },
+        {
+          "path": "/vendor/indexeddb/indexeddb.js",
+          "type": "fetch",
+          "bytes": 15860,
+          "start": 380,
+          "duration": 3
+        },
+        {
+          "path": "/player-compat.js",
+          "type": "fetch",
+          "bytes": 13721,
+          "start": 380,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/thumbs/f69d46f38b58a716e5679fc9.webp",
+          "type": "img",
+          "bytes": 23748,
+          "start": 525,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/thumbs/93518c08bde7d15005ce7147.webp",
+          "type": "img",
+          "bytes": 7162,
+          "start": 601,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/arcade/splix-io.svg",
+          "type": "img",
+          "bytes": 1151,
+          "start": 601,
+          "duration": 8
+        },
+        {
+          "path": "/assets/covers/arcade/gravity-garden.svg",
+          "type": "img",
+          "bytes": 1110,
+          "start": 601,
+          "duration": 7
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-snake-arena.svg",
+          "type": "img",
+          "bytes": 654,
+          "start": 602,
+          "duration": 8
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-pong-duel.svg",
+          "type": "img",
+          "bytes": 653,
+          "start": 602,
+          "duration": 8
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-brick-breaker-blitz.svg",
+          "type": "img",
+          "bytes": 661,
+          "start": 603,
+          "duration": 7
+        },
+        {
+          "path": "/assets/covers/thumbs/a1944214301ddbb404589f53.webp",
+          "type": "img",
+          "bytes": 12072,
+          "start": 623,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/thumbs/fd0b85d655ac62c43c69146d.webp",
+          "type": "img",
+          "bytes": 22552,
+          "start": 623,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/thumbs/d5816f23c27648b4b7be9ec5.webp",
+          "type": "img",
+          "bytes": 1950,
+          "start": 623,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/arcade/bonk-io.svg",
+          "type": "img",
+          "bytes": 1262,
+          "start": 697,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/skribbl-io.svg",
+          "type": "img",
+          "bytes": 1202,
+          "start": 697,
+          "duration": 3
+        }
+      ],
+      "jsHeapMB": 3.92,
+      "documents": 14
+    },
+    {
+      "trial": 2,
+      "fcpMs": 160.8,
+      "lcpMs": 160.8,
+      "domContentLoadedMs": 259.7,
+      "loadMs": 290.8,
+      "cardsReadyMs": 244.5,
+      "sampledAtMs": 997.2,
+      "largestLongTaskMs": 106,
+      "totalLongTaskMs": 248,
+      "imageEncodedBytes": 126026,
+      "imageTransferBytes": 132326,
+      "imageRequests": 21,
+      "compactImageRequests": 0,
+      "imageResponses": 21,
+      "runtimePrefetchRequests": 2,
+      "scriptEncodedBytes": 248812,
+      "cssEncodedBytes": 27125,
+      "resourceCount": 37,
+      "requestsStarted": 38,
+      "cards": 58,
+      "cardsWithSrc": 4,
+      "domNodes": 1791,
+      "longTasks": [
+        {
+          "start": 77,
+          "duration": 72
+        },
+        {
+          "start": 154,
+          "duration": 106
+        },
+        {
+          "start": 532,
+          "duration": 70
+        }
+      ],
+      "resources": [
+        {
+          "path": "/brand.css",
+          "type": "link",
+          "bytes": 338,
+          "start": 10,
+          "duration": 9
+        },
+        {
+          "path": "/styles.css",
+          "type": "link",
+          "bytes": 8380,
+          "start": 11,
+          "duration": 9
+        },
+        {
+          "path": "/player-tools.css",
+          "type": "link",
+          "bytes": 2269,
+          "start": 11,
+          "duration": 3
+        },
+        {
+          "path": "/upgrade.css",
+          "type": "link",
+          "bytes": 12412,
+          "start": 11,
+          "duration": 8
+        },
+        {
+          "path": "/library.css",
+          "type": "link",
+          "bytes": 3726,
+          "start": 11,
+          "duration": 8
+        },
+        {
+          "path": "/game-categories.js",
+          "type": "script",
+          "bytes": 2598,
+          "start": 11,
+          "duration": 24
+        },
+        {
+          "path": "/catalog.js",
+          "type": "script",
+          "bytes": 135676,
+          "start": 11,
+          "duration": 26
+        },
+        {
+          "path": "/cover-art.js",
+          "type": "script",
+          "bytes": 2845,
+          "start": 11,
+          "duration": 41
+        },
+        {
+          "path": "/source-recovery.js",
+          "type": "script",
+          "bytes": 434,
+          "start": 11,
+          "duration": 41
+        },
+        {
+          "path": "/proxy-destinations.js",
+          "type": "script",
+          "bytes": 1192,
+          "start": 12,
+          "duration": 40
+        },
+        {
+          "path": "/app.js",
+          "type": "script",
+          "bytes": 28676,
+          "start": 12,
+          "duration": 42
+        },
+        {
+          "path": "/upgrade.js",
+          "type": "script",
+          "bytes": 46723,
+          "start": 12,
+          "duration": 46
+        },
+        {
+          "path": "/assets/brand/turbogames-mark.svg",
+          "type": "img",
+          "bytes": 344,
+          "start": 12,
+          "duration": 46
+        },
+        {
+          "path": "/ads-config.js",
+          "type": "script",
+          "bytes": 282,
+          "start": 12,
+          "duration": 42
+        },
+        {
+          "path": "/ads.js",
+          "type": "script",
+          "bytes": 805,
+          "start": 12,
+          "duration": 45
+        },
+        {
+          "path": "/assets/fallback-cover.svg",
+          "type": "img",
+          "bytes": 447,
+          "start": 12,
+          "duration": 7
+        },
+        {
+          "path": "/assets/brand/orbit-preview.webp",
+          "type": "img",
+          "bytes": 10190,
+          "start": 245,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/99fd0e540ea68b93da58ccbb.webp",
+          "type": "img",
+          "bytes": 7752,
+          "start": 245,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/a583264573f2b8deaf84ed81.webp",
+          "type": "img",
+          "bytes": 3214,
+          "start": 245,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/realmz-io.svg",
+          "type": "img",
+          "bytes": 1525,
+          "start": 320,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/thumbs/ba811b172922bb11ae1c6af1.webp",
+          "type": "img",
+          "bytes": 13184,
+          "start": 321,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/thumbs/ad7c35c734918610a7df498f.webp",
+          "type": "img",
+          "bytes": 13842,
+          "start": 321,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/arcade/skyline-sprint.svg",
+          "type": "img",
+          "bytes": 1351,
+          "start": 321,
+          "duration": 4
+        },
+        {
+          "path": "/vendor/indexeddb/indexeddb.js",
+          "type": "fetch",
+          "bytes": 15860,
+          "start": 362,
+          "duration": 3
+        },
+        {
+          "path": "/player-compat.js",
+          "type": "fetch",
+          "bytes": 13721,
+          "start": 363,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/thumbs/f69d46f38b58a716e5679fc9.webp",
+          "type": "img",
+          "bytes": 23748,
+          "start": 526,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/thumbs/93518c08bde7d15005ce7147.webp",
+          "type": "img",
+          "bytes": 7162,
+          "start": 602,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/arcade/splix-io.svg",
+          "type": "img",
+          "bytes": 1151,
+          "start": 602,
+          "duration": 9
+        },
+        {
+          "path": "/assets/covers/arcade/gravity-garden.svg",
+          "type": "img",
+          "bytes": 1110,
+          "start": 602,
+          "duration": 9
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-snake-arena.svg",
+          "type": "img",
+          "bytes": 654,
+          "start": 602,
+          "duration": 9
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-pong-duel.svg",
+          "type": "img",
+          "bytes": 653,
+          "start": 602,
+          "duration": 9
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-brick-breaker-blitz.svg",
+          "type": "img",
+          "bytes": 661,
+          "start": 602,
+          "duration": 9
+        },
+        {
+          "path": "/assets/covers/thumbs/a1944214301ddbb404589f53.webp",
+          "type": "img",
+          "bytes": 12072,
+          "start": 615,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/thumbs/fd0b85d655ac62c43c69146d.webp",
+          "type": "img",
+          "bytes": 22552,
+          "start": 615,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/thumbs/d5816f23c27648b4b7be9ec5.webp",
+          "type": "img",
+          "bytes": 1950,
+          "start": 615,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/arcade/bonk-io.svg",
+          "type": "img",
+          "bytes": 1262,
+          "start": 689,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/skribbl-io.svg",
+          "type": "img",
+          "bytes": 1202,
+          "start": 690,
+          "duration": 3
+        }
+      ],
+      "jsHeapMB": 3.91,
+      "documents": 14
+    },
+    {
+      "trial": 3,
+      "fcpMs": 146.2,
+      "lcpMs": 146.2,
+      "domContentLoadedMs": 263.5,
+      "loadMs": 316.3,
+      "cardsReadyMs": 231.6,
+      "sampledAtMs": 985.4,
+      "largestLongTaskMs": 120,
+      "totalLongTaskMs": 256,
+      "imageEncodedBytes": 126026,
+      "imageTransferBytes": 132326,
+      "imageRequests": 21,
+      "compactImageRequests": 0,
+      "imageResponses": 21,
+      "runtimePrefetchRequests": 2,
+      "scriptEncodedBytes": 248812,
+      "cssEncodedBytes": 27125,
+      "resourceCount": 37,
+      "requestsStarted": 38,
+      "cards": 58,
+      "cardsWithSrc": 4,
+      "domNodes": 1791,
+      "longTasks": [
+        {
+          "start": 65,
+          "duration": 71
+        },
+        {
+          "start": 143,
+          "duration": 120
+        },
+        {
+          "start": 518,
+          "duration": 65
+        }
+      ],
+      "resources": [
+        {
+          "path": "/brand.css",
+          "type": "link",
+          "bytes": 338,
+          "start": 8,
+          "duration": 5
+        },
+        {
+          "path": "/styles.css",
+          "type": "link",
+          "bytes": 8380,
+          "start": 9,
+          "duration": 5
+        },
+        {
+          "path": "/library.css",
+          "type": "link",
+          "bytes": 3726,
+          "start": 9,
+          "duration": 4
+        },
+        {
+          "path": "/player-tools.css",
+          "type": "link",
+          "bytes": 2269,
+          "start": 9,
+          "duration": 5
+        },
+        {
+          "path": "/upgrade.css",
+          "type": "link",
+          "bytes": 12412,
+          "start": 9,
+          "duration": 6
+        },
+        {
+          "path": "/catalog.js",
+          "type": "script",
+          "bytes": 135676,
+          "start": 9,
+          "duration": 25
+        },
+        {
+          "path": "/game-categories.js",
+          "type": "script",
+          "bytes": 2598,
+          "start": 10,
+          "duration": 28
+        },
+        {
+          "path": "/cover-art.js",
+          "type": "script",
+          "bytes": 2845,
+          "start": 10,
+          "duration": 35
+        },
+        {
+          "path": "/source-recovery.js",
+          "type": "script",
+          "bytes": 434,
+          "start": 10,
+          "duration": 36
+        },
+        {
+          "path": "/proxy-destinations.js",
+          "type": "script",
+          "bytes": 1192,
+          "start": 10,
+          "duration": 39
+        },
+        {
+          "path": "/app.js",
+          "type": "script",
+          "bytes": 28676,
+          "start": 10,
+          "duration": 39
+        },
+        {
+          "path": "/upgrade.js",
+          "type": "script",
+          "bytes": 46723,
+          "start": 10,
+          "duration": 43
+        },
+        {
+          "path": "/ads-config.js",
+          "type": "script",
+          "bytes": 282,
+          "start": 10,
+          "duration": 42
+        },
+        {
+          "path": "/ads.js",
+          "type": "script",
+          "bytes": 805,
+          "start": 10,
+          "duration": 46
+        },
+        {
+          "path": "/assets/fallback-cover.svg",
+          "type": "img",
+          "bytes": 447,
+          "start": 10,
+          "duration": 5
+        },
+        {
+          "path": "/assets/brand/turbogames-mark.svg",
+          "type": "img",
+          "bytes": 344,
+          "start": 10,
+          "duration": 46
+        },
+        {
+          "path": "/assets/brand/orbit-preview.webp",
+          "type": "img",
+          "bytes": 10190,
+          "start": 232,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/99fd0e540ea68b93da58ccbb.webp",
+          "type": "img",
+          "bytes": 7752,
+          "start": 232,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/a583264573f2b8deaf84ed81.webp",
+          "type": "img",
+          "bytes": 3214,
+          "start": 232,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/realmz-io.svg",
+          "type": "img",
+          "bytes": 1525,
+          "start": 328,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/thumbs/ad7c35c734918610a7df498f.webp",
+          "type": "img",
+          "bytes": 13842,
+          "start": 328,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/arcade/skyline-sprint.svg",
+          "type": "img",
+          "bytes": 1351,
+          "start": 328,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/thumbs/ba811b172922bb11ae1c6af1.webp",
+          "type": "img",
+          "bytes": 13184,
+          "start": 328,
+          "duration": 4
+        },
+        {
+          "path": "/vendor/indexeddb/indexeddb.js",
+          "type": "fetch",
+          "bytes": 15860,
+          "start": 369,
+          "duration": 2
+        },
+        {
+          "path": "/player-compat.js",
+          "type": "fetch",
+          "bytes": 13721,
+          "start": 369,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/f69d46f38b58a716e5679fc9.webp",
+          "type": "img",
+          "bytes": 23748,
+          "start": 513,
+          "duration": 1
+        },
+        {
+          "path": "/assets/covers/thumbs/93518c08bde7d15005ce7147.webp",
+          "type": "img",
+          "bytes": 7162,
+          "start": 583,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/splix-io.svg",
+          "type": "img",
+          "bytes": 1151,
+          "start": 583,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/gravity-garden.svg",
+          "type": "img",
+          "bytes": 1110,
+          "start": 583,
+          "duration": 7
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-snake-arena.svg",
+          "type": "img",
+          "bytes": 654,
+          "start": 583,
+          "duration": 7
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-pong-duel.svg",
+          "type": "img",
+          "bytes": 653,
+          "start": 583,
+          "duration": 7
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-brick-breaker-blitz.svg",
+          "type": "img",
+          "bytes": 661,
+          "start": 583,
+          "duration": 7
+        },
+        {
+          "path": "/assets/covers/thumbs/a1944214301ddbb404589f53.webp",
+          "type": "img",
+          "bytes": 12072,
+          "start": 597,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/thumbs/fd0b85d655ac62c43c69146d.webp",
+          "type": "img",
+          "bytes": 22552,
+          "start": 597,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/thumbs/d5816f23c27648b4b7be9ec5.webp",
+          "type": "img",
+          "bytes": 1950,
+          "start": 597,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/arcade/bonk-io.svg",
+          "type": "img",
+          "bytes": 1262,
+          "start": 672,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/arcade/skribbl-io.svg",
+          "type": "img",
+          "bytes": 1202,
+          "start": 672,
+          "duration": 4
+        }
+      ],
+      "jsHeapMB": 3.93,
+      "documents": 14
+    },
+    {
+      "trial": 4,
+      "fcpMs": 139.1,
+      "lcpMs": 139.1,
+      "domContentLoadedMs": 260,
+      "loadMs": 314.9,
+      "cardsReadyMs": 241.4,
+      "sampledAtMs": 995.4,
+      "largestLongTaskMs": 126,
+      "totalLongTaskMs": 332,
+      "imageEncodedBytes": 126026,
+      "imageTransferBytes": 132326,
+      "imageRequests": 21,
+      "compactImageRequests": 0,
+      "imageResponses": 21,
+      "runtimePrefetchRequests": 2,
+      "scriptEncodedBytes": 248812,
+      "cssEncodedBytes": 27125,
+      "resourceCount": 37,
+      "requestsStarted": 38,
+      "cards": 58,
+      "cardsWithSrc": 4,
+      "domNodes": 1791,
+      "longTasks": [
+        {
+          "start": 62,
+          "duration": 68
+        },
+        {
+          "start": 134,
+          "duration": 126
+        },
+        {
+          "start": 502,
+          "duration": 65
+        },
+        {
+          "start": 570,
+          "duration": 73
+        }
+      ],
+      "resources": [
+        {
+          "path": "/brand.css",
+          "type": "link",
+          "bytes": 338,
+          "start": 9,
+          "duration": 2
+        },
+        {
+          "path": "/styles.css",
+          "type": "link",
+          "bytes": 8380,
+          "start": 10,
+          "duration": 5
+        },
+        {
+          "path": "/player-tools.css",
+          "type": "link",
+          "bytes": 2269,
+          "start": 10,
+          "duration": 3
+        },
+        {
+          "path": "/library.css",
+          "type": "link",
+          "bytes": 3726,
+          "start": 10,
+          "duration": 4
+        },
+        {
+          "path": "/upgrade.css",
+          "type": "link",
+          "bytes": 12412,
+          "start": 10,
+          "duration": 4
+        },
+        {
+          "path": "/catalog.js",
+          "type": "script",
+          "bytes": 135676,
+          "start": 11,
+          "duration": 21
+        },
+        {
+          "path": "/game-categories.js",
+          "type": "script",
+          "bytes": 2598,
+          "start": 11,
+          "duration": 20
+        },
+        {
+          "path": "/app.js",
+          "type": "script",
+          "bytes": 28676,
+          "start": 11,
+          "duration": 34
+        },
+        {
+          "path": "/source-recovery.js",
+          "type": "script",
+          "bytes": 434,
+          "start": 11,
+          "duration": 38
+        },
+        {
+          "path": "/proxy-destinations.js",
+          "type": "script",
+          "bytes": 1192,
+          "start": 11,
+          "duration": 38
+        },
+        {
+          "path": "/cover-art.js",
+          "type": "script",
+          "bytes": 2845,
+          "start": 11,
+          "duration": 43
+        },
+        {
+          "path": "/assets/brand/turbogames-mark.svg",
+          "type": "img",
+          "bytes": 344,
+          "start": 12,
+          "duration": 43
+        },
+        {
+          "path": "/ads-config.js",
+          "type": "script",
+          "bytes": 282,
+          "start": 12,
+          "duration": 42
+        },
+        {
+          "path": "/ads.js",
+          "type": "script",
+          "bytes": 805,
+          "start": 12,
+          "duration": 43
+        },
+        {
+          "path": "/upgrade.js",
+          "type": "script",
+          "bytes": 46723,
+          "start": 12,
+          "duration": 43
+        },
+        {
+          "path": "/assets/fallback-cover.svg",
+          "type": "img",
+          "bytes": 447,
+          "start": 12,
+          "duration": 4
+        },
+        {
+          "path": "/assets/brand/orbit-preview.webp",
+          "type": "img",
+          "bytes": 10190,
+          "start": 242,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/thumbs/99fd0e540ea68b93da58ccbb.webp",
+          "type": "img",
+          "bytes": 7752,
+          "start": 242,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/thumbs/a583264573f2b8deaf84ed81.webp",
+          "type": "img",
+          "bytes": 3214,
+          "start": 243,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/realmz-io.svg",
+          "type": "img",
+          "bytes": 1525,
+          "start": 328,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/thumbs/ad7c35c734918610a7df498f.webp",
+          "type": "img",
+          "bytes": 13842,
+          "start": 328,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/thumbs/ba811b172922bb11ae1c6af1.webp",
+          "type": "img",
+          "bytes": 13184,
+          "start": 329,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/arcade/skyline-sprint.svg",
+          "type": "img",
+          "bytes": 1351,
+          "start": 329,
+          "duration": 4
+        },
+        {
+          "path": "/vendor/indexeddb/indexeddb.js",
+          "type": "fetch",
+          "bytes": 15860,
+          "start": 383,
+          "duration": 4
+        },
+        {
+          "path": "/player-compat.js",
+          "type": "fetch",
+          "bytes": 13721,
+          "start": 383,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/f69d46f38b58a716e5679fc9.webp",
+          "type": "img",
+          "bytes": 23748,
+          "start": 564,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/thumbs/93518c08bde7d15005ce7147.webp",
+          "type": "img",
+          "bytes": 7162,
+          "start": 643,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/arcade/splix-io.svg",
+          "type": "img",
+          "bytes": 1151,
+          "start": 643,
+          "duration": 9
+        },
+        {
+          "path": "/assets/covers/arcade/gravity-garden.svg",
+          "type": "img",
+          "bytes": 1110,
+          "start": 643,
+          "duration": 10
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-snake-arena.svg",
+          "type": "img",
+          "bytes": 654,
+          "start": 643,
+          "duration": 10
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-pong-duel.svg",
+          "type": "img",
+          "bytes": 653,
+          "start": 643,
+          "duration": 9
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-brick-breaker-blitz.svg",
+          "type": "img",
+          "bytes": 661,
+          "start": 643,
+          "duration": 10
+        },
+        {
+          "path": "/assets/covers/thumbs/a1944214301ddbb404589f53.webp",
+          "type": "img",
+          "bytes": 12072,
+          "start": 666,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/thumbs/fd0b85d655ac62c43c69146d.webp",
+          "type": "img",
+          "bytes": 22552,
+          "start": 666,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/thumbs/d5816f23c27648b4b7be9ec5.webp",
+          "type": "img",
+          "bytes": 1950,
+          "start": 666,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/arcade/bonk-io.svg",
+          "type": "img",
+          "bytes": 1262,
+          "start": 748,
+          "duration": 7
+        },
+        {
+          "path": "/assets/covers/arcade/skribbl-io.svg",
+          "type": "img",
+          "bytes": 1202,
+          "start": 748,
+          "duration": 12
+        }
+      ],
+      "jsHeapMB": 3.91,
+      "documents": 14
+    },
+    {
+      "trial": 5,
+      "fcpMs": 139.3,
+      "lcpMs": 139.3,
+      "domContentLoadedMs": 298,
+      "loadMs": 364.8,
+      "cardsReadyMs": 277.3,
+      "sampledAtMs": 1030.6,
+      "largestLongTaskMs": 128,
+      "totalLongTaskMs": 268,
+      "imageEncodedBytes": 126026,
+      "imageTransferBytes": 132326,
+      "imageRequests": 21,
+      "compactImageRequests": 0,
+      "imageResponses": 21,
+      "runtimePrefetchRequests": 2,
+      "scriptEncodedBytes": 248812,
+      "cssEncodedBytes": 27125,
+      "resourceCount": 37,
+      "requestsStarted": 38,
+      "cards": 58,
+      "cardsWithSrc": 4,
+      "domNodes": 1791,
+      "longTasks": [
+        {
+          "start": 59,
+          "duration": 71
+        },
+        {
+          "start": 171,
+          "duration": 128
+        },
+        {
+          "start": 593,
+          "duration": 69
+        }
+      ],
+      "resources": [
+        {
+          "path": "/brand.css",
+          "type": "link",
+          "bytes": 338,
+          "start": 9,
+          "duration": 4
+        },
+        {
+          "path": "/styles.css",
+          "type": "link",
+          "bytes": 8380,
+          "start": 9,
+          "duration": 7
+        },
+        {
+          "path": "/library.css",
+          "type": "link",
+          "bytes": 3726,
+          "start": 10,
+          "duration": 6
+        },
+        {
+          "path": "/player-tools.css",
+          "type": "link",
+          "bytes": 2269,
+          "start": 10,
+          "duration": 6
+        },
+        {
+          "path": "/upgrade.css",
+          "type": "link",
+          "bytes": 12412,
+          "start": 10,
+          "duration": 6
+        },
+        {
+          "path": "/game-categories.js",
+          "type": "script",
+          "bytes": 2598,
+          "start": 10,
+          "duration": 29
+        },
+        {
+          "path": "/source-recovery.js",
+          "type": "script",
+          "bytes": 434,
+          "start": 10,
+          "duration": 38
+        },
+        {
+          "path": "/cover-art.js",
+          "type": "script",
+          "bytes": 2845,
+          "start": 10,
+          "duration": 38
+        },
+        {
+          "path": "/catalog.js",
+          "type": "script",
+          "bytes": 135676,
+          "start": 10,
+          "duration": 31
+        },
+        {
+          "path": "/proxy-destinations.js",
+          "type": "script",
+          "bytes": 1192,
+          "start": 10,
+          "duration": 42
+        },
+        {
+          "path": "/app.js",
+          "type": "script",
+          "bytes": 28676,
+          "start": 10,
+          "duration": 44
+        },
+        {
+          "path": "/upgrade.js",
+          "type": "script",
+          "bytes": 46723,
+          "start": 10,
+          "duration": 47
+        },
+        {
+          "path": "/ads-config.js",
+          "type": "script",
+          "bytes": 282,
+          "start": 10,
+          "duration": 50
+        },
+        {
+          "path": "/ads.js",
+          "type": "script",
+          "bytes": 805,
+          "start": 10,
+          "duration": 50
+        },
+        {
+          "path": "/assets/fallback-cover.svg",
+          "type": "img",
+          "bytes": 447,
+          "start": 11,
+          "duration": 5
+        },
+        {
+          "path": "/assets/brand/turbogames-mark.svg",
+          "type": "img",
+          "bytes": 344,
+          "start": 11,
+          "duration": 50
+        },
+        {
+          "path": "/assets/brand/orbit-preview.webp",
+          "type": "img",
+          "bytes": 10190,
+          "start": 278,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/thumbs/99fd0e540ea68b93da58ccbb.webp",
+          "type": "img",
+          "bytes": 7752,
+          "start": 278,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/thumbs/a583264573f2b8deaf84ed81.webp",
+          "type": "img",
+          "bytes": 3214,
+          "start": 278,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/realmz-io.svg",
+          "type": "img",
+          "bytes": 1525,
+          "start": 380,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/thumbs/ad7c35c734918610a7df498f.webp",
+          "type": "img",
+          "bytes": 13842,
+          "start": 380,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/thumbs/ba811b172922bb11ae1c6af1.webp",
+          "type": "img",
+          "bytes": 13184,
+          "start": 380,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/arcade/skyline-sprint.svg",
+          "type": "img",
+          "bytes": 1351,
+          "start": 380,
+          "duration": 4
+        },
+        {
+          "path": "/vendor/indexeddb/indexeddb.js",
+          "type": "fetch",
+          "bytes": 15860,
+          "start": 434,
+          "duration": 3
+        },
+        {
+          "path": "/player-compat.js",
+          "type": "fetch",
+          "bytes": 13721,
+          "start": 434,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/f69d46f38b58a716e5679fc9.webp",
+          "type": "img",
+          "bytes": 23748,
+          "start": 588,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/thumbs/93518c08bde7d15005ce7147.webp",
+          "type": "img",
+          "bytes": 7162,
+          "start": 662,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/arcade/splix-io.svg",
+          "type": "img",
+          "bytes": 1151,
+          "start": 662,
+          "duration": 12
+        },
+        {
+          "path": "/assets/covers/arcade/gravity-garden.svg",
+          "type": "img",
+          "bytes": 1110,
+          "start": 662,
+          "duration": 12
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-snake-arena.svg",
+          "type": "img",
+          "bytes": 654,
+          "start": 662,
+          "duration": 12
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-pong-duel.svg",
+          "type": "img",
+          "bytes": 653,
+          "start": 662,
+          "duration": 12
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-brick-breaker-blitz.svg",
+          "type": "img",
+          "bytes": 661,
+          "start": 662,
+          "duration": 12
+        },
+        {
+          "path": "/assets/covers/thumbs/a1944214301ddbb404589f53.webp",
+          "type": "img",
+          "bytes": 12072,
+          "start": 689,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/thumbs/fd0b85d655ac62c43c69146d.webp",
+          "type": "img",
+          "bytes": 22552,
+          "start": 690,
+          "duration": 8
+        },
+        {
+          "path": "/assets/covers/thumbs/d5816f23c27648b4b7be9ec5.webp",
+          "type": "img",
+          "bytes": 1950,
+          "start": 690,
+          "duration": 8
+        },
+        {
+          "path": "/assets/covers/arcade/bonk-io.svg",
+          "type": "img",
+          "bytes": 1262,
+          "start": 789,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/arcade/skribbl-io.svg",
+          "type": "img",
+          "bytes": 1202,
+          "start": 789,
+          "duration": 5
+        }
+      ],
+      "jsHeapMB": 3.91,
+      "documents": 14
+    }
+  ],
+  "warm": [
+    {
+      "trial": 1,
+      "fcpMs": 117.2,
+      "lcpMs": 117.2,
+      "domContentLoadedMs": 178,
+      "loadMs": 216.5,
+      "cardsReadyMs": 167.1,
+      "sampledAtMs": 922.1,
+      "largestLongTaskMs": 135,
+      "totalLongTaskMs": 324,
+      "imageEncodedBytes": 251010,
+      "imageTransferBytes": 264810,
+      "imageRequests": 67,
+      "compactImageRequests": 0,
+      "imageResponses": 46,
+      "runtimePrefetchRequests": 2,
+      "scriptEncodedBytes": 248812,
+      "cssEncodedBytes": 27125,
+      "resourceCount": 62,
+      "requestsStarted": 101,
+      "cards": 58,
+      "cardsWithSrc": 4,
+      "domNodes": 1791,
+      "longTasks": [
+        {
+          "start": 54,
+          "duration": 58
+        },
+        {
+          "start": 123,
+          "duration": 56
+        },
+        {
+          "start": 392,
+          "duration": 75
+        },
+        {
+          "start": 679,
+          "duration": 135
+        }
+      ],
+      "resources": [
+        {
+          "path": "/brand.css",
+          "type": "link",
+          "bytes": 338,
+          "start": 15,
+          "duration": 2
+        },
+        {
+          "path": "/styles.css",
+          "type": "link",
+          "bytes": 8380,
+          "start": 15,
+          "duration": 5
+        },
+        {
+          "path": "/library.css",
+          "type": "link",
+          "bytes": 3726,
+          "start": 15,
+          "duration": 5
+        },
+        {
+          "path": "/player-tools.css",
+          "type": "link",
+          "bytes": 2269,
+          "start": 16,
+          "duration": 6
+        },
+        {
+          "path": "/upgrade.css",
+          "type": "link",
+          "bytes": 12412,
+          "start": 16,
+          "duration": 7
+        },
+        {
+          "path": "/catalog.js",
+          "type": "script",
+          "bytes": 135676,
+          "start": 16,
+          "duration": 26
+        },
+        {
+          "path": "/game-categories.js",
+          "type": "script",
+          "bytes": 2598,
+          "start": 16,
+          "duration": 24
+        },
+        {
+          "path": "/source-recovery.js",
+          "type": "script",
+          "bytes": 434,
+          "start": 16,
+          "duration": 30
+        },
+        {
+          "path": "/cover-art.js",
+          "type": "script",
+          "bytes": 2845,
+          "start": 16,
+          "duration": 30
+        },
+        {
+          "path": "/proxy-destinations.js",
+          "type": "script",
+          "bytes": 1192,
+          "start": 17,
+          "duration": 30
+        },
+        {
+          "path": "/app.js",
+          "type": "script",
+          "bytes": 28676,
+          "start": 17,
+          "duration": 30
+        },
+        {
+          "path": "/ads-config.js",
+          "type": "script",
+          "bytes": 282,
+          "start": 17,
+          "duration": 35
+        },
+        {
+          "path": "/ads.js",
+          "type": "script",
+          "bytes": 805,
+          "start": 17,
+          "duration": 35
+        },
+        {
+          "path": "/upgrade.js",
+          "type": "script",
+          "bytes": 46723,
+          "start": 17,
+          "duration": 36
+        },
+        {
+          "path": "/assets/fallback-cover.svg",
+          "type": "img",
+          "bytes": 447,
+          "start": 18,
+          "duration": 5
+        },
+        {
+          "path": "/assets/brand/turbogames-mark.svg",
+          "type": "img",
+          "bytes": 344,
+          "start": 18,
+          "duration": 35
+        },
+        {
+          "path": "/assets/brand/orbit-preview.webp",
+          "type": "img",
+          "bytes": 10190,
+          "start": 143,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/thumbs/99fd0e540ea68b93da58ccbb.webp",
+          "type": "img",
+          "bytes": 7752,
+          "start": 143,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/a583264573f2b8deaf84ed81.webp",
+          "type": "img",
+          "bytes": 3214,
+          "start": 143,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/realmz-io.svg",
+          "type": "img",
+          "bytes": 1525,
+          "start": 229,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/thumbs/ad7c35c734918610a7df498f.webp",
+          "type": "img",
+          "bytes": 13842,
+          "start": 229,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/thumbs/ba811b172922bb11ae1c6af1.webp",
+          "type": "img",
+          "bytes": 13184,
+          "start": 229,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/arcade/skyline-sprint.svg",
+          "type": "img",
+          "bytes": 1351,
+          "start": 229,
+          "duration": 4
+        },
+        {
+          "path": "/vendor/indexeddb/indexeddb.js",
+          "type": "fetch",
+          "bytes": 15860,
+          "start": 287,
+          "duration": 3
+        },
+        {
+          "path": "/player-compat.js",
+          "type": "fetch",
+          "bytes": 13721,
+          "start": 287,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/thumbs/f69d46f38b58a716e5679fc9.webp",
+          "type": "img",
+          "bytes": 23748,
+          "start": 399,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/thumbs/93518c08bde7d15005ce7147.webp",
+          "type": "img",
+          "bytes": 7162,
+          "start": 403,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/arcade/pulsar-hockey.svg",
+          "type": "img",
+          "bytes": 1284,
+          "start": 405,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/arcade/pocket-putt.svg",
+          "type": "img",
+          "bytes": 1312,
+          "start": 406,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/stack-shift.svg",
+          "type": "img",
+          "bytes": 1477,
+          "start": 406,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/beat-harbor.svg",
+          "type": "img",
+          "bytes": 1453,
+          "start": 407,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/arcade/glow-circuit.svg",
+          "type": "img",
+          "bytes": 1104,
+          "start": 408,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/luma-relay.svg",
+          "type": "img",
+          "bytes": 1600,
+          "start": 409,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/arcade/gravity-garden.svg",
+          "type": "img",
+          "bytes": 1110,
+          "start": 410,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/arcade/splix-io.svg",
+          "type": "img",
+          "bytes": 1151,
+          "start": 427,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/arcade/gobattle-io.svg",
+          "type": "img",
+          "bytes": 1552,
+          "start": 429,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/arcade/sandspiel.svg",
+          "type": "img",
+          "bytes": 1538,
+          "start": 430,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/arcade/hexanaut-io.svg",
+          "type": "img",
+          "bytes": 1376,
+          "start": 434,
+          "duration": 1
+        },
+        {
+          "path": "/assets/covers/arcade/slope.svg",
+          "type": "img",
+          "bytes": 1285,
+          "start": 436,
+          "duration": 1
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-snake-arena.svg",
+          "type": "img",
+          "bytes": 654,
+          "start": 438,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-pong-duel.svg",
+          "type": "img",
+          "bytes": 653,
+          "start": 439,
+          "duration": 7
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-brick-breaker-blitz.svg",
+          "type": "img",
+          "bytes": 661,
+          "start": 439,
+          "duration": 7
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-star-defenders.svg",
+          "type": "img",
+          "bytes": 656,
+          "start": 439,
+          "duration": 6
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-rock-blaster.svg",
+          "type": "img",
+          "bytes": 655,
+          "start": 439,
+          "duration": 6
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-jetpack-ascent.svg",
+          "type": "img",
+          "bytes": 656,
+          "start": 440,
+          "duration": 6
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-frogger-crossing.svg",
+          "type": "img",
+          "bytes": 657,
+          "start": 440,
+          "duration": 6
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-fruit-slice.svg",
+          "type": "img",
+          "bytes": 653,
+          "start": 440,
+          "duration": 9
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-whack-a-mole.svg",
+          "type": "img",
+          "bytes": 644,
+          "start": 443,
+          "duration": 6
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-lunar-lander.svg",
+          "type": "img",
+          "bytes": 655,
+          "start": 445,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/thumbs/a1944214301ddbb404589f53.webp",
+          "type": "img",
+          "bytes": 12072,
+          "start": 448,
+          "duration": 6
+        },
+        {
+          "path": "/assets/covers/thumbs/fd0b85d655ac62c43c69146d.webp",
+          "type": "img",
+          "bytes": 22552,
+          "start": 449,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/thumbs/d5816f23c27648b4b7be9ec5.webp",
+          "type": "img",
+          "bytes": 1950,
+          "start": 449,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/thumbs/e6e89e8c4c413b26ec92ffc6.webp",
+          "type": "img",
+          "bytes": 25854,
+          "start": 449,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/thumbs/1d0daf29ca216f9d3e16ecd6.webp",
+          "type": "img",
+          "bytes": 6724,
+          "start": 450,
+          "duration": 6
+        },
+        {
+          "path": "/assets/covers/thumbs/3a56fd431c27e420aa209a3f.webp",
+          "type": "img",
+          "bytes": 17740,
+          "start": 450,
+          "duration": 6
+        },
+        {
+          "path": "/assets/covers/thumbs/997871cea7738928ee8c08f6.webp",
+          "type": "img",
+          "bytes": 10838,
+          "start": 450,
+          "duration": 9
+        },
+        {
+          "path": "/assets/covers/thumbs/162c1163ca5d58eb245c489a.webp",
+          "type": "img",
+          "bytes": 30682,
+          "start": 454,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/thumbs/a2e7f6197760f27bac100819.webp",
+          "type": "img",
+          "bytes": 5476,
+          "start": 455,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/bonk-io.svg",
+          "type": "img",
+          "bytes": 1262,
+          "start": 462,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/arcade/skribbl-io.svg",
+          "type": "img",
+          "bytes": 1202,
+          "start": 463,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/gartic-io.svg",
+          "type": "img",
+          "bytes": 1205,
+          "start": 465,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/423b61487d9ffe79de45a55c.webp",
+          "type": "img",
+          "bytes": 7908,
+          "start": 467,
+          "duration": 4
+        }
+      ],
+      "jsHeapMB": 3.64,
+      "documents": 33
+    },
+    {
+      "trial": 2,
+      "fcpMs": 111.7,
+      "lcpMs": 111.7,
+      "domContentLoadedMs": 187.5,
+      "loadMs": 219.4,
+      "cardsReadyMs": 178.3,
+      "sampledAtMs": 931.7,
+      "largestLongTaskMs": 121,
+      "totalLongTaskMs": 237,
+      "imageEncodedBytes": 251010,
+      "imageTransferBytes": 264810,
+      "imageRequests": 67,
+      "compactImageRequests": 0,
+      "imageResponses": 46,
+      "runtimePrefetchRequests": 2,
+      "scriptEncodedBytes": 248812,
+      "cssEncodedBytes": 27125,
+      "resourceCount": 62,
+      "requestsStarted": 101,
+      "cards": 58,
+      "cardsWithSrc": 4,
+      "domNodes": 1791,
+      "longTasks": [
+        {
+          "start": 42,
+          "duration": 65
+        },
+        {
+          "start": 137,
+          "duration": 51
+        },
+        {
+          "start": 622,
+          "duration": 121
+        }
+      ],
+      "resources": [
+        {
+          "path": "/brand.css",
+          "type": "link",
+          "bytes": 338,
+          "start": 13,
+          "duration": 3
+        },
+        {
+          "path": "/styles.css",
+          "type": "link",
+          "bytes": 8380,
+          "start": 14,
+          "duration": 4
+        },
+        {
+          "path": "/library.css",
+          "type": "link",
+          "bytes": 3726,
+          "start": 14,
+          "duration": 4
+        },
+        {
+          "path": "/player-tools.css",
+          "type": "link",
+          "bytes": 2269,
+          "start": 14,
+          "duration": 4
+        },
+        {
+          "path": "/upgrade.css",
+          "type": "link",
+          "bytes": 12412,
+          "start": 14,
+          "duration": 4
+        },
+        {
+          "path": "/catalog.js",
+          "type": "script",
+          "bytes": 135676,
+          "start": 14,
+          "duration": 22
+        },
+        {
+          "path": "/game-categories.js",
+          "type": "script",
+          "bytes": 2598,
+          "start": 15,
+          "duration": 23
+        },
+        {
+          "path": "/cover-art.js",
+          "type": "script",
+          "bytes": 2845,
+          "start": 15,
+          "duration": 28
+        },
+        {
+          "path": "/source-recovery.js",
+          "type": "script",
+          "bytes": 434,
+          "start": 15,
+          "duration": 30
+        },
+        {
+          "path": "/app.js",
+          "type": "script",
+          "bytes": 28676,
+          "start": 15,
+          "duration": 32
+        },
+        {
+          "path": "/proxy-destinations.js",
+          "type": "script",
+          "bytes": 1192,
+          "start": 15,
+          "duration": 31
+        },
+        {
+          "path": "/upgrade.js",
+          "type": "script",
+          "bytes": 46723,
+          "start": 15,
+          "duration": 35
+        },
+        {
+          "path": "/assets/brand/turbogames-mark.svg",
+          "type": "img",
+          "bytes": 344,
+          "start": 15,
+          "duration": 34
+        },
+        {
+          "path": "/ads-config.js",
+          "type": "script",
+          "bytes": 282,
+          "start": 15,
+          "duration": 34
+        },
+        {
+          "path": "/ads.js",
+          "type": "script",
+          "bytes": 805,
+          "start": 15,
+          "duration": 34
+        },
+        {
+          "path": "/assets/fallback-cover.svg",
+          "type": "img",
+          "bytes": 447,
+          "start": 16,
+          "duration": 3
+        },
+        {
+          "path": "/assets/brand/orbit-preview.webp",
+          "type": "img",
+          "bytes": 10190,
+          "start": 157,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/99fd0e540ea68b93da58ccbb.webp",
+          "type": "img",
+          "bytes": 7752,
+          "start": 157,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/a583264573f2b8deaf84ed81.webp",
+          "type": "img",
+          "bytes": 3214,
+          "start": 159,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/realmz-io.svg",
+          "type": "img",
+          "bytes": 1525,
+          "start": 236,
+          "duration": 6
+        },
+        {
+          "path": "/assets/covers/thumbs/ad7c35c734918610a7df498f.webp",
+          "type": "img",
+          "bytes": 13842,
+          "start": 237,
+          "duration": 6
+        },
+        {
+          "path": "/assets/covers/thumbs/ba811b172922bb11ae1c6af1.webp",
+          "type": "img",
+          "bytes": 13184,
+          "start": 237,
+          "duration": 6
+        },
+        {
+          "path": "/assets/covers/arcade/skyline-sprint.svg",
+          "type": "img",
+          "bytes": 1351,
+          "start": 237,
+          "duration": 6
+        },
+        {
+          "path": "/vendor/indexeddb/indexeddb.js",
+          "type": "fetch",
+          "bytes": 15860,
+          "start": 276,
+          "duration": 5
+        },
+        {
+          "path": "/player-compat.js",
+          "type": "fetch",
+          "bytes": 13721,
+          "start": 276,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/thumbs/f69d46f38b58a716e5679fc9.webp",
+          "type": "img",
+          "bytes": 23748,
+          "start": 384,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/thumbs/93518c08bde7d15005ce7147.webp",
+          "type": "img",
+          "bytes": 7162,
+          "start": 388,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/arcade/pulsar-hockey.svg",
+          "type": "img",
+          "bytes": 1284,
+          "start": 389,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/pocket-putt.svg",
+          "type": "img",
+          "bytes": 1312,
+          "start": 390,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/arcade/stack-shift.svg",
+          "type": "img",
+          "bytes": 1477,
+          "start": 390,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/arcade/beat-harbor.svg",
+          "type": "img",
+          "bytes": 1453,
+          "start": 391,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/arcade/glow-circuit.svg",
+          "type": "img",
+          "bytes": 1104,
+          "start": 391,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/arcade/luma-relay.svg",
+          "type": "img",
+          "bytes": 1600,
+          "start": 391,
+          "duration": 6
+        },
+        {
+          "path": "/assets/covers/arcade/gravity-garden.svg",
+          "type": "img",
+          "bytes": 1110,
+          "start": 392,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/arcade/splix-io.svg",
+          "type": "img",
+          "bytes": 1151,
+          "start": 407,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/gobattle-io.svg",
+          "type": "img",
+          "bytes": 1552,
+          "start": 408,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/arcade/sandspiel.svg",
+          "type": "img",
+          "bytes": 1538,
+          "start": 409,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/arcade/hexanaut-io.svg",
+          "type": "img",
+          "bytes": 1376,
+          "start": 410,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/arcade/slope.svg",
+          "type": "img",
+          "bytes": 1285,
+          "start": 410,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-snake-arena.svg",
+          "type": "img",
+          "bytes": 654,
+          "start": 412,
+          "duration": 11
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-pong-duel.svg",
+          "type": "img",
+          "bytes": 653,
+          "start": 412,
+          "duration": 8
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-brick-breaker-blitz.svg",
+          "type": "img",
+          "bytes": 661,
+          "start": 412,
+          "duration": 11
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-star-defenders.svg",
+          "type": "img",
+          "bytes": 656,
+          "start": 413,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-rock-blaster.svg",
+          "type": "img",
+          "bytes": 655,
+          "start": 414,
+          "duration": 9
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-jetpack-ascent.svg",
+          "type": "img",
+          "bytes": 656,
+          "start": 414,
+          "duration": 9
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-frogger-crossing.svg",
+          "type": "img",
+          "bytes": 657,
+          "start": 414,
+          "duration": 9
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-fruit-slice.svg",
+          "type": "img",
+          "bytes": 653,
+          "start": 415,
+          "duration": 13
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-whack-a-mole.svg",
+          "type": "img",
+          "bytes": 644,
+          "start": 415,
+          "duration": 13
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-lunar-lander.svg",
+          "type": "img",
+          "bytes": 655,
+          "start": 416,
+          "duration": 13
+        },
+        {
+          "path": "/assets/covers/thumbs/a1944214301ddbb404589f53.webp",
+          "type": "img",
+          "bytes": 12072,
+          "start": 416,
+          "duration": 13
+        },
+        {
+          "path": "/assets/covers/thumbs/fd0b85d655ac62c43c69146d.webp",
+          "type": "img",
+          "bytes": 22552,
+          "start": 417,
+          "duration": 11
+        },
+        {
+          "path": "/assets/covers/thumbs/d5816f23c27648b4b7be9ec5.webp",
+          "type": "img",
+          "bytes": 1950,
+          "start": 418,
+          "duration": 11
+        },
+        {
+          "path": "/assets/covers/thumbs/e6e89e8c4c413b26ec92ffc6.webp",
+          "type": "img",
+          "bytes": 25854,
+          "start": 418,
+          "duration": 21
+        },
+        {
+          "path": "/assets/covers/thumbs/1d0daf29ca216f9d3e16ecd6.webp",
+          "type": "img",
+          "bytes": 6724,
+          "start": 418,
+          "duration": 20
+        },
+        {
+          "path": "/assets/covers/thumbs/3a56fd431c27e420aa209a3f.webp",
+          "type": "img",
+          "bytes": 17740,
+          "start": 418,
+          "duration": 20
+        },
+        {
+          "path": "/assets/covers/thumbs/997871cea7738928ee8c08f6.webp",
+          "type": "img",
+          "bytes": 10838,
+          "start": 418,
+          "duration": 20
+        },
+        {
+          "path": "/assets/covers/thumbs/162c1163ca5d58eb245c489a.webp",
+          "type": "img",
+          "bytes": 30682,
+          "start": 418,
+          "duration": 20
+        },
+        {
+          "path": "/assets/covers/thumbs/a2e7f6197760f27bac100819.webp",
+          "type": "img",
+          "bytes": 5476,
+          "start": 418,
+          "duration": 20
+        },
+        {
+          "path": "/assets/covers/arcade/bonk-io.svg",
+          "type": "img",
+          "bytes": 1262,
+          "start": 425,
+          "duration": 18
+        },
+        {
+          "path": "/assets/covers/arcade/skribbl-io.svg",
+          "type": "img",
+          "bytes": 1202,
+          "start": 425,
+          "duration": 17
+        },
+        {
+          "path": "/assets/covers/arcade/gartic-io.svg",
+          "type": "img",
+          "bytes": 1205,
+          "start": 426,
+          "duration": 14
+        },
+        {
+          "path": "/assets/covers/thumbs/423b61487d9ffe79de45a55c.webp",
+          "type": "img",
+          "bytes": 7908,
+          "start": 427,
+          "duration": 16
+        }
+      ],
+      "jsHeapMB": 3.91,
+      "documents": 33
+    },
+    {
+      "trial": 3,
+      "fcpMs": 94.4,
+      "lcpMs": 94.4,
+      "domContentLoadedMs": 174.8,
+      "loadMs": 203.3,
+      "cardsReadyMs": 166.2,
+      "sampledAtMs": 918.6,
+      "largestLongTaskMs": 121,
+      "totalLongTaskMs": 121,
+      "imageEncodedBytes": 251010,
+      "imageTransferBytes": 264810,
+      "imageRequests": 67,
+      "compactImageRequests": 0,
+      "imageResponses": 46,
+      "runtimePrefetchRequests": 2,
+      "scriptEncodedBytes": 248812,
+      "cssEncodedBytes": 27125,
+      "resourceCount": 62,
+      "requestsStarted": 101,
+      "cards": 58,
+      "cardsWithSrc": 4,
+      "domNodes": 1791,
+      "longTasks": [
+        {
+          "start": 578,
+          "duration": 121
+        }
+      ],
+      "resources": [
+        {
+          "path": "/brand.css",
+          "type": "link",
+          "bytes": 338,
+          "start": 12,
+          "duration": 5
+        },
+        {
+          "path": "/styles.css",
+          "type": "link",
+          "bytes": 8380,
+          "start": 12,
+          "duration": 5
+        },
+        {
+          "path": "/player-tools.css",
+          "type": "link",
+          "bytes": 2269,
+          "start": 12,
+          "duration": 4
+        },
+        {
+          "path": "/library.css",
+          "type": "link",
+          "bytes": 3726,
+          "start": 12,
+          "duration": 5
+        },
+        {
+          "path": "/upgrade.css",
+          "type": "link",
+          "bytes": 12412,
+          "start": 12,
+          "duration": 5
+        },
+        {
+          "path": "/catalog.js",
+          "type": "script",
+          "bytes": 135676,
+          "start": 12,
+          "duration": 24
+        },
+        {
+          "path": "/game-categories.js",
+          "type": "script",
+          "bytes": 2598,
+          "start": 12,
+          "duration": 25
+        },
+        {
+          "path": "/source-recovery.js",
+          "type": "script",
+          "bytes": 434,
+          "start": 13,
+          "duration": 33
+        },
+        {
+          "path": "/cover-art.js",
+          "type": "script",
+          "bytes": 2845,
+          "start": 13,
+          "duration": 34
+        },
+        {
+          "path": "/proxy-destinations.js",
+          "type": "script",
+          "bytes": 1192,
+          "start": 13,
+          "duration": 34
+        },
+        {
+          "path": "/app.js",
+          "type": "script",
+          "bytes": 28676,
+          "start": 13,
+          "duration": 34
+        },
+        {
+          "path": "/upgrade.js",
+          "type": "script",
+          "bytes": 46723,
+          "start": 13,
+          "duration": 37
+        },
+        {
+          "path": "/assets/brand/turbogames-mark.svg",
+          "type": "img",
+          "bytes": 344,
+          "start": 14,
+          "duration": 36
+        },
+        {
+          "path": "/ads-config.js",
+          "type": "script",
+          "bytes": 282,
+          "start": 14,
+          "duration": 36
+        },
+        {
+          "path": "/ads.js",
+          "type": "script",
+          "bytes": 805,
+          "start": 14,
+          "duration": 36
+        },
+        {
+          "path": "/assets/fallback-cover.svg",
+          "type": "img",
+          "bytes": 447,
+          "start": 14,
+          "duration": 4
+        },
+        {
+          "path": "/assets/brand/orbit-preview.webp",
+          "type": "img",
+          "bytes": 10190,
+          "start": 149,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/99fd0e540ea68b93da58ccbb.webp",
+          "type": "img",
+          "bytes": 7752,
+          "start": 149,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/a583264573f2b8deaf84ed81.webp",
+          "type": "img",
+          "bytes": 3214,
+          "start": 150,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/realmz-io.svg",
+          "type": "img",
+          "bytes": 1525,
+          "start": 221,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/thumbs/ad7c35c734918610a7df498f.webp",
+          "type": "img",
+          "bytes": 13842,
+          "start": 221,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/thumbs/ba811b172922bb11ae1c6af1.webp",
+          "type": "img",
+          "bytes": 13184,
+          "start": 221,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/arcade/skyline-sprint.svg",
+          "type": "img",
+          "bytes": 1351,
+          "start": 221,
+          "duration": 4
+        },
+        {
+          "path": "/vendor/indexeddb/indexeddb.js",
+          "type": "fetch",
+          "bytes": 15860,
+          "start": 260,
+          "duration": 5
+        },
+        {
+          "path": "/player-compat.js",
+          "type": "fetch",
+          "bytes": 13721,
+          "start": 261,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/thumbs/f69d46f38b58a716e5679fc9.webp",
+          "type": "img",
+          "bytes": 23748,
+          "start": 369,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/thumbs/93518c08bde7d15005ce7147.webp",
+          "type": "img",
+          "bytes": 7162,
+          "start": 371,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/pulsar-hockey.svg",
+          "type": "img",
+          "bytes": 1284,
+          "start": 373,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/arcade/pocket-putt.svg",
+          "type": "img",
+          "bytes": 1312,
+          "start": 373,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/arcade/stack-shift.svg",
+          "type": "img",
+          "bytes": 1477,
+          "start": 373,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/arcade/beat-harbor.svg",
+          "type": "img",
+          "bytes": 1453,
+          "start": 373,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/arcade/luma-relay.svg",
+          "type": "img",
+          "bytes": 1600,
+          "start": 373,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/arcade/glow-circuit.svg",
+          "type": "img",
+          "bytes": 1104,
+          "start": 373,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/arcade/gravity-garden.svg",
+          "type": "img",
+          "bytes": 1110,
+          "start": 374,
+          "duration": 6
+        },
+        {
+          "path": "/assets/covers/arcade/splix-io.svg",
+          "type": "img",
+          "bytes": 1151,
+          "start": 388,
+          "duration": 1
+        },
+        {
+          "path": "/assets/covers/arcade/gobattle-io.svg",
+          "type": "img",
+          "bytes": 1552,
+          "start": 390,
+          "duration": 1
+        },
+        {
+          "path": "/assets/covers/arcade/sandspiel.svg",
+          "type": "img",
+          "bytes": 1538,
+          "start": 390,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/hexanaut-io.svg",
+          "type": "img",
+          "bytes": 1376,
+          "start": 391,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/arcade/slope.svg",
+          "type": "img",
+          "bytes": 1285,
+          "start": 391,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-snake-arena.svg",
+          "type": "img",
+          "bytes": 654,
+          "start": 393,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-pong-duel.svg",
+          "type": "img",
+          "bytes": 653,
+          "start": 393,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-brick-breaker-blitz.svg",
+          "type": "img",
+          "bytes": 661,
+          "start": 394,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-star-defenders.svg",
+          "type": "img",
+          "bytes": 656,
+          "start": 394,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-rock-blaster.svg",
+          "type": "img",
+          "bytes": 655,
+          "start": 395,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-jetpack-ascent.svg",
+          "type": "img",
+          "bytes": 656,
+          "start": 395,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-frogger-crossing.svg",
+          "type": "img",
+          "bytes": 657,
+          "start": 395,
+          "duration": 8
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-fruit-slice.svg",
+          "type": "img",
+          "bytes": 653,
+          "start": 396,
+          "duration": 7
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-whack-a-mole.svg",
+          "type": "img",
+          "bytes": 644,
+          "start": 396,
+          "duration": 7
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-lunar-lander.svg",
+          "type": "img",
+          "bytes": 655,
+          "start": 397,
+          "duration": 7
+        },
+        {
+          "path": "/assets/covers/thumbs/a1944214301ddbb404589f53.webp",
+          "type": "img",
+          "bytes": 12072,
+          "start": 399,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/thumbs/fd0b85d655ac62c43c69146d.webp",
+          "type": "img",
+          "bytes": 22552,
+          "start": 400,
+          "duration": 8
+        },
+        {
+          "path": "/assets/covers/thumbs/d5816f23c27648b4b7be9ec5.webp",
+          "type": "img",
+          "bytes": 1950,
+          "start": 400,
+          "duration": 8
+        },
+        {
+          "path": "/assets/covers/thumbs/e6e89e8c4c413b26ec92ffc6.webp",
+          "type": "img",
+          "bytes": 25854,
+          "start": 401,
+          "duration": 7
+        },
+        {
+          "path": "/assets/covers/thumbs/1d0daf29ca216f9d3e16ecd6.webp",
+          "type": "img",
+          "bytes": 6724,
+          "start": 401,
+          "duration": 7
+        },
+        {
+          "path": "/assets/covers/thumbs/3a56fd431c27e420aa209a3f.webp",
+          "type": "img",
+          "bytes": 17740,
+          "start": 401,
+          "duration": 7
+        },
+        {
+          "path": "/assets/covers/thumbs/997871cea7738928ee8c08f6.webp",
+          "type": "img",
+          "bytes": 10838,
+          "start": 402,
+          "duration": 6
+        },
+        {
+          "path": "/assets/covers/thumbs/162c1163ca5d58eb245c489a.webp",
+          "type": "img",
+          "bytes": 30682,
+          "start": 402,
+          "duration": 7
+        },
+        {
+          "path": "/assets/covers/thumbs/a2e7f6197760f27bac100819.webp",
+          "type": "img",
+          "bytes": 5476,
+          "start": 403,
+          "duration": 9
+        },
+        {
+          "path": "/assets/covers/arcade/bonk-io.svg",
+          "type": "img",
+          "bytes": 1262,
+          "start": 408,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/arcade/skribbl-io.svg",
+          "type": "img",
+          "bytes": 1202,
+          "start": 409,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/gartic-io.svg",
+          "type": "img",
+          "bytes": 1205,
+          "start": 410,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/thumbs/423b61487d9ffe79de45a55c.webp",
+          "type": "img",
+          "bytes": 7908,
+          "start": 410,
+          "duration": 3
+        }
+      ],
+      "jsHeapMB": 3.91,
+      "documents": 33
+    },
+    {
+      "trial": 4,
+      "fcpMs": 165.7,
+      "lcpMs": 165.7,
+      "domContentLoadedMs": 213.7,
+      "loadMs": 256.2,
+      "cardsReadyMs": 204.6,
+      "sampledAtMs": 957.7,
+      "largestLongTaskMs": 130,
+      "totalLongTaskMs": 312,
+      "imageEncodedBytes": 251010,
+      "imageTransferBytes": 264810,
+      "imageRequests": 67,
+      "compactImageRequests": 0,
+      "imageResponses": 46,
+      "runtimePrefetchRequests": 2,
+      "scriptEncodedBytes": 248812,
+      "cssEncodedBytes": 27125,
+      "resourceCount": 62,
+      "requestsStarted": 101,
+      "cards": 58,
+      "cardsWithSrc": 4,
+      "domNodes": 1791,
+      "longTasks": [
+        {
+          "start": 99,
+          "duration": 61
+        },
+        {
+          "start": 162,
+          "duration": 52
+        },
+        {
+          "start": 424,
+          "duration": 69
+        },
+        {
+          "start": 699,
+          "duration": 130
+        }
+      ],
+      "resources": [
+        {
+          "path": "/brand.css",
+          "type": "link",
+          "bytes": 338,
+          "start": 14,
+          "duration": 2
+        },
+        {
+          "path": "/styles.css",
+          "type": "link",
+          "bytes": 8380,
+          "start": 15,
+          "duration": 6
+        },
+        {
+          "path": "/library.css",
+          "type": "link",
+          "bytes": 3726,
+          "start": 16,
+          "duration": 5
+        },
+        {
+          "path": "/player-tools.css",
+          "type": "link",
+          "bytes": 2269,
+          "start": 16,
+          "duration": 5
+        },
+        {
+          "path": "/upgrade.css",
+          "type": "link",
+          "bytes": 12412,
+          "start": 16,
+          "duration": 5
+        },
+        {
+          "path": "/catalog.js",
+          "type": "script",
+          "bytes": 135676,
+          "start": 16,
+          "duration": 32
+        },
+        {
+          "path": "/game-categories.js",
+          "type": "script",
+          "bytes": 2598,
+          "start": 17,
+          "duration": 35
+        },
+        {
+          "path": "/cover-art.js",
+          "type": "script",
+          "bytes": 2845,
+          "start": 17,
+          "duration": 55
+        },
+        {
+          "path": "/source-recovery.js",
+          "type": "script",
+          "bytes": 434,
+          "start": 17,
+          "duration": 54
+        },
+        {
+          "path": "/app.js",
+          "type": "script",
+          "bytes": 28676,
+          "start": 18,
+          "duration": 55
+        },
+        {
+          "path": "/proxy-destinations.js",
+          "type": "script",
+          "bytes": 1192,
+          "start": 18,
+          "duration": 46
+        },
+        {
+          "path": "/upgrade.js",
+          "type": "script",
+          "bytes": 46723,
+          "start": 18,
+          "duration": 55
+        },
+        {
+          "path": "/ads-config.js",
+          "type": "script",
+          "bytes": 282,
+          "start": 19,
+          "duration": 53
+        },
+        {
+          "path": "/ads.js",
+          "type": "script",
+          "bytes": 805,
+          "start": 19,
+          "duration": 53
+        },
+        {
+          "path": "/assets/brand/turbogames-mark.svg",
+          "type": "img",
+          "bytes": 344,
+          "start": 20,
+          "duration": 54
+        },
+        {
+          "path": "/assets/fallback-cover.svg",
+          "type": "img",
+          "bytes": 447,
+          "start": 20,
+          "duration": 2
+        },
+        {
+          "path": "/assets/brand/orbit-preview.webp",
+          "type": "img",
+          "bytes": 10190,
+          "start": 185,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/thumbs/99fd0e540ea68b93da58ccbb.webp",
+          "type": "img",
+          "bytes": 7752,
+          "start": 186,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/a583264573f2b8deaf84ed81.webp",
+          "type": "img",
+          "bytes": 3214,
+          "start": 186,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/realmz-io.svg",
+          "type": "img",
+          "bytes": 1525,
+          "start": 270,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/thumbs/ad7c35c734918610a7df498f.webp",
+          "type": "img",
+          "bytes": 13842,
+          "start": 270,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/thumbs/ba811b172922bb11ae1c6af1.webp",
+          "type": "img",
+          "bytes": 13184,
+          "start": 270,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/arcade/skyline-sprint.svg",
+          "type": "img",
+          "bytes": 1351,
+          "start": 270,
+          "duration": 5
+        },
+        {
+          "path": "/vendor/indexeddb/indexeddb.js",
+          "type": "fetch",
+          "bytes": 15860,
+          "start": 319,
+          "duration": 3
+        },
+        {
+          "path": "/player-compat.js",
+          "type": "fetch",
+          "bytes": 13721,
+          "start": 320,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/thumbs/f69d46f38b58a716e5679fc9.webp",
+          "type": "img",
+          "bytes": 23748,
+          "start": 430,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/thumbs/93518c08bde7d15005ce7147.webp",
+          "type": "img",
+          "bytes": 7162,
+          "start": 434,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/arcade/pulsar-hockey.svg",
+          "type": "img",
+          "bytes": 1284,
+          "start": 436,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/arcade/pocket-putt.svg",
+          "type": "img",
+          "bytes": 1312,
+          "start": 437,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/stack-shift.svg",
+          "type": "img",
+          "bytes": 1477,
+          "start": 438,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/arcade/beat-harbor.svg",
+          "type": "img",
+          "bytes": 1453,
+          "start": 438,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/glow-circuit.svg",
+          "type": "img",
+          "bytes": 1104,
+          "start": 439,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/arcade/luma-relay.svg",
+          "type": "img",
+          "bytes": 1600,
+          "start": 440,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/arcade/gravity-garden.svg",
+          "type": "img",
+          "bytes": 1110,
+          "start": 441,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/splix-io.svg",
+          "type": "img",
+          "bytes": 1151,
+          "start": 456,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/arcade/gobattle-io.svg",
+          "type": "img",
+          "bytes": 1552,
+          "start": 458,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/arcade/sandspiel.svg",
+          "type": "img",
+          "bytes": 1538,
+          "start": 458,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/hexanaut-io.svg",
+          "type": "img",
+          "bytes": 1376,
+          "start": 459,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/slope.svg",
+          "type": "img",
+          "bytes": 1285,
+          "start": 461,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-snake-arena.svg",
+          "type": "img",
+          "bytes": 654,
+          "start": 463,
+          "duration": 1
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-pong-duel.svg",
+          "type": "img",
+          "bytes": 653,
+          "start": 464,
+          "duration": 1
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-brick-breaker-blitz.svg",
+          "type": "img",
+          "bytes": 661,
+          "start": 465,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-star-defenders.svg",
+          "type": "img",
+          "bytes": 656,
+          "start": 466,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-rock-blaster.svg",
+          "type": "img",
+          "bytes": 655,
+          "start": 467,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-jetpack-ascent.svg",
+          "type": "img",
+          "bytes": 656,
+          "start": 468,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-frogger-crossing.svg",
+          "type": "img",
+          "bytes": 657,
+          "start": 469,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-fruit-slice.svg",
+          "type": "img",
+          "bytes": 653,
+          "start": 469,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-whack-a-mole.svg",
+          "type": "img",
+          "bytes": 644,
+          "start": 470,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-lunar-lander.svg",
+          "type": "img",
+          "bytes": 655,
+          "start": 471,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/thumbs/a1944214301ddbb404589f53.webp",
+          "type": "img",
+          "bytes": 12072,
+          "start": 474,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/thumbs/fd0b85d655ac62c43c69146d.webp",
+          "type": "img",
+          "bytes": 22552,
+          "start": 476,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/d5816f23c27648b4b7be9ec5.webp",
+          "type": "img",
+          "bytes": 1950,
+          "start": 476,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/thumbs/e6e89e8c4c413b26ec92ffc6.webp",
+          "type": "img",
+          "bytes": 25854,
+          "start": 478,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/thumbs/1d0daf29ca216f9d3e16ecd6.webp",
+          "type": "img",
+          "bytes": 6724,
+          "start": 478,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/3a56fd431c27e420aa209a3f.webp",
+          "type": "img",
+          "bytes": 17740,
+          "start": 479,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/thumbs/997871cea7738928ee8c08f6.webp",
+          "type": "img",
+          "bytes": 10838,
+          "start": 480,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/thumbs/162c1163ca5d58eb245c489a.webp",
+          "type": "img",
+          "bytes": 30682,
+          "start": 480,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/thumbs/a2e7f6197760f27bac100819.webp",
+          "type": "img",
+          "bytes": 5476,
+          "start": 481,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/arcade/bonk-io.svg",
+          "type": "img",
+          "bytes": 1262,
+          "start": 488,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/skribbl-io.svg",
+          "type": "img",
+          "bytes": 1202,
+          "start": 488,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/gartic-io.svg",
+          "type": "img",
+          "bytes": 1205,
+          "start": 489,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/423b61487d9ffe79de45a55c.webp",
+          "type": "img",
+          "bytes": 7908,
+          "start": 491,
+          "duration": 2
+        }
+      ],
+      "jsHeapMB": 3.93,
+      "documents": 33
+    },
+    {
+      "trial": 5,
+      "fcpMs": 127.9,
+      "lcpMs": 127.9,
+      "domContentLoadedMs": 200,
+      "loadMs": 224.6,
+      "cardsReadyMs": 191,
+      "sampledAtMs": 944.2,
+      "largestLongTaskMs": 121,
+      "totalLongTaskMs": 254,
+      "imageEncodedBytes": 251010,
+      "imageTransferBytes": 264810,
+      "imageRequests": 67,
+      "compactImageRequests": 0,
+      "imageResponses": 46,
+      "runtimePrefetchRequests": 2,
+      "scriptEncodedBytes": 248812,
+      "cssEncodedBytes": 27125,
+      "resourceCount": 62,
+      "requestsStarted": 101,
+      "cards": 58,
+      "cardsWithSrc": 4,
+      "domNodes": 1791,
+      "longTasks": [
+        {
+          "start": 60,
+          "duration": 63
+        },
+        {
+          "start": 406,
+          "duration": 70
+        },
+        {
+          "start": 668,
+          "duration": 121
+        }
+      ],
+      "resources": [
+        {
+          "path": "/brand.css",
+          "type": "link",
+          "bytes": 338,
+          "start": 27,
+          "duration": 2
+        },
+        {
+          "path": "/styles.css",
+          "type": "link",
+          "bytes": 8380,
+          "start": 27,
+          "duration": 3
+        },
+        {
+          "path": "/library.css",
+          "type": "link",
+          "bytes": 3726,
+          "start": 28,
+          "duration": 3
+        },
+        {
+          "path": "/player-tools.css",
+          "type": "link",
+          "bytes": 2269,
+          "start": 28,
+          "duration": 6
+        },
+        {
+          "path": "/upgrade.css",
+          "type": "link",
+          "bytes": 12412,
+          "start": 28,
+          "duration": 6
+        },
+        {
+          "path": "/catalog.js",
+          "type": "script",
+          "bytes": 135676,
+          "start": 28,
+          "duration": 26
+        },
+        {
+          "path": "/game-categories.js",
+          "type": "script",
+          "bytes": 2598,
+          "start": 29,
+          "duration": 17
+        },
+        {
+          "path": "/cover-art.js",
+          "type": "script",
+          "bytes": 2845,
+          "start": 29,
+          "duration": 33
+        },
+        {
+          "path": "/source-recovery.js",
+          "type": "script",
+          "bytes": 434,
+          "start": 29,
+          "duration": 33
+        },
+        {
+          "path": "/proxy-destinations.js",
+          "type": "script",
+          "bytes": 1192,
+          "start": 29,
+          "duration": 35
+        },
+        {
+          "path": "/app.js",
+          "type": "script",
+          "bytes": 28676,
+          "start": 29,
+          "duration": 35
+        },
+        {
+          "path": "/ads-config.js",
+          "type": "script",
+          "bytes": 282,
+          "start": 29,
+          "duration": 40
+        },
+        {
+          "path": "/upgrade.js",
+          "type": "script",
+          "bytes": 46723,
+          "start": 29,
+          "duration": 43
+        },
+        {
+          "path": "/ads.js",
+          "type": "script",
+          "bytes": 805,
+          "start": 29,
+          "duration": 42
+        },
+        {
+          "path": "/assets/fallback-cover.svg",
+          "type": "img",
+          "bytes": 447,
+          "start": 30,
+          "duration": 4
+        },
+        {
+          "path": "/assets/brand/turbogames-mark.svg",
+          "type": "img",
+          "bytes": 344,
+          "start": 30,
+          "duration": 42
+        },
+        {
+          "path": "/assets/brand/orbit-preview.webp",
+          "type": "img",
+          "bytes": 10190,
+          "start": 172,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/thumbs/99fd0e540ea68b93da58ccbb.webp",
+          "type": "img",
+          "bytes": 7752,
+          "start": 172,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/thumbs/a583264573f2b8deaf84ed81.webp",
+          "type": "img",
+          "bytes": 3214,
+          "start": 173,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/realmz-io.svg",
+          "type": "img",
+          "bytes": 1525,
+          "start": 241,
+          "duration": 6
+        },
+        {
+          "path": "/assets/covers/thumbs/ad7c35c734918610a7df498f.webp",
+          "type": "img",
+          "bytes": 13842,
+          "start": 241,
+          "duration": 6
+        },
+        {
+          "path": "/assets/covers/thumbs/ba811b172922bb11ae1c6af1.webp",
+          "type": "img",
+          "bytes": 13184,
+          "start": 241,
+          "duration": 6
+        },
+        {
+          "path": "/assets/covers/arcade/skyline-sprint.svg",
+          "type": "img",
+          "bytes": 1351,
+          "start": 241,
+          "duration": 5
+        },
+        {
+          "path": "/vendor/indexeddb/indexeddb.js",
+          "type": "fetch",
+          "bytes": 15860,
+          "start": 303,
+          "duration": 3
+        },
+        {
+          "path": "/player-compat.js",
+          "type": "fetch",
+          "bytes": 13721,
+          "start": 303,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/thumbs/f69d46f38b58a716e5679fc9.webp",
+          "type": "img",
+          "bytes": 23748,
+          "start": 411,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/thumbs/93518c08bde7d15005ce7147.webp",
+          "type": "img",
+          "bytes": 7162,
+          "start": 416,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/arcade/pulsar-hockey.svg",
+          "type": "img",
+          "bytes": 1284,
+          "start": 418,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/arcade/pocket-putt.svg",
+          "type": "img",
+          "bytes": 1312,
+          "start": 419,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/stack-shift.svg",
+          "type": "img",
+          "bytes": 1477,
+          "start": 420,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/arcade/beat-harbor.svg",
+          "type": "img",
+          "bytes": 1453,
+          "start": 421,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/glow-circuit.svg",
+          "type": "img",
+          "bytes": 1104,
+          "start": 422,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/arcade/luma-relay.svg",
+          "type": "img",
+          "bytes": 1600,
+          "start": 423,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/arcade/gravity-garden.svg",
+          "type": "img",
+          "bytes": 1110,
+          "start": 423,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/arcade/splix-io.svg",
+          "type": "img",
+          "bytes": 1151,
+          "start": 440,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/arcade/gobattle-io.svg",
+          "type": "img",
+          "bytes": 1552,
+          "start": 441,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/arcade/sandspiel.svg",
+          "type": "img",
+          "bytes": 1538,
+          "start": 443,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/arcade/hexanaut-io.svg",
+          "type": "img",
+          "bytes": 1376,
+          "start": 443,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/slope.svg",
+          "type": "img",
+          "bytes": 1285,
+          "start": 446,
+          "duration": 1
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-snake-arena.svg",
+          "type": "img",
+          "bytes": 654,
+          "start": 449,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-pong-duel.svg",
+          "type": "img",
+          "bytes": 653,
+          "start": 449,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-brick-breaker-blitz.svg",
+          "type": "img",
+          "bytes": 661,
+          "start": 449,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-star-defenders.svg",
+          "type": "img",
+          "bytes": 656,
+          "start": 450,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-rock-blaster.svg",
+          "type": "img",
+          "bytes": 655,
+          "start": 450,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-jetpack-ascent.svg",
+          "type": "img",
+          "bytes": 656,
+          "start": 452,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-frogger-crossing.svg",
+          "type": "img",
+          "bytes": 657,
+          "start": 454,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-fruit-slice.svg",
+          "type": "img",
+          "bytes": 653,
+          "start": 454,
+          "duration": 3
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-whack-a-mole.svg",
+          "type": "img",
+          "bytes": 644,
+          "start": 455,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-lunar-lander.svg",
+          "type": "img",
+          "bytes": 655,
+          "start": 456,
+          "duration": 8
+        },
+        {
+          "path": "/assets/covers/thumbs/a1944214301ddbb404589f53.webp",
+          "type": "img",
+          "bytes": 12072,
+          "start": 458,
+          "duration": 7
+        },
+        {
+          "path": "/assets/covers/thumbs/fd0b85d655ac62c43c69146d.webp",
+          "type": "img",
+          "bytes": 22552,
+          "start": 459,
+          "duration": 7
+        },
+        {
+          "path": "/assets/covers/thumbs/d5816f23c27648b4b7be9ec5.webp",
+          "type": "img",
+          "bytes": 1950,
+          "start": 459,
+          "duration": 6
+        },
+        {
+          "path": "/assets/covers/thumbs/e6e89e8c4c413b26ec92ffc6.webp",
+          "type": "img",
+          "bytes": 25854,
+          "start": 459,
+          "duration": 7
+        },
+        {
+          "path": "/assets/covers/thumbs/1d0daf29ca216f9d3e16ecd6.webp",
+          "type": "img",
+          "bytes": 6724,
+          "start": 459,
+          "duration": 6
+        },
+        {
+          "path": "/assets/covers/thumbs/3a56fd431c27e420aa209a3f.webp",
+          "type": "img",
+          "bytes": 17740,
+          "start": 463,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/thumbs/997871cea7738928ee8c08f6.webp",
+          "type": "img",
+          "bytes": 10838,
+          "start": 464,
+          "duration": 5
+        },
+        {
+          "path": "/assets/covers/thumbs/162c1163ca5d58eb245c489a.webp",
+          "type": "img",
+          "bytes": 30682,
+          "start": 465,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/thumbs/a2e7f6197760f27bac100819.webp",
+          "type": "img",
+          "bytes": 5476,
+          "start": 466,
+          "duration": 4
+        },
+        {
+          "path": "/assets/covers/arcade/bonk-io.svg",
+          "type": "img",
+          "bytes": 1262,
+          "start": 473,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/arcade/skribbl-io.svg",
+          "type": "img",
+          "bytes": 1202,
+          "start": 473,
+          "duration": 2
+        },
+        {
+          "path": "/assets/covers/arcade/gartic-io.svg",
+          "type": "img",
+          "bytes": 1205,
+          "start": 475,
+          "duration": 1
+        },
+        {
+          "path": "/assets/covers/thumbs/423b61487d9ffe79de45a55c.webp",
+          "type": "img",
+          "bytes": 7908,
+          "start": 476,
+          "duration": 3
+        }
+      ],
+      "jsHeapMB": 3.94,
+      "documents": 33
+    }
+  ],
+  "slow": [
+    {
+      "trial": 1,
+      "fcpMs": 526.1,
+      "lcpMs": 526.1,
+      "domContentLoadedMs": 1421.4,
+      "loadMs": 1985.1,
+      "cardsReadyMs": 1405.4,
+      "sampledAtMs": 2164.5,
+      "largestLongTaskMs": 110,
+      "totalLongTaskMs": 239,
+      "imageEncodedBytes": 88938,
+      "imageTransferBytes": 94038,
+      "imageRequests": 21,
+      "compactImageRequests": 0,
+      "imageResponses": 17,
+      "runtimePrefetchRequests": 2,
+      "scriptEncodedBytes": 248812,
+      "cssEncodedBytes": 27125,
+      "resourceCount": 33,
+      "requestsStarted": 38,
+      "cards": 58,
+      "cardsWithSrc": 4,
+      "domNodes": 1791,
+      "longTasks": [
+        {
+          "start": 446,
+          "duration": 68
+        },
+        {
+          "start": 1311,
+          "duration": 110
+        },
+        {
+          "start": 1644,
+          "duration": 61
+        }
+      ],
+      "resources": [
+        {
+          "path": "/brand.css",
+          "type": "link",
+          "bytes": 338,
+          "start": 169,
+          "duration": 153
+        },
+        {
+          "path": "/styles.css",
+          "type": "link",
+          "bytes": 8380,
+          "start": 171,
+          "duration": 234
+        },
+        {
+          "path": "/library.css",
+          "type": "link",
+          "bytes": 3726,
+          "start": 171,
+          "duration": 205
+        },
+        {
+          "path": "/player-tools.css",
+          "type": "link",
+          "bytes": 2269,
+          "start": 171,
+          "duration": 192
+        },
+        {
+          "path": "/upgrade.css",
+          "type": "link",
+          "bytes": 12412,
+          "start": 171,
+          "duration": 254
+        },
+        {
+          "path": "/catalog.js",
+          "type": "script",
+          "bytes": 135676,
+          "start": 171,
+          "duration": 1133
+        },
+        {
+          "path": "/game-categories.js",
+          "type": "script",
+          "bytes": 2598,
+          "start": 172,
+          "duration": 424
+        },
+        {
+          "path": "/source-recovery.js",
+          "type": "script",
+          "bytes": 434,
+          "start": 172,
+          "duration": 429
+        },
+        {
+          "path": "/cover-art.js",
+          "type": "script",
+          "bytes": 2845,
+          "start": 172,
+          "duration": 462
+        },
+        {
+          "path": "/proxy-destinations.js",
+          "type": "script",
+          "bytes": 1192,
+          "start": 172,
+          "duration": 434
+        },
+        {
+          "path": "/ads-config.js",
+          "type": "script",
+          "bytes": 282,
+          "start": 172,
+          "duration": 605
+        },
+        {
+          "path": "/ads.js",
+          "type": "script",
+          "bytes": 805,
+          "start": 172,
+          "duration": 629
+        },
+        {
+          "path": "/app.js",
+          "type": "script",
+          "bytes": 28676,
+          "start": 172,
+          "duration": 673
+        },
+        {
+          "path": "/upgrade.js",
+          "type": "script",
+          "bytes": 46723,
+          "start": 172,
+          "duration": 931
+        },
+        {
+          "path": "/assets/brand/turbogames-mark.svg",
+          "type": "img",
+          "bytes": 344,
+          "start": 172,
+          "duration": 586
+        },
+        {
+          "path": "/assets/fallback-cover.svg",
+          "type": "img",
+          "bytes": 447,
+          "start": 179,
+          "duration": 175
+        },
+        {
+          "path": "/assets/brand/orbit-preview.webp",
+          "type": "img",
+          "bytes": 10190,
+          "start": 1406,
+          "duration": 225
+        },
+        {
+          "path": "/assets/covers/thumbs/99fd0e540ea68b93da58ccbb.webp",
+          "type": "img",
+          "bytes": 7752,
+          "start": 1406,
+          "duration": 220
+        },
+        {
+          "path": "/assets/covers/thumbs/a583264573f2b8deaf84ed81.webp",
+          "type": "img",
+          "bytes": 3214,
+          "start": 1407,
+          "duration": 190
+        },
+        {
+          "path": "/assets/covers/arcade/realmz-io.svg",
+          "type": "img",
+          "bytes": 1525,
+          "start": 1481,
+          "duration": 180
+        },
+        {
+          "path": "/assets/covers/thumbs/ad7c35c734918610a7df498f.webp",
+          "type": "img",
+          "bytes": 13842,
+          "start": 1481,
+          "duration": 252
+        },
+        {
+          "path": "/assets/covers/thumbs/ba811b172922bb11ae1c6af1.webp",
+          "type": "img",
+          "bytes": 13184,
+          "start": 1482,
+          "duration": 247
+        },
+        {
+          "path": "/assets/covers/arcade/skyline-sprint.svg",
+          "type": "img",
+          "bytes": 1351,
+          "start": 1482,
+          "duration": 325
+        },
+        {
+          "path": "/vendor/indexeddb/indexeddb.js",
+          "type": "fetch",
+          "bytes": 15860,
+          "start": 1492,
+          "duration": 353
+        },
+        {
+          "path": "/player-compat.js",
+          "type": "fetch",
+          "bytes": 13721,
+          "start": 1493,
+          "duration": 411
+        },
+        {
+          "path": "/assets/covers/thumbs/f69d46f38b58a716e5679fc9.webp",
+          "type": "img",
+          "bytes": 23748,
+          "start": 1636,
+          "duration": 336
+        },
+        {
+          "path": "/assets/covers/thumbs/93518c08bde7d15005ce7147.webp",
+          "type": "img",
+          "bytes": 7162,
+          "start": 1705,
+          "duration": 234
+        },
+        {
+          "path": "/assets/covers/arcade/splix-io.svg",
+          "type": "img",
+          "bytes": 1151,
+          "start": 1705,
+          "duration": 195
+        },
+        {
+          "path": "/assets/covers/arcade/gravity-garden.svg",
+          "type": "img",
+          "bytes": 1110,
+          "start": 1705,
+          "duration": 258
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-snake-arena.svg",
+          "type": "img",
+          "bytes": 654,
+          "start": 1705,
+          "duration": 293
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-pong-duel.svg",
+          "type": "img",
+          "bytes": 653,
+          "start": 1705,
+          "duration": 352
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-brick-breaker-blitz.svg",
+          "type": "img",
+          "bytes": 661,
+          "start": 1705,
+          "duration": 356
+        },
+        {
+          "path": "/assets/covers/thumbs/d5816f23c27648b4b7be9ec5.webp",
+          "type": "img",
+          "bytes": 1950,
+          "start": 1740,
+          "duration": 408
+        }
+      ],
+      "jsHeapMB": 3.93,
+      "documents": 15
+    },
+    {
+      "trial": 2,
+      "fcpMs": 528.1,
+      "lcpMs": 528.1,
+      "domContentLoadedMs": 1426.2,
+      "loadMs": 1978,
+      "cardsReadyMs": 1409,
+      "sampledAtMs": 2178.8,
+      "largestLongTaskMs": 118,
+      "totalLongTaskMs": 255,
+      "imageEncodedBytes": 102272,
+      "imageTransferBytes": 107972,
+      "imageRequests": 21,
+      "compactImageRequests": 0,
+      "imageResponses": 19,
+      "runtimePrefetchRequests": 2,
+      "scriptEncodedBytes": 248812,
+      "cssEncodedBytes": 27125,
+      "resourceCount": 35,
+      "requestsStarted": 38,
+      "cards": 58,
+      "cardsWithSrc": 4,
+      "domNodes": 1791,
+      "longTasks": [
+        {
+          "start": 444,
+          "duration": 74
+        },
+        {
+          "start": 1309,
+          "duration": 118
+        },
+        {
+          "start": 1655,
+          "duration": 63
+        }
+      ],
+      "resources": [
+        {
+          "path": "/brand.css",
+          "type": "link",
+          "bytes": 338,
+          "start": 169,
+          "duration": 154
+        },
+        {
+          "path": "/library.css",
+          "type": "link",
+          "bytes": 3726,
+          "start": 169,
+          "duration": 206
+        },
+        {
+          "path": "/styles.css",
+          "type": "link",
+          "bytes": 8380,
+          "start": 169,
+          "duration": 236
+        },
+        {
+          "path": "/player-tools.css",
+          "type": "link",
+          "bytes": 2269,
+          "start": 170,
+          "duration": 197
+        },
+        {
+          "path": "/upgrade.css",
+          "type": "link",
+          "bytes": 12412,
+          "start": 170,
+          "duration": 254
+        },
+        {
+          "path": "/game-categories.js",
+          "type": "script",
+          "bytes": 2598,
+          "start": 170,
+          "duration": 445
+        },
+        {
+          "path": "/cover-art.js",
+          "type": "script",
+          "bytes": 2845,
+          "start": 170,
+          "duration": 469
+        },
+        {
+          "path": "/catalog.js",
+          "type": "script",
+          "bytes": 135676,
+          "start": 170,
+          "duration": 1133
+        },
+        {
+          "path": "/source-recovery.js",
+          "type": "script",
+          "bytes": 434,
+          "start": 170,
+          "duration": 430
+        },
+        {
+          "path": "/app.js",
+          "type": "script",
+          "bytes": 28676,
+          "start": 171,
+          "duration": 679
+        },
+        {
+          "path": "/proxy-destinations.js",
+          "type": "script",
+          "bytes": 1192,
+          "start": 171,
+          "duration": 439
+        },
+        {
+          "path": "/assets/brand/turbogames-mark.svg",
+          "type": "img",
+          "bytes": 344,
+          "start": 171,
+          "duration": 591
+        },
+        {
+          "path": "/ads-config.js",
+          "type": "script",
+          "bytes": 282,
+          "start": 171,
+          "duration": 611
+        },
+        {
+          "path": "/ads.js",
+          "type": "script",
+          "bytes": 805,
+          "start": 171,
+          "duration": 635
+        },
+        {
+          "path": "/upgrade.js",
+          "type": "script",
+          "bytes": 46723,
+          "start": 171,
+          "duration": 942
+        },
+        {
+          "path": "/assets/fallback-cover.svg",
+          "type": "img",
+          "bytes": 447,
+          "start": 177,
+          "duration": 175
+        },
+        {
+          "path": "/assets/brand/orbit-preview.webp",
+          "type": "img",
+          "bytes": 10190,
+          "start": 1409,
+          "duration": 225
+        },
+        {
+          "path": "/assets/covers/thumbs/99fd0e540ea68b93da58ccbb.webp",
+          "type": "img",
+          "bytes": 7752,
+          "start": 1410,
+          "duration": 221
+        },
+        {
+          "path": "/assets/covers/thumbs/a583264573f2b8deaf84ed81.webp",
+          "type": "img",
+          "bytes": 3214,
+          "start": 1410,
+          "duration": 191
+        },
+        {
+          "path": "/assets/covers/arcade/realmz-io.svg",
+          "type": "img",
+          "bytes": 1525,
+          "start": 1485,
+          "duration": 171
+        },
+        {
+          "path": "/assets/covers/thumbs/ba811b172922bb11ae1c6af1.webp",
+          "type": "img",
+          "bytes": 13184,
+          "start": 1485,
+          "duration": 247
+        },
+        {
+          "path": "/assets/covers/thumbs/ad7c35c734918610a7df498f.webp",
+          "type": "img",
+          "bytes": 13842,
+          "start": 1485,
+          "duration": 252
+        },
+        {
+          "path": "/assets/covers/arcade/skyline-sprint.svg",
+          "type": "img",
+          "bytes": 1351,
+          "start": 1486,
+          "duration": 326
+        },
+        {
+          "path": "/vendor/indexeddb/indexeddb.js",
+          "type": "fetch",
+          "bytes": 15860,
+          "start": 1509,
+          "duration": 341
+        },
+        {
+          "path": "/player-compat.js",
+          "type": "fetch",
+          "bytes": 13721,
+          "start": 1509,
+          "duration": 399
+        },
+        {
+          "path": "/assets/covers/thumbs/f69d46f38b58a716e5679fc9.webp",
+          "type": "img",
+          "bytes": 23748,
+          "start": 1650,
+          "duration": 327
+        },
+        {
+          "path": "/assets/covers/thumbs/93518c08bde7d15005ce7147.webp",
+          "type": "img",
+          "bytes": 7162,
+          "start": 1717,
+          "duration": 226
+        },
+        {
+          "path": "/assets/covers/arcade/splix-io.svg",
+          "type": "img",
+          "bytes": 1151,
+          "start": 1717,
+          "duration": 187
+        },
+        {
+          "path": "/assets/covers/arcade/gravity-garden.svg",
+          "type": "img",
+          "bytes": 1110,
+          "start": 1718,
+          "duration": 250
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-snake-arena.svg",
+          "type": "img",
+          "bytes": 654,
+          "start": 1718,
+          "duration": 289
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-pong-duel.svg",
+          "type": "img",
+          "bytes": 653,
+          "start": 1718,
+          "duration": 342
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-brick-breaker-blitz.svg",
+          "type": "img",
+          "bytes": 661,
+          "start": 1718,
+          "duration": 348
+        },
+        {
+          "path": "/assets/covers/thumbs/a1944214301ddbb404589f53.webp",
+          "type": "img",
+          "bytes": 12072,
+          "start": 1750,
+          "duration": 423
+        },
+        {
+          "path": "/assets/covers/thumbs/d5816f23c27648b4b7be9ec5.webp",
+          "type": "img",
+          "bytes": 1950,
+          "start": 1750,
+          "duration": 402
+        },
+        {
+          "path": "/assets/covers/arcade/bonk-io.svg",
+          "type": "img",
+          "bytes": 1262,
+          "start": 1777,
+          "duration": 390
+        }
+      ],
+      "jsHeapMB": 3.9,
+      "documents": 15
+    },
+    {
+      "trial": 3,
+      "fcpMs": 534,
+      "lcpMs": 534,
+      "domContentLoadedMs": 1422.2,
+      "loadMs": 1973,
+      "cardsReadyMs": 1402.6,
+      "sampledAtMs": 2182.7,
+      "largestLongTaskMs": 118,
+      "totalLongTaskMs": 262,
+      "imageEncodedBytes": 102272,
+      "imageTransferBytes": 107972,
+      "imageRequests": 21,
+      "compactImageRequests": 0,
+      "imageResponses": 19,
+      "runtimePrefetchRequests": 2,
+      "scriptEncodedBytes": 248812,
+      "cssEncodedBytes": 27125,
+      "resourceCount": 35,
+      "requestsStarted": 38,
+      "cards": 58,
+      "cardsWithSrc": 4,
+      "domNodes": 1791,
+      "longTasks": [
+        {
+          "start": 444,
+          "duration": 77
+        },
+        {
+          "start": 1304,
+          "duration": 118
+        },
+        {
+          "start": 1649,
+          "duration": 67
+        }
+      ],
+      "resources": [
+        {
+          "path": "/brand.css",
+          "type": "link",
+          "bytes": 338,
+          "start": 163,
+          "duration": 154
+        },
+        {
+          "path": "/library.css",
+          "type": "link",
+          "bytes": 3726,
+          "start": 163,
+          "duration": 203
+        },
+        {
+          "path": "/styles.css",
+          "type": "link",
+          "bytes": 8380,
+          "start": 163,
+          "duration": 237
+        },
+        {
+          "path": "/player-tools.css",
+          "type": "link",
+          "bytes": 2269,
+          "start": 165,
+          "duration": 188
+        },
+        {
+          "path": "/upgrade.css",
+          "type": "link",
+          "bytes": 12412,
+          "start": 165,
+          "duration": 255
+        },
+        {
+          "path": "/catalog.js",
+          "type": "script",
+          "bytes": 135676,
+          "start": 165,
+          "duration": 1132
+        },
+        {
+          "path": "/game-categories.js",
+          "type": "script",
+          "bytes": 2598,
+          "start": 166,
+          "duration": 445
+        },
+        {
+          "path": "/cover-art.js",
+          "type": "script",
+          "bytes": 2845,
+          "start": 166,
+          "duration": 468
+        },
+        {
+          "path": "/source-recovery.js",
+          "type": "script",
+          "bytes": 434,
+          "start": 167,
+          "duration": 430
+        },
+        {
+          "path": "/app.js",
+          "type": "script",
+          "bytes": 28676,
+          "start": 167,
+          "duration": 677
+        },
+        {
+          "path": "/proxy-destinations.js",
+          "type": "script",
+          "bytes": 1192,
+          "start": 167,
+          "duration": 439
+        },
+        {
+          "path": "/upgrade.js",
+          "type": "script",
+          "bytes": 46723,
+          "start": 168,
+          "duration": 940
+        },
+        {
+          "path": "/ads-config.js",
+          "type": "script",
+          "bytes": 282,
+          "start": 183,
+          "duration": 594
+        },
+        {
+          "path": "/assets/brand/turbogames-mark.svg",
+          "type": "img",
+          "bytes": 344,
+          "start": 183,
+          "duration": 575
+        },
+        {
+          "path": "/ads.js",
+          "type": "script",
+          "bytes": 805,
+          "start": 183,
+          "duration": 618
+        },
+        {
+          "path": "/assets/fallback-cover.svg",
+          "type": "img",
+          "bytes": 447,
+          "start": 183,
+          "duration": 174
+        },
+        {
+          "path": "/assets/brand/orbit-preview.webp",
+          "type": "img",
+          "bytes": 10190,
+          "start": 1403,
+          "duration": 228
+        },
+        {
+          "path": "/assets/covers/thumbs/99fd0e540ea68b93da58ccbb.webp",
+          "type": "img",
+          "bytes": 7752,
+          "start": 1404,
+          "duration": 221
+        },
+        {
+          "path": "/assets/covers/thumbs/a583264573f2b8deaf84ed81.webp",
+          "type": "img",
+          "bytes": 3214,
+          "start": 1404,
+          "duration": 192
+        },
+        {
+          "path": "/assets/covers/arcade/realmz-io.svg",
+          "type": "img",
+          "bytes": 1525,
+          "start": 1483,
+          "duration": 176
+        },
+        {
+          "path": "/assets/covers/thumbs/ba811b172922bb11ae1c6af1.webp",
+          "type": "img",
+          "bytes": 13184,
+          "start": 1483,
+          "duration": 244
+        },
+        {
+          "path": "/assets/covers/thumbs/ad7c35c734918610a7df498f.webp",
+          "type": "img",
+          "bytes": 13842,
+          "start": 1483,
+          "duration": 249
+        },
+        {
+          "path": "/assets/covers/arcade/skyline-sprint.svg",
+          "type": "img",
+          "bytes": 1351,
+          "start": 1483,
+          "duration": 323
+        },
+        {
+          "path": "/vendor/indexeddb/indexeddb.js",
+          "type": "fetch",
+          "bytes": 15860,
+          "start": 1494,
+          "duration": 337
+        },
+        {
+          "path": "/player-compat.js",
+          "type": "fetch",
+          "bytes": 13721,
+          "start": 1494,
+          "duration": 400
+        },
+        {
+          "path": "/assets/covers/thumbs/f69d46f38b58a716e5679fc9.webp",
+          "type": "img",
+          "bytes": 23748,
+          "start": 1640,
+          "duration": 327
+        },
+        {
+          "path": "/assets/covers/thumbs/93518c08bde7d15005ce7147.webp",
+          "type": "img",
+          "bytes": 7162,
+          "start": 1715,
+          "duration": 223
+        },
+        {
+          "path": "/assets/covers/arcade/splix-io.svg",
+          "type": "img",
+          "bytes": 1151,
+          "start": 1716,
+          "duration": 184
+        },
+        {
+          "path": "/assets/covers/arcade/gravity-garden.svg",
+          "type": "img",
+          "bytes": 1110,
+          "start": 1716,
+          "duration": 248
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-snake-arena.svg",
+          "type": "img",
+          "bytes": 654,
+          "start": 1716,
+          "duration": 272
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-pong-duel.svg",
+          "type": "img",
+          "bytes": 653,
+          "start": 1716,
+          "duration": 335
+        },
+        {
+          "path": "/assets/covers/arcade/tgo-brick-breaker-blitz.svg",
+          "type": "img",
+          "bytes": 661,
+          "start": 1716,
+          "duration": 340
+        },
+        {
+          "path": "/assets/covers/thumbs/a1944214301ddbb404589f53.webp",
+          "type": "img",
+          "bytes": 12072,
+          "start": 1748,
+          "duration": 415
+        },
+        {
+          "path": "/assets/covers/thumbs/d5816f23c27648b4b7be9ec5.webp",
+          "type": "img",
+          "bytes": 1950,
+          "start": 1748,
+          "duration": 395
+        },
+        {
+          "path": "/assets/covers/arcade/bonk-io.svg",
+          "type": "img",
+          "bytes": 1262,
+          "start": 1772,
+          "duration": 386
+        }
+      ],
+      "jsHeapMB": 3.9,
+      "documents": 15
+    }
+  ],
+  "search": {
+    "warm": [
+      {
+        "trial": 1,
+        "results": [
+          {
+            "query": "snake",
+            "wallMs": 174,
+            "duration": 78.2,
+            "resultCount": "4 items · All titles",
+            "cards": 4,
+            "imagesWithSrc": 4
+          },
+          {
+            "query": "car",
+            "wallMs": 112,
+            "duration": 71,
+            "resultCount": "45 items · All titles",
+            "cards": 45,
+            "imagesWithSrc": 8
+          },
+          {
+            "query": "zombie",
+            "wallMs": 106,
+            "duration": 76.9,
+            "resultCount": "14 items · All titles",
+            "cards": 14,
+            "imagesWithSrc": 8
+          },
+          {
+            "query": "2048",
+            "wallMs": 60,
+            "duration": 42,
+            "resultCount": "2 items · All titles",
+            "cards": 2,
+            "imagesWithSrc": 2
+          }
+        ]
+      },
+      {
+        "trial": 2,
+        "results": [
+          {
+            "query": "snake",
+            "wallMs": 160,
+            "duration": 68.4,
+            "resultCount": "4 items · All titles",
+            "cards": 4,
+            "imagesWithSrc": 4
+          },
+          {
+            "query": "car",
+            "wallMs": 117,
+            "duration": 67.7,
+            "resultCount": "45 items · All titles",
+            "cards": 45,
+            "imagesWithSrc": 8
+          },
+          {
+            "query": "zombie",
+            "wallMs": 92,
+            "duration": 61.7,
+            "resultCount": "14 items · All titles",
+            "cards": 14,
+            "imagesWithSrc": 8
+          },
+          {
+            "query": "2048",
+            "wallMs": 66,
+            "duration": 41.8,
+            "resultCount": "2 items · All titles",
+            "cards": 2,
+            "imagesWithSrc": 2
+          }
+        ]
+      },
+      {
+        "trial": 3,
+        "results": [
+          {
+            "query": "snake",
+            "wallMs": 196,
+            "duration": 81.3,
+            "resultCount": "4 items · All titles",
+            "cards": 4,
+            "imagesWithSrc": 4
+          },
+          {
+            "query": "car",
+            "wallMs": 127,
+            "duration": 73.5,
+            "resultCount": "45 items · All titles",
+            "cards": 45,
+            "imagesWithSrc": 8
+          },
+          {
+            "query": "zombie",
+            "wallMs": 110,
+            "duration": 76.4,
+            "resultCount": "14 items · All titles",
+            "cards": 14,
+            "imagesWithSrc": 8
+          },
+          {
+            "query": "2048",
+            "wallMs": 69,
+            "duration": 43.3,
+            "resultCount": "2 items · All titles",
+            "cards": 2,
+            "imagesWithSrc": 2
+          }
+        ]
+      },
+      {
+        "trial": 4,
+        "results": [
+          {
+            "query": "snake",
+            "wallMs": 167,
+            "duration": 71.4,
+            "resultCount": "4 items · All titles",
+            "cards": 4,
+            "imagesWithSrc": 4
+          },
+          {
+            "query": "car",
+            "wallMs": 142,
+            "duration": 81.3,
+            "resultCount": "45 items · All titles",
+            "cards": 45,
+            "imagesWithSrc": 8
+          },
+          {
+            "query": "zombie",
+            "wallMs": 111,
+            "duration": 74.9,
+            "resultCount": "14 items · All titles",
+            "cards": 14,
+            "imagesWithSrc": 8
+          },
+          {
+            "query": "2048",
+            "wallMs": 74,
+            "duration": 45.5,
+            "resultCount": "2 items · All titles",
+            "cards": 2,
+            "imagesWithSrc": 2
+          }
+        ]
+      },
+      {
+        "trial": 5,
+        "results": [
+          {
+            "query": "snake",
+            "wallMs": 178,
+            "duration": 85.6,
+            "resultCount": "4 items · All titles",
+            "cards": 4,
+            "imagesWithSrc": 4
+          },
+          {
+            "query": "car",
+            "wallMs": 135,
+            "duration": 76.6,
+            "resultCount": "45 items · All titles",
+            "cards": 45,
+            "imagesWithSrc": 8
+          },
+          {
+            "query": "zombie",
+            "wallMs": 97,
+            "duration": 69,
+            "resultCount": "14 items · All titles",
+            "cards": 14,
+            "imagesWithSrc": 8
+          },
+          {
+            "query": "2048",
+            "wallMs": 67,
+            "duration": 42.9,
+            "resultCount": "2 items · All titles",
+            "cards": 2,
+            "imagesWithSrc": 2
+          }
+        ]
+      }
+    ],
+    "cold": [
+      {
+        "trial": 1,
+        "results": [
+          {
+            "query": "snake",
+            "wallMs": 156,
+            "duration": 71.9,
+            "resultCount": "4 items · All titles",
+            "cards": 4,
+            "imagesWithSrc": 4
+          },
+          {
+            "query": "car",
+            "wallMs": 124,
+            "duration": 66.3,
+            "resultCount": "45 items · All titles",
+            "cards": 45,
+            "imagesWithSrc": 8
+          },
+          {
+            "query": "zombie",
+            "wallMs": 98,
+            "duration": 59.7,
+            "resultCount": "14 items · All titles",
+            "cards": 14,
+            "imagesWithSrc": 8
+          },
+          {
+            "query": "2048",
+            "wallMs": 80,
+            "duration": 38.3,
+            "resultCount": "2 items · All titles",
+            "cards": 2,
+            "imagesWithSrc": 2
+          }
+        ]
+      },
+      {
+        "trial": 2,
+        "results": [
+          {
+            "query": "snake",
+            "wallMs": 166,
+            "duration": 75.9,
+            "resultCount": "4 items · All titles",
+            "cards": 4,
+            "imagesWithSrc": 4
+          },
+          {
+            "query": "car",
+            "wallMs": 118,
+            "duration": 61.6,
+            "resultCount": "45 items · All titles",
+            "cards": 45,
+            "imagesWithSrc": 8
+          },
+          {
+            "query": "zombie",
+            "wallMs": 119,
+            "duration": 64.7,
+            "resultCount": "14 items · All titles",
+            "cards": 14,
+            "imagesWithSrc": 8
+          },
+          {
+            "query": "2048",
+            "wallMs": 76,
+            "duration": 46.3,
+            "resultCount": "2 items · All titles",
+            "cards": 2,
+            "imagesWithSrc": 2
+          }
+        ]
+      },
+      {
+        "trial": 3,
+        "results": [
+          {
+            "query": "snake",
+            "wallMs": 192,
+            "duration": 78.1,
+            "resultCount": "4 items · All titles",
+            "cards": 4,
+            "imagesWithSrc": 4
+          },
+          {
+            "query": "car",
+            "wallMs": 113,
+            "duration": 58,
+            "resultCount": "45 items · All titles",
+            "cards": 45,
+            "imagesWithSrc": 4
+          },
+          {
+            "query": "zombie",
+            "wallMs": 103,
+            "duration": 59.7,
+            "resultCount": "14 items · All titles",
+            "cards": 14,
+            "imagesWithSrc": 8
+          },
+          {
+            "query": "2048",
+            "wallMs": 72,
+            "duration": 48.5,
+            "resultCount": "2 items · All titles",
+            "cards": 2,
+            "imagesWithSrc": 2
+          }
+        ]
+      }
+    ]
+  },
+  "scroll": {
+    "scrollMs": 1015.2,
+    "frames": 54,
+    "avgFrameMs": 18.8,
+    "p95FrameMs": 33.3,
+    "longTaskMs": 54,
+    "scrollY": 1836
+  },
+  "game": {
+    "gameId": "library-source/html5-games/cl2048.html",
+    "firstOpen": {
+      "readyMs": 520.9,
+      "gamePageRequests": 1,
+      "iframeCount": 1,
+      "jsHeapMB": 2.92
+    },
+    "closed": {
+      "closeWaitMs": 197.7,
+      "iframeCount": 0,
+      "dialogOpen": false
+    },
+    "closedIdleCpuMs": 429.76,
+    "reopen": {
+      "readyMs": 159.5,
+      "gamePageRequests": 1,
+      "iframeCount": 1
+    },
+    "closedAgainMs": 118.4,
+    "closedIdleCpuMsAfterReopen": 48.15,
+    "closedHeapMB": 4.38
+  },
+  "summary": {
+    "cold": {
+      "fcpMs": {
+        "median": 146.2,
+        "mean": 147.38,
+        "min": 139.1,
+        "max": 160.8
+      },
+      "lcpMs": {
+        "median": 146.2,
+        "mean": 147.38,
+        "min": 139.1,
+        "max": 160.8
+      },
+      "domContentLoadedMs": {
+        "median": 260,
+        "mean": 268.1,
+        "min": 259.3,
+        "max": 298
+      },
+      "loadMs": {
+        "median": 314.9,
+        "mean": 315.94,
+        "min": 290.8,
+        "max": 364.8
+      },
+      "cardsReadyMs": {
+        "median": 242,
+        "mean": 247.36,
+        "min": 231.6,
+        "max": 277.3
+      },
+      "largestLongTaskMs": {
+        "median": 120,
+        "mean": 117.2,
+        "min": 106,
+        "max": 128
+      },
+      "totalLongTaskMs": {
+        "median": 268,
+        "mean": 274.4,
+        "min": 248,
+        "max": 332
+      },
+      "jsHeapMB": {
+        "median": 3.91,
+        "mean": 3.92,
+        "min": 3.91,
+        "max": 3.93
+      },
+      "imageEncodedBytes": {
+        "median": 126026,
+        "mean": 126026,
+        "min": 126026,
+        "max": 126026
+      },
+      "imageRequests": {
+        "median": 21,
+        "mean": 21,
+        "min": 21,
+        "max": 21
+      },
+      "imageResponses": {
+        "median": 21,
+        "mean": 21,
+        "min": 21,
+        "max": 21
+      },
+      "compactImageRequests": {
+        "median": 0,
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "runtimePrefetchRequests": {
+        "median": 2,
+        "mean": 2,
+        "min": 2,
+        "max": 2
+      },
+      "scriptEncodedBytes": {
+        "median": 248812,
+        "mean": 248812,
+        "min": 248812,
+        "max": 248812
+      },
+      "cssEncodedBytes": {
+        "median": 27125,
+        "mean": 27125,
+        "min": 27125,
+        "max": 27125
+      },
+      "resourceCount": {
+        "median": 37,
+        "mean": 37,
+        "min": 37,
+        "max": 37
+      },
+      "cardsWithSrc": {
+        "median": 4,
+        "mean": 4,
+        "min": 4,
+        "max": 4
+      }
+    },
+    "warm": {
+      "fcpMs": {
+        "median": 117.2,
+        "mean": 123.38,
+        "min": 94.4,
+        "max": 165.7
+      },
+      "lcpMs": {
+        "median": 117.2,
+        "mean": 123.38,
+        "min": 94.4,
+        "max": 165.7
+      },
+      "domContentLoadedMs": {
+        "median": 187.5,
+        "mean": 190.8,
+        "min": 174.8,
+        "max": 213.7
+      },
+      "loadMs": {
+        "median": 219.4,
+        "mean": 224,
+        "min": 203.3,
+        "max": 256.2
+      },
+      "cardsReadyMs": {
+        "median": 178.3,
+        "mean": 181.44,
+        "min": 166.2,
+        "max": 204.6
+      },
+      "largestLongTaskMs": {
+        "median": 121,
+        "mean": 125.6,
+        "min": 121,
+        "max": 135
+      },
+      "totalLongTaskMs": {
+        "median": 254,
+        "mean": 249.6,
+        "min": 121,
+        "max": 324
+      },
+      "jsHeapMB": {
+        "median": 3.91,
+        "mean": 3.87,
+        "min": 3.64,
+        "max": 3.94
+      },
+      "imageEncodedBytes": {
+        "median": 251010,
+        "mean": 251010,
+        "min": 251010,
+        "max": 251010
+      },
+      "imageRequests": {
+        "median": 67,
+        "mean": 67,
+        "min": 67,
+        "max": 67
+      },
+      "imageResponses": {
+        "median": 46,
+        "mean": 46,
+        "min": 46,
+        "max": 46
+      },
+      "compactImageRequests": {
+        "median": 0,
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "runtimePrefetchRequests": {
+        "median": 2,
+        "mean": 2,
+        "min": 2,
+        "max": 2
+      },
+      "scriptEncodedBytes": {
+        "median": 248812,
+        "mean": 248812,
+        "min": 248812,
+        "max": 248812
+      },
+      "cssEncodedBytes": {
+        "median": 27125,
+        "mean": 27125,
+        "min": 27125,
+        "max": 27125
+      },
+      "resourceCount": {
+        "median": 62,
+        "mean": 62,
+        "min": 62,
+        "max": 62
+      },
+      "cardsWithSrc": {
+        "median": 4,
+        "mean": 4,
+        "min": 4,
+        "max": 4
+      }
+    },
+    "slow": {
+      "fcpMs": {
+        "median": 528.1,
+        "mean": 529.4,
+        "min": 526.1,
+        "max": 534
+      },
+      "lcpMs": {
+        "median": 528.1,
+        "mean": 529.4,
+        "min": 526.1,
+        "max": 534
+      },
+      "domContentLoadedMs": {
+        "median": 1422.2,
+        "mean": 1423.27,
+        "min": 1421.4,
+        "max": 1426.2
+      },
+      "loadMs": {
+        "median": 1978,
+        "mean": 1978.7,
+        "min": 1973,
+        "max": 1985.1
+      },
+      "cardsReadyMs": {
+        "median": 1405.4,
+        "mean": 1405.67,
+        "min": 1402.6,
+        "max": 1409
+      },
+      "largestLongTaskMs": {
+        "median": 118,
+        "mean": 115.33,
+        "min": 110,
+        "max": 118
+      },
+      "totalLongTaskMs": {
+        "median": 255,
+        "mean": 252,
+        "min": 239,
+        "max": 262
+      },
+      "jsHeapMB": {
+        "median": 3.9,
+        "mean": 3.91,
+        "min": 3.9,
+        "max": 3.93
+      },
+      "imageEncodedBytes": {
+        "median": 102272,
+        "mean": 97827.33,
+        "min": 88938,
+        "max": 102272
+      },
+      "imageRequests": {
+        "median": 21,
+        "mean": 21,
+        "min": 21,
+        "max": 21
+      },
+      "imageResponses": {
+        "median": 19,
+        "mean": 18.33,
+        "min": 17,
+        "max": 19
+      },
+      "compactImageRequests": {
+        "median": 0,
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "runtimePrefetchRequests": {
+        "median": 2,
+        "mean": 2,
+        "min": 2,
+        "max": 2
+      },
+      "scriptEncodedBytes": {
+        "median": 248812,
+        "mean": 248812,
+        "min": 248812,
+        "max": 248812
+      },
+      "cssEncodedBytes": {
+        "median": 27125,
+        "mean": 27125,
+        "min": 27125,
+        "max": 27125
+      },
+      "resourceCount": {
+        "median": 35,
+        "mean": 34.33,
+        "min": 33,
+        "max": 35
+      },
+      "cardsWithSrc": {
+        "median": 4,
+        "mean": 4,
+        "min": 4,
+        "max": 4
+      }
+    },
+    "searchWarmMs": {
+      "median": 71.4
+    },
+    "searchSlowMs": {
+      "median": 61.6
+    }
+  },
+  "checks": [
+    "At least five cold and five warm homepage runs completed",
+    "Every cold run built the same catalog cards (58)",
+    "Paint timing and image metrics were recorded",
+    "Game runtime files downloaded during homepage startup",
+    "Compact cover images were not used",
+    "Closed game removed its iframe and closed the dialog",
+    "Previously played game reopened from its card using the cached page"
+  ],
+  "finishedAt": "2026-12-21T05:47:30.764Z"
+}
