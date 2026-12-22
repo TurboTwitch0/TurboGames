@@ -2,7 +2,10 @@
 (function () {
   "use strict";
   const W = 960, H = 600;
-  const TGO = { W, H, games: {}, keys: {}, S: { score: 0, best: 0, over: false, msg: "", paused: false, time: 0 } };
+  const TGO = {
+    W, H, games: {}, keys: {},
+    S: { score: 0, best: 0, over: false, won: false, newBest: false, msg: "", paused: false, time: 0, mode: "classic" }
+  };
   window.TGO = TGO;
   TGO.def = function (game) { TGO.games[game.id] = game; };
   TGO.key = (...names) => names.some(name => TGO.keys[String(name).toLowerCase() === "space" ? " " : String(name).toLowerCase()]);
@@ -33,21 +36,252 @@
 
   let game, state, canvas, ctx, wrap, stage, overlay, lastTime = 0, raf = 0;
   let pointer = { x: W / 2, y: H / 2, down: false };
+  let menuOpen = true, captureMode = false, shake = 0, muted = false, started = false;
 
-  function bestKey() { return "turbo-original-best:" + game.id; }
-  function loadBest() { try { return Number(localStorage.getItem(bestKey())) || 0; } catch { return 0; } }
-  function saveBest() { try { if (TGO.S.best > 0) localStorage.setItem(bestKey(), String(Math.floor(TGO.S.best))); } catch {} }
+  function bestKey(modeId) {
+    if (!modeId || modeId === "classic" || modeId === "default") return "turbo-original-best:" + game.id;
+    return "turbo-original-best:" + game.id + ":" + modeId;
+  }
+  function loadBest(modeId) { try { return Number(localStorage.getItem(bestKey(modeId))) || 0; } catch { return 0; } }
+  function loadOverallBest() {
+    let best = loadBest();
+    try {
+      for (const m of game.modes || []) best = Math.max(best, loadBest(m.id));
+      const raw = localStorage.getItem("turbo-original-stats:" + game.id);
+      if (raw) best = Math.max(best, Number(JSON.parse(raw).bestScore) || 0);
+    } catch {}
+    return best;
+  }
+  function saveBest() {
+    try {
+      const score = Math.floor(TGO.S.score);
+      if (score > loadBest(TGO.S.mode)) localStorage.setItem(bestKey(TGO.S.mode), String(score));
+      if (TGO.S.mode !== "classic" && TGO.S.mode !== "default" && score > loadBest()) localStorage.setItem(bestKey(), String(score));
+      const key = "turbo-original-stats:" + game.id;
+      const stats = JSON.parse(localStorage.getItem(key) || "{}");
+      stats.bestScore = Math.max(Number(stats.bestScore) || 0, score);
+      stats.plays = Number(stats.plays) || 0;
+      stats.wins = Number(stats.wins) || 0;
+      localStorage.setItem(key, JSON.stringify(stats));
+    } catch {}
+  }
+  function bumpStat(field) {
+    try {
+      const key = "turbo-original-stats:" + game.id;
+      const stats = JSON.parse(localStorage.getItem(key) || "{}");
+      stats[field] = (Number(stats[field]) || 0) + 1;
+      localStorage.setItem(key, JSON.stringify(stats));
+    } catch {}
+  }
 
-  TGO.end = function (message) {
-    if (TGO.S.over) return;
+  /* ---------- Progress storage helpers for unlocks and records ---------- */
+  TGO.load = function (key, fallback) {
+    try {
+      const raw = localStorage.getItem("turbo-original-data:" + game.id + ":" + key);
+      return raw === null ? fallback : JSON.parse(raw);
+    } catch { return fallback; }
+  };
+  TGO.save = function (key, value) {
+    try { localStorage.setItem("turbo-original-data:" + game.id + ":" + key, JSON.stringify(value)); } catch {}
+  };
+
+  /* ---------- Sound effects (synthesised, no files) ---------- */
+  let audio = null;
+  try { muted = localStorage.getItem("turbo-original-mute") === "1"; } catch {}
+  function audioCtx() {
+    if (muted) return null;
+    if (!audio) {
+      try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; }
+    }
+    try { if (audio.state === "suspended") audio.resume(); } catch {}
+    return audio;
+  }
+  const SOUNDS = {
+    click:  [[520, 0.05, "square", 0.035]],
+    select: [[440, 0.05, "triangle", 0.05], [660, 0.07, "triangle", 0.05, 0]],
+    move:   [[300, 0.04, "square", 0.025]],
+    hit:    [[680, 0.07, "triangle", 0.06], [880, 0.06, "sine", 0.04]],
+    score:  [[720, 0.07, "triangle", 0.055], [960, 0.09, "triangle", 0.055, 0.06]],
+    coin:   [[988, 0.06, "square", 0.04], [1319, 0.12, "square", 0.04, 0.05]],
+    jump:   [[320, 0.08, "triangle", 0.055, 620]],
+    bounce: [[220, 0.05, "square", 0.04, 320]],
+    power:  [[440, 0.08, "sawtooth", 0.04, 880], [660, 0.12, "triangle", 0.05, 1320, 0.07]],
+    hurt:   [[220, 0.12, "sawtooth", 0.07, 90]],
+    explode:[[160, 0.16, "sawtooth", 0.07, 40], [90, 0.2, "square", 0.05, 30, 0.03]],
+    shoot:  [[880, 0.05, "square", 0.035, 440]],
+    shift:  [[520, 0.06, "triangle", 0.05], [780, 0.08, "triangle", 0.05, 0.04]],
+    tick:   [[1100, 0.03, "square", 0.025]],
+    win:    [[523, 0.12, "triangle", 0.06], [659, 0.12, "triangle", 0.06, 0.11], [784, 0.12, "triangle", 0.06, 0.22], [1047, 0.26, "triangle", 0.06, 0.33]],
+    lose:   [[392, 0.16, "sawtooth", 0.05], [311, 0.18, "sawtooth", 0.05, 0.14], [233, 0.3, "sawtooth", 0.05, 0.3]]
+  };
+  TGO.sfx = function (name, pitch) {
+    const ac = audioCtx();
+    if (!ac) return;
+    const notes = SOUNDS[name] || SOUNDS.click;
+    const mul = pitch ? Math.pow(2, TGO.clamp(pitch, -12, 12) / 12) : 1;
+    try {
+      let at = ac.currentTime;
+      for (const [freq, dur, type, vol, slide, delay] of notes) {
+        const start = at + (delay || 0);
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = type || "triangle";
+        osc.frequency.setValueAtTime(freq * mul, start);
+        if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(30, slide * mul), start + dur);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(vol || 0.05, start + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+        osc.connect(gain).connect(ac.destination);
+        osc.start(start); osc.stop(start + dur + 0.03);
+      }
+    } catch {}
+  };
+  TGO.toggleMute = function () {
+    muted = !muted;
+    try { localStorage.setItem("turbo-original-mute", muted ? "1" : "0"); } catch {}
+    const btn = wrap && wrap.querySelector("#tgo-mute");
+    if (btn) { btn.textContent = muted ? "🔇" : "🔊"; btn.setAttribute("aria-label", muted ? "Turn sound on" : "Mute sound"); }
+    if (!muted) TGO.sfx("select");
+    return muted;
+  };
+  TGO.isMuted = () => muted;
+
+  /* ---------- Particles, floating text and screen shake ---------- */
+  TGO.fx = function (s, x, y, color, count, opt) {
+    if (!s || !s.fx) { if (s) s.fx = []; else return; }
+    const o = opt || {};
+    const n = count || 8;
+    for (let i = 0; i < n; i++) {
+      const a = o.angle !== undefined ? o.angle + TGO.rand(-(o.spread ?? 0.6), o.spread ?? 0.6) : TGO.rand(Math.PI * 2);
+      const sp = TGO.rand(o.min ?? 40, o.max ?? 220);
+      const life = TGO.rand(o.lifeMin ?? 0.25, o.lifeMax ?? 0.6);
+      s.fx.push({
+        x: x + TGO.rand(-3, 3), y: y + TGO.rand(-3, 3),
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        life, max: life, color: color || "#d6ff64",
+        size: o.size ?? TGO.rand(2, 5), gravity: o.gravity ?? 140
+      });
+    }
+    if (s.fx.length > 280) s.fx.splice(0, s.fx.length - 280);
+  };
+  TGO.float = function (s, label, x, y, color) {
+    if (!s) return;
+    if (!s.floats) s.floats = [];
+    s.floats.push({ label: String(label), x, y, color: color || "#d6ff64", life: 0.9, max: 0.9 });
+    if (s.floats.length > 24) s.floats.shift();
+  };
+  TGO.shake = function (amount) { shake = Math.min(20, Math.max(shake, amount || 5)); };
+  function stepEffects(s, dt) {
+    if (!s) return;
+    if (s.fx && s.fx.length) {
+      for (const p of s.fx) {
+        p.life -= dt; p.vy += p.gravity * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+        p.vx *= Math.pow(0.12, dt);
+      }
+      s.fx = s.fx.filter(p => p.life > 0);
+    }
+    if (s.floats && s.floats.length) {
+      for (const f of s.floats) { f.life -= dt; f.y -= 42 * dt; }
+      s.floats = s.floats.filter(f => f.life > 0);
+    }
+  }
+  function drawEffects(s, c) {
+    if (!s) return;
+    if (s.fx) for (const p of s.fx) {
+      const a = Math.max(0, p.life / p.max);
+      c.globalAlpha = a; c.fillStyle = p.color;
+      c.beginPath(); c.arc(p.x, p.y, Math.max(0.6, p.size * a), 0, 7); c.fill();
+    }
+    c.globalAlpha = 1;
+    if (s.floats) for (const f of s.floats) {
+      const a = Math.max(0, f.life / f.max);
+      c.globalAlpha = Math.min(1, a * 1.6);
+      TGO.text(c, f.label, f.x, f.y, 18 + (1 - a) * 6, f.color, "center", 800);
+    }
+    c.globalAlpha = 1;
+  }
+
+  TGO.modeDef = function (id) {
+    const list = game.modes || [];
+    return list.find(m => m.id === id) || { id: id || "classic", label: id || "Classic" };
+  };
+
+  TGO.end = function (message, opts) {
+    if (TGO.S.over || menuOpen) return;
     TGO.S.over = true;
+    TGO.S.won = !!(opts && opts.won);
     TGO.S.msg = message || `Game over — score ${Math.floor(TGO.S.score)}`;
-    if (TGO.S.score > TGO.S.best) TGO.S.best = Math.floor(TGO.S.score);
+    const score = Math.floor(TGO.S.score);
+    const prevOverall = loadOverallBest();
+    const prevMode = loadBest(TGO.S.mode);
+    TGO.S.newBest = score > prevOverall || (score > 0 && score > prevMode && TGO.S.mode === "classic");
+    if (score > TGO.S.best) TGO.S.best = score;
+    TGO.S.best = Math.max(loadOverallBest(), TGO.S.best, score);
     saveBest();
+    bumpStat(TGO.S.won ? "wins" : "plays");
+    TGO.sfx(TGO.S.won ? "win" : "lose");
     showOverlay();
   };
-  TGO.add = function (n) { TGO.S.score += n || 1; if (TGO.S.score > TGO.S.best) TGO.S.best = Math.floor(TGO.S.score); };
+  TGO.win = function (message) { TGO.end(message, { won: true }); };
+  TGO.add = function (n) {
+    TGO.S.score += n || 1;
+    if (TGO.S.score > TGO.S.best) TGO.S.best = Math.floor(TGO.S.score);
+  };
   TGO.overlay = false;
+
+  function modeMenu() {
+    if (!game.modes || game.modes.length <= 1) return null;
+    return game.modes;
+  }
+
+  function showMenu() {
+    if (!overlay) return;
+    menuOpen = true;
+    overlay.hidden = false;
+    overlay.innerHTML = "";
+    const card = document.createElement("div");
+    card.className = "tgo-overlay-card tgo-menu-card";
+    const title = document.createElement("strong");
+    title.textContent = game.title;
+    card.append(title);
+    if (TGO.S.best > 0) {
+      const best = document.createElement("span");
+      best.className = "tgo-best-line";
+      best.textContent = `Personal best: ${Math.floor(TGO.S.best)}`;
+      card.append(best);
+    }
+    const controls = document.createElement("span");
+    controls.textContent = game.controls || "";
+    card.append(controls);
+    const tut = game.tutorial;
+    if (tut && tut.length) {
+      const list = document.createElement("ul");
+      list.className = "tgo-tutorial";
+      for (const line of tut) { const li = document.createElement("li"); li.textContent = line; list.append(li); }
+      card.append(list);
+    }
+    const row = document.createElement("div");
+    row.className = "tgo-menu-row";
+    const modes = modeMenu() || [{ id: "classic", label: "Play", desc: "" }];
+    for (const m of modes) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tgo-mode-btn";
+      btn.textContent = m.label || m.id;
+      if (m.desc) btn.title = m.desc;
+      btn.addEventListener("click", () => { TGO.sfx("select"); reset(m.id); });
+      row.append(btn);
+      if (m.desc) {
+        const desc = document.createElement("span");
+        desc.className = "tgo-mode-desc";
+        desc.textContent = m.desc;
+        row.append(desc);
+      }
+    }
+    card.append(row);
+    overlay.append(card);
+    overlay.classList.remove("is-paused");
+  }
 
   function showOverlay() {
     if (!overlay) return;
@@ -55,27 +289,71 @@
     overlay.innerHTML = "";
     const card = document.createElement("div");
     card.className = "tgo-overlay-card";
-    if (TGO.S.paused) {
-      card.innerHTML = "<strong>Paused</strong><span>Press P or the Resume button to continue.</span>";
+    if (TGO.S.paused && !TGO.S.over) {
+      const head = document.createElement("strong");
+      head.textContent = "Paused";
+      const note = document.createElement("span");
+      note.textContent = "Press P or Resume to continue.";
+      card.append(head, note);
+      const resume = document.createElement("button");
+      resume.type = "button"; resume.textContent = "Resume";
+      resume.addEventListener("click", () => togglePause());
+      const again = document.createElement("button");
+      again.type = "button"; again.className = "tgo-btn-alt"; again.textContent = "Restart";
+      again.addEventListener("click", () => reset());
+      const row = document.createElement("div");
+      row.className = "tgo-menu-row";
+      row.append(resume, again);
+      card.append(row);
     } else {
-      card.innerHTML = "<strong>Round over</strong><span></span>";
-      card.querySelector("span").textContent = TGO.S.msg;
+      const head = document.createElement("strong");
+      head.textContent = TGO.S.won ? "You win!" : "Round over";
+      if (TGO.S.won) head.style.color = "#d6ff64";
+      const msg = document.createElement("span");
+      msg.textContent = TGO.S.msg;
+      card.append(head, msg);
+      const scoreLine = document.createElement("span");
+      scoreLine.className = "tgo-best-line";
+      scoreLine.textContent = `Score ${Math.floor(TGO.S.score)} · Best ${Math.floor(TGO.S.best)}` + (TGO.S.newBest ? " · New best!" : "");
+      card.append(scoreLine);
+      const row = document.createElement("div");
+      row.className = "tgo-menu-row";
       const again = document.createElement("button");
       again.type = "button";
       again.textContent = "Play again";
       again.addEventListener("click", () => reset());
-      card.append(again);
+      row.append(again);
+      const list = modeMenu();
+      if (list) {
+        const change = document.createElement("button");
+        change.type = "button"; change.className = "tgo-btn-alt"; change.textContent = "Change mode";
+        change.addEventListener("click", () => showMenu());
+        row.append(change);
+      } else {
+        const menu = document.createElement("button");
+        menu.type = "button"; menu.className = "tgo-btn-alt"; menu.textContent = "Main menu";
+        menu.addEventListener("click", () => showMenu());
+        row.append(menu);
+      }
+      card.append(row);
     }
     overlay.append(card);
   }
   function hideOverlay() { if (overlay) overlay.hidden = true; }
 
-  function reset() {
+  function reset(modeId) {
+    if (!game) return;
     state = {};
-    TGO.S.score = 0; TGO.S.time = 0; TGO.S.over = false; TGO.S.msg = ""; TGO.S.paused = false;
-    pointer.down = false;
+    TGO.S.score = 0; TGO.S.time = 0; TGO.S.over = false; TGO.S.won = false; TGO.S.newBest = false;
+    TGO.S.msg = ""; TGO.S.paused = false;
+    if (modeId) TGO.S.mode = modeId;
+    else if (!TGO.S.mode) TGO.S.mode = (game.modes && game.modes[0] && game.modes[0].id) || "classic";
+    pointer.down = false; shake = 0; menuOpen = false;
     overlay.classList.remove("is-paused");
-    if (game.reset) game.reset(state); else if (game.init) game.init(state);
+    TGO.sfx("click");
+    if (game.reset) game.reset(state, TGO.S.mode); else if (game.init) game.init(state, TGO.S.mode);
+    saveBest();
+    bumpStat("started");
     hideOverlay();
     syncHud();
   }
@@ -85,16 +363,32 @@
     const score = wrap.querySelector("#tgo-score");
     const best = wrap.querySelector("#tgo-best");
     const pause = wrap.querySelector("#tgo-pause");
+    const mode = wrap.querySelector("#tgo-mode");
+    const mute = wrap.querySelector("#tgo-mute");
     if (score) score.textContent = String(Math.floor(TGO.S.score));
     if (best) best.textContent = String(Math.floor(TGO.S.best));
     if (pause) pause.textContent = TGO.S.paused ? "Resume" : "Pause";
+    if (mode) {
+      const list = modeMenu();
+      if (list) { mode.hidden = false; const md = TGO.modeDef(TGO.S.mode); mode.textContent = md.short || md.label || "Mode"; }
+      else mode.hidden = true;
+    }
+    if (mute) mute.textContent = muted ? "🔇" : "🔊";
   }
 
   function setKey(name, down, repeat) {
     const k = String(name).toLowerCase() === "space" ? " " : String(name).toLowerCase();
     TGO.keys[k] = down;
+    if (down) audioCtx();
+    if (menuOpen) {
+      if (down && !repeat && (k === "enter" || k === " ")) {
+        const list = modeMenu();
+        reset(list ? list[0].id : "classic");
+      }
+      return;
+    }
     if (down && TGO.S.over) {
-      if (k === "enter" || k === "r") reset();
+      if (!repeat && (k === "enter" || k === "r")) reset();
       return;
     }
     if (k === "r" && down && !repeat) { reset(); return; }
@@ -104,7 +398,7 @@
     if (down && !repeat && game.press) game.press(state, k);
   }
   function togglePause() {
-    if (TGO.S.over) return;
+    if (TGO.S.over || menuOpen) return;
     TGO.S.paused = !TGO.S.paused;
     if (TGO.S.paused) showOverlay(); else hideOverlay();
     syncHud();
@@ -126,27 +420,35 @@
       .tgo-stat b{color:#d6ff64;font-size:13px}
       #tgo-hud button{min-height:34px;padding:0 11px;border:1px solid #35445a;border-radius:9px;background:#172131;color:#f4f7fb;font:700 11px inherit;cursor:pointer}
       #tgo-hud button:hover{border-color:#d6ff64;color:#d6ff64}
+      #tgo-mode{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       #tgo-stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px;box-sizing:border-box}
       canvas{display:block;max-width:100%;max-height:100%;background:#0d131d;border:1px solid #243247;border-radius:14px;box-shadow:0 14px 40px #0008;touch-action:none;user-select:none;-webkit-user-select:none}
-      #tgo-overlay{position:absolute;inset:0;display:grid;place-items:center;background:#060910a8;backdrop-filter:blur(3px);z-index:20;padding:16px}
+      #tgo-overlay{position:absolute;inset:0;display:grid;place-items:center;background:#060910c4;backdrop-filter:blur(3px);z-index:20;padding:16px;overflow:auto}
       #tgo-overlay[hidden]{display:none}
-      .tgo-overlay-card{display:grid;gap:10px;justify-items:center;max-width:420px;padding:22px 26px;border:1px solid #34455d;border-radius:18px;background:#111927f2;text-align:center;box-shadow:0 20px 50px #000a}
+      .tgo-overlay-card{display:grid;gap:10px;justify-items:center;max-width:460px;width:100%;box-sizing:border-box;max-height:100%;overflow:auto;padding:22px 26px;border:1px solid #34455d;border-radius:18px;background:#111927f2;text-align:center;box-shadow:0 20px 50px #000a}
       .tgo-overlay-card strong{font-size:22px;color:#d6ff64}
       .tgo-overlay-card span{font-size:13px;color:#b8c4d6;line-height:1.5}
-      .tgo-overlay-card button{min-height:44px;padding:0 20px;border:0;border-radius:11px;background:#d6ff64;color:#0b1018;font:800 13px inherit;cursor:pointer}
+      .tgo-best-line{color:#d6ff64 !important;font-weight:700}
+      .tgo-overlay-card button{min-height:42px;padding:0 18px;border:0;border-radius:11px;background:#d6ff64;color:#0b1018;font:800 13px inherit;cursor:pointer}
+      .tgo-overlay-card button.tgo-btn-alt{background:#22324a;color:#f4f7fb;border:1px solid #3a4d69}
+      .tgo-menu-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+      .tgo-mode-desc{flex-basis:100%;font-size:11px;color:#8fa0b8;line-height:1.35;margin-top:-3px}
+      .tgo-tutorial{text-align:left;margin:0;padding-left:18px;font-size:12px;color:#a9b9cd;line-height:1.55;max-width:360px}
       .tgo-hint{padding:4px 12px 7px;text-align:center;font-size:11px;color:#8fa0b8;line-height:1.4}
       #tgo-touch{position:absolute;inset:0;pointer-events:none;z-index:10}
-      .tgo-pad{position:absolute;left:12px;bottom:12px;display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,46px);gap:4px;pointer-events:auto}
+      .tgo-pad{position:absolute;left:12px;bottom:12px;display:grid;grid-template-columns:repeat(3,50px);grid-template-rows:repeat(3,50px);gap:4px;pointer-events:auto}
       .tgo-act{position:absolute;right:14px;bottom:20px;pointer-events:auto;display:flex;gap:8px;align-items:flex-end}
-      .tgo-btn{display:grid;place-items:center;width:46px;height:46px;padding:0;border:1px solid #ffffff45;border-radius:13px;background:#0b1018c4;color:#fff;font:800 13px ui-monospace,monospace;touch-action:none;user-select:none;-webkit-user-select:none;opacity:.86}
+      .tgo-btn{display:grid;place-items:center;min-width:50px;height:50px;padding:0 8px;border:1px solid #ffffff45;border-radius:13px;background:#0b1018c4;color:#fff;font:800 12px ui-monospace,monospace;touch-action:none;user-select:none;-webkit-user-select:none;opacity:.9}
       .tgo-btn.down,.tgo-btn:active{background:#d6ff64;color:#0b1018;opacity:1}
-      .tgo-act .tgo-btn{width:62px;height:62px;border-radius:50%;font-size:14px}
+      .tgo-act .tgo-btn{min-width:64px;height:64px;border-radius:50%;font-size:13px}
       .tgo-pad .up{grid-column:2;grid-row:1}.tgo-pad .left{grid-column:1;grid-row:2}.tgo-pad .right{grid-column:3;grid-row:2}.tgo-pad .down{grid-column:2;grid-row:3}
       @media (max-width:560px){
-        #tgo-title{font-size:12px}.tgo-stat span{display:none}#tgo-hud{gap:5px;padding:6px 7px}#tgo-hud button{padding:0 8px}
+        #tgo-title{font-size:11px}.tgo-stat span{display:none}#tgo-hud{gap:4px;padding:5px 6px}#tgo-hud button{padding:0 6px;min-height:32px;font-size:10px}
+        #tgo-mode{max-width:72px}
         .tgo-hint{font-size:10px;padding:3px 6px 5px}
-        .tgo-pad{left:6px;bottom:6px;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px)}
-        .tgo-btn{width:44px;height:44px}.tgo-act{right:8px;bottom:12px}.tgo-act .tgo-btn{width:56px;height:56px}
+        .tgo-pad{left:6px;bottom:6px;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px)}
+        .tgo-btn{min-width:48px;height:48px}.tgo-act{right:8px;bottom:12px}.tgo-act .tgo-btn{min-width:60px;height:60px}
+        .tgo-overlay-card{padding:16px 14px}.tgo-overlay-card strong{font-size:19px}
       }
       @media (hover:hover) and (pointer:fine){ #tgo-touch{display:none} }
       @media (max-height:430px){ .tgo-hint{display:none} #tgo-hud{min-height:38px;padding-top:2px;padding-bottom:2px} #tgo-stage{padding:4px} }
@@ -159,8 +461,11 @@
         <span id="tgo-title"></span>
         <span class="tgo-stat"><span>Score</span><b id="tgo-score">0</b></span>
         <span class="tgo-stat"><span>Best</span><b id="tgo-best">0</b></span>
+        <button id="tgo-mode" type="button" hidden>Mode</button>
         <button id="tgo-pause" type="button">Pause</button>
         <button id="tgo-restart" type="button">Restart</button>
+        <button id="tgo-mute" type="button" aria-label="Mute sound">🔊</button>
+        <button id="tgo-full" type="button" aria-label="Fullscreen">⛶</button>
       </div>
       <div id="tgo-stage">
         <canvas id="tgo-canvas" width="${W}" height="${H}" aria-label="${game.title} game canvas"></canvas>
@@ -170,21 +475,32 @@
       <div class="tgo-hint">${game.controls || ""}</div>`;
     document.body.append(wrap);
     canvas = wrap.querySelector("#tgo-canvas");
-    ctx = canvas.getContext("2d");
+    ctx = canvas.getContext("2d", { alpha: false });
     stage = wrap.querySelector("#tgo-stage");
     overlay = wrap.querySelector("#tgo-overlay");
     wrap.querySelector("#tgo-title").textContent = game.title;
     wrap.querySelector("#tgo-pause").addEventListener("click", togglePause);
-    wrap.querySelector("#tgo-restart").addEventListener("click", reset);
+    wrap.querySelector("#tgo-restart").addEventListener("click", () => reset());
+    wrap.querySelector("#tgo-mute").addEventListener("click", () => TGO.toggleMute());
+    wrap.querySelector("#tgo-mode").addEventListener("click", () => { TGO.sfx("click"); TGO.S.paused = false; showMenu(); });
+    wrap.querySelector("#tgo-full").addEventListener("click", () => {
+      try {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else wrap.requestFullscreen?.();
+      } catch {}
+    });
     if (game.touch) buildTouch();
 
     canvas.addEventListener("pointerdown", event => {
       event.preventDefault();
+      audioCtx();
+      if (menuOpen || TGO.S.over || TGO.S.paused) return;
       canvas.setPointerCapture?.(event.pointerId);
       pointer = toVirtual(event); pointer.down = true;
-      if (game.down && !TGO.S.over && !TGO.S.paused) game.down(state, pointer, event);
+      if (game.down) game.down(state, pointer, event);
     });
     canvas.addEventListener("pointermove", event => {
+      if (menuOpen) return;
       const p = toVirtual(event);
       pointer.x = p.x; pointer.y = p.y;
       if (game.move && !TGO.S.over && !TGO.S.paused) game.move(state, pointer, event);
@@ -192,7 +508,7 @@
     const up = event => {
       if (!pointer.down) return;
       pointer.down = false;
-      if (game.up && !TGO.S.over && !TGO.S.paused) game.up(state, pointer, event);
+      if (game.up && !TGO.S.over && !TGO.S.paused && !menuOpen) game.up(state, pointer, event);
     };
     canvas.addEventListener("pointerup", up);
     canvas.addEventListener("pointercancel", up);
@@ -200,10 +516,13 @@
 
     document.addEventListener("keydown", event => {
       const k = event.key.toLowerCase();
+      const tag = event.target && event.target.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
       if (["arrowup", "arrowdown", "arrowleft", "arrowright", " ", "spacebar"].includes(k)) event.preventDefault();
       setKey(k, true, event.repeat);
     });
     document.addEventListener("keyup", event => { setKey(event.key, false, false); });
+    document.addEventListener("pointerdown", () => { audioCtx(); }, { once: true });
   }
 
   function buildTouch() {
@@ -227,15 +546,19 @@
       pad.append(bind("up", "ArrowUp"), bind("left", "ArrowLeft"), bind("right", "ArrowRight"), bind("down", "ArrowDown"));
       box.append(pad);
     }
-    if (cfg.action) {
+    const actions = cfg.actions || (cfg.action ? [{ key: cfg.action, label: cfg.actionLabel || "ACT" }] : []);
+    if (actions.length) {
       const act = document.createElement("div");
       act.className = "tgo-act";
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "tgo-btn"; b.textContent = cfg.actionLabel || "ACT"; b.setAttribute("aria-label", cfg.actionLabel || "Action");
-      const down = e => { e.preventDefault(); b.classList.add("down"); setKey(cfg.action, true, false); };
-      const up = e => { e.preventDefault(); b.classList.remove("down"); setKey(cfg.action, false, false); };
-      b.addEventListener("pointerdown", down); b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up);
-      act.append(b);
+      for (const a of actions) {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "tgo-btn"; b.textContent = a.label || "ACT"; b.setAttribute("aria-label", a.label || "Action");
+        const down = e => { e.preventDefault(); b.classList.add("down"); setKey(a.key, true, false); };
+        const up = e => { e.preventDefault(); b.classList.remove("down"); setKey(a.key, false, false); };
+        b.addEventListener("pointerdown", down); b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up);
+        b.addEventListener("pointerleave", e => { if (e.buttons) up(e); });
+        act.append(b);
+      }
       box.append(act);
     }
   }
@@ -245,14 +568,21 @@
     if (!lastTime) lastTime = now;
     const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
     lastTime = now;
+    if (menuOpen || !started) return;
     if (!TGO.S.paused) {
       TGO.S.time += dt;
       if (game.update && !TGO.S.over) game.update(state, dt);
+      if (state) stepEffects(state, dt);
       if (TGO.S.score > TGO.S.best) TGO.S.best = Math.floor(TGO.S.score);
+      shake *= Math.pow(0.02, dt);
+      if (shake < 0.2) shake = 0;
     }
     ctx.save();
-    ctx.clearRect(0, 0, W, H);
+    if (shake > 0.2) ctx.translate(TGO.rand(-shake, shake), TGO.rand(-shake, shake));
+    ctx.fillStyle = "#0d131d";
+    ctx.fillRect(-20, -20, W + 40, H + 40);
     if (game.draw) game.draw(state, ctx);
+    drawEffects(state, ctx);
     ctx.restore();
     syncHud();
   }
@@ -262,10 +592,15 @@
     game = TGO.games[id];
     if (!game) { document.body.textContent = "Unknown game: " + id; return; }
     buildDom();
-    TGO.S.best = loadBest();
-    reset();
+    TGO.S.best = loadOverallBest();
+    started = true;
+    showMenu();
+    syncHud();
     raf = requestAnimationFrame(frame);
     window.addEventListener("pagehide", () => { cancelAnimationFrame(raf); saveBest(); });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && started && !menuOpen && !TGO.S.paused && !TGO.S.over) togglePause();
+    });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();
