@@ -1,6 +1,6 @@
 # Daily TurboGames refresh
 
-Checked at: 2026-12-21T20:21:35.049943+00:00
+Checked at: 2026-12-22T18:03:41.143887+00:00
 
 Result: **attention**.
 
@@ -11,7 +11,7 @@ Result: **attention**.
 | Required launcher resource problems | 0 |
 | Inline JavaScript syntax failures | 0 |
 | Fresh remote URL checks | 3343 / 3343 |
-| Remote URLs requiring attention | 52 |
+| Remote URLs requiring attention | 84 |
 | Remote URLs deferred or skipped | 0 |
 
 The existing catalog and local artwork mappings are rebuilt. No new games are imported.
@@ -22,18 +22,25 @@ Full reports are attached to the GitHub Actions run as the daily-refresh-reports
 
 ## Remote issues (sample)
 
-- library-source/html5-games/clcreaturecardidle.html: http-error (HTTP 404)
-- library-source/html5-games/clcreaturecardidle.html: http-error (HTTP 404)
-- library-source/html5-games/clcreaturecardidle.html: http-error (HTTP 404)
+- library-source/emulated/pokemon/clpokenameless.html: http-error (HTTP 403)
 - library-source/html5-games/cljetrush.html: http-error (HTTP 400)
-- library-source/html5-games/clsubwaysurfersmonaco.html: http-error (HTTP 403)
 - library-source/html5-games/cljetrush.html: http-error (HTTP 404)
 - library-source/html5-games/cljetrush.html: http-error (HTTP 404)
-- library-source/html5-games/clretropingpong.html: http-error (HTTP 403)
+- library-source/html5-games/clstateio.html: http-error (HTTP 403)
+- library-source/html5-games/clyourturntodie.html: http-error (HTTP 403)
+- library-source/html5-games/clyourturntodie.html: http-error (HTTP 403)
 - library-source/html5-games/clretropingpong.html: http-error (HTTP 403)
 - library-source/html5-games/cldodecadragons.html: http-error (HTTP 403)
+- library-source/html5-games/cldodecadragons.html: http-error (HTTP 403)
+- library-source/html5-games/cljustaplatformerE2.html: http-error (HTTP 403)
+- library-source/html5-games/cljustaplatformerE2.html: http-error (HTTP 403)
+- library-source/html5-games/clprestigetree.html: http-error (HTTP 403)
+- library-source/html5-games/clplonky.html: http-error (HTTP 403)
+- library-source/html5-games/clslowroads.html: http-error (HTTP 403)
 - library-source/html5-games/cldtm.html: http-error (HTTP 404)
 - library-source/html5-games/cldtm.html: http-error (HTTP 404)
+- library-source/html5-games/PVZM.html: http-error (HTTP 403)
+- library-source/html5-games/clRedBall4.html: http-error (HTTP 403)
 - library-source/html5-games/Vs. Among Us Skeld Symphony.html: http-error (HTTP 400)
 - library-source/html5-games/Vs. Among Us Skeld Symphony.html: http-error (HTTP 404)
 - library-source/html5-games/clcamilla.html: http-error (HTTP 404)
@@ -42,13 +49,6 @@ Full reports are attached to the GitHub Actions run as the daily-refresh-reports
 - library-source/html5-games/clLSE.html: http-error (HTTP 404)
 - library-source/html5-games/clanemonesfall.html: http-error (HTTP 404)
 - library-source/html5-games/clanemonesfall.html: http-error (HTTP 404)
-- library-source/html5-games/clmonsterswing.html: http-error (HTTP 404)
+- library-source/html5-games/clmonsterswing.html: http-error (HTTP 403)
 - library-source/html5-games/clmonsterswing.html: http-error (HTTP 404)
 - library-source/html5-games/clbill.html: http-error (HTTP 404)
-- library-source/html5-games/clbill.html: http-error (HTTP 404)
-- library-source/html5-games/clsayorisnotebook.html: http-error (HTTP 404)
-- library-source/html5-games/clsayorisnotebook.html: http-error (HTTP 404)
-- library-source/html5-games/clshaggy.html: http-error (HTTP 404)
-- library-source/html5-games/clshaggy.html: http-error (HTTP 404)
-- library-source/html5-games/clsilver.html: http-error (HTTP 404)
-- library-source/html5-games/clsilver.html: http-error (HTTP 404)

@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-21T20:21:35.049943+00:00",
+  "checked_at": "2026-12-22T18:03:41.143887+00:00",
   "result": "attention",
   "catalog_entries": 3166,
   "local": {
@@ -13,28 +13,18 @@
     "checked": 3343,
     "skipped": 0,
     "counts": {
-      "reachable": 3291,
-      "http-error": 46,
-      "connection-error": 6
+      "reachable": 3259,
+      "http-error": 72,
+      "connection-error": 12
     },
-    "issues": 52
+    "issues": 84
   },
   "errors": [],
   "remote_issue_examples": [
     {
-      "source": "library-source/html5-games/clcreaturecardidle.html",
+      "source": "library-source/emulated/pokemon/clpokenameless.html",
       "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clcreaturecardidle.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clcreaturecardidle.html",
-      "result": "http-error",
-      "status": 404
+      "status": 403
     },
     {
       "source": "library-source/html5-games/cljetrush.html",
@@ -42,22 +32,27 @@
       "status": 400
     },
     {
-      "source": "library-source/html5-games/clsubwaysurfersmonaco.html",
+      "source": "library-source/html5-games/cljetrush.html",
+      "result": "http-error",
+      "status": 404
+    },
+    {
+      "source": "library-source/html5-games/cljetrush.html",
+      "result": "http-error",
+      "status": 404
+    },
+    {
+      "source": "library-source/html5-games/clstateio.html",
       "result": "http-error",
       "status": 403
     },
     {
-      "source": "library-source/html5-games/cljetrush.html",
+      "source": "library-source/html5-games/clyourturntodie.html",
       "result": "http-error",
-      "status": 404
+      "status": 403
     },
     {
-      "source": "library-source/html5-games/cljetrush.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clretropingpong.html",
+      "source": "library-source/html5-games/clyourturntodie.html",
       "result": "http-error",
       "status": 403
     },
@@ -72,6 +67,36 @@
       "status": 403
     },
     {
+      "source": "library-source/html5-games/cldodecadragons.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/cljustaplatformerE2.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/cljustaplatformerE2.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/clprestigetree.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/clplonky.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/clslowroads.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
       "source": "library-source/html5-games/cldtm.html",
       "result": "http-error",
       "status": 404
@@ -80,6 +105,16 @@
       "source": "library-source/html5-games/cldtm.html",
       "result": "http-error",
       "status": 404
+    },
+    {
+      "source": "library-source/html5-games/PVZM.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/clRedBall4.html",
+      "result": "http-error",
+      "status": 403
     },
     {
       "source": "library-source/html5-games/Vs. Among Us Skeld Symphony.html",
@@ -124,7 +159,7 @@
     {
       "source": "library-source/html5-games/clmonsterswing.html",
       "result": "http-error",
-      "status": 404
+      "status": 403
     },
     {
       "source": "library-source/html5-games/clmonsterswing.html",
@@ -133,41 +168,6 @@
     },
     {
       "source": "library-source/html5-games/clbill.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clbill.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clsayorisnotebook.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clsayorisnotebook.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clshaggy.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clshaggy.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clsilver.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clsilver.html",
       "result": "http-error",
       "status": 404
     }
