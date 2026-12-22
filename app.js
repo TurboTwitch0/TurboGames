@@ -311,12 +311,17 @@
       window.dispatchEvent(new CustomEvent("turbo:focus-toggle"));
       return;
     }
+    if (message.type === "turbogames:bigscreen-menu") {
+      window.dispatchEvent(new CustomEvent("turbo:bigscreen-menu"));
+      return;
+    }
     if (message.type === "turbogames:escape") {
       // Only the focused local games opt in. Preserve the first Escape for
       // browser fullscreen and keep other games' own pause/menu shortcuts.
       if (localArcade(activeItem) && dialog.open && document.activeElement === frame
           && !document.fullscreenElement && playerShare.hidden && recovery.hidden) {
-        if (document.body.classList.contains("tg-focus-mode")) window.dispatchEvent(new CustomEvent("turbo:leave-focus"));
+        if (document.documentElement.dataset.bigscreen === "on") window.dispatchEvent(new CustomEvent("turbo:bigscreen-escape"));
+        else if (document.body.classList.contains("tg-focus-mode")) window.dispatchEvent(new CustomEvent("turbo:leave-focus"));
         else closePlayer();
       }
       return;
@@ -1601,6 +1606,7 @@
     // A personal file might not match the original game or version. Keep
     // existing saves private and leave them intact, even on a failed boot.
     const config = { turboGames: 1, nonce, parentOrigin: location.origin, temporary: localCopy, openFL: item.openFL,
+      bigScreen: document.documentElement.dataset.bigscreen === "on",
       focusMode: document.body.classList.contains("tg-focus-mode"),
       local: localCopy ? {} : readSave(item), session: localCopy ? {} : sessionSaves.get(item.id) || {} };
     // Set srcdoc before insertion: a fresh iframe replaces its initial blank

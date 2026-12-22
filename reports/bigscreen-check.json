@@ -1,0 +1,131 @@
+{
+  "passed": true,
+  "site": "https://pv-92ab1cc56c57-agent37-abfd177d-8464-48d9-b67e-222ce8b1a9e5.freebuff.site",
+  "method": "Chromium checks against the full catalog with an injected simulated standard gamepad. All controller results are simulated. No physical controller hardware was used.",
+  "simulatedTests": true,
+  "realHardwareTests": "Not run: no physical controller was available in the test environment.",
+  "expectedCounts": {
+    "total": 3166,
+    "native": 1233,
+    "bridge": 9,
+    "verified": 1242
+  },
+  "checks": [
+    "Existing homepage still loads with the full catalog: 58 cards on the first page",
+    "Verified controller library matches the catalog: 1242 titles: 1233 native and 9 Big Screen keys",
+    "Keyboard B opens Big Screen Mode with large artwork and strong selected-game highlight: 12 cards, Page 1 of 104 · 1,242 titles",
+    "Keyboard arrows move through the library and update the hero",
+    "Keyboard E/Q changes tabs and F saves or removes favorites: pulsar-hockey",
+    "Keyboard opens the Big Screen menu, test screen, settings and fullscreen",
+    "Escape closes Big Screen Mode and restores the normal site",
+    "Simulated Xbox-style controller connects with notification, status pill and vibration support: Controller connected: Simulated Xbox Controller",
+    "D-pad, left stick and repeat navigation move smoothly: repeated to index 20",
+    "Controller next-filter and shoulder buttons switch library tabs",
+    "Controller X saves a favorite and the Favorites tab lists it",
+    "Controller launches Glow Circuit and bridge keys reach the game only: keys: Space, ArrowRight",
+    "Controller inputs do not change the background website while playing",
+    "Holding Start opens the controller-friendly quick menu; a short tap does not",
+    "Keyboard M opens the quick menu from inside the game; Escape closes it",
+    "Fullscreen from the quick menu fills the display and keeps the menu visible",
+    "Quick menu Restart reloads the game and controller input still works",
+    "Disconnect while playing opens the quick menu; reconnect restores controller and Resume works: Controller reconnected: Simulated Xbox Controller",
+    "Quick menu Exit to catalog returns to the same selected game",
+    "A second game launches, plays with the controller and exits with keyboard menu navigation",
+    "Native controller game keeps gamepad permission and never receives Big Screen key bridge input: frame Gamepad API pads: 0",
+    "Controller test screen shows live simulated input and distinguishes simulated tests from real hardware tests: Simulated controller badge shown",
+    "Test vibration calls the fake controller actuator and reports success",
+    "Button mapping capture updates labels and persists: confirm -> View (button 9)",
+    "Remapped controller button launches a game and the old button no longer does",
+    "Settings reset restores default mappings and vibration on",
+    "PlayStation-style labels and connection notification work with a simulated PlayStation pad: Controller connected: Simulated Playstation DualSense",
+    "Big Screen layout stays usable on a 1920x1080 TV and a 390x844 phone: TV 5 columns, phone 2 columns, no overflow",
+    "Direct ?bigscreen=1 link opens Big Screen Mode, Exit closes it and normal search still works",
+    "No page errors during the full Big Screen check"
+  ],
+  "details": {
+    "counts": {
+      "verified": 1242,
+      "native": 1233,
+      "bridge": 9,
+      "compatBridge": "bridge",
+      "compatNative": "native",
+      "compatNone": "none"
+    },
+    "desktop": {
+      "open": true,
+      "hidden": false,
+      "inert": true,
+      "ariaHidden": "true",
+      "selected": "pulsar-hockey",
+      "title": "Pulsar Hockey",
+      "heroArt": "assets/covers/arcade/pulsar-hockey.svg",
+      "cardCount": 12,
+      "selectedCount": 1,
+      "selectedCurrent": "true",
+      "selectedBorder": "rgb(214, 255, 100)",
+      "selectedShadow": "rgb(11, 16, 24) 0px 0px 0px 3px, rgb(214, 255, 100) 0px 0px 0px 7px, color(srgb 0.839216 1 0.392157 / 0.34) 0px 22px 62px 0px",
+      "selectedArtHeight": 276,
+      "focusCard": true,
+      "overflow": 0,
+      "page": "Page 1 of 104 · 1,242 titles",
+      "gridCols": 4
+    },
+    "selected": {
+      "selected": "glow-circuit",
+      "title": "Glow Circuit"
+    },
+    "gamesPlayed": [
+      "glow-circuit",
+      "skyline-sprint",
+      "glow-circuit (remapped confirm)"
+    ],
+    "native": {
+      "keys": [],
+      "hasBridgeKey": false,
+      "overlayHidden": null,
+      "gamepadCount": 0,
+      "frameAttrs": {
+        "allow": "autoplay; fullscreen; gamepad; clipboard-read; clipboard-write",
+        "sandbox": "allow-scripts allow-forms allow-pointer-lock allow-modals allow-popups allow-presentation allow-downloads"
+      },
+      "injectedBridgeKeys": false
+    },
+    "testScreen": {
+      "kind": "simulated",
+      "kindLabel": "Simulated controller",
+      "source": "Simulated Xbox Controller (Test)",
+      "warning": "This screen reads the browser Gamepad API. A simulated or virtual controller can look the same as real hardware. Simulated tests do not prove that real hardware works. Move the sticks, press buttons and use the vibration test to check your controller.",
+      "notice": "Mapping: standard · Index 0. This test uses simulated input, not real controller hardware.",
+      "pressed": [
+        "0",
+        "3"
+      ],
+      "axes": [
+        "+0.50",
+        "-0.75",
+        "+0.25",
+        "+0.00"
+      ],
+      "knob": "translate(19px, -28.5px)",
+      "cells": 16
+    },
+    "tv": {
+      "width": 1920,
+      "height": 1080,
+      "cols": 5,
+      "overflow": 0,
+      "selectedArtHeight": 294,
+      "titleSize": 78,
+      "selectedInViewport": true
+    },
+    "phone": {
+      "width": 390,
+      "cols": 2,
+      "overflow": 0,
+      "headerButtonHidden": true,
+      "selectedInViewport": true,
+      "exitVisible": true
+    }
+  },
+  "errors": []
+}

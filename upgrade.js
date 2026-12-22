@@ -3330,6 +3330,7 @@ document.addEventListener("DOMContentLoaded",run);
       el("span", { class: "tg-hub-arrow", html: svg("arrow") })));
     const cards = [
       { icon: "star", title: "Ratings, notes & reports", note: `${s.rated} rated · ${s.noted} notes · ${reports.length} saved reports`, onClick: () => openNotes() },
+      { icon: "fullscreen", title: "Big Screen Mode", note: "Play with a controller on a TV or large screen", onClick: () => { $("#tg-hub-dialog").close(); window.TurboBigScreen?.open?.(); } },
       { icon: "folder", title: "Collections", note: playlists.length ? `${playlists.length} playlist${playlists.length === 1 ? "" : "s"} · ${s.playlistGames} ${s.playlistGames === 1 ? "game" : "games"}` : "Build custom playlists", onClick: () => openCollections() },
       { icon: "dice", title: "Surprise me", note: "Spin up a random game", onClick: () => openRandom("any") },
       { icon: "trophy", title: "Stats & achievements", note: `${unlocked} / ${ACHIEVEMENTS.length} unlocked · ${formatDuration(s.totalMs, true)} played`, onClick: openStats },

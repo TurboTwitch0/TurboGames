@@ -18,6 +18,7 @@
     <script>
       // Apply the saved look before first paint so the page never flashes.
       window.__tgInitialSearch = location.search;
+      if (new URLSearchParams(location.search).get("bigscreen") === "1") document.documentElement.dataset.bigscreen = "on";
       try {
         const look = JSON.parse(localStorage.getItem("turbogames:theme") || "null");
         if (look && typeof look === "object") {
@@ -35,6 +36,7 @@
     <link rel="stylesheet" data-core href="library.css" />
     <link rel="stylesheet" data-core href="player-tools.css" />
     <link rel="stylesheet" href="upgrade.css" />
+    <link rel="stylesheet" href="bigscreen.css" />
     <link rel="icon" href="assets/brand/turbogames-mark.svg" type="image/svg+xml" />
     <link rel="preload" as="image" href="assets/brand/orbit-preview.webp" type="image/webp" fetchpriority="high" />
     <link rel="apple-touch-icon" href="outputs/turbogames-brand-kit/turbogames-mark.png" />
@@ -45,6 +47,7 @@
     <script src="app.js" defer></script>
     <script src="proxy-destinations.js" defer></script>
     <script src="upgrade.js" defer></script>
+    <script src="bigscreen.js" defer></script>
     <script>
       // Keep this recovery path in the document so it can run even when
       // app.js itself failed. Successful loads need no extra requests.

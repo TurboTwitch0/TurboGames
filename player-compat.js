@@ -173,6 +173,19 @@
       parent.postMessage({ type: "turbogames:escape", nonce: config.nonce }, config.parentOrigin);
     });
   }
+  // Big Screen Mode keyboard fallback: M asks the player to open its quick menu.
+  // This only runs when the game was launched from Big Screen Mode and never
+  // touches controller input or the game's own gamepad handling.
+  if (config.bigScreen) {
+    window.addEventListener("keydown", event => {
+      if (!event.isTrusted || event.repeat || event.isComposing || event.defaultPrevented
+          || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      if (event.key.toLowerCase() !== "m") return;
+      if (document.pointerLockElement || document.querySelector("dialog[open]")) return;
+      event.preventDefault();
+      parent.postMessage({ type: "turbogames:bigscreen-menu", nonce: config.nonce }, config.parentOrigin);
+    });
+  }
   // Unity's optional asset cache probes window.caches before it falls back to
   // regular HTTP. The opaque-frame getter throws instead of returning absent.
   // Expose absence only in that denied case; never replace a usable Cache API.
