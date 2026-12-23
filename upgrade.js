@@ -518,8 +518,18 @@
     { id: "critic-3", name: "Game Critic", desc: "Rate 3 games", icon: "⭐", goal: 3, progress: s => s.rated },
     { id: "note-taker", name: "Note Taker", desc: "Write notes on 2 games", icon: "📝", goal: 2, progress: s => s.noted },
     { id: "daily-3", name: "Challenge Regular", desc: "Complete 3 daily challenges", icon: "📅", goal: 3, progress: s => s.dailyDone },
-    { id: "weekly-1", name: "Weekly Winner", desc: "Complete a weekly challenge", icon: "🏅", goal: 1, progress: s => s.weeklyDone }
+    { id: "weekly-1", name: "Weekly Winner", desc: "Complete a weekly challenge", icon: "🏅", goal: 1, progress: s => s.weeklyDone },
+    { id: "switchyard-three-star", name: "Perfect Dispatcher", desc: "Earn three stars on any Switchyard Express yard", icon: "🚦", goal: 1, progress: () => stats.unlocked["switchyard-three-star"] ? 1 : 0 },
+    { id: "switchyard-endless-10", name: "Endless Line", desc: "Deliver 10 trains in one Endless Yard run", icon: "🚂", goal: 1, progress: () => stats.unlocked["switchyard-endless-10"] ? 1 : 0 },
+    { id: "lantern-first-escape", name: "First Light", desc: "Escape the Sunken Grotto in Lantern Depths", icon: "🏮", goal: 1, progress: () => stats.unlocked["lantern-first-escape"] ? 1 : 0 },
+    { id: "lantern-hidden-treasure", name: "Deep Glint", desc: "Find a hidden treasure in Lantern Depths", icon: "💎", goal: 1, progress: () => stats.unlocked["lantern-hidden-treasure"] ? 1 : 0 },
+    { id: "harbor-first-rescue", name: "Safe Harbor", desc: "Complete a Harbor Rescue mission", icon: "⛵", goal: 1, progress: () => stats.unlocked["harbor-first-rescue"] ? 1 : 0 },
+    { id: "harbor-three-star", name: "Storm Rider", desc: "Earn three stars in Harbor Rescue", icon: "🌊", goal: 1, progress: () => stats.unlocked["harbor-three-star"] ? 1 : 0 }
   ];
+  const GAME_ACHIEVEMENT_IDS = new Set([
+    "switchyard-three-star", "switchyard-endless-10", "lantern-first-escape",
+    "lantern-hidden-treasure", "harbor-first-rescue", "harbor-three-star"
+  ]);
   function countCategory(s, category) {
     let count = 0;
     for (const id of Object.keys(stats.games)) if (itemsById.get(id)?.category === category) count += 1;
@@ -3786,6 +3796,24 @@ document.addEventListener("DOMContentLoaded",run);
       updatePlusBadges();
       scheduleShelves();
     }
+  });
+
+  // Local games report achievements from inside the player frame. Accept only
+  // a known id, a valid achievement definition and a message that comes from
+  // the live game frame. app.js normalises parent.postMessage through the
+  // page window for opaque frames, so the page window itself is also the
+  // expected source when the frame is running under that wrapper.
+  window.addEventListener("message", event => {
+    const data = event.data;
+    if (!data || data.type !== "turbogames:achievement" || typeof data.id !== "string" || !GAME_ACHIEVEMENT_IDS.has(data.id)) return;
+    const frame = document.getElementById("game-frame");
+    if (!frame || (event.source !== frame.contentWindow && event.source !== window)) return;
+    const achievement = ACHIEVEMENTS.find(item => item.id === data.id);
+    if (!achievement || stats.unlocked[data.id]) return;
+    stats.unlocked[data.id] = Date.now();
+    saveStats();
+    toast(`Achievement unlocked: ${achievement.name}. ${achievement.desc}.`, { icon: achievement.icon, tone: "achievement" });
+    refreshStatUI();
   });
 
   // Defer shelf work until the container is near the viewport or the page is idle.
