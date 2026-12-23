@@ -1031,6 +1031,11 @@ html[data-motion="on"]:not([data-lowpower="on"]) .tg-shelf-track > * { animation
 .tg-party-button:hover { border-color: var(--lime) !important; background: #d6ff641c !important; }
 .is-embedded .tg-party-button { display: none; }
 .tg-party-hero { color: var(--lime); font-weight: 800; }
+/* Challenge a Friend shortcut in the header and hero. */
+.tg-challenge-button { color: #6ee7f2 !important; border-color: #6ee7f259 !important; background: #6ee7f20f !important; text-decoration: none; }
+.tg-challenge-button:hover { border-color: #6ee7f2 !important; background: #6ee7f21c !important; }
+.is-embedded .tg-challenge-button { display: none; }
+.tg-challenge-hero { color: #6ee7f2; font-weight: 800; }
 
 @media (prefers-reduced-motion: reduce) {
   html[data-motion="on"]:not([data-lowpower="on"]) .tg-shelf,

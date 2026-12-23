@@ -49,6 +49,18 @@
 /party.css
   Cache-Control: public, max-age=0, must-revalidate
 
+/challenge.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/challenge.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/challenge-core.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/challenge.css
+  Cache-Control: public, max-age=0, must-revalidate
+
 /catalog.js
   Cache-Control: public, max-age=0, must-revalidate
 

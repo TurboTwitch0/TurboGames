@@ -255,7 +255,7 @@
         s.pickupTimer = rand(1.6, 3.0);
         const lane = ri(0, 3);
         if (!s.cars.some(car => car.lane === lane && car.y < 200)) {
-          const type = Math.random() < 0.3 ? "nitro" : "coin";
+          const type = TGO.rand() < 0.3 ? "nitro" : "coin";
           s.pickups.push({ lane, y: -50, type, taken: false, spin: rand(6) });
         }
       }

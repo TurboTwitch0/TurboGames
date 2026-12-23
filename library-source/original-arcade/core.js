@@ -10,9 +10,31 @@
   TGO.def = function (game) { TGO.games[game.id] = game; };
   TGO.key = (...names) => names.some(name => TGO.keys[String(name).toLowerCase() === "space" ? " " : String(name).toLowerCase()]);
   TGO.clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  TGO.rand = (a, b) => (b === undefined ? Math.random() * a : a + Math.random() * (b - a));
+  /* Seeded gameplay randomness for Challenge a Friend. Ordinary games keep Math.random. */
+  function hashSeed(text) {
+    let h = 2166136261 >>> 0;
+    const value = String(text || "0");
+    for (let i = 0; i < value.length; i += 1) {
+      h ^= value.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+  function makeSeededRandom(seed) {
+    let a = hashSeed(seed) || 1;
+    return function nextRandom() {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  let seededRandom = null;
+  function gameplayRandom() { return seededRandom ? seededRandom() : Math.random(); }
+  function visualRandom(a, b) { return b === undefined ? Math.random() * a : a + Math.random() * (b - a); }
+  TGO.rand = (a, b) => (b === undefined ? gameplayRandom() * a : a + gameplayRandom() * (b - a));
   TGO.ri = (a, b) => Math.floor(TGO.rand(a, b + 1));
-  TGO.pick = list => list[Math.floor(Math.random() * list.length)];
+  TGO.pick = list => list[Math.floor(gameplayRandom() * list.length)];
   TGO.hit = (ax, ay, ar, bx, by, br) => Math.hypot(ax - bx, ay - by) < ar + br;
   TGO.roundRect = function (ctx, x, y, w, h, r) {
     const radius = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
@@ -38,6 +60,10 @@
   let pointer = { x: W / 2, y: H / 2, down: false };
   let menuOpen = true, captureMode = false, shake = 0, muted = false, started = false;
   let party = null, partySent = false;
+  let challenge = null, challengeSent = false, challengeForced = false;
+  let ghostSamples = [], ghostTrack = null, ghostIndex = 0;
+  const GHOST_GAMES = ["top-down-racer", "lane-rush", "alpine-slalom"];
+  const GHOST_HZ = 8;
 
   function bestKey(modeId) {
     if (!modeId || modeId === "classic" || modeId === "default") return "turbo-original-best:" + game.id;
@@ -153,14 +179,14 @@
     const o = opt || {};
     const n = count || 8;
     for (let i = 0; i < n; i++) {
-      const a = o.angle !== undefined ? o.angle + TGO.rand(-(o.spread ?? 0.6), o.spread ?? 0.6) : TGO.rand(Math.PI * 2);
-      const sp = TGO.rand(o.min ?? 40, o.max ?? 220);
-      const life = TGO.rand(o.lifeMin ?? 0.25, o.lifeMax ?? 0.6);
+      const a = o.angle !== undefined ? o.angle + visualRandom(-(o.spread ?? 0.6), o.spread ?? 0.6) : visualRandom(Math.PI * 2);
+      const sp = visualRandom(o.min ?? 40, o.max ?? 220);
+      const life = visualRandom(o.lifeMin ?? 0.25, o.lifeMax ?? 0.6);
       s.fx.push({
-        x: x + TGO.rand(-3, 3), y: y + TGO.rand(-3, 3),
+        x: x + visualRandom(-3, 3), y: y + visualRandom(-3, 3),
         vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
         life, max: life, color: color || "#d6ff64",
-        size: o.size ?? TGO.rand(2, 5), gravity: o.gravity ?? 140
+        size: o.size ?? visualRandom(2, 5), gravity: o.gravity ?? 140
       });
     }
     if (s.fx.length > 280) s.fx.splice(0, s.fx.length - 280);
@@ -223,6 +249,7 @@
     TGO.sfx(TGO.S.won ? "win" : "lose");
     showOverlay();
     if (party) sendPartyResult();
+    if (challenge) sendChallengeResult();
   };
 
   /* ---------- Party Cup result bridge (inactive outside a Party Cup turn) ---------- */
@@ -243,6 +270,148 @@
       time: Math.round((Number(TGO.S.time) || 0) * 100) / 100,
       message: String(TGO.S.msg || "")
     });
+  }
+  /* ---------- Challenge a Friend result bridge (inactive outside a challenge) ---------- */
+  function bytesToBase64Url(bytes) {
+    let binary = "";
+    for (let i = 0; i < bytes.length; i += 1) binary += String.fromCharCode(bytes[i]);
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function base64UrlToBytes(text) {
+    try {
+      const padded = text.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((text.length + 3) % 4);
+      const binary = atob(padded);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+      return bytes;
+    } catch { return null; }
+  }
+  function encodeGhost(samples) {
+    if (!samples || !samples.length) return "";
+    const count = Math.min(samples.length, 1200);
+    const bytes = new Uint8Array(4 + count * 6);
+    bytes[0] = 1; bytes[1] = GHOST_HZ; bytes[2] = count & 255; bytes[3] = (count >> 8) & 255;
+    let prevT = Number(samples[0].t) || 0;
+    for (let i = 0; i < count; i += 1) {
+      const sample = samples[i];
+      const t = Number(sample.t) || 0;
+      const dt = Math.max(0, Math.min(255, Math.round((t - prevT) * GHOST_HZ)));
+      prevT = t;
+      const off = 4 + i * 6;
+      bytes[off] = dt;
+      const x = Math.max(0, Math.min(960, Math.round(sample.x)));
+      const y = Math.max(0, Math.min(600, Math.round(sample.y)));
+      bytes[off + 1] = x & 255; bytes[off + 2] = (x >> 8) & 255;
+      bytes[off + 3] = y & 255; bytes[off + 4] = (y >> 8) & 255;
+      bytes[off + 5] = sample.a & 255;
+    }
+    return "g1:" + bytesToBase64Url(bytes);
+  }
+  function decodeGhost(code) {
+    if (typeof code !== "string" || !code.startsWith("g1:") || code.length > 20000) return null;
+    const bytes = base64UrlToBytes(code.slice(3));
+    if (!bytes || bytes.length < 4 || bytes[0] !== 1) return null;
+    const hz = bytes[1];
+    if (hz < 1 || hz > 20) return null;
+    const count = bytes[2] | (bytes[3] << 8);
+    if (count < 1 || count > 1200 || bytes.length !== 4 + count * 6) return null;
+    const samples = [];
+    let t = 0;
+    for (let i = 0; i < count; i += 1) {
+      const off = 4 + i * 6;
+      t += bytes[off] / hz;
+      const x = bytes[off + 1] | (bytes[off + 2] << 8);
+      const y = bytes[off + 3] | (bytes[off + 4] << 8);
+      const raw = bytes[off + 5];
+      samples.push({ t, x, y, raw, angle: (raw / 255) * Math.PI * 2, boost: raw > 0 });
+    }
+    return { hz, samples };
+  }
+  function ghostAngleFor(s) {
+    if (game.id === "top-down-racer") {
+      const raw = Number(s.a) || 0;
+      const norm = ((raw % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      return Math.round((norm / (Math.PI * 2)) * 255) & 255;
+    }
+    if (game.id === "lane-rush") return s.boosting ? 1 : 0;
+    return 0;
+  }
+  function recordGhost(s) {
+    if (!challenge || !s || typeof s.x !== "number" || typeof s.y !== "number") return;
+    if (!GHOST_GAMES.includes(game.id) || ghostSamples.length >= 1200) return;
+    const last = ghostSamples[ghostSamples.length - 1];
+    if (!last) {
+      ghostSamples.push({ t: 0, x: s.x, y: s.y, a: ghostAngleFor(s) });
+      return;
+    }
+    if (TGO.S.time - last.t >= 1 / GHOST_HZ - 0.001) {
+      ghostSamples.push({ t: TGO.S.time, x: s.x, y: s.y, a: ghostAngleFor(s) });
+    }
+  }
+  function drawGhost(s) {
+    if (!ghostTrack || !samplesReady() || !state) return;
+    const samples = ghostTrack.samples;
+    if (!samples || !samples.length) return;
+    const time = Number(TGO.S.time) || 0;
+    while (ghostIndex + 1 < samples.length && samples[ghostIndex + 1].t <= time) ghostIndex += 1;
+    const a = samples[ghostIndex];
+    if (time > a.t + 1.5) return;
+    const b = samples[ghostIndex + 1] || a;
+    const span = b.t - a.t;
+    const k = span > 0 ? TGO.clamp((time - a.t) / span, 0, 1) : 0;
+    const x = a.x + (b.x - a.x) * k;
+    const y = a.y + (b.y - a.y) * k;
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    if (game.id === "top-down-racer") {
+      ctx.translate(x, y);
+      ctx.rotate(a.angle + (b.angle - a.angle) * k);
+      ctx.fillStyle = "#6ee7f2";
+      TGO.roundRect(ctx, -20, -13, 40, 26, 8); ctx.fill();
+      ctx.fillStyle = "#0b1018";
+      TGO.roundRect(ctx, 2, -10, 16, 20, 5); ctx.fill();
+    } else if (game.id === "lane-rush") {
+      if (a.boost) {
+        ctx.fillStyle = "#ffb86b";
+        ctx.beginPath(); ctx.moveTo(x - 24, y + 54); ctx.lineTo(x, y + 96); ctx.lineTo(x + 24, y + 54); ctx.fill();
+      }
+      ctx.fillStyle = "#6ee7f2";
+      TGO.roundRect(ctx, x - 30, y - 54, 60, 108, 15); ctx.fill();
+      ctx.fillStyle = "#0b1018";
+      TGO.roundRect(ctx, x - 19, y - 28, 38, 30, 6); ctx.fill();
+    } else {
+      ctx.fillStyle = "#6ee7f2";
+      ctx.beginPath(); ctx.arc(x, y, 18, 0, 7); ctx.fill();
+      ctx.fillStyle = "#0b1018";
+      ctx.beginPath(); ctx.arc(x, y, 8, 0, 7); ctx.fill();
+    }
+    ctx.restore();
+    ctx.save();
+    ctx.globalAlpha = 0.9;
+    TGO.text(ctx, "GHOST", x, y - 36, 11, "#6ee7f2", "center", 800);
+    ctx.restore();
+  }
+  function samplesReady() { return ghostTrack && ghostTrack.samples && ghostTrack.samples.length > 0; }
+  function sendChallengeResult() {
+    if (!challenge || challengeSent) return;
+    challengeSent = true;
+    const ghost = GHOST_GAMES.includes(game.id) ? encodeGhost(ghostSamples) : "";
+    try {
+      window.parent.postMessage({
+        type: "turbogames:challenge-result",
+        token: challenge.token,
+        gameId: game.id,
+        mode: TGO.S.mode,
+        seed: challenge.seed,
+        score: Math.max(0, Math.floor(Number(TGO.S.score) || 0)),
+        time: Math.round((Number(TGO.S.time) || 0) * 100) / 100,
+        won: !!TGO.S.won,
+        completed: !challengeForced && !!TGO.S.won,
+        forced: challengeForced,
+        message: String(TGO.S.msg || ""),
+        ghost
+      }, "*");
+    } catch {}
   }
   TGO.win = function (message) { TGO.end(message, { won: true }); };
   TGO.add = function (n) {
@@ -366,15 +535,21 @@
   function reset(modeId) {
     if (!game) return;
     partySent = false;
+    challengeSent = false;
+    challengeForced = false;
     state = {};
     TGO.S.score = 0; TGO.S.time = 0; TGO.S.over = false; TGO.S.won = false; TGO.S.newBest = false;
     TGO.S.msg = ""; TGO.S.paused = false;
     if (modeId) TGO.S.mode = modeId;
     else if (!TGO.S.mode) TGO.S.mode = (game.modes && game.modes[0] && game.modes[0].id) || "classic";
+    seededRandom = challenge ? makeSeededRandom(challenge.seed) : null;
+    ghostIndex = 0;
+    ghostSamples = [];
     pointer.down = false; shake = 0; menuOpen = false;
     overlay.classList.remove("is-paused");
     TGO.sfx("click");
     if (game.reset) game.reset(state, TGO.S.mode); else if (game.init) game.init(state, TGO.S.mode);
+    if (challenge && GHOST_GAMES.includes(game.id)) recordGhost(state);
     saveBest();
     bumpStat("started");
     hideOverlay();
@@ -441,6 +616,8 @@
       #tgo-title{font-weight:800;font-size:14px;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
       #tgo-wrap.is-party #tgo-hud{border-bottom:3px solid var(--party-color,#d6ff64)}
       #tgo-wrap.is-party #tgo-best-stat{display:none}
+      #tgo-wrap.is-challenge #tgo-hud{border-bottom:3px solid var(--challenge-color,#6ee7f2)}
+      #tgo-wrap.is-challenge #tgo-best-stat{display:none}
       .tgo-stat{display:flex;align-items:center;gap:5px;font:700 11px ui-monospace,Consolas,monospace;color:#9fb0c7;white-space:nowrap}
       .tgo-stat b{color:#d6ff64;font-size:13px}
       #tgo-hud button{min-height:34px;padding:0 11px;border:1px solid #35445a;border-radius:9px;background:#172131;color:#f4f7fb;font:700 11px inherit;cursor:pointer}
@@ -598,15 +775,17 @@
       TGO.S.time += dt;
       if (game.update && !TGO.S.over) game.update(state, dt);
       if (state) stepEffects(state, dt);
+      if (challenge && !TGO.S.over) recordGhost(state);
       if (TGO.S.score > TGO.S.best) TGO.S.best = Math.floor(TGO.S.score);
       shake *= Math.pow(0.02, dt);
       if (shake < 0.2) shake = 0;
     }
     ctx.save();
-    if (shake > 0.2) ctx.translate(TGO.rand(-shake, shake), TGO.rand(-shake, shake));
+    if (shake > 0.2) ctx.translate(visualRandom(-shake, shake), visualRandom(-shake, shake));
     ctx.fillStyle = "#0d131d";
     ctx.fillRect(-20, -20, W + 40, H + 40);
     if (game.draw) game.draw(state, ctx);
+    if (challenge) drawGhost(state);
     drawEffects(state, ctx);
     ctx.restore();
     syncHud();
@@ -617,8 +796,23 @@
     game = TGO.games[id];
     if (!game) { document.body.textContent = "Unknown game: " + id; return; }
     let partyConfig = null;
+    let challengeConfig = null;
     try {
       const query = new URLSearchParams(location.search);
+      const cToken = query.get("tgChallenge");
+      if (cToken && /^[a-z0-9-]{8,80}$/i.test(cToken)) {
+        const seed = (query.get("tgSeed") || "").toLowerCase();
+        const type = query.get("tgChallengeType") || "score";
+        const ghostRaw = query.get("tgGhost") || "";
+        challengeConfig = {
+          token: cToken,
+          mode: (query.get("tgMode") || "").slice(0, 24),
+          seed: /^[0-9a-f]{8}$/.test(seed) ? seed : "00000000",
+          type: ["score", "time", "seed"].includes(type) ? type : "score",
+          nickname: (query.get("tgNick") || "").replace(/[\u0000-\u001f]/g, "").slice(0, 16),
+          ghost: /^g1:[A-Za-z0-9_-]{8,20000}$/.test(ghostRaw) ? ghostRaw : ""
+        };
+      }
       const token = query.get("tgParty");
       if (token && /^[a-z0-9-]{8,80}$/i.test(token)) {
         const color = query.get("tgColor") || "";
@@ -631,7 +825,20 @@
       }
     } catch {}
     party = partyConfig;
+    challenge = challengeConfig;
     buildDom();
+    if (challenge) {
+      wrap.classList.add("is-challenge");
+      ghostTrack = decodeGhost(challenge.ghost);
+      window.addEventListener("message", event => {
+        const message = event.data;
+        if (!message || message.type !== "turbogames:challenge-finish" || message.token !== challenge.token) return;
+        if (TGO.S.over || menuOpen) return;
+        challengeForced = true;
+        TGO.S.paused = false;
+        TGO.end(`Attempt ended — score ${Math.floor(TGO.S.score)}.`, { won: false });
+      });
+    }
     if (party) {
       wrap.classList.add("is-party");
       wrap.style.setProperty("--party-color", party.color);
@@ -652,6 +859,13 @@
       reset(wanted);
       wrap.querySelector("#tgo-title").textContent = game.title + (party.player ? " · " + party.player : "");
       postParty({ type: "turbogames:party-ready", token: party.token, gameId: game.id });
+    }
+    if (challenge) {
+      const modes = game.modes || [];
+      const wanted = challenge.mode && modes.some(m => m.id === challenge.mode) ? challenge.mode : (modes[0]?.id || "classic");
+      reset(wanted);
+      wrap.querySelector("#tgo-title").textContent = game.title + " · Challenge";
+      try { window.parent.postMessage({ type: "turbogames:challenge-ready", token: challenge.token, gameId: game.id }, "*"); } catch {}
     }
     syncHud();
     raf = requestAnimationFrame(frame);

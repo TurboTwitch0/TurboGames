@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1018" />
+    <title>TurboGames Challenge a Friend</title>
+    <meta name="description" content="TurboGames Challenge a Friend: play an original game, then share a link with the same game, mode, seed and conditions. No account is needed." />
+    <link rel="icon" href="assets/brand/turbogames-mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="challenge.css" />
+    <script src="challenge-core.js" defer></script>
+    <script src="challenge.js" defer></script>
+  </head>
+  <body>
+    <div class="ch-bg" aria-hidden="true">
+      <span class="ch-glow glow-a"></span>
+      <span class="ch-glow glow-b"></span>
+      <span class="ch-glow glow-c"></span>
+    </div>
+    <header class="ch-top">
+      <a class="ch-brand" href="index.html" aria-label="Back to TurboGames">
+        <img src="assets/brand/turbogames-mark.svg" width="38" height="38" alt="" />
+        <span class="ch-brand-copy"><strong>TurboGames</strong><span>Challenge a Friend</span></span>
+      </a>
+      <nav class="ch-top-actions" aria-label="Challenge options">
+        <button type="button" id="challenge-history-btn" class="ch-btn ghost small">
+          <span id="history-btn-label">History</span>
+          <span id="history-count" class="ch-badge" aria-hidden="true">0</span>
+        </button>
+      </nav>
+    </header>
+    <main id="challenge-app" class="ch-main">
+      <noscript><p class="ch-noscript">Challenge a Friend needs JavaScript to run.</p></noscript>
+      <section id="screen-menu" class="ch-screen" aria-label="Challenge menu" hidden></section>
+      <section id="screen-incoming" class="ch-screen" aria-label="Incoming challenge" hidden></section>
+      <section id="screen-play" class="ch-screen" aria-label="Play challenge" hidden></section>
+      <section id="screen-result" class="ch-screen" aria-label="Challenge result" hidden></section>
+      <section id="screen-history" class="ch-screen" aria-label="Challenge history" hidden></section>
+      <section id="screen-invalid" class="ch-screen" aria-label="Invalid challenge link" hidden></section>
+    </main>
+    <div id="challenge-toast" class="ch-toast" role="status" aria-live="polite" hidden></div>
+    <div id="challenge-dialog" class="ch-dialog" role="dialog" aria-modal="true" aria-labelledby="challenge-dialog-title" hidden></div>
+  </body>
+</html>
