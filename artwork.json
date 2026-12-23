@@ -21231,5 +21231,23 @@
     "source": "library-source/html5-games/tgo-mancala.html",
     "attribution": "Original cover art created for TurboGames.",
     "captureType": "illustration"
+  },
+  "switchyard-express": {
+    "image": "assets/covers/arcade/switchyard-express.svg",
+    "type": "arcade-illustration",
+    "source": "games/switchyard-express.html",
+    "attribution": "Original TurboGames artwork for Switchyard Express."
+  },
+  "lantern-depths": {
+    "image": "assets/covers/arcade/lantern-depths.svg",
+    "type": "arcade-illustration",
+    "source": "games/lantern-depths.html",
+    "attribution": "Original TurboGames artwork for Lantern Depths."
+  },
+  "harbor-rescue": {
+    "image": "assets/covers/arcade/harbor-rescue.svg",
+    "type": "arcade-illustration",
+    "source": "games/harbor-rescue.html",
+    "attribution": "Original TurboGames artwork for Harbor Rescue."
   }
 }
