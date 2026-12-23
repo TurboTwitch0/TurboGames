@@ -4,7 +4,8 @@
   const T = window.TurboApp;
   if (!T || !Array.isArray(T.items) || !window.TurboGameCategories) return;
   const P = window.TurboPassportCore;
-  if (!P) { console.warn("TurboGames Arcade Passport needs passport-core.js."); return; }
+  const S = window.TurboSaveCore;
+  if (!P || !S) { console.warn("TurboGames Plus needs passport-core.js and save-core.js."); return; }
   const { items, byId, genresById, genreNames, categoryNames, normalize } = T;
   const itemsById = byId instanceof Map ? byId : new Map(items.map(item => [item.id, item]));
   const root = document.documentElement;
@@ -77,7 +78,10 @@
     party: "M5 19l4-11 7 7-11 4ZM14 4l1.2 2.4M18.5 3.5l.4 2.7M21 9l-2.4 1M10.5 3l.8 1.8",
     challenge: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7ZM12 12l7-7m-2-2 2 2-2 2",
     workshop: "M4 4h7v7H4Zm9 0h7v7h-7ZM4 13h7v7H4Zm9 0h7v7h-7Z",
-    passport: "M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 4h7M8 11h7M8 15h4M17 17h.01"
+    passport: "M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 4h7M8 11h7M8 15h4M17 17h.01",
+    archive: "M4 7h16v13H4ZM3 4h18v4H3Zm6 7h6M10 13h4",
+    download: "M12 4v11m-5-5 5 5 5-5M5 20h14",
+    upload: "M12 15V4m-5 5 5-5 5 5M5 20h14"
   };
   const svg = (name, cls = "") => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" aria-hidden="true"><path d="${svgPaths[name] || ""}"/></svg>`;
 
@@ -3770,6 +3774,876 @@ document.addEventListener("DOMContentLoaded",run);
   }
 
   // ---------------------------------------------------------------------------
+  // Save Manager: supported game saves, checkpoints, slots, recovery and backups.
+  // ---------------------------------------------------------------------------
+  const SAVE_API = () => window.TurboGameSaves || null;
+  const SM_STORE = { meta: "savemgr:meta", slots: "savemgr:slots", checkpoints: "savemgr:checkpoints", recovery: "savemgr:recovery", quarantine: "savemgr:quarantine" };
+  const SM_LOCK_KEY = "turbogames:savemgr:lock";
+  const SM = { selected: null, status: null };
+
+  function formatSaveStamp(ms) {
+    const value = Number(ms);
+    if (!Number.isFinite(value) || value <= 0) return "Not recorded";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? "Not recorded" : date.toLocaleString([], { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  }
+  function saveFileSlug(text) { return String(text || "save").replace(/[^a-z0-9._-]+/gi, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "save"; }
+  function downloadTextFile(filename, text, type = "application/json") {
+    try {
+      const blob = new Blob([text], { type });
+      const url = URL.createObjectURL(blob);
+      const anchor = el("a", { href: url, download: filename });
+      document.body.append(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      return true;
+    } catch { return false; }
+  }
+  function saveEntriesRaw() {
+    const api = SAVE_API();
+    if (!api) return [];
+    try { return api.entries().map(entry => ({ id: entry.id, raw: typeof entry.raw === "string" ? entry.raw : "" })); }
+    catch { return []; }
+  }
+  function saveGameInfo(id) {
+    const item = itemsById.get(id);
+    const compat = S.classifyItem(item || null);
+    return { item, title: item?.title || id, engine: compat.engine, compat };
+  }
+  function loadSaveManager() {
+    return {
+      meta: S.normalizeMeta(store.get(SM_STORE.meta, null)),
+      slots: S.normalizeSlots(store.get(SM_STORE.slots, null)),
+      checkpoints: S.normalizeCheckpoints(store.get(SM_STORE.checkpoints, null)),
+      recovery: S.normalizeRecoveryPoints(store.get(SM_STORE.recovery, null)),
+      quarantine: S.normalizeQuarantine(store.get(SM_STORE.quarantine, null))
+    };
+  }
+  function saveManagerFingerprint(entries = saveEntriesRaw()) {
+    return S.checksum(JSON.stringify([...entries].sort((a, b) => a.id.localeCompare(b.id))));
+  }
+  function currentRawFor(id) {
+    const entry = saveEntriesRaw().find(item => item.id === id);
+    return entry ? entry.raw : null;
+  }
+  function saveRows(meta, manager) {
+    return saveEntriesRaw().map(entry => {
+      const parsed = S.parseSaveRecord(entry.raw);
+      if (parsed.status === "empty") return null;
+      const info = saveGameInfo(entry.id);
+      return {
+        id: entry.id, raw: entry.raw, parsed, ...info, meta: meta.games[entry.id] || null,
+        lastPlayed: Number(stats.games?.[entry.id]?.last) || 0, bytes: parsed.bytes, keys: parsed.keys,
+        corrupt: parsed.status === "corrupt", slots: manager.slots[entry.id] || {}, checkpoints: manager.checkpoints[entry.id] || []
+      };
+    }).filter(Boolean).sort((a, b) => (b.meta?.lastSaved || b.lastPlayed || 0) - (a.meta?.lastSaved || a.lastPlayed || 0) || a.title.localeCompare(b.title));
+  }
+  function syncSaveMeta() {
+    const meta = S.normalizeMeta(store.get(SM_STORE.meta, null));
+    const entries = saveEntriesRaw();
+    const seen = new Set();
+    let changed = false;
+    const now = Date.now();
+    for (const entry of entries) {
+      const parsed = S.parseSaveRecord(entry.raw);
+      if (parsed.status === "empty") continue;
+      seen.add(entry.id);
+      const hash = S.checksum(entry.raw);
+      const existing = meta.games[entry.id];
+      if (existing && existing.hash === hash && existing.bytes === parsed.bytes && existing.corrupt === (parsed.status === "corrupt")) continue;
+      const lastPlayed = Number(stats.games?.[entry.id]?.last) || 0;
+      meta.games[entry.id] = {
+        lastSaved: existing ? now : (lastPlayed || now), bytes: parsed.bytes, keys: parsed.keys, hash, approx: !existing, corrupt: parsed.status === "corrupt"
+      };
+      changed = true;
+    }
+    for (const id of Object.keys(meta.games)) if (!seen.has(id)) { delete meta.games[id]; changed = true; }
+    if (changed) { meta.updatedAt = now; store.set(SM_STORE.meta, meta); }
+    return meta;
+  }
+  function markSaveMeta(id, data, savedAt) {
+    const clean = S.cleanSaveData(data);
+    const raw = JSON.stringify(clean);
+    const meta = S.normalizeMeta(store.get(SM_STORE.meta, null));
+    meta.games[id] = { lastSaved: Number.isFinite(savedAt) && savedAt > 0 ? savedAt : Date.now(), bytes: S.utf8Bytes(raw), keys: Object.keys(clean).length, hash: S.checksum(raw), approx: false, corrupt: false };
+    meta.updatedAt = Date.now();
+    store.set(SM_STORE.meta, meta);
+  }
+  function noteSaveWritten(id) {
+    const meta = S.normalizeMeta(store.get(SM_STORE.meta, null));
+    const entry = saveEntriesRaw().find(item => item.id === id);
+    if (!entry) delete meta.games[id];
+    else {
+      const parsed = S.parseSaveRecord(entry.raw);
+      if (parsed.status === "empty") delete meta.games[id];
+      else meta.games[id] = { lastSaved: Date.now(), bytes: parsed.bytes, keys: parsed.keys, hash: S.checksum(entry.raw), approx: false, corrupt: parsed.status === "corrupt" };
+    }
+    meta.updatedAt = Date.now();
+    store.set(SM_STORE.meta, meta);
+    refreshSaveManagerUI();
+  }
+  function acquireSaveLock() {
+    const owner = `tab-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    try {
+      const raw = localStorage.getItem(SM_LOCK_KEY);
+      if (raw) {
+        try { const lock = JSON.parse(raw); if (lock && lock.owner && Date.now() - Number(lock.at || 0) < 4000) return null; } catch {}
+      }
+      localStorage.setItem(SM_LOCK_KEY, JSON.stringify({ owner, at: Date.now() }));
+      const check = JSON.parse(localStorage.getItem(SM_LOCK_KEY) || "null");
+      if (check && check.owner === owner) return owner;
+    } catch {}
+    return null;
+  }
+  function saveLockError() {
+    try { const probe = "turbogames:savemgr:probe"; localStorage.setItem(probe, "1"); localStorage.removeItem(probe); return "Another tab is changing saves right now. Wait a moment and try again."; }
+    catch { return "Browser storage is full or unavailable. Nothing was changed."; }
+  }
+  function releaseSaveLock(owner) {
+    try {
+      const lock = JSON.parse(localStorage.getItem(SM_LOCK_KEY) || "null");
+      if (lock && lock.owner === owner) localStorage.removeItem(SM_LOCK_KEY);
+    } catch {}
+  }
+  function localChars() {
+    let chars = 0;
+    try { for (let i = 0; i < localStorage.length; i += 1) { const key = localStorage.key(i); if (key) chars += key.length + (localStorage.getItem(key) || "").length; } } catch {}
+    return chars;
+  }
+  function saveRecoveryPoints(points) {
+    const normalized = S.normalizeRecoveryPoints(points);
+    for (let len = normalized.length; len >= 1; len -= 1) if (store.set(SM_STORE.recovery, normalized.slice(0, len))) return normalized.slice(0, len);
+    return null;
+  }
+  function addRecoveryPoint(label, manager) {
+    const existing = S.normalizeRecoveryPoints(store.get(SM_STORE.recovery, null));
+    const current = manager || loadSaveManager();
+    const point = S.makeRecoveryPoint({ label, entries: saveEntriesRaw(), manager: { slots: current.slots, checkpoints: current.checkpoints }, now: Date.now() });
+    const saved = saveRecoveryPoints(S.pushRecovery(existing, point));
+    return saved ? { ok: true, point, points: saved } : { ok: false, error: "Not enough browser storage to save a recovery point. Nothing was changed." };
+  }
+  function restoreSingleRaw(api, id, raw) {
+    if (raw === null) { api.remove(id); return; }
+    const parsed = S.parseSaveRecord(raw);
+    if (parsed.status === "ok") api.write(id, parsed.data);
+    else if (parsed.status === "corrupt") api.writeRaw(id, raw);
+    else api.remove(id);
+  }
+  function restoreSavesSnapshot(snapshot, savedAtMap) {
+    const api = SAVE_API();
+    if (!api) return { ok: false, error: "The save bridge is not ready yet." };
+    const current = saveEntriesRaw();
+    const meta = S.normalizeMeta(store.get(SM_STORE.meta, null));
+    const failures = [];
+    let changed = 0;
+    const now = Date.now();
+    for (const entry of current) {
+      if (Object.prototype.hasOwnProperty.call(snapshot, entry.id)) continue;
+      if (api.remove(entry.id)?.persisted) changed += 1; else failures.push(entry.id);
+    }
+    for (const [id, raw] of Object.entries(snapshot)) {
+      const existing = current.find(entry => entry.id === id);
+      if (existing && existing.raw === raw) continue;
+      const parsed = S.parseSaveRecord(raw);
+      let res;
+      if (parsed.status === "ok") res = api.write(id, parsed.data);
+      else if (parsed.status === "corrupt") res = api.writeRaw(id, raw);
+      else res = api.remove(id);
+      if (res?.ok && res.persisted) changed += 1; else failures.push(id);
+    }
+    for (const id of Object.keys(meta.games)) if (!Object.prototype.hasOwnProperty.call(snapshot, id)) delete meta.games[id];
+    for (const [id, raw] of Object.entries(snapshot)) {
+      const parsed = S.parseSaveRecord(raw);
+      const savedAt = Number(savedAtMap?.[id]);
+      const stamp = Number.isFinite(savedAt) && savedAt > 0 ? savedAt : now;
+      if (parsed.status === "ok") meta.games[id] = { lastSaved: stamp, bytes: parsed.bytes, keys: parsed.keys, hash: S.checksum(raw), approx: false, corrupt: false };
+      else if (parsed.status === "corrupt") meta.games[id] = { lastSaved: stamp, bytes: parsed.bytes, keys: 0, hash: S.checksum(raw), approx: false, corrupt: true };
+      else delete meta.games[id];
+    }
+    meta.updatedAt = now;
+    store.set(SM_STORE.meta, meta);
+    return { ok: failures.length === 0, changed, failures };
+  }
+  function applySavesWithUndo(targetSaves, label, managerTarget, savedAtMap) {
+    const api = SAVE_API();
+    if (!api) return { ok: false, error: "The save bridge is not ready yet." };
+    const lock = acquireSaveLock();
+    if (!lock) return { ok: false, error: saveLockError() };
+    try {
+      const beforeManager = loadSaveManager();
+      const undo = addRecoveryPoint(label, beforeManager);
+      if (!undo.ok) return { ok: false, error: undo.error };
+      if (managerTarget) {
+        const slotsOk = managerTarget.slots === undefined || store.set(SM_STORE.slots, S.normalizeSlots(managerTarget.slots));
+        const cpOk = managerTarget.checkpoints === undefined || store.set(SM_STORE.checkpoints, S.normalizeCheckpoints(managerTarget.checkpoints));
+        if (!slotsOk || !cpOk) {
+          if (managerTarget.slots !== undefined) store.set(SM_STORE.slots, beforeManager.slots);
+          if (managerTarget.checkpoints !== undefined) store.set(SM_STORE.checkpoints, beforeManager.checkpoints);
+          return { ok: false, error: "Not enough browser storage to apply this change. Nothing was changed." };
+        }
+      }
+      const result = restoreSavesSnapshot(targetSaves, savedAtMap);
+      if (!result.ok) {
+        restoreSavesSnapshot(undo.point.saves);
+        if (managerTarget) {
+          if (managerTarget.slots !== undefined) store.set(SM_STORE.slots, beforeManager.slots);
+          if (managerTarget.checkpoints !== undefined) store.set(SM_STORE.checkpoints, beforeManager.checkpoints);
+        }
+        return { ok: false, error: "Browser storage could not keep the change. The earlier saves were kept." };
+      }
+      return { ok: true, changed: result.changed };
+    } finally { releaseSaveLock(lock); }
+  }
+  function writeSingleSaveWithRecovery(id, data, label, savedAt) {
+    const api = SAVE_API();
+    if (!api) return { ok: false, error: "The save bridge is not ready yet." };
+    const lock = acquireSaveLock();
+    if (!lock) return { ok: false, error: saveLockError() };
+    try {
+      const before = currentRawFor(id);
+      const recovery = addRecoveryPoint(label);
+      if (!recovery.ok) return { ok: false, error: recovery.error };
+      const res = api.write(id, data);
+      if (!res?.ok || !res.persisted) {
+        restoreSingleRaw(api, id, before);
+        return { ok: false, error: "Browser storage could not keep this change. The earlier save was kept." };
+      }
+      markSaveMeta(id, data, savedAt);
+      return { ok: true };
+    } finally { releaseSaveLock(lock); }
+  }
+  function deleteSaveWithRecovery(id, title) {
+    const api = SAVE_API();
+    if (!api) return { ok: false, error: "The save bridge is not ready yet." };
+    const lock = acquireSaveLock();
+    if (!lock) return { ok: false, error: saveLockError() };
+    try {
+      const recovery = addRecoveryPoint(`Before deleting save for ${title}`);
+      if (!recovery.ok) return { ok: false, error: recovery.error };
+      const res = api.remove(id);
+      if (!res?.persisted) return { ok: false, error: "Browser storage could not remove the save. Nothing was changed." };
+      const meta = S.normalizeMeta(store.get(SM_STORE.meta, null));
+      delete meta.games[id];
+      meta.updatedAt = Date.now();
+      store.set(SM_STORE.meta, meta);
+      return { ok: true };
+    } finally { releaseSaveLock(lock); }
+  }
+  function refreshSaveManagerUI() { if (dialogIsOpen("tg-save-dialog")) renderSaveManager(); }
+  function smStatus(text, tone = "good") {
+    SM.status = { text, tone };
+    const node = $("#tg-save-status");
+    if (!node) return;
+    node.className = `tg-backup-status ${tone === "bad" ? "is-bad" : "is-good"}`;
+    node.textContent = text;
+  }
+  function showPreviewDialog({ eyebrow = "Restore preview", title, nodes = [], confirmLabel = "Confirm", danger = false, onConfirm }) {
+    const dialog = ensureDialog("tg-save-preview-dialog", eyebrow, title);
+    dialog.querySelector(".tg-sheet-shell")?.classList.remove("tg-sheet-small");
+    const eyebrowNode = dialog.querySelector(".eyebrow");
+    if (eyebrowNode) eyebrowNode.textContent = eyebrow;
+    const titleNode = $("#tg-save-preview-dialog-title");
+    if (titleNode) titleNode.textContent = title;
+    const body = $("#tg-save-preview-dialog-body");
+    body.replaceChildren();
+    const status = el("p", { class: "tg-backup-status", id: "tg-save-preview-status", role: "status", "aria-live": "polite" }, "");
+    const cancel = el("button", { type: "button", class: "secondary-action tg-compact-action", id: "tg-save-preview-cancel", onclick: () => dialog.close() }, "Cancel");
+    const confirm = el("button", { type: "button", class: `primary-action tg-compact-action${danger ? " tg-danger-action" : ""}`, id: "tg-save-preview-confirm", onclick: async () => {
+      if (confirm.disabled) return;
+      confirm.disabled = true;
+      cancel.disabled = true;
+      const label = confirm.textContent;
+      confirm.textContent = "Working…";
+      try {
+        const result = await onConfirm();
+        if (result && result.ok) { dialog.close(); return; }
+        status.className = "tg-backup-status is-bad";
+        status.textContent = (result && result.error) || "The change could not be applied.";
+      } catch {
+        status.className = "tg-backup-status is-bad";
+        status.textContent = "The change could not be applied.";
+      } finally {
+        confirm.disabled = false;
+        cancel.disabled = false;
+        confirm.textContent = label;
+      }
+    } }, confirmLabel);
+    body.append(el("div", { class: "tg-save-preview" }, nodes), el("div", { class: "tg-backup-actions tg-save-preview-actions" }, cancel, confirm), status);
+    wireSheet(dialog);
+    try { dialog.showModal(); } catch { dialog.setAttribute("open", ""); }
+    cancel.focus({ preventScroll: true });
+  }
+  function saveKeyList(keys) {
+    if (!keys.length) return null;
+    const shown = keys.slice(0, 8);
+    const node = el("p", { class: "tg-save-keylist" }, el("span", {}, "Keys: "));
+    shown.forEach((key, index) => { if (index) node.append(" "); node.append(el("code", {}, key)); });
+    if (keys.length > shown.length) node.append(` +${keys.length - shown.length} more`);
+    return node;
+  }
+  function saveChangePreviewNodes(preview, { sourceText, currentLabel = "Current save", incomingLabel = "Copy" } = {}) {
+    const nodes = [];
+    if (sourceText) nodes.push(el("p", { class: "tg-save-preview-lead" }, sourceText));
+    const keyCount = n => `${n} ${n === 1 ? "key" : "keys"}`;
+    const currentText = preview.current.status === "ok" ? `${keyCount(preview.current.keys)} · ${S.formatBytes(preview.current.bytes)}` : preview.current.status === "corrupt" ? "Damaged (raw copy kept in recovery)" : "No save yet";
+    nodes.push(el("div", { class: "tg-save-preview-grid" },
+      el("div", {}, el("span", { class: "tg-save-preview-label" }, currentLabel), el("strong", {}, currentText)),
+      el("div", {}, el("span", { class: "tg-save-preview-label" }, incomingLabel), el("strong", {}, `${keyCount(preview.incoming.keys)} · ${S.formatBytes(preview.incoming.bytes)}`)),
+      el("div", {}, el("span", { class: "tg-save-preview-label" }, "New keys"), el("strong", {}, String(preview.adds))),
+      el("div", {}, el("span", { class: "tg-save-preview-label" }, "Overwritten keys"), el("strong", {}, String(preview.overwrites))),
+      el("div", {}, el("span", { class: "tg-save-preview-label" }, "Removed keys"), el("strong", {}, String(preview.removes))),
+      el("div", {}, el("span", { class: "tg-save-preview-label" }, "Result size"), el("strong", {}, S.formatBytes(preview.resultBytes)))));
+    if (preview.currentCorrupt) nodes.push(el("p", { class: "tg-save-warning" }, "The current save is damaged. The recovery point keeps its raw bytes before the new data replaces it."));
+    if (preview.willOverwrite) nodes.push(el("p", { class: "tg-save-warning" }, "This replaces existing save data for this game. A recovery point is saved automatically first."));
+    else if (preview.changes) nodes.push(el("p", { class: "tg-save-note" }, "Only missing keys are added. Existing keys stay."));
+    else nodes.push(el("p", { class: "tg-save-note" }, "This changes nothing: the current save already has the same data."));
+    if (preview.mode === "merge" && preview.changed.length) nodes.push(el("p", { class: "tg-save-note" }, `${preview.changed.length} existing ${preview.changed.length === 1 ? "key differs" : "keys differ"} and will be kept. Choose replace to use the copy's values.`));
+    if (preview.added.length) nodes.push(el("div", { class: "tg-save-preview-keys" }, el("span", { class: "tg-save-label" }, "New keys"), saveKeyList(preview.added)));
+    if (preview.mode === "replace" && preview.changed.length) nodes.push(el("div", { class: "tg-save-preview-keys" }, el("span", { class: "tg-save-label" }, "Overwritten keys"), saveKeyList(preview.changed)));
+    if (preview.mode === "replace" && preview.removed.length) nodes.push(el("div", { class: "tg-save-preview-keys" }, el("span", { class: "tg-save-label" }, "Removed keys"), saveKeyList(preview.removed)));
+    return nodes;
+  }
+  function openGameImportPreview(envelope, targetId) {
+    const info = saveGameInfo(targetId);
+    const currentRaw = currentRawFor(targetId);
+    const diffHost = el("div", { class: "tg-save-preview-diff" });
+    const modeName = "tg-save-import-mode";
+    const choices = [["merge", "Keep my current save and add missing keys"], ["replace", "Replace the current save with this copy"]];
+    const selectedMode = () => modeBox.querySelector(`input[name="${modeName}"]:checked`)?.value === "replace" ? "replace" : "merge";
+    const modeBox = el("div", { class: "tg-save-modes", role: "radiogroup", "aria-label": "Import mode" },
+      choices.map(([value, label]) => el("label", {}, el("input", { type: "radio", name: modeName, value, checked: value === "merge", onchange: () => refresh() }), el("span", {}, label))));
+    function refresh() {
+      const preview = S.previewSaveChange(currentRaw, envelope.data, selectedMode());
+      if (!preview.ok) { diffHost.replaceChildren(el("p", { class: "tg-save-warning" }, preview.error)); return; }
+      diffHost.replaceChildren(...saveChangePreviewNodes(preview, { sourceText: `Save file for ${info.title}${envelope.savedAt ? ` · saved ${formatSaveStamp(envelope.savedAt)}` : ""}.`, incomingLabel: "Save file" }));
+    }
+    refresh();
+    showPreviewDialog({
+      eyebrow: "Restore preview", title: `Import save for ${info.title}`,
+      nodes: [
+        el("p", { class: "tg-save-compat" }, el("strong", {}, `${info.compat.label}: `), info.compat.note),
+        modeBox, diffHost,
+        el("p", { class: "tg-save-note" }, "A recovery point of the current saves is saved automatically before this import.")
+      ],
+      confirmLabel: "Apply save",
+      onConfirm: () => {
+        if (currentRawFor(targetId) !== currentRaw) return { ok: false, error: "The save changed in another tab after this preview opened. Close this window and try again." };
+        const res = writeSingleSaveWithRecovery(targetId, envelope.data, `Before importing save for ${info.title}`, envelope.savedAt || Date.now());
+        if (!res.ok) return res;
+        SM.selected = targetId;
+        smStatus(`Save imported for ${info.title}.`);
+        renderSaveManager();
+        return { ok: true };
+      }
+    });
+  }
+  async function handleGameImportFile(file, targetId) {
+    try {
+      if (!file) return;
+      if (file.size > S.MAX_IMPORT_BYTES) { smStatus("That file is too large to be a save file (over 6 MB).", "bad"); return; }
+      const text = await file.text();
+      const parsed = S.parseGameExport(text);
+      if (!parsed.ok) { smStatus(parsed.error, "bad"); return; }
+      const envelope = parsed.envelope;
+      if (!itemsById.has(envelope.gameId)) { smStatus(`This save belongs to ${envelope.title || envelope.gameId}, which is not in the catalog.`, "bad"); return; }
+      if (targetId && envelope.gameId !== targetId) { smStatus(`This save is for ${saveGameInfo(envelope.gameId).title}, not ${saveGameInfo(targetId).title}.`, "bad"); return; }
+      openGameImportPreview(envelope, envelope.gameId);
+    } catch { smStatus("The save file could not be read.", "bad"); }
+  }
+  function createCheckpoint(row, label) {
+    const made = S.makeEntry({
+      gameId: row.id, kind: "checkpoint",
+      label: label || `Checkpoint ${new Date().toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}`,
+      data: row.parsed.data, savedAt: row.meta?.lastSaved || Date.now(), engine: row.engine
+    });
+    if (!made.ok) { smStatus(made.error, "bad"); return; }
+    const manager = loadSaveManager();
+    const added = S.addCheckpoint(manager.checkpoints, row.id, made.entry);
+    if (!added.ok) { smStatus(added.error, "bad"); return; }
+    if (!store.set(SM_STORE.checkpoints, added.checkpoints)) { smStatus("Could not save the checkpoint. Browser storage is full or unavailable.", "bad"); return; }
+    smStatus(`Checkpoint saved for ${row.title}.`);
+    renderSaveManager();
+  }
+  function requestSlotSave(row, index) {
+    const made = S.makeEntry({ gameId: row.id, kind: "slot", slot: index, label: `Slot ${index}`, data: row.parsed.data, savedAt: row.meta?.lastSaved || Date.now(), engine: row.engine });
+    if (!made.ok) { smStatus(made.error, "bad"); return; }
+    const doSave = () => {
+      const current = loadSaveManager();
+      const set = S.setSlot(current.slots, row.id, index, made.entry);
+      if (!set.ok) { smStatus(set.error, "bad"); return; }
+      if (!store.set(SM_STORE.slots, set.slots)) { smStatus("Could not save the slot. Browser storage is full or unavailable.", "bad"); return; }
+      smStatus(`Saved ${row.title} to slot ${index}.`);
+      renderSaveManager();
+    };
+    const existing = loadSaveManager().slots[row.id]?.[String(index)];
+    if (!existing) { doSave(); return; }
+    showPreviewDialog({
+      eyebrow: "Save slots", title: `Replace slot ${index}?`,
+      nodes: [
+        el("p", { class: "tg-save-preview-lead" }, `Slot ${index} for ${row.title} already holds a copy from ${formatSaveStamp(existing.createdAt)} (${S.formatBytes(existing.bytes)}).`),
+        el("p", { class: "tg-save-note" }, "This replaces the copy in this slot. Your current game save is not changed.")
+      ],
+      confirmLabel: `Replace slot ${index}`,
+      onConfirm: () => { doSave(); return { ok: true }; }
+    });
+  }
+  function requestSlotRestore(row, index, entry) {
+    const currentRaw = currentRawFor(row.id);
+    const preview = S.previewSaveChange(currentRaw, entry.data, "replace");
+    if (!preview.ok) { smStatus(preview.error, "bad"); return; }
+    showPreviewDialog({
+      eyebrow: "Restore preview", title: `Restore slot ${index} for ${row.title}`,
+      nodes: [
+        ...saveChangePreviewNodes(preview, { sourceText: `Slot ${index} saved ${formatSaveStamp(entry.createdAt)}.`, incomingLabel: "Slot copy" }),
+        el("p", { class: "tg-save-note" }, "The current save for this game is replaced with the slot copy. A recovery point is saved first.")
+      ],
+      confirmLabel: "Restore slot",
+      onConfirm: () => {
+        if (currentRawFor(row.id) !== currentRaw) return { ok: false, error: "The save changed in another tab after this preview opened. Close this window and try again." };
+        const res = writeSingleSaveWithRecovery(row.id, entry.data, `Before restoring ${row.title} slot ${index}`, entry.savedAt || Date.now());
+        if (!res.ok) return res;
+        smStatus(`Restored ${row.title} from slot ${index}.`);
+        renderSaveManager();
+        return { ok: true };
+      }
+    });
+  }
+  function requestCheckpointRestore(row, entry) {
+    const currentRaw = currentRawFor(row.id);
+    const preview = S.previewSaveChange(currentRaw, entry.data, "replace");
+    if (!preview.ok) { smStatus(preview.error, "bad"); return; }
+    showPreviewDialog({
+      eyebrow: "Restore preview", title: `Restore checkpoint for ${row.title}`,
+      nodes: [
+        ...saveChangePreviewNodes(preview, { sourceText: `Checkpoint "${entry.label}" from ${formatSaveStamp(entry.createdAt)}.`, incomingLabel: "Checkpoint" }),
+        el("p", { class: "tg-save-note" }, "The current save for this game is replaced with the checkpoint. A recovery point is saved first.")
+      ],
+      confirmLabel: "Restore checkpoint",
+      onConfirm: () => {
+        if (currentRawFor(row.id) !== currentRaw) return { ok: false, error: "The save changed in another tab after this preview opened. Close this window and try again." };
+        const res = writeSingleSaveWithRecovery(row.id, entry.data, `Before restoring ${row.title} checkpoint`, entry.savedAt || Date.now());
+        if (!res.ok) return res;
+        smStatus(`Restored ${row.title} from checkpoint "${entry.label}".`);
+        renderSaveManager();
+        return { ok: true };
+      }
+    });
+  }
+  function requestCheckpointDelete(row, entry) {
+    showPreviewDialog({
+      eyebrow: "Delete confirmation", title: "Delete checkpoint?", danger: true,
+      nodes: [el("p", { class: "tg-save-preview-lead" }, `Delete checkpoint "${entry.label}" for ${row.title} (${formatSaveStamp(entry.createdAt)}, ${S.formatBytes(entry.bytes)})?`), el("p", { class: "tg-save-note" }, "Your current game save is not changed.")],
+      confirmLabel: "Delete checkpoint",
+      onConfirm: () => {
+        const next = S.removeCheckpoint(loadSaveManager().checkpoints, row.id, entry.id);
+        if (!store.set(SM_STORE.checkpoints, next)) return { ok: false, error: "Browser storage could not update checkpoints. Nothing was changed." };
+        smStatus(`Checkpoint deleted for ${row.title}.`);
+        renderSaveManager();
+        return { ok: true };
+      }
+    });
+  }
+  function requestSlotDelete(row, index) {
+    showPreviewDialog({
+      eyebrow: "Delete confirmation", title: "Delete slot copy?", danger: true,
+      nodes: [el("p", { class: "tg-save-preview-lead" }, `Delete Save Manager slot ${index} for ${row.title}?`), el("p", { class: "tg-save-note" }, "Your current game save is not changed.")],
+      confirmLabel: "Delete slot copy",
+      onConfirm: () => {
+        const next = S.clearSlot(loadSaveManager().slots, row.id, index);
+        if (!store.set(SM_STORE.slots, next)) return { ok: false, error: "Browser storage could not update slots. Nothing was changed." };
+        smStatus(`Slot ${index} cleared for ${row.title}.`);
+        renderSaveManager();
+        return { ok: true };
+      }
+    });
+  }
+  function confirmDeleteGame(row) {
+    showPreviewDialog({
+      eyebrow: "Delete confirmation", title: `Delete save for ${row.title}?`, danger: true,
+      nodes: [
+        el("p", { class: "tg-save-preview-lead" }, `${row.title} keeps ${row.keys} ${row.keys === 1 ? "key" : "keys"} (${S.formatBytes(row.bytes)}) in this browser.`),
+        el("p", { class: "tg-save-warning" }, "The game starts with no progress for this title. Other games, favorites, stats and Passport progress are not changed."),
+        el("p", { class: "tg-save-note" }, "A recovery point keeps a copy of this save so you can undo the deletion.")
+      ],
+      confirmLabel: "Delete save",
+      onConfirm: () => {
+        if (currentRawFor(row.id) !== row.raw) return { ok: false, error: "The save changed in another tab after this confirmation opened. Close this window and try again." };
+        const res = deleteSaveWithRecovery(row.id, row.title);
+        if (!res.ok) return res;
+        if (SM.selected === row.id) SM.selected = null;
+        smStatus(`Save deleted for ${row.title}. A recovery point keeps a copy.`);
+        renderSaveManager();
+        return { ok: true };
+      }
+    });
+  }
+  function confirmDeleteQuarantine(item) {
+    const info = saveGameInfo(item.id);
+    showPreviewDialog({
+      eyebrow: "Delete confirmation", title: "Delete kept damaged data?", danger: true,
+      nodes: [el("p", { class: "tg-save-preview-lead" }, `Delete the kept damaged copy for ${info.title} from ${formatSaveStamp(item.at)} (${S.formatBytes(item.bytes)})?`), el("p", { class: "tg-save-note" }, "This does not change the current save for this game.")],
+      confirmLabel: "Delete kept copy",
+      onConfirm: () => {
+        const manager = loadSaveManager();
+        const next = manager.quarantine.filter(entry => !(entry.id === item.id && entry.at === item.at && entry.raw === item.raw));
+        if (!store.set(SM_STORE.quarantine, next)) return { ok: false, error: "Browser storage could not update the kept copies. Nothing was changed." };
+        smStatus("Kept damaged data deleted.");
+        renderSaveManager();
+        return { ok: true };
+      }
+    });
+  }
+  function exportGameSave(row) {
+    const envelope = S.buildGameExport({ gameId: row.id, title: row.title, engine: row.engine, savedAt: row.meta?.lastSaved || row.lastPlayed || null, data: row.parsed.data });
+    const ok = downloadTextFile(`turbogames-save-${saveFileSlug(row.title)}-${dayKey()}.json`, JSON.stringify(envelope, null, 2));
+    smStatus(ok ? `Save exported for ${row.title}. Keep the file private: it holds game progress.` : "The browser blocked the download. Try a different browser.", ok ? "good" : "bad");
+  }
+  function downloadRawSave(id, raw, title) {
+    const ok = downloadTextFile(`turbogames-raw-${saveFileSlug(title)}-${dayKey()}.txt`, raw, "text/plain");
+    smStatus(ok ? `Raw save data downloaded for ${title}.` : "The browser blocked the download. Try a different browser.", ok ? "good" : "bad");
+  }
+  function confirmRestoreRecovery(point) {
+    const beforeFingerprint = saveManagerFingerprint();
+    const currentMap = new Map(saveEntriesRaw().map(entry => [entry.id, entry.raw]));
+    const ids = [...new Set([...Object.keys(point.saves), ...currentMap.keys()])].sort((a, b) => saveGameInfo(a).title.localeCompare(saveGameInfo(b).title));
+    const counts = { add: 0, restore: 0, remove: 0, same: 0 };
+    const rows = ids.map(id => {
+      const targetRaw = point.saves[id];
+      const curRaw = currentMap.get(id);
+      const info = saveGameInfo(id);
+      if (targetRaw !== undefined) {
+        const parsed = S.parseSaveRecord(targetRaw);
+        const size = parsed.status === "ok" ? `${parsed.keys} ${parsed.keys === 1 ? "key" : "keys"} · ${S.formatBytes(parsed.bytes)}` : `Damaged raw data · ${S.formatBytes(parsed.bytes)}`;
+        if (curRaw === undefined) { counts.add += 1; return { id, title: info.title, action: "Add", detail: size }; }
+        if (curRaw === targetRaw) { counts.same += 1; return { id, title: info.title, action: "Same", detail: "No change" }; }
+        counts.restore += 1;
+        return { id, title: info.title, action: "Restore", detail: `Replaces the current save · ${size}` };
+      }
+      counts.remove += 1;
+      return { id, title: info.title, action: "Remove", detail: "Not in this recovery point" };
+    });
+    showPreviewDialog({
+      eyebrow: "Restore preview", title: `Restore recovery point: ${point.label}`,
+      nodes: [
+        el("p", { class: "tg-save-preview-lead" }, `Saved ${formatSaveStamp(point.at)}${point.manager ? " · includes checkpoints and slots" : ""}.`),
+        el("div", { class: "tg-save-preview-grid" },
+          el("div", {}, el("span", { class: "tg-save-preview-label" }, "Added games"), el("strong", {}, String(counts.add))),
+          el("div", {}, el("span", { class: "tg-save-preview-label" }, "Restored games"), el("strong", {}, String(counts.restore))),
+          el("div", {}, el("span", { class: "tg-save-preview-label" }, "Removed games"), el("strong", {}, String(counts.remove))),
+          el("div", {}, el("span", { class: "tg-save-preview-label" }, "Same games"), el("strong", {}, String(counts.same)))),
+        el("p", { class: "tg-save-warning" }, "This replaces your current game saves with this recovery point. The current saves are kept in a new recovery point first."),
+        el("div", { class: "tg-save-recovery-list" }, rows.map(row => el("div", { class: "tg-save-preview-row" }, el("strong", {}, row.title), el("span", { class: `tg-save-badge${row.action === "Remove" ? " is-bad" : row.action === "Same" ? " is-quiet" : ""}` }, row.action), el("span", { class: "tg-save-preview-detail" }, row.detail))))
+      ],
+      confirmLabel: "Restore recovery point",
+      onConfirm: () => {
+        if (saveManagerFingerprint() !== beforeFingerprint) return { ok: false, error: "Saves changed in another tab after this preview opened. Close this window and try again." };
+        const res = applySavesWithUndo(point.saves, `Before restoring recovery point "${point.label}"`, point.manager ? { slots: point.manager.slots, checkpoints: point.manager.checkpoints } : null);
+        if (!res.ok) return res;
+        smStatus(`Recovery point "${point.label}" restored.`);
+        renderSaveManager();
+        return { ok: true };
+      }
+    });
+  }
+  async function handleLibraryImportFile(file) {
+    try {
+      if (!file) return;
+      if (file.size > S.MAX_IMPORT_BYTES) { smStatus("That file is too large to be a TurboGames backup.", "bad"); return; }
+      let data;
+      try { data = JSON.parse(await file.text()); }
+      catch { smStatus("That file is not valid JSON.", "bad"); return; }
+      if (!data || typeof data !== "object" || data.app !== "TurboGames") { smStatus("That file is not a TurboGames backup.", "bad"); return; }
+      openLibraryImportPreview(data);
+    } catch { smStatus("The backup file could not be read.", "bad"); }
+  }
+  function openLibraryImportPreview(data) {
+    const fingerprint = saveManagerFingerprint();
+    const parsedSaves = data.saves ? S.parseLibrarySaves(data.saves) : null;
+    const manager = loadSaveManager();
+    const basePreview = parsedSaves && parsedSaves.ok ? S.previewLibrarySaves(saveEntriesRaw(), parsedSaves, "keep") : null;
+    const addedSlots = parsedSaves && parsedSaves.ok ? S.mergeSlots(manager.slots, parsedSaves.slots).added : 0;
+    const addedCheckpoints = parsedSaves && parsedSaves.ok ? S.mergeCheckpoints(manager.checkpoints, parsedSaves.checkpoints).added : 0;
+    const nodes = [];
+    const exported = Date.parse(data.exportedAt || "");
+    nodes.push(el("p", { class: "tg-save-preview-lead" }, `TurboGames backup${Number.isFinite(exported) ? ` from ${formatSaveStamp(exported)}` : ""} · format version ${Number(data.version) || 1}.`));
+    const hasLibraryData = ["favorites", "recent", "playlists", "ratings", "reports", "profile", "stats", "passport", "look"].filter(key => data[key] !== undefined);
+    nodes.push(el("p", { class: "tg-save-note" }, `Library data: ${hasLibraryData.length ? hasLibraryData.join(", ") : "none"}. Existing library items are merged; Passport rewards are never counted twice.`));
+    const modeName = "tg-save-library-mode";
+    const selectedMode = () => modeBox?.querySelector(`input[name="${modeName}"]:checked`)?.value === "replace" ? "replace" : "keep";
+    const applyCount = el("p", { class: "tg-save-preview-lead", id: "tg-save-library-apply-count" });
+    let modeBox = null;
+    if (!data.saves) {
+      nodes.push(el("p", { class: "tg-save-note" }, "This backup has no game saves section (older TurboGames backup). Only library data is imported. Your current game saves stay as they are."));
+      applyCount.textContent = "No game saves are in this backup. Current game saves stay.";
+      nodes.push(applyCount);
+    } else if (!parsedSaves || !parsedSaves.ok) {
+      nodes.push(el("p", { class: "tg-save-warning" }, `The save section in this backup is damaged and is skipped. ${parsedSaves?.error || ""}`));
+      applyCount.textContent = "Game saves are not changed.";
+      nodes.push(applyCount);
+    } else {
+      if (basePreview.conflicts.length) {
+        modeBox = el("div", { class: "tg-save-modes", role: "radiogroup", "aria-label": "Save conflicts" },
+          [["keep", "Keep my current saves for games that differ (recommended)"], ["replace", "Replace games that differ with the backup saves"]].map(([value, label]) => el("label", {}, el("input", { type: "radio", name: modeName, value, checked: value === "keep", onchange: () => refreshCount() }), el("span", {}, label))));
+        nodes.push(modeBox);
+        const conflictRows = basePreview.conflicts.slice(0, 30).map(item => {
+          const title = itemsById.get(item.id)?.title || item.title;
+          const badge = item.currentCorrupt ? "Damaged current save" : "Differs";
+          const detail = item.currentCorrupt ? "Choose replace to repair it from the backup" : `${item.changed} changed · ${item.added} new · ${item.removed} removed`;
+          return el("div", { class: "tg-save-preview-row" }, el("strong", {}, title), el("span", { class: `tg-save-badge${item.currentCorrupt ? " is-bad" : ""}` }, badge), el("span", { class: "tg-save-preview-detail" }, detail));
+        });
+        nodes.push(el("div", { class: "tg-save-recovery-list" }, conflictRows));
+      }
+      nodes.push(el("div", { class: "tg-save-preview-grid" },
+        el("div", {}, el("span", { class: "tg-save-preview-label" }, "New game saves"), el("strong", {}, String(basePreview.totals.added))),
+        el("div", {}, el("span", { class: "tg-save-preview-label" }, "Differing saves"), el("strong", {}, String(basePreview.totals.conflicts))),
+        el("div", {}, el("span", { class: "tg-save-preview-label" }, "Same saves"), el("strong", {}, String(basePreview.totals.same))),
+        el("div", {}, el("span", { class: "tg-save-preview-label" }, "Damaged entries skipped"), el("strong", {}, String(basePreview.totals.damaged))),
+        el("div", {}, el("span", { class: "tg-save-preview-label" }, "Slots added"), el("strong", {}, String(addedSlots))),
+        el("div", {}, el("span", { class: "tg-save-preview-label" }, "Checkpoints added"), el("strong", {}, String(addedCheckpoints)))));
+      nodes.push(applyCount);
+      nodes.push(el("p", { class: "tg-save-note" }, "New game saves are added in both choices. Existing checkpoints and slots stay; new ones from the backup are added. A recovery point is saved automatically before the import."));
+      function refreshCount() {
+        const mode = selectedMode();
+        const addedCount = basePreview.totals.added; const conflictCount = basePreview.totals.conflicts;
+        applyCount.textContent = mode === "replace"
+          ? `Will add ${addedCount} new game ${addedCount === 1 ? "save" : "saves"} and replace ${conflictCount} differing game ${conflictCount === 1 ? "save" : "saves"}.`
+          : `Will add ${addedCount} new game ${addedCount === 1 ? "save" : "saves"} and keep your current saves for ${conflictCount} differing ${conflictCount === 1 ? "game" : "games"}.`;
+      }
+      refreshCount();
+    }
+    showPreviewDialog({
+      eyebrow: "Restore preview", title: "Import library backup", nodes,
+      confirmLabel: "Import backup",
+      onConfirm: () => {
+        const mode = selectedMode();
+        if (saveManagerFingerprint() !== fingerprint) return { ok: false, error: "Saves changed in another tab after this preview opened. Close this window and open the import again." };
+        const validSaves = parsedSaves && parsedSaves.ok && (Object.keys(parsedSaves.items).length + Object.keys(parsedSaves.slots).length + Object.keys(parsedSaves.checkpoints).length > 0);
+        if (!validSaves) {
+          const recovery = addRecoveryPoint("Before restoring library backup");
+          if (!recovery.ok) return { ok: false, error: recovery.error };
+        }
+        const snapshot = backupPayload();
+        snapshot.savedAt = new Date().toISOString();
+        store.set("plus:recovery", snapshot);
+        const applied = applyBackupData(data, { savesMode: mode });
+        if (!applied.ok) return { ok: false, error: applied.error || "The backup could not be imported." };
+        smStatus(`Backup imported. ${applied.changes} ${applied.changes === 1 ? "item" : "items"} added or updated.`);
+        syncSaveMeta();
+        renderSaveManager();
+        return { ok: true };
+      }
+    });
+  }
+  function saveGuideNode() {
+    const counts = {};
+    for (const item of items) { const engine = S.classifyItem(item).engine; counts[engine] = (counts[engine] || 0) + 1; }
+    const order = ["bridge", "godot", "tgo", "arcade", "emulator", "native-idb", "online"];
+    const yes = value => value ? "Yes" : "No";
+    const table = el("div", { class: "tg-save-guide-scroll" }, el("table", { class: "tg-save-guide-table" },
+      el("thead", {}, el("tr", {}, ["Save type", "Titles", "Save list", "Checkpoints & slots", "Export / import", "Full backup", "Recovery points"].map(text => el("th", { scope: "col" }, text)))),
+      el("tbody", {}, order.map(engine => { const info = S.ENGINES[engine]; return el("tr", {},
+        el("th", { scope: "row" }, info.label), el("td", {}, String(counts[engine] || 0)), el("td", {}, yes(info.autoSave)), el("td", {}, yes(info.checkpoints)), el("td", {}, yes(info.exportImport)), el("td", {}, yes(info.fullBackup)), el("td", {}, yes(info.recovery))); }))));
+    return el("section", { class: "tg-save-section tg-save-guide", id: "tg-save-guide" },
+      el("h3", {}, "Save compatibility"),
+      el("p", { class: "tg-save-note" }, "Only games that actually write browser storage appear in the saved list. Most of the catalog titles do not write save data, so the list can be much shorter than the catalog."),
+      table,
+      el("div", { class: "tg-save-guide-notes" }, order.map(engine => el("p", {}, el("strong", {}, `${S.ENGINES[engine].label}: `), S.ENGINES[engine].note))),
+      el("p", { class: "tg-save-note" }, "Bridge saves are limited to 8 MB per game. A full library backup includes only browser-storage game saves and Save Manager copies. Emulator battery saves, emulator save states and Eaglercraft 26.2 worlds in native IndexedDB are not included."));
+  }
+  function saveGameDetail(row, manager, storageEnabled) {
+    const wrap = el("div", { class: "tg-save-detail", "data-game-id": row.id });
+    const compat = row.compat;
+    wrap.append(el("p", { class: "tg-save-compat" }, el("strong", {}, `${compat.label}: `), compat.note));
+    if (compat.id === "emulator") wrap.append(el("p", { class: "tg-save-warning" }, "This entry is browser-bridge data (usually emulator settings). Emulator battery saves and save states are not included. Use the emulator's Save / Export button to download them."));
+    if (compat.id === "native-idb") wrap.append(el("p", { class: "tg-save-warning" }, "Eaglercraft 26.2 worlds live in native IndexedDB. They are not in this list or in backups."));
+    if (!storageEnabled) wrap.append(el("p", { class: "tg-save-warning" }, "Browser storage is unavailable. Checkpoints, slots, deletes and imports cannot be saved on this device right now."));
+    if (row.corrupt) {
+      wrap.append(el("p", { class: "tg-save-warning" }, `This save cannot be read: ${row.parsed.reason || "the data is damaged."}`));
+      wrap.append(el("p", { class: "tg-save-note" }, "The player treats this game as having no save until you restore a backup, checkpoint or slot. A raw copy is kept in recovery points when you delete or replace it."));
+      wrap.append(el("div", { class: "tg-save-detail-actions" },
+        el("button", { type: "button", class: "secondary-action tg-compact-action tg-save-raw-export", onclick: () => downloadRawSave(row.id, row.raw, row.title) }, "Download raw data"),
+        el("button", { type: "button", class: "secondary-action tg-compact-action tg-danger-action tg-save-delete", onclick: () => confirmDeleteGame(row) }, "Delete damaged save")));
+      return wrap;
+    }
+    const fileInput = el("input", { type: "file", accept: "application/json,.json", class: "tg-file-input tg-save-import-file" });
+    fileInput.addEventListener("change", () => { const file = fileInput.files?.[0]; fileInput.value = ""; if (file) handleGameImportFile(file, row.id); });
+    wrap.append(el("div", { class: "tg-save-detail-actions" },
+      el("button", { type: "button", class: "secondary-action tg-compact-action tg-save-export", onclick: () => exportGameSave(row) }, "Export save"),
+      el("button", { type: "button", class: "secondary-action tg-compact-action tg-save-import", onclick: () => fileInput.click() }, "Import save"),
+      fileInput,
+      el("button", { type: "button", class: "secondary-action tg-compact-action tg-danger-action tg-save-delete", onclick: () => confirmDeleteGame(row) }, "Delete save")));
+    if (compat.id === "godot") {
+      const files = S.godotFiles(row.parsed.data);
+      if (files.length) wrap.append(el("div", { class: "tg-save-godot" }, el("span", { class: "tg-save-label" }, "Godot user files"), el("ul", {}, files.slice(0, 20).map(file => el("li", {}, `${file.name} · ${S.formatBytes(file.size)} · ${formatSaveStamp(file.time)}`)))));
+      const native = S.nativeSlots(row.item, row.parsed.data);
+      if (native.length) wrap.append(el("div", { class: "tg-save-native" }, el("span", { class: "tg-save-label" }, "Native game save files"), el("p", {}, native.map(slot => `Slot ${slot.slot}: ${slot.present ? `present (${S.formatBytes(slot.size)})` : "empty"}`).join(" · "))));
+    }
+    const keyEntries = Object.entries(row.parsed.data);
+    if (keyEntries.length) wrap.append(el("details", { class: "tg-save-keys" }, el("summary", {}, `Saved keys (${keyEntries.length})`), el("ul", {}, keyEntries.slice(0, 40).map(([key, value]) => el("li", {}, el("code", {}, key), ` · ${S.formatBytes(S.utf8Bytes(value))}`))), keyEntries.length > 40 ? el("p", { class: "tg-save-note" }, `+${keyEntries.length - 40} more keys`) : null));
+    if (compat.checkpoints) {
+      const cpSection = el("section", { class: "tg-save-subsection tg-save-checkpoints" });
+      cpSection.append(el("h4", {}, "Manual checkpoints"), el("p", { class: "tg-save-note" }, "A checkpoint copies this game's save now. Keep up to 8 per game and 2 MB in total."));
+      const cpInput = el("input", { type: "text", class: "tg-save-input tg-save-cp-name", placeholder: "Checkpoint name (optional)", maxLength: 60, "aria-label": "Checkpoint name" });
+      cpSection.append(el("div", { class: "tg-save-inline-form" }, cpInput, el("button", { type: "button", class: "secondary-action tg-compact-action tg-save-checkpoint-new", disabled: !storageEnabled, onclick: () => createCheckpoint(row, cpInput.value.trim()) }, "New checkpoint")));
+      const cps = row.checkpoints;
+      cpSection.append(cps.length ? el("div", { class: "tg-save-items" }, cps.map(entry => el("div", { class: "tg-save-item tg-save-checkpoint-item", "data-checkpoint-id": entry.id },
+        el("div", { class: "tg-save-item-copy" }, el("strong", {}, entry.label), el("span", {}, `${formatSaveStamp(entry.createdAt)} · ${S.formatBytes(entry.bytes)}`)),
+        el("div", { class: "tg-save-item-actions" },
+          el("button", { type: "button", class: "secondary-action tg-compact-action tg-save-checkpoint-restore", disabled: !storageEnabled, onclick: () => requestCheckpointRestore(row, entry) }, "Preview restore"),
+          el("button", { type: "button", class: "secondary-action tg-compact-action tg-danger-action tg-save-checkpoint-delete", disabled: !storageEnabled, onclick: () => requestCheckpointDelete(row, entry) }, "Delete"))))) : el("p", { class: "tg-save-empty" }, "No checkpoints for this game yet."));
+      wrap.append(cpSection);
+      const slotSection = el("section", { class: "tg-save-subsection tg-save-slots" });
+      slotSection.append(el("h4", {}, "Save slots"), el("p", { class: "tg-save-note" }, "Three Save Manager slots hold copies for this game. They are separate from any save slots inside the game."));
+      const slotNodes = [];
+      for (let index = 1; index <= S.MAX_SLOTS; index += 1) {
+        const entry = row.slots[String(index)];
+        const actions = [];
+        if (entry) {
+          actions.push(el("button", { type: "button", class: "secondary-action tg-compact-action tg-save-slot-restore", disabled: !storageEnabled, onclick: () => requestSlotRestore(row, index, entry) }, "Preview restore"));
+          actions.push(el("button", { type: "button", class: "secondary-action tg-compact-action tg-save-slot-save", disabled: !storageEnabled, onclick: () => requestSlotSave(row, index) }, "Replace with current"));
+          actions.push(el("button", { type: "button", class: "secondary-action tg-compact-action tg-danger-action tg-save-slot-delete", disabled: !storageEnabled, onclick: () => requestSlotDelete(row, index) }, "Delete"));
+        } else {
+          actions.push(el("button", { type: "button", class: "secondary-action tg-compact-action tg-save-slot-save", disabled: !storageEnabled, onclick: () => requestSlotSave(row, index) }, "Save current save"));
+        }
+        slotNodes.push(el("div", { class: "tg-save-slot", "data-slot": String(index) },
+          el("div", { class: "tg-save-item-copy" }, el("strong", {}, `Slot ${index}`), el("span", {}, entry ? `${formatSaveStamp(entry.createdAt)} · ${S.formatBytes(entry.bytes)}` : "Empty")),
+          el("div", { class: "tg-save-item-actions" }, actions)));
+      }
+      slotSection.append(el("div", { class: "tg-save-items" }, slotNodes));
+      wrap.append(slotSection);
+    } else {
+      wrap.append(el("p", { class: "tg-save-note" }, "Checkpoints and save slots are not offered for this save type. Export and delete still work for browser-bridge data."));
+    }
+    return wrap;
+  }
+  function saveGameCard(row, manager, storageEnabled) {
+    const selected = SM.selected === row.id;
+    const slotCount = Object.keys(row.slots || {}).length;
+    const card = el("article", { class: `tg-save-card${selected ? " is-open" : ""}${row.corrupt ? " is-damaged" : ""}`, "data-save-card": row.id });
+    card.append(el("div", { class: "tg-save-row" },
+      el("div", { class: "tg-save-row-main" },
+        el("strong", {}, row.title),
+        el("div", { class: "tg-save-badges" },
+          el("span", { class: `tg-save-badge${row.corrupt ? " is-bad" : ""}` }, row.corrupt ? "Damaged save" : row.compat.badge),
+          el("span", { class: "tg-save-badge is-quiet" }, row.compat.label),
+          row.keys ? el("span", { class: "tg-save-badge is-quiet" }, `${row.keys} ${row.keys === 1 ? "key" : "keys"}`) : null,
+          row.meta?.approx ? el("span", { class: "tg-save-badge is-quiet" }, "Estimated save date") : null,
+          !row.corrupt && slotCount ? el("span", { class: "tg-save-badge is-quiet" }, `${slotCount} slot${slotCount === 1 ? "" : "s"}`) : null,
+          !row.corrupt && row.checkpoints.length ? el("span", { class: "tg-save-badge is-quiet" }, `${row.checkpoints.length} checkpoint${row.checkpoints.length === 1 ? "" : "s"}`) : null),
+        el("div", { class: "tg-save-facts" },
+          el("span", {}, `Last played: ${formatSaveStamp(row.lastPlayed)}`),
+          el("span", {}, `Last saved: ${formatSaveStamp(row.meta?.lastSaved)}${row.meta?.approx ? " (estimated)" : ""}`),
+          el("span", {}, `Size: ${S.formatBytes(row.bytes)}`))),
+      el("div", { class: "tg-save-row-actions" },
+        el("button", { type: "button", class: "secondary-action tg-compact-action tg-save-manage", "aria-expanded": String(selected), onclick: () => { SM.selected = selected ? null : row.id; renderSaveManager(); } }, selected ? "Hide" : "Manage"))));
+    if (selected) card.append(saveGameDetail(row, manager, storageEnabled));
+    return card;
+  }
+  function saveManagerHubNote() {
+    const manager = loadSaveManager();
+    const rows = saveRows(manager.meta, manager);
+    if (!rows.length) return "Game saves, checkpoints, slots and backups";
+    const bytes = rows.reduce((sum, row) => sum + row.bytes, 0);
+    return `${rows.length} ${rows.length === 1 ? "saved game" : "saved games"} · ${S.formatBytes(bytes)} · checkpoints & backups`;
+  }
+  function openSaveManager() {
+    const dialog = ensureDialog("tg-save-dialog", "Local game data", "Save Manager");
+    dialog.querySelector(".tg-sheet-shell")?.classList.remove("tg-sheet-small");
+    dialog.querySelector(".tg-sheet-shell")?.classList.add("tg-save-shell");
+    SM.status = null;
+    syncSaveMeta();
+    renderSaveManager();
+    openSheet(dialog);
+  }
+  function renderSaveManager() {
+    const body = $("#tg-save-dialog-body");
+    if (!body) return;
+    const api = SAVE_API();
+    const storageEnabled = Boolean(api?.storageAvailable?.());
+    const manager = loadSaveManager();
+    const entries = saveEntriesRaw();
+    const rows = saveRows(manager.meta, manager);
+    const managerRawKeys = [SM_STORE.meta, SM_STORE.slots, SM_STORE.checkpoints, SM_STORE.recovery, SM_STORE.quarantine].map(key => { try { return localStorage.getItem("turbogames:" + key) || ""; } catch { return ""; } }).filter(Boolean);
+    const storage = S.summarizeStorage({ gameEntries: entries, managerKeys: managerRawKeys, totalChars: localChars(), available: storageEnabled });
+    const lastSavedLatest = rows.reduce((max, row) => Math.max(max, row.meta?.lastSaved || 0), 0);
+    body.replaceChildren();
+    const statusNode = el("p", { class: `tg-backup-status${SM.status ? (SM.status.tone === "bad" ? " is-bad" : " is-good") : ""}`, id: "tg-save-status", role: "status", "aria-live": "polite" }, SM.status ? SM.status.text : "");
+    body.append(statusNode);
+    if (!storageEnabled) body.append(el("p", { class: "tg-save-alert" }, "Browser storage is unavailable. Saves in this tab last only until you close the page. You can still export them, but Save Manager cannot keep new checkpoints, slots, recovery points or backups on this device."));
+    else if (storage.percent >= 90) body.append(el("p", { class: "tg-save-alert" }, `Browser storage is almost full (${storage.percent}% of a typical 5 MB limit). Delete old checkpoints or saves before you import more data.`));
+    if (!api) body.append(el("p", { class: "tg-save-alert" }, "The save bridge is not loaded on this page. Reload TurboGames to manage saves."));
+    const statCards = [
+      el("div", { class: "tg-stat-card" }, el("span", { class: "tg-stat-label" }, "Saved games"), el("strong", {}, String(storage.savedGames)), el("span", { class: "tg-stat-note" }, storage.damagedGames ? `${storage.damagedGames} damaged` : storage.savedGames ? `${storage.totalKeys.toLocaleString()} ${storage.totalKeys === 1 ? "key" : "keys"} in total` : "No game saves yet")),
+      el("div", { class: "tg-stat-card" }, el("span", { class: "tg-stat-label" }, "Save files"), el("strong", {}, S.formatBytes(storage.saveBytes)), el("span", { class: "tg-stat-note" }, "Supported game saves")),
+      el("div", { class: "tg-stat-card" }, el("span", { class: "tg-stat-label" }, "Last saved"), el("strong", { class: "tg-save-date-value" }, lastSavedLatest ? formatSaveStamp(lastSavedLatest) : "No saves yet"), el("span", { class: "tg-stat-note" }, lastSavedLatest ? "Newest save change" : "Play a supported game to start")),
+      el("div", { class: "tg-stat-card" }, el("span", { class: "tg-stat-label" }, "Browser storage"), el("strong", {}, `${S.formatBytes(storage.usedBytes)} of ~${S.formatBytes(storage.limitBytes)}`), el("span", { class: "tg-stat-note" }, `${storage.percent}% used · about ${S.formatBytes(storage.freeBytes)} free`), el("span", { class: "tg-save-meter", "aria-hidden": "true" }, el("span", { style: { width: `${storage.percent}%` } })))
+    ];
+    body.append(el("section", { class: "tg-save-section tg-save-overview" },
+      el("div", { class: "tg-save-stats" }, statCards),
+      el("p", { class: "tg-save-note" }, `Browser storage used includes all TurboGames data: game saves ${S.formatBytes(storage.saveStorageBytes)}, Save Manager copies ${S.formatBytes(storage.managerStorageBytes)}, other TurboGames data ${S.formatBytes(storage.otherBytes)}. The 5 MB limit is typical; the real limit depends on the browser.`)));
+    const backupFileInput = el("input", { type: "file", accept: "application/json,.json", class: "tg-file-input", id: "tg-save-backup-file" });
+    backupFileInput.addEventListener("change", () => { const file = backupFileInput.files?.[0]; backupFileInput.value = ""; if (file) handleLibraryImportFile(file); });
+    const gameFileInput = el("input", { type: "file", accept: "application/json,.json", class: "tg-file-input", id: "tg-save-game-file" });
+    gameFileInput.addEventListener("change", () => { const file = gameFileInput.files?.[0]; gameFileInput.value = ""; if (file) handleGameImportFile(file); });
+    body.append(el("section", { class: "tg-save-section tg-save-actions" },
+      el("h3", {}, "Backups and imports"),
+      el("div", { class: "tg-backup-actions" },
+        el("button", { type: "button", class: "primary-action tg-compact-action", id: "tg-save-download-backup", onclick: () => {
+          const payload = backupPayload();
+          const ok = downloadTextFile(`turbogames-backup-${dayKey()}.json`, JSON.stringify(payload, null, 2));
+          smStatus(ok ? "Full library backup downloaded. Keep it private: it holds your game saves and play history." : "The browser blocked the download. Try a different browser.", ok ? "good" : "bad");
+        } }, "Download full backup"),
+        el("button", { type: "button", class: "secondary-action tg-compact-action", id: "tg-save-import-backup", onclick: () => backupFileInput.click() }, "Import library backup"),
+        el("button", { type: "button", class: "secondary-action tg-compact-action", id: "tg-save-import-game", onclick: () => gameFileInput.click() }, "Import game save"),
+        backupFileInput, gameFileInput),
+      el("p", { class: "tg-save-note" }, "Full backup includes supported game saves, Save Manager checkpoints and slots, plus library data (favorites, collections, stats, Passport and look). It does not include emulator battery saves or save states, or Eaglercraft 26.2 worlds in native IndexedDB. Imports show a preview first.")));
+    const corruptRows = rows.filter(row => row.corrupt);
+    if (corruptRows.length || manager.quarantine.length) {
+      const section = el("section", { class: "tg-save-section tg-save-damaged" });
+      section.append(el("h3", {}, "Damaged data and recovery"));
+      if (corruptRows.length) section.append(el("p", { class: "tg-save-note" }, "These saves cannot be read. Open Manage to download raw data, restore an earlier copy over them, or delete them."));
+      for (const row of corruptRows) section.append(el("div", { class: "tg-save-damaged-row" }, el("strong", {}, row.title), el("span", {}, `${S.formatBytes(row.bytes)} · ${row.parsed.reason || "Damaged save"}`), el("button", { type: "button", class: "secondary-action tg-compact-action", onclick: () => { SM.selected = row.id; renderSaveManager(); } }, "Manage")));
+      if (manager.quarantine.length) {
+        section.append(el("h4", {}, "Kept damaged copies"), el("p", { class: "tg-save-note" }, "When a game wrote new data over an unreadable save, Save Manager kept the original bytes here for recovery."));
+        for (const item of manager.quarantine) {
+          const info = saveGameInfo(item.id);
+          section.append(el("div", { class: "tg-save-quarantine-item" }, el("div", { class: "tg-save-item-copy" }, el("strong", {}, info.title), el("span", {}, `${formatSaveStamp(item.at)} · ${S.formatBytes(item.bytes)}`)), el("div", { class: "tg-save-item-actions" },
+            el("button", { type: "button", class: "secondary-action tg-compact-action tg-save-quarantine-download", onclick: () => downloadRawSave(item.id, item.raw, info.title) }, "Download raw data"),
+            el("button", { type: "button", class: "secondary-action tg-compact-action tg-danger-action tg-save-quarantine-delete", onclick: () => confirmDeleteQuarantine(item) }, "Delete kept copy"))));
+        }
+      }
+      body.append(section);
+    }
+    if (manager.recovery.length) {
+      const section = el("section", { class: "tg-save-section tg-save-recovery" });
+      section.append(el("h3", {}, "Recovery points"), el("p", { class: "tg-save-note" }, "Save Manager saves a copy of all game saves automatically before imports, restores and deletes. The 3 newest points stay."));
+      for (const point of manager.recovery) {
+        const gameCount = Object.keys(point.saves).length;
+        section.append(el("div", { class: "tg-save-recovery-item" }, el("div", { class: "tg-save-item-copy" }, el("strong", {}, point.label), el("span", {}, `${formatSaveStamp(point.at)} · ${gameCount} ${gameCount === 1 ? "game" : "games"} · ${S.formatBytes(point.bytes)}`)), el("div", { class: "tg-save-item-actions" },
+          el("button", { type: "button", class: "secondary-action tg-compact-action tg-save-recovery-restore", disabled: !storageEnabled, onclick: () => confirmRestoreRecovery(point) }, "Preview restore"))));
+      }
+      body.append(section);
+    }
+    const list = el("div", { class: "tg-save-list", id: "tg-save-list" });
+    if (!rows.length) list.append(el("p", { class: "tg-save-empty" }, "No supported game saves yet. Play a game that saves progress, such as Glow Circuit, Harbor Rescue or a TurboGames original, then come back. Only games that write browser storage appear here."));
+    for (const row of rows) list.append(saveGameCard(row, manager, storageEnabled));
+    body.append(el("section", { class: "tg-save-section tg-save-games" },
+      el("h3", {}, `Saved games (${rows.length})`),
+      el("p", { class: "tg-save-note" }, "Each game keeps one automatic save in the browser save bridge. Use Manage for checkpoints, slots, export, import and delete. Last saved shows the last change Save Manager saw; (estimated) means it uses your last play time from before Save Manager tracked it."),
+      list));
+    body.append(saveGuideNode());
+  }
+  window.addEventListener("turbo:save-written", event => { if (event.detail?.id && !dialogIsOpen("tg-save-preview-dialog")) noteSaveWritten(event.detail.id); });
+  window.addEventListener("turbo:save-removed", event => { if (event.detail?.id && !dialogIsOpen("tg-save-preview-dialog")) noteSaveWritten(event.detail.id); });
+  window.addEventListener("storage", event => {
+    const key = event.key;
+    if (key === null || (typeof key === "string" && (key.startsWith(S.SAVE_PREFIX) || key.startsWith("turbogames:savemgr:")))) {
+      if (key === SM_LOCK_KEY) return;
+      if (dialogIsOpen("tg-save-dialog")) { syncSaveMeta(); renderSaveManager(); }
+    }
+  });
+  // ---------------------------------------------------------------------------
   // Hub, backup and shortcuts dialogs.
   // ---------------------------------------------------------------------------
   function updatePlusBadges() {
@@ -3806,6 +4680,7 @@ document.addEventListener("DOMContentLoaded",run);
       { icon: "palette", title: "Themes & homepage", note: `${theme.name}${prefs.accent ? " + custom accent" : ""} · ${prefs.homeLayout === "library" ? "Library first" : prefs.lowPower ? "Low-power mode" : prefs.density === "compact" ? "Compact grid" : "Comfortable grid"}`, onClick: openThemes },
       { icon: "shield", title: "Proxies", note: prefs.proxy ? "Routing on · fallback ready" : "Safe gateway for game files", onClick: openProxies },
       { icon: "users", title: "Play with friends", note: `${multiplayerPool().length} online and local multiplayer titles`, onClick: () => { $("#tg-hub-dialog").close(); multiFilter = "all"; T.showGenre("multiplayer"); } },
+      { icon: "archive", title: "Save Manager", note: saveManagerHubNote(), onClick: () => { $("#tg-hub-dialog").close(); openSaveManager(); } },
       { icon: "save", title: "Backup & restore", note: "Export or import your library", onClick: openBackup },
       { icon: "key", title: "Keyboard shortcuts", note: "Move around TurboGames faster", onClick: openShortcuts }
     ];
@@ -3878,10 +4753,12 @@ document.addEventListener("DOMContentLoaded",run);
     openSheet(dialog);
   }
   function backupPayload() {
+    const manager = loadSaveManager();
     return {
-      app: "TurboGames", version: 3, exportedAt: new Date().toISOString(),
+      app: "TurboGames", version: S.BACKUP_VERSION, exportedAt: new Date().toISOString(),
       favorites: readRawLibrary("favorites"), recent: readRawLibrary("recent"),
       playlists, stats, ratings, profile, reports: reports.slice(0, 50), passport: passportState,
+      saves: S.buildLibrarySaves({ entries: saveEntriesRaw(), meta: manager.meta, slots: manager.slots, checkpoints: manager.checkpoints, describe: id => saveGameInfo(id) }),
       look: {
         theme: prefs.theme, density: prefs.density, motion: prefs.motion, glow: prefs.glow,
         accent: prefs.accent, lowPower: prefs.lowPower, touch: prefs.touch, homeLayout: prefs.homeLayout,
@@ -3892,6 +4769,22 @@ document.addEventListener("DOMContentLoaded",run);
   function restoreRecovery(status) {
     const snapshot = store.get("plus:recovery", null);
     if (!snapshot || snapshot.app !== "TurboGames") { status.className = "tg-backup-status is-bad"; status.textContent = "No previous recovery point is stored."; return; }
+    let savesMessage = "";
+    if (snapshot.saves) {
+      const parsed = S.parseLibrarySaves(snapshot.saves);
+      if (parsed.ok) {
+        const target = {};
+        const savedAtMap = {};
+        for (const [id, item] of Object.entries(parsed.items)) {
+          if (item.status !== "ok") continue;
+          target[id] = JSON.stringify(item.data);
+          if (Number.isFinite(item.savedAt) && item.savedAt > 0) savedAtMap[id] = item.savedAt;
+        }
+        const res = applySavesWithUndo(target, "Before restoring previous library data", { slots: parsed.slots, checkpoints: parsed.checkpoints }, savedAtMap);
+        if (!res.ok) { status.className = "tg-backup-status is-bad"; status.textContent = res.error; return; }
+        savesMessage = " Game saves also restored.";
+      }
+    }
     const favorites = new Set(readRawLibrary("favorites"));
     for (const id of Array.isArray(snapshot.favorites) ? snapshot.favorites.filter(id => itemsById.has(id)) : []) favorites.add(id);
     if (Array.isArray(snapshot.favorites)) {
@@ -3936,19 +4829,49 @@ document.addEventListener("DOMContentLoaded",run);
     checkAchievements(true);
     checkAchievements();
     status.className = "tg-backup-status is-good";
-    status.textContent = "Previous data restored from the recovery point saved before your import.";
+    status.textContent = `Previous data restored from the recovery point saved before your import.${savesMessage}`;
   }
-  async function importBackup(file, status) {
-    if (file.size > 2 * 1024 * 1024) { status.className = "tg-backup-status is-bad"; status.textContent = "That file is too large to be a TurboGames backup."; return; }
-    let data;
-    try { data = JSON.parse(await file.text()); }
-    catch { status.className = "tg-backup-status is-bad"; status.textContent = "That file is not valid JSON."; return; }
-    if (!data || typeof data !== "object" || data.app !== "TurboGames") { status.className = "tg-backup-status is-bad"; status.textContent = "That file is not a TurboGames backup."; return; }
-    // Keep a recovery point so a bad import can be undone without losing local data.
-    const recovery = backupPayload();
-    recovery.savedAt = new Date().toISOString();
-    store.set("plus:recovery", recovery);
+  function applySavesSection(data, mode, parsed) {
+    const currentEntries = saveEntriesRaw();
+    const preview = S.previewLibrarySaves(currentEntries, parsed, mode === "replace" ? "replace" : "keep");
+    const manager = loadSaveManager();
+    const mergedSlots = S.mergeSlots(manager.slots, parsed.slots);
+    const mergedCheckpoints = S.mergeCheckpoints(manager.checkpoints, parsed.checkpoints);
+    if (!preview.plan.length && !mergedSlots.added && !mergedCheckpoints.added) {
+      const point = addRecoveryPoint("Before importing library backup");
+      if (!point.ok) return { ok: false, error: point.error };
+      return { ok: true, changed: 0 };
+    }
+    const prevRaw = new Map(currentEntries.map(entry => [entry.id, entry.raw]));
+    const beforeMeta = S.normalizeMeta(store.get(SM_STORE.meta, null));
+    const target = {};
+    for (const entry of currentEntries) if (S.parseSaveRecord(entry.raw).status !== "empty") target[entry.id] = entry.raw;
+    const savedAtMap = {};
+    for (const item of preview.plan) {
+      target[item.id] = JSON.stringify(item.data);
+      const metaAt = parsed.items[item.id]?.savedAt || parsed.meta.games[item.id]?.lastSaved;
+      if (Number.isFinite(metaAt) && metaAt > 0) savedAtMap[item.id] = metaAt;
+    }
+    const res = applySavesWithUndo(target, "Before importing library backup", { slots: mergedSlots.slots, checkpoints: mergedCheckpoints.checkpoints }, savedAtMap);
+    if (!res.ok) return { ok: false, error: res.error };
+    const meta = S.normalizeMeta(store.get(SM_STORE.meta, null));
+    for (const [id, entry] of Object.entries(meta.games)) {
+      if (Object.prototype.hasOwnProperty.call(savedAtMap, id)) entry.lastSaved = savedAtMap[id];
+      else if (beforeMeta.games[id] && target[id] === prevRaw.get(id)) meta.games[id] = beforeMeta.games[id];
+    }
+    store.set(SM_STORE.meta, meta);
+    return { ok: true, changed: preview.plan.length + mergedSlots.added + mergedCheckpoints.added };
+  }
+  function applyBackupData(data, { savesMode = "merge" } = {}) {
     let changes = 0;
+    if (data.saves !== undefined && data.saves !== null) {
+      const parsedSaves = S.parseLibrarySaves(data.saves);
+      if (parsedSaves.ok) {
+        const savesRes = applySavesSection(data, savesMode, parsedSaves);
+        if (!savesRes.ok) return savesRes;
+        changes += savesRes.changed;
+      }
+    }
     const favorites = new Set(T.favorites || []);
     const incomingFavorites = Array.isArray(data.favorites) ? data.favorites.filter(id => typeof id === "string" && itemsById.has(id)) : [];
     for (const id of incomingFavorites) { if (!favorites.has(id)) { favorites.add(id); changes += 1; } }
@@ -4085,11 +5008,32 @@ document.addEventListener("DOMContentLoaded",run);
     T.render();
     renderShelves();
     checkAchievements();
-    const message = changes ? `Backup imported. ${changes} ${changes === 1 ? "item" : "items"} added or updated.` : "Backup read. Your library already has everything in it.";
+    return { ok: true, changes };
+  }
+  async function importBackup(file, status) {
+    if (file.size > S.MAX_IMPORT_BYTES) { status.className = "tg-backup-status is-bad"; status.textContent = "That file is too large to be a TurboGames backup."; return; }
+    let data;
+    try { data = JSON.parse(await file.text()); }
+    catch { status.className = "tg-backup-status is-bad"; status.textContent = "That file is not valid JSON."; return; }
+    if (!data || typeof data !== "object" || data.app !== "TurboGames") { status.className = "tg-backup-status is-bad"; status.textContent = "That file is not a TurboGames backup."; return; }
+    const parsedSaves = data.saves !== undefined && data.saves !== null ? S.parseLibrarySaves(data.saves) : null;
+    if (!(parsedSaves && parsedSaves.ok)) {
+      const point = addRecoveryPoint("Before importing library backup");
+      if (!point.ok) { status.className = "tg-backup-status is-bad"; status.textContent = point.error; return; }
+    }
+    // Keep a recovery point so a bad import can be undone without losing local data.
+    const recovery = backupPayload();
+    recovery.savedAt = new Date().toISOString();
+    store.set("plus:recovery", recovery);
+    const applied = applyBackupData(data, { savesMode: "merge" });
+    if (!applied.ok) { status.className = "tg-backup-status is-bad"; status.textContent = applied.error; return; }
+    const message = applied.changes ? `Backup imported. ${applied.changes} ${applied.changes === 1 ? "item" : "items"} added or updated.` : "Backup read. Your library already has everything in it.";
     // Rebuild the dialog so the recovery point from this import appears at once.
     openBackup();
     const freshStatus = $("#tg-backup-dialog .tg-backup-status");
     if (freshStatus) { freshStatus.className = "tg-backup-status is-good"; freshStatus.textContent = message; }
+    syncSaveMeta();
+    refreshSaveManagerUI();
   }
 
   // ---------------------------------------------------------------------------
@@ -4102,6 +5046,7 @@ document.addEventListener("DOMContentLoaded",run);
     else if (target === "themes") openThemes();
     else if (target === "proxies") openProxies();
     else if (target === "backup") openBackup();
+    else if (target === "saves") openSaveManager();
     else if (target === "shortcuts") openShortcuts();
     else if (target === "random") openRandom("any");
     else if (target === "hub") openHub();
@@ -4330,7 +5275,7 @@ document.addEventListener("DOMContentLoaded",run);
   (function openFromUrl() {
     const params = new URLSearchParams(location.search);
     const panel = params.get("panel");
-    if (panel && ["collections", "stats", "passport", "themes", "proxies", "backup", "shortcuts", "hub", "random", "advanced"].includes(panel)) {
+    if (panel && ["collections", "stats", "passport", "themes", "proxies", "backup", "saves", "shortcuts", "hub", "random", "advanced"].includes(panel)) {
       setTimeout(() => openTarget(panel), 60);
     } else if (params.get("list")) {
       setTimeout(() => openCollections("shared-preview"), 80);

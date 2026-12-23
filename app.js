@@ -291,14 +291,38 @@
     try { return cleanValues(JSON.parse(localStorage.getItem(saveKey(item)) || "{}")); }
     catch { return cleanValues(memorySaves.get(item.id)); }
   }
+  function quarantineCorruptSave(id, raw) {
+    if (typeof raw !== "string" || !raw || raw.length > 4 * 1024 * 1024) return;
+    try {
+      const key = "turbogames:savemgr:quarantine";
+      const parsed = JSON.parse(localStorage.getItem(key) || "[]");
+      const list = Array.isArray(parsed) ? parsed.filter(entry => entry && typeof entry.id === "string" && typeof entry.raw === "string") : [];
+      if (list.some(entry => entry.id === id && entry.raw === raw)) return;
+      list.unshift({ id, at: Date.now(), raw });
+      while (list.length > 5 || JSON.stringify(list.slice(0, -1)).length > 400000) list.pop();
+      try { localStorage.setItem(key, JSON.stringify(list.slice(0, 5))); } catch {}
+    } catch {}
+  }
   function flushSave() {
     clearTimeout(saveTimer);
     if (!pendingSave) return;
     const { item, data } = pendingSave;
     pendingSave = undefined;
     memorySaves.set(item.id, data);
-    try { localStorage.setItem(saveKey(item), JSON.stringify(data)); }
-    catch { playerStatus.textContent = "Browser storage is unavailable. Saves will last for this tab."; }
+    let persisted = false;
+    try {
+      let existingRaw = null;
+      try { existingRaw = localStorage.getItem(saveKey(item)); } catch {}
+      if (existingRaw !== null) {
+        let valid = false;
+        try { const parsed = JSON.parse(existingRaw); valid = Boolean(parsed) && typeof parsed === "object" && !Array.isArray(parsed); } catch {}
+        // Never replace unreadable bytes without keeping a copy for recovery.
+        if (!valid) quarantineCorruptSave(item.id, existingRaw);
+      }
+      localStorage.setItem(saveKey(item), JSON.stringify(data));
+      persisted = true;
+    } catch { playerStatus.textContent = "Browser storage is unavailable. Saves will last for this tab."; }
+    window.dispatchEvent(new CustomEvent("turbo:save-written", { detail: { id: item.id, persisted } }));
   }
   window.addEventListener("message", event => {
     if (!activeItem) return;
@@ -2390,6 +2414,61 @@
       recent = recentSnapshot();
       updateLibraryCounts();
       renderRecentShelf();
+    }
+  });
+  // Public save hooks for upgrade.js (Save Manager). Game saves stay in this closure.
+  window.TurboGameSaves = Object.freeze({
+    keyFor: id => saveKey({ id }),
+    storageAvailable() {
+      try {
+        const probe = "turbogames:__save_probe";
+        localStorage.setItem(probe, "1");
+        localStorage.removeItem(probe);
+        return true;
+      } catch { return false; }
+    },
+    entries() {
+      const found = new Map();
+      try {
+        for (let i = 0; i < localStorage.length; i += 1) {
+          const key = localStorage.key(i);
+          if (key && key.startsWith("turbogames:save:")) found.set(key.slice("turbogames:save:".length), localStorage.getItem(key));
+        }
+      } catch {}
+      for (const [id, data] of memorySaves) if (!found.has(id)) { try { found.set(id, JSON.stringify(data)); } catch {} }
+      return [...found].map(([id, raw]) => ({ id, raw: typeof raw === "string" ? raw : "" }));
+    },
+    read(id) { return readSave({ id }); },
+    write(id, data) {
+      const clean = cleanValues(data);
+      memorySaves.set(id, clean);
+      try {
+        localStorage.setItem(saveKey({ id }), JSON.stringify(clean));
+        window.dispatchEvent(new CustomEvent("turbo:save-written", { detail: { id, persisted: true } }));
+        return { ok: true, persisted: true };
+      } catch {
+        window.dispatchEvent(new CustomEvent("turbo:save-written", { detail: { id, persisted: false } }));
+        return { ok: true, persisted: false };
+      }
+    },
+    remove(id) {
+      memorySaves.delete(id);
+      sessionSaves.delete(id);
+      let persisted = true;
+      try { localStorage.removeItem(saveKey({ id })); } catch { persisted = false; }
+      window.dispatchEvent(new CustomEvent("turbo:save-removed", { detail: { id, persisted } }));
+      return { ok: persisted, persisted };
+    },
+    writeRaw(id, raw) {
+      memorySaves.delete(id);
+      try {
+        localStorage.setItem(saveKey({ id }), String(raw));
+        window.dispatchEvent(new CustomEvent("turbo:save-written", { detail: { id, persisted: true } }));
+        return { ok: true, persisted: true };
+      } catch {
+        window.dispatchEvent(new CustomEvent("turbo:save-written", { detail: { id, persisted: false } }));
+        return { ok: false, persisted: false };
+      }
     }
   });
   initializeGenres();

@@ -1191,3 +1191,92 @@ html[data-lowpower="on"] .tg-levelup { backdrop-filter: none; }
   .tg-passport-completion { margin-left: 0; justify-items: start; }
   .tg-passport-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Save Manager */
+.tg-sheet.tg-save-shell { width: min(920px, calc(100vw - 24px)); }
+#tg-save-preview-dialog .tg-sheet-shell { width: min(700px, calc(100vw - 24px)); }
+.tg-save-shell .tg-sheet-body, #tg-save-dialog-body { display: grid; gap: 16px; align-content: start; }
+.tg-save-section { display: grid; gap: 10px; }
+.tg-save-section h3 { margin: 0; font-size: 16px; letter-spacing: -.3px; }
+.tg-save-section h4 { margin: 0; font-size: 13px; }
+.tg-save-note { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.tg-save-warning { margin: 0; color: #ffc28a; font-size: 12px; line-height: 1.55; }
+.tg-save-alert { margin: 0; padding: 11px 13px; border: 1px solid color-mix(in srgb, #ffb08a 55%, var(--line)); border-radius: 12px; background: #ffb08a14; color: #ffd0b0; font-size: 12px; line-height: 1.55; }
+.tg-save-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.tg-save-stats .tg-stat-card { padding: 12px 13px; gap: 4px; }
+.tg-save-stats .tg-stat-card strong { font-size: clamp(17px, 2vw, 22px); }
+.tg-save-date-value { font-size: clamp(14px, 1.6vw, 17px) !important; }
+.tg-save-meter { display: block; height: 5px; border-radius: 99px; background: var(--line); overflow: hidden; margin-top: 3px; }
+.tg-save-meter span { display: block; height: 100%; border-radius: inherit; background: var(--lime); }
+.tg-save-list { display: grid; gap: 8px; }
+.tg-save-card { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); overflow: hidden; }
+.tg-save-card.is-open { border-color: color-mix(in srgb, var(--lime) 45%, var(--line)); }
+.tg-save-card.is-damaged { border-color: color-mix(in srgb, #ffb08a 55%, var(--line)); }
+.tg-save-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 14px; flex-wrap: wrap; }
+.tg-save-row-main { display: grid; gap: 6px; min-width: 0; flex: 1 1 220px; }
+.tg-save-row-main > strong { font-size: 14px; overflow-wrap: anywhere; }
+.tg-save-badges { display: flex; flex-wrap: wrap; gap: 5px; }
+.tg-save-badge { display: inline-flex; align-items: center; padding: 2px 7px; border: 1px solid var(--line); border-radius: 99px; background: var(--panel-raised); color: var(--ink); font-size: 10px; line-height: 1.5; white-space: nowrap; }
+.tg-save-badge.is-quiet { color: var(--muted); }
+.tg-save-badge.is-bad { border-color: #ffb08a66; color: #ffb08a; }
+.tg-save-facts { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--muted); font-size: 11px; line-height: 1.45; }
+.tg-save-row-actions { display: flex; gap: 6px; flex: 0 0 auto; }
+.tg-save-detail { display: grid; gap: 12px; padding: 14px; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--panel-raised) 55%, var(--panel)); }
+.tg-save-compat { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.tg-save-compat strong { color: var(--ink); }
+.tg-save-detail-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.tg-save-inline-form { display: flex; gap: 8px; flex-wrap: wrap; }
+.tg-save-input { flex: 1 1 180px; min-width: 0; min-height: 38px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); font: inherit; font-size: 12px; }
+.tg-save-subsection { display: grid; gap: 8px; padding-top: 4px; }
+.tg-save-items { display: grid; gap: 6px; }
+.tg-save-item, .tg-save-slot, .tg-save-quarantine-item, .tg-save-recovery-item, .tg-save-damaged-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 9px 11px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); }
+.tg-save-item-copy { display: grid; gap: 2px; min-width: 0; flex: 1 1 160px; }
+.tg-save-item-copy strong { font-size: 12px; overflow-wrap: anywhere; }
+.tg-save-item-copy span { color: var(--muted); font-size: 11px; line-height: 1.45; }
+.tg-save-item-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+.tg-save-empty { margin: 0; padding: 12px 13px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.tg-save-label { display: block; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.tg-save-keys { font-size: 11px; color: var(--muted); }
+.tg-save-keys summary { cursor: pointer; color: var(--ink); font-size: 12px; }
+.tg-save-keys ul { margin: 7px 0 0; padding-left: 16px; display: grid; gap: 3px; }
+.tg-save-keys code { color: var(--ink); overflow-wrap: anywhere; }
+.tg-save-godot ul { margin: 5px 0 0; padding-left: 16px; font-size: 11px; color: var(--muted); line-height: 1.55; }
+.tg-save-native p { margin: 4px 0 0; font-size: 11px; color: var(--muted); line-height: 1.55; }
+.tg-save-guide-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.tg-save-guide-table { width: 100%; border-collapse: collapse; font-size: 11px; min-width: 620px; }
+.tg-save-guide-table th, .tg-save-guide-table td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.tg-save-guide-table td { color: var(--muted); }
+.tg-save-guide-table tbody th { font-weight: 600; color: var(--ink); }
+.tg-save-guide-table tr:last-child th, .tg-save-guide-table tr:last-child td { border-bottom: 0; }
+.tg-save-guide-notes { display: grid; gap: 6px; }
+.tg-save-guide-notes p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
+.tg-save-guide-notes strong { color: var(--ink); }
+.tg-danger-action:hover:not(:disabled) { border-color: #ff7a7a !important; background: #ff7a7a18 !important; color: #ffb3b3 !important; }
+.tg-save-preview { display: grid; gap: 10px; }
+.tg-save-preview-lead { margin: 0; font-size: 12px; line-height: 1.55; color: var(--ink); }
+.tg-save-preview-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.tg-save-preview-grid > div { display: grid; gap: 2px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); min-width: 0; }
+.tg-save-preview-grid strong { font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+.tg-save-preview-label { color: var(--muted); font-size: 10px; }
+.tg-save-preview-keys { display: grid; gap: 4px; }
+.tg-save-keylist { margin: 0; font-size: 11px; color: var(--muted); line-height: 1.6; overflow-wrap: anywhere; }
+.tg-save-keylist code { padding: 1px 5px; border-radius: 5px; background: var(--panel-raised); color: var(--ink); font-size: 10px; }
+.tg-save-modes { display: grid; gap: 6px; }
+.tg-save-modes label { display: flex; align-items: flex-start; gap: 8px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); font-size: 12px; line-height: 1.45; cursor: pointer; }
+.tg-save-modes input { margin: 2px 0 0; accent-color: var(--lime); }
+.tg-save-recovery-list { display: grid; gap: 5px; max-height: 260px; overflow-y: auto; }
+.tg-save-preview-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); font-size: 11px; }
+.tg-save-preview-row strong { font-size: 12px; overflow-wrap: anywhere; }
+.tg-save-preview-detail { grid-column: 1 / -1; color: var(--muted); line-height: 1.45; }
+.tg-save-preview-actions { margin-top: 4px; }
+@media (max-width: 760px) {
+  .tg-save-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tg-save-preview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .tg-save-row { flex-direction: column; }
+  .tg-save-row-actions { width: 100%; }
+  .tg-save-item-actions { width: 100%; }
+  .tg-save-item-actions .secondary-action { flex: 1 1 auto; }
+  .tg-save-preview-grid { grid-template-columns: 1fr; }
+}
