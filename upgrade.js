@@ -73,7 +73,8 @@
     sliders: "M4 7h9M17 7h3M4 17h3M11 17h9M15 4v6M9 14v6",
     fullscreen: "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5",
     party: "M5 19l4-11 7 7-11 4ZM14 4l1.2 2.4M18.5 3.5l.4 2.7M21 9l-2.4 1M10.5 3l.8 1.8",
-    challenge: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7ZM12 12l7-7m-2-2 2 2-2 2"
+    challenge: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7ZM12 12l7-7m-2-2 2 2-2 2",
+    workshop: "M4 4h7v7H4Zm9 0h7v7h-7ZM4 13h7v7H4Zm9 0h7v7h-7Z"
   };
   const svg = (name, cls = "") => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" aria-hidden="true"><path d="${svgPaths[name] || ""}"/></svg>`;
 
@@ -3345,6 +3346,7 @@ document.addEventListener("DOMContentLoaded",run);
       { icon: "fullscreen", title: "Big Screen Mode", note: "Play with a controller on a TV or large screen", onClick: () => { $("#tg-hub-dialog").close(); window.TurboBigScreen?.open?.(); } },
       { icon: "party", title: "Party Cup", note: "2–8 players · one device · pass and play", onClick: () => { $("#tg-hub-dialog").close(); location.href = "party.html"; } },
       { icon: "challenge", title: "Challenge a Friend", note: "Score to beat · same seed · share a link", onClick: () => { $("#tg-hub-dialog").close(); location.href = "challenge.html"; } },
+      { icon: "workshop", title: "Workshop", note: "Build Sokoban levels · playtest · share", onClick: () => { $("#tg-hub-dialog").close(); location.href = "workshop.html"; } },
       { icon: "folder", title: "Collections", note: playlists.length ? `${playlists.length} playlist${playlists.length === 1 ? "" : "s"} · ${s.playlistGames} ${s.playlistGames === 1 ? "game" : "games"}` : "Build custom playlists", onClick: () => openCollections() },
       { icon: "dice", title: "Surprise me", note: "Spin up a random game", onClick: () => openRandom("any") },
       { icon: "trophy", title: "Stats & achievements", note: `${unlocked} / ${ACHIEVEMENTS.length} unlocked · ${formatDuration(s.totalMs, true)} played`, onClick: openStats },

@@ -1036,6 +1036,11 @@ html[data-motion="on"]:not([data-lowpower="on"]) .tg-shelf-track > * { animation
 .tg-challenge-button:hover { border-color: #6ee7f2 !important; background: #6ee7f21c !important; }
 .is-embedded .tg-challenge-button { display: none; }
 .tg-challenge-hero { color: #6ee7f2; font-weight: 800; }
+/* Workshop shortcut in the header and hero. */
+.tg-workshop-button { color: #ffd166 !important; border-color: #ffd16659 !important; background: #ffd1660f !important; text-decoration: none; }
+.tg-workshop-button:hover { border-color: #ffd166 !important; background: #ffd1661c !important; }
+.is-embedded .tg-workshop-button { display: none; }
+.tg-workshop-hero { color: #ffd166; font-weight: 800; }
 
 @media (prefers-reduced-motion: reduce) {
   html[data-motion="on"]:not([data-lowpower="on"]) .tg-shelf,

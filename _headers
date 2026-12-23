@@ -61,6 +61,24 @@
 /challenge.css
   Cache-Control: public, max-age=0, must-revalidate
 
+/workshop.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/workshop.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/workshop-core.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/workshop.css
+  Cache-Control: public, max-age=0, must-revalidate
+
+/workshop-play.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/workshop-play.js
+  Cache-Control: public, max-age=0, must-revalidate
+
 /catalog.js
   Cache-Control: public, max-age=0, must-revalidate
 

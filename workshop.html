@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1018" />
+  <title>TurboGames Workshop — Build, Playtest and Share Puzzle Levels</title>
+  <meta name="description" content="TurboGames Workshop: build original Sokoban Warehouse levels with a grid editor. Playtest, validate, save drafts, import and export, and share levels with a link. No account is needed." />
+  <link rel="icon" href="assets/brand/turbogames-mark.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="workshop.css" />
+  <script src="workshop-core.js" defer></script>
+  <script src="workshop.js" defer></script>
+</head>
+<body>
+  <div class="ws-bg" aria-hidden="true">
+    <span class="ws-glow glow-a"></span>
+    <span class="ws-glow glow-b"></span>
+    <span class="ws-glow glow-c"></span>
+  </div>
+  <header class="ws-top">
+    <a class="ws-brand" href="index.html" aria-label="Back to TurboGames">
+      <img src="assets/brand/turbogames-mark.svg" width="38" height="38" alt="" />
+      <span class="ws-brand-copy"><strong>TurboGames</strong><span>Workshop</span></span>
+    </a>
+    <nav class="ws-top-actions" aria-label="Workshop options">
+      <button type="button" id="workshop-import-btn" class="ws-btn ghost small">Import</button>
+      <button type="button" id="workshop-tutorial-top-btn" class="ws-btn ghost small">Tutorial</button>
+      <button type="button" id="workshop-home-btn" class="ws-btn ghost small" hidden>Workshop home</button>
+    </nav>
+  </header>
+  <main id="workshop-app" class="ws-main">
+    <noscript><p class="ws-noscript">TurboGames Workshop needs JavaScript to run.</p></noscript>
+    <section id="ws-screen-home" class="ws-screen" aria-label="Workshop home" hidden></section>
+    <section id="ws-screen-editor" class="ws-screen" aria-label="Level editor" hidden></section>
+    <section id="ws-screen-play" class="ws-screen" aria-label="Play level" hidden></section>
+    <section id="ws-screen-solved" class="ws-screen" aria-label="Level solved" hidden></section>
+    <section id="ws-screen-tutorial" class="ws-screen" aria-label="Interactive tutorial" hidden></section>
+    <section id="ws-screen-incoming" class="ws-screen" aria-label="Shared level" hidden></section>
+    <section id="ws-screen-invalid" class="ws-screen" aria-label="Invalid level link" hidden></section>
+  </main>
+  <div id="workshop-toast" class="ws-toast" role="status" aria-live="polite" hidden></div>
+  <div id="workshop-dialog" class="ws-dialog" role="dialog" aria-modal="true" aria-labelledby="workshop-dialog-title" hidden></div>
+</body>
+</html>

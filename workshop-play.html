@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1018" />
+  <title>Sokoban Warehouse · Workshop Playtest</title>
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      background: #09111b; color: #f4f7fb; overflow: hidden;
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
+      -webkit-user-select: none; user-select: none;
+    }
+    .wp-app { display: flex; flex-direction: column; height: 100%; width: 100%; }
+    .wp-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 8px 14px; background: #0e1826; border-bottom: 1px solid #ffffff14;
+    }
+    .wp-title { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+    .wp-title strong { overflow: hidden; font-size: 14px; white-space: nowrap; text-overflow: ellipsis; max-width: 46vw; }
+    .wp-title span { color: #9cb0c9; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; }
+    .wp-stats { display: flex; gap: 6px; flex-wrap: wrap; }
+    .wp-stat { padding: 5px 9px; border: 1px solid #ffffff1c; border-radius: 999px; background: #ffffff0a; font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .wp-stat.is-good { color: #d6ff64; border-color: #d6ff6459; }
+    .wp-stage { position: relative; flex: 1 1 auto; min-height: 0; display: grid; place-items: center; padding: 8px; }
+    .wp-canvas { display: block; width: 100%; height: 100%; max-width: 100%; max-height: 100%; aspect-ratio: 16 / 10; object-fit: contain; border-radius: 14px; }
+    .wp-solved {
+      position: absolute; inset: 0; display: grid; place-items: center; text-align: center;
+      background: #07101bd0; backdrop-filter: blur(3px); padding: 16px;
+    }
+    .wp-solved-card { display: grid; gap: 6px; padding: 18px 22px; border: 1px solid #d6ff6459; border-radius: 18px; background: #122033; box-shadow: 0 18px 50px #000a; }
+    .wp-solved-card strong { color: #d6ff64; font-size: 22px; letter-spacing: -.02em; }
+    .wp-solved-card span { color: #c8d5e6; font-size: 13px; }
+    .wp-controls {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 8px 14px 10px; background: #0e1826; border-top: 1px solid #ffffff14;
+    }
+    .wp-pad { display: grid; grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(2, 42px); gap: 5px; justify-content: center; }
+    .wp-btn {
+      display: grid; place-items: center; border: 1px solid #ffffff26; border-radius: 12px; background: #ffffff0d;
+      color: #f4f7fb; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; touch-action: manipulation;
+      transition: background .12s, border-color .12s, transform .12s;
+    }
+    .wp-btn:hover { background: #ffffff18; border-color: #6ee7f2; }
+    .wp-btn:active { transform: scale(.96); background: #6ee7f22a; }
+    .wp-btn:focus-visible { outline: 2px solid #6ee7f2; outline-offset: 2px; }
+    .wp-btn.up { grid-column: 2; grid-row: 1; }
+    .wp-btn.left { grid-column: 1; grid-row: 2; }
+    .wp-btn.down { grid-column: 2; grid-row: 2; }
+    .wp-btn.right { grid-column: 3; grid-row: 2; }
+    .wp-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .wp-actions .wp-btn { width: auto; padding: 0 12px; min-height: 42px; font-size: 12px; }
+    .wp-error { padding: 22px; color: #ffb3b3; font-size: 14px; text-align: center; }
+    @media (max-width: 520px) {
+      .wp-head { padding: 6px 10px; }
+      .wp-title strong { max-width: 52vw; font-size: 13px; }
+      .wp-stat { padding: 4px 7px; font-size: 10px; }
+      .wp-stage { padding: 4px; }
+      .wp-controls { padding: 6px 8px 8px; gap: 6px; }
+      .wp-pad { grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(2, 38px); }
+      .wp-actions .wp-btn { min-height: 38px; padding: 0 10px; font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wp-app">
+    <header class="wp-head">
+      <div class="wp-title"><strong id="wp-name">Loading…</strong><span id="wp-diff"></span></div>
+      <div class="wp-stats" aria-live="polite">
+        <span class="wp-stat" id="wp-moves">Moves 0</span>
+        <span class="wp-stat" id="wp-pushes">Pushes 0</span>
+        <span class="wp-stat" id="wp-time">Time 0:00</span>
+      </div>
+    </header>
+    <div class="wp-stage">
+      <canvas id="wp-canvas" class="wp-canvas" width="960" height="600" role="img" aria-label="Sokoban Warehouse level"></canvas>
+      <div id="wp-solved" class="wp-solved" hidden>
+        <div class="wp-solved-card">
+          <strong>Floor solved!</strong>
+          <span id="wp-solved-text"></span>
+        </div>
+      </div>
+      <p id="wp-error" class="wp-error" hidden></p>
+    </div>
+    <div class="wp-controls" aria-label="Game controls">
+      <div class="wp-pad" role="group" aria-label="Move">
+        <button type="button" class="wp-btn up" id="wp-up" aria-label="Move up">▲</button>
+        <button type="button" class="wp-btn left" id="wp-left" aria-label="Move left">◀</button>
+        <button type="button" class="wp-btn down" id="wp-down" aria-label="Move down">▼</button>
+        <button type="button" class="wp-btn right" id="wp-right" aria-label="Move right">▶</button>
+      </div>
+      <div class="wp-actions">
+        <button type="button" class="wp-btn" id="wp-undo">Undo</button>
+        <button type="button" class="wp-btn" id="wp-restart">Restart</button>
+      </div>
+    </div>
+  </div>
+  <script src="workshop-core.js"></script>
+  <script src="workshop-play.js"></script>
+</body>
+</html>
