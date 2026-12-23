@@ -1047,3 +1047,147 @@ html[data-motion="on"]:not([data-lowpower="on"]) .tg-shelf-track > * { animation
   html[data-motion="on"]:not([data-lowpower="on"]) .tg-shelf-track > * { animation: none !important; }
   .tg-genre-tile:hover { transform: none; }
 }
+
+/* ---------------------------------------------------------------------------
+   Arcade Passport: XP, levels, missions, rewards, cabinet and cosmetics.
+   --------------------------------------------------------------------------- */
+.tg-player-title {
+  display: inline-flex; align-items: center; width: fit-content; margin-left: 7px; padding: 3px 8px;
+  border: 1px solid color-mix(in srgb, var(--violet) 55%, var(--line)); border-radius: 99px;
+  background: color-mix(in srgb, var(--violet) 12%, transparent); color: var(--ink);
+  font: 9px var(--mono); letter-spacing: .5px; text-transform: uppercase; vertical-align: middle; white-space: nowrap;
+}
+.tg-hub-profile-copy strong .tg-player-title { margin-left: 5px; }
+
+/* Profile frames */
+.tg-profile-avatar { position: relative; }
+.tg-profile-avatar.tg-frame-classic { border: 1px solid #ffffff40; }
+.tg-profile-avatar.tg-frame-pixel { border-radius: 9px; border: 3px solid var(--lime); box-shadow: 0 0 0 3px #0b1018 inset; }
+.tg-profile-avatar.tg-frame-bolt { border: 2px solid var(--lime); box-shadow: 0 0 0 2px var(--line), 0 0 14px color-mix(in srgb, var(--lime) 35%, transparent); }
+.tg-profile-avatar.tg-frame-star { border: 2px solid #ffd76a; box-shadow: 0 0 0 2px #ffd76a40, 0 0 16px #ffd76a55; border-radius: 50%; }
+.tg-profile-avatar.tg-frame-neon { border: 3px double var(--violet); box-shadow: 0 0 0 2px var(--lime), 0 0 16px color-mix(in srgb, var(--violet) 45%, transparent); }
+.tg-profile-avatar.tg-frame-fern { border: 2px solid #8cf2b0; box-shadow: 0 0 0 3px #8cf2b030, 0 0 14px #8cf2b04d; }
+.tg-profile-avatar.tg-frame-aurora { border: 2px solid transparent; background-image: linear-gradient(var(--panel-raised), var(--panel-raised)), linear-gradient(135deg, #c6a8ff, #6ee7f2, #ff8fd8); background-origin: border-box; background-clip: padding-box, border-box; box-shadow: 0 0 16px #c6a8ff44; }
+.tg-profile-avatar.tg-frame-legend { border: 2px solid #ffd76a; box-shadow: 0 0 0 2px #ffd76a55, 0 0 0 4px #d6ff6433, 0 0 20px #ffd76a66; border-radius: 50%; }
+.tg-profile-avatar.tg-frame-legend::after { content: "♛"; position: absolute; top: -13px; right: -6px; font-size: 14px; color: #ffd76a; text-shadow: 0 0 8px #ffd76a99; }
+
+/* Level header */
+.tg-passport-hero { padding: 16px; border: 1px solid color-mix(in srgb, var(--lime) 38%, var(--line)); border-radius: 17px; background: linear-gradient(150deg, color-mix(in srgb, var(--lime) 10%, transparent), var(--panel) 62%); }
+.tg-passport-hero-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.tg-profile-avatar-lg { flex: 0 0 62px; width: 62px; height: 62px; border-radius: 19px; font-size: 31px; }
+.tg-passport-hero-copy { display: grid; gap: 6px; flex: 1 1 220px; min-width: 0; }
+.tg-passport-hero-copy h3 { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin: 0; font-size: 16px; }
+.tg-level-bar { height: 9px; border-radius: 99px; background: var(--panel-raised); overflow: hidden; box-shadow: 0 0 0 1px var(--line) inset; }
+.tg-level-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--lime), var(--violet)); transition: width .5s ease; }
+.tg-level-meta { color: var(--muted); font: 10px var(--mono); }
+.tg-passport-completion { display: grid; justify-items: end; gap: 2px; margin-left: auto; }
+.tg-passport-completion strong { font-size: 26px; letter-spacing: -.8px; line-height: 1; color: var(--lime); }
+.tg-passport-completion span { color: var(--muted); font: 9px var(--mono); letter-spacing: .8px; text-transform: uppercase; }
+.tg-passport-hero-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+/* Completion tiles and categories */
+.tg-passport-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+.tg-passport-tile { display: grid; gap: 5px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 13px; background: var(--panel); min-width: 0; }
+.tg-passport-tile strong { font-size: 18px; letter-spacing: -.5px; overflow-wrap: anywhere; }
+.tg-passport-cat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.tg-passport-cat { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 3px 8px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); font-size: 11px; }
+.tg-passport-cat span:first-child { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tg-passport-cat strong { color: var(--lime); font: 10px var(--mono); }
+.tg-passport-cat .tg-achievement-progress { grid-column: 1 / -1; margin-top: 1px; }
+
+/* Missions */
+.tg-passport-missions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.tg-passport-mission { padding: 13px 13px; }
+.tg-passport-mission.tg-challenge { flex-direction: column; gap: 9px; }
+.tg-passport-mission .tg-challenge-copy { gap: 3px; }
+.tg-passport-mission .tg-challenge-copy strong { font-size: 13px; }
+.tg-passport-weekly-challenge { border-color: color-mix(in srgb, var(--violet) 45%, var(--line)); background: linear-gradient(150deg, color-mix(in srgb, var(--violet) 9%, transparent), var(--panel) 72%); }
+
+/* Milestone track */
+.tg-passport-milestones { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.tg-passport-milestone { display: flex; align-items: flex-start; gap: 9px; padding: 10px 11px; border: 1px dashed var(--line); border-radius: 13px; background: color-mix(in srgb, var(--panel) 80%, transparent); opacity: .82; min-width: 0; }
+.tg-passport-milestone.is-earned { border-style: solid; border-color: color-mix(in srgb, var(--lime) 45%, var(--line)); opacity: 1; background: linear-gradient(150deg, color-mix(in srgb, var(--lime) 9%, transparent), var(--panel) 72%); }
+.tg-passport-milestone-level { flex: 0 0 auto; display: grid; place-items: center; min-width: 44px; min-height: 34px; padding: 3px 6px; border-radius: 9px; background: var(--panel-raised); color: var(--lime); font: 10px var(--mono); }
+.tg-passport-milestone-copy { display: grid; gap: 2px; min-width: 0; }
+.tg-passport-milestone-copy strong { font-size: 11px; }
+.tg-passport-milestone-copy span { color: var(--muted); font-size: 10px; line-height: 1.45; overflow-wrap: anywhere; }
+
+/* Trophy cabinet, badges and firsts */
+.tg-passport-cabinet { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; }
+.tg-passport-trophy, .tg-passport-badge { display: grid; justify-items: center; gap: 4px; padding: 11px 9px; border: 1px solid var(--line); border-radius: 13px; background: color-mix(in srgb, var(--panel) 82%, transparent); text-align: center; opacity: .72; min-width: 0; }
+.tg-passport-trophy .tg-achievement-icon, .tg-passport-badge .tg-achievement-icon { width: 36px; height: 36px; font-size: 18px; }
+.tg-passport-trophy.is-earned, .tg-passport-badge.is-earned { opacity: 1; border-color: color-mix(in srgb, var(--lime) 42%, var(--line)); background: linear-gradient(150deg, color-mix(in srgb, var(--lime) 9%, transparent), var(--panel) 70%); }
+.tg-passport-trophy.is-earned .tg-achievement-icon, .tg-passport-badge.is-earned .tg-achievement-icon { filter: none; background: color-mix(in srgb, var(--lime) 14%, var(--panel-raised)); }
+.tg-passport-trophy strong, .tg-passport-badge strong { font-size: 11px; }
+.tg-passport-trophy > span:last-child, .tg-passport-badge > span:last-child { color: var(--muted); font-size: 9px; line-height: 1.4; }
+.tg-passport-firsts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.tg-passport-first { display: flex; align-items: center; gap: 9px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--panel) 82%, transparent); opacity: .72; min-width: 0; }
+.tg-passport-first.is-done { opacity: 1; border-color: color-mix(in srgb, var(--violet) 40%, var(--line)); background: linear-gradient(150deg, color-mix(in srgb, var(--violet) 8%, transparent), var(--panel) 72%); }
+.tg-passport-first > span { display: grid; place-items: center; flex: 0 0 30px; width: 30px; height: 30px; border-radius: 9px; background: var(--panel-raised); font-size: 15px; }
+.tg-passport-first > div { display: grid; gap: 1px; min-width: 0; }
+.tg-passport-first strong { font-size: 11px; }
+.tg-passport-first div span { color: var(--muted); font-size: 9px; line-height: 1.4; }
+
+/* Customize choices */
+.tg-passport-choice-group { display: grid; gap: 6px; }
+.tg-passport-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 7px; }
+.tg-passport-choice { display: grid; justify-items: start; gap: 3px; min-height: 44px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel-raised); color: var(--ink); text-align: left; transition: border-color .16s, transform .16s; }
+.tg-passport-choice:hover:not(:disabled) { border-color: var(--violet); transform: translateY(-1px); }
+.tg-passport-choice.is-active { border-color: var(--lime); box-shadow: 0 0 0 2px color-mix(in srgb, var(--lime) 26%, transparent); }
+.tg-passport-choice.is-locked, .tg-passport-choice:disabled { opacity: .55; cursor: not-allowed; }
+.tg-passport-choice strong { font-size: 11px; }
+.tg-passport-choice > span:last-child { color: var(--muted); font-size: 9px; line-height: 1.4; }
+.tg-passport-choice.is-active > span:last-child { color: var(--lime); }
+.tg-passport-choice-preview { display: inline-grid; place-items: center; width: 30px; height: 30px; border: 1px solid #ffffff40; border-radius: 9px; background: var(--panel); font-size: 15px; line-height: 1; }
+.tg-passport-preview-accent { border-radius: 50%; border-color: #ffffff55; }
+.tg-passport-frame-choice.is-active .tg-passport-choice-preview { outline: 2px solid var(--lime); outline-offset: 2px; }
+
+/* Achievement categories and filters */
+.tg-passport-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.tg-passport-filter { min-height: 36px; padding: 6px 11px; border: 1px solid var(--line); border-radius: 99px; background: var(--panel-raised); color: var(--muted); font-size: 10px; font-weight: 650; }
+.tg-passport-filter:hover { color: var(--ink); border-color: var(--violet); }
+.tg-passport-filter.is-active { background: var(--lime); border-color: var(--lime); color: var(--bg); }
+.tg-achievement-cats { display: grid; gap: 15px; }
+.tg-achievement-category { display: grid; gap: 7px; }
+.tg-achievement-category-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.tg-achievement-category-name { font-size: 12px; font-weight: 700; }
+.tg-achievement-category-count { color: var(--lime); font: 10px var(--mono); }
+.tg-category-progress { height: 6px; margin-top: 0; }
+.tg-passport-footer { padding-top: 4px; }
+
+/* Level-up card */
+.tg-levelup { position: fixed; inset: 0; z-index: 130; display: grid; place-items: center; padding: 20px; background: #04070bd6; backdrop-filter: blur(4px); animation: tg-levelup-fade .28s ease both; }
+.tg-levelup-glow { position: absolute; width: min(520px, 90vw); height: min(520px, 90vw); border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--lime) 26%, transparent), transparent 64%); animation: tg-levelup-pulse 1.8s ease-in-out infinite alternate; pointer-events: none; }
+.tg-levelup-card { position: relative; display: grid; gap: 9px; justify-items: center; width: min(430px, 100%); padding: 26px 24px 22px; border: 1px solid color-mix(in srgb, var(--lime) 55%, var(--line)); border-radius: 24px; background: radial-gradient(circle at 50% 0, color-mix(in srgb, var(--lime) 20%, transparent), transparent 62%), var(--panel); box-shadow: 0 30px 90px #000d, 0 0 0 1px #ffffff12 inset; text-align: center; animation: tg-levelup-pop .58s cubic-bezier(.2, .9, .3, 1.12) both; }
+.tg-levelup-card .eyebrow { margin: 0; color: var(--lime); }
+.tg-levelup-burst { font-size: 42px; line-height: 1; filter: drop-shadow(0 0 16px #ffd76a99); animation: tg-levelup-star .9s cubic-bezier(.2, .9, .3, 1.2) both; }
+.tg-levelup-card h2 { margin: 0; font-size: clamp(24px, 6vw, 34px); letter-spacing: 2px; line-height: 1.05; text-transform: uppercase; background: linear-gradient(90deg, var(--lime), #ffd76a, var(--violet)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.tg-levelup-number { font-size: 20px; color: var(--ink); }
+.tg-levelup-desc { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; max-width: 34ch; }
+.tg-levelup-rewards { display: grid; gap: 5px; width: 100%; max-height: 150px; overflow: auto; margin: 2px 0 0; padding: 8px; list-style: none; border: 1px solid var(--line); border-radius: 13px; background: var(--panel-raised); text-align: left; }
+.tg-levelup-rewards li { display: flex; align-items: center; gap: 7px; padding: 4px 5px; font-size: 11px; color: var(--ink); }
+.tg-levelup-rewards li span { font-size: 15px; }
+.tg-levelup-bar { width: 100%; height: 7px; border-radius: 99px; background: var(--panel-raised); overflow: hidden; }
+.tg-levelup-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--lime), var(--violet)); transition: width .6s ease .15s; }
+@keyframes tg-levelup-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tg-levelup-pop { 0% { opacity: 0; transform: translateY(18px) scale(.86); } 60% { opacity: 1; transform: translateY(-4px) scale(1.03); } 100% { opacity: 1; transform: none; } }
+@keyframes tg-levelup-star { 0% { transform: scale(.2) rotate(-40deg); opacity: 0; } 70% { transform: scale(1.18) rotate(10deg); opacity: 1; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+@keyframes tg-levelup-pulse { from { opacity: .55; transform: scale(.92); } to { opacity: 1; transform: scale(1.06); } }
+html[data-motion="off"] .tg-levelup, html[data-motion="off"] .tg-levelup-card, html[data-motion="off"] .tg-levelup-glow, html[data-motion="off"] .tg-levelup-burst { animation: none; }
+html[data-motion="off"] .tg-levelup-glow { display: none; }
+html[data-lowpower="on"] .tg-levelup-glow { display: none; }
+html[data-lowpower="on"] .tg-levelup { backdrop-filter: none; }
+@media (prefers-reduced-motion: reduce) {
+  .tg-levelup, .tg-levelup-card, .tg-levelup-glow, .tg-levelup-burst { animation: none; }
+  .tg-levelup-glow { display: none; }
+}
+@media (max-width: 900px) {
+  .tg-passport-missions { grid-template-columns: 1fr; }
+  .tg-passport-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .tg-passport-firsts { grid-template-columns: 1fr; }
+  .tg-passport-cat-grid { grid-template-columns: 1fr; }
+  .tg-passport-completion { margin-left: 0; justify-items: start; }
+  .tg-passport-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

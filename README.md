@@ -2,12 +2,13 @@
 
 ## TurboGames Plus
 
-`upgrade.js`, `upgrade.css`, `proxy-destinations.js` and `api/proxy.js` add a second layer of features without changing the catalog, saves, favorites, recent history or the player:
+`upgrade.js`, `upgrade.css`, `passport-core.js`, `proxy-destinations.js` and `api/proxy.js` add a second layer of features without changing the catalog, saves, favorites, recent history or the player:
 
 - **Collections:** create, rename and delete playlists, add games from any card or the player, shuffle play, and share a collection with a `?list=` link. All data stays in this browser.
 - **Discovery:** a daily pick with a play streak, Continue playing, Recommended for you, Trending now, and a Play with friends shelf with All / Online / Same device / Co-op filters. The Surprise me picker works from the hero, ribbon, catalog, Hub or the `R` key.
 - **Search and filters:** live search suggestions with keyboard navigation, plus More filters (players, where a game runs, download size and platform) that combine with the existing tabs, genres and search. Sort by Most played by you, Newest first or Shuffle.
-- **Stats and achievements:** play count, playtime, a 7-day chart, most-played titles and 20 achievements stay in local storage. Open a game to start tracking.
+- **Stats and achievements:** play count, playtime, a 7-day chart, most-played titles and 61 achievements stay in local storage. Open a game to start tracking.
+- **Arcade Passport:** optional, free progression with XP, levels, level progress bars, daily missions, weekly missions, level rewards, badges, trophies, profile frames, theme accents, player titles, completion percentages and personal milestones. Rewards use a claim ledger so they never pay twice. Game launches and active playtime give a small capped XP amount. The Passport is part of backup, import and recovery, and reward sounds can be switched off.
 - **Personalization:** five color themes, comfortable or compact grid, smooth or calm motion, and a background glow switch. The look is applied before first paint.
 - **Turbo Hub, backup and shortcuts:** the header Hub button opens every tool, exports or imports a JSON backup, and lists keyboard shortcuts.
 - **Proxies:** the footer, ribbon and Hub open a dedicated Proxies panel. The `/api/proxy` Vercel function relays only approved HTTPS game-resource hosts from `proxy-destinations.js`. It allows GET and HEAD only, keeps no credentials or cookies, checks redirects, limits file size and time, and returns 403 for other hosts. The panel tests each destination and falls back to direct checks when the gateway is unavailable. When routing is on, approved `script`, `link`, `img`, `media` and `source` resources in prepared game pages load through the gateway and restore the original address if the proxy fails.

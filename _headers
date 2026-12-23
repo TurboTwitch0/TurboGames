@@ -85,6 +85,9 @@
 /app.js
   Cache-Control: public, max-age=0, must-revalidate
 
+/passport-core.js
+  Cache-Control: public, max-age=0, must-revalidate
+
 /upgrade.js
   Cache-Control: public, max-age=0, must-revalidate
 

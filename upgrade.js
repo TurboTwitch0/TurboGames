@@ -3,6 +3,8 @@
 
   const T = window.TurboApp;
   if (!T || !Array.isArray(T.items) || !window.TurboGameCategories) return;
+  const P = window.TurboPassportCore;
+  if (!P) { console.warn("TurboGames Arcade Passport needs passport-core.js."); return; }
   const { items, byId, genresById, genreNames, categoryNames, normalize } = T;
   const itemsById = byId instanceof Map ? byId : new Map(items.map(item => [item.id, item]));
   const root = document.documentElement;
@@ -74,7 +76,8 @@
     fullscreen: "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5",
     party: "M5 19l4-11 7 7-11 4ZM14 4l1.2 2.4M18.5 3.5l.4 2.7M21 9l-2.4 1M10.5 3l.8 1.8",
     challenge: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7ZM12 12l7-7m-2-2 2 2-2 2",
-    workshop: "M4 4h7v7H4Zm9 0h7v7h-7ZM4 13h7v7H4Zm9 0h7v7h-7Z"
+    workshop: "M4 4h7v7H4Zm9 0h7v7h-7ZM4 13h7v7H4Zm9 0h7v7h-7Z",
+    passport: "M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 4h7M8 11h7M8 15h4M17 17h.01"
   };
   const svg = (name, cls = "") => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" aria-hidden="true"><path d="${svgPaths[name] || ""}"/></svg>`;
 
@@ -107,7 +110,7 @@
   const HOME_KEYS = HOME_SECTIONS.map(section => section.id);
   const defaultPrefs = {
     theme: "lime", density: "comfortable", motion: "on", glow: "on", proxy: false,
-    accent: "", lowPower: false, touch: "auto", homeLayout: "discover",
+    accent: "", lowPower: false, touch: "auto", homeLayout: "discover", sound: "on",
     sections: [...HOME_KEYS], hiddenSections: []
   };
   function loadPrefs() {
@@ -122,6 +125,7 @@
       if (typeof raw.accent === "string" && /^#[0-9a-f]{6}$/i.test(raw.accent)) prefs.accent = raw.accent.toLowerCase();
       prefs.lowPower = raw.lowPower === true;
       if (["auto", "on", "off"].includes(raw.touch)) prefs.touch = raw.touch;
+      if (["on", "off"].includes(raw.sound)) prefs.sound = raw.sound;
       if (["discover", "library"].includes(raw.homeLayout)) prefs.homeLayout = raw.homeLayout;
       if (Array.isArray(raw.sections)) {
         const valid = [...new Set(raw.sections.filter(key => HOME_KEYS.includes(key)))];
@@ -250,7 +254,7 @@
     }
     if (raw.challenges && typeof raw.challenges === "object") {
       for (const kind of ["daily", "weekly"]) {
-        if (Array.isArray(raw.challenges[kind])) stats.challenges[kind] = raw.challenges[kind].filter(key => typeof key === "string" && /^[0-9a-z-]{4,30}$/.test(key)).slice(-120);
+        if (Array.isArray(raw.challenges[kind])) stats.challenges[kind] = raw.challenges[kind].filter(key => typeof key === "string" && /^[0-9a-z:_-]{4,40}$/.test(key)).slice(-120);
       }
     }
     return stats;
@@ -289,6 +293,37 @@
   }
   let profile = loadProfile();
   function saveProfile() { store.set("plus:profile", profile); }
+
+  // Arcade Passport: XP, levels, missions, rewards and cosmetics. All local.
+  let passportWriteWarned = false;
+  let passportState = P.normalizeState(store.get("plus:passport", null));
+  function savePassport() {
+    const stored = P.normalizeState(store.get("plus:passport", null));
+    passportState = P.mergeStates(passportState, stored);
+    if (!store.set("plus:passport", passportState) && !passportWriteWarned) {
+      passportWriteWarned = true;
+      toast("Browser storage is full. Passport progress will last for this tab only.");
+    }
+  }
+  function passportInfo() { return P.levelInfo(P.xpOf(passportState)); }
+  function selectedTitle() { const item = P.TITLES.find(entry => entry.id === passportState.selected.title); const info = passportInfo(); return item && P.isUnlocked(item.unlock, info.level, stats.unlocked) ? item : P.TITLES[0]; }
+  function profileAvatar(extra = "") {
+    const info = passportInfo();
+    const frame = P.FRAMES.find(entry => entry.id === passportState.selected.frame);
+    const frameId = frame && P.isUnlocked(frame.unlock, info.level, stats.unlocked) ? frame.id : "classic";
+    return el("span", { class: `tg-profile-avatar tg-frame-${frameId}${extra ? " " + extra : ""}`, style: { background: profile.color, color: "#0b1018" }, "aria-hidden": "true" }, profile.avatar);
+  }
+  function titleChip(extra = "") { return el("span", { class: `tg-player-title${extra ? " " + extra : ""}` }, selectedTitle().name); }
+  function ensurePassportSelection() {
+    const info = passportInfo();
+    const owned = P.itemsWithOwnership(info.level, stats.unlocked);
+    let changed = false;
+    for (const kind of ["frame", "accent", "title"]) {
+      const item = owned[kind].find(entry => entry.id === passportState.selected[kind]);
+      if (!item || !item.owned) { passportState.selected[kind] = P.DEFAULT_SELECTED[kind]; changed = true; }
+    }
+    if (changed) savePassport();
+  }
 
   function loadRatings() {
     const raw = store.get("plus:ratings", null);
@@ -497,75 +532,228 @@
     };
   }
 
-  const ACHIEVEMENTS = [
-    { id: "first-play", name: "Insert Coin", desc: "Open your first game", icon: "🕹️", goal: 1, progress: s => s.unique },
-    { id: "explorer-10", name: "Arcade Explorer", desc: "Play 10 different games", icon: "🧭", goal: 10, progress: s => s.unique },
-    { id: "explorer-50", name: "Cartridge Collector", desc: "Play 50 different games", icon: "🎒", goal: 50, progress: s => s.unique },
-    { id: "explorer-150", name: "Turbo Veteran", desc: "Play 150 different games", icon: "🏆", goal: 150, progress: s => s.unique },
-    { id: "time-1h", name: "One More Level", desc: "Play for 1 hour in total", icon: "⏱️", goal: 60, progress: s => Math.floor(s.totalMs / 60000) },
-    { id: "time-5h", name: "Marathon Runner", desc: "Play for 5 hours in total", icon: "🏃", goal: 300, progress: s => Math.floor(s.totalMs / 60000) },
-    { id: "fav-5", name: "Shortlist Starter", desc: "Save 5 games", icon: "♡", goal: 5, progress: s => s.favorites },
-    { id: "fav-20", name: "Taste Maker", desc: "Save 20 games", icon: "💚", goal: 20, progress: s => s.favorites },
-    { id: "curator", name: "Curator", desc: "Create your first collection", icon: "📁", goal: 1, progress: s => s.playlists },
-    { id: "archivist", name: "Archivist", desc: "Create 3 collections", icon: "🗂️", goal: 3, progress: s => s.playlists },
-    { id: "planner", name: "Game Planner", desc: "Put 10 games in collections", icon: "📌", goal: 10, progress: s => s.playlistGames },
-    { id: "social", name: "Party Starter", desc: "Play 3 multiplayer games", icon: "🎮", goal: 3, progress: s => s.multi },
-    { id: "genres", name: "Genre Tourist", desc: "Play games from 5 genres", icon: "🎨", goal: 5, progress: s => s.genres },
-    { id: "streak-3", name: "Daily Regular", desc: "Play on 3 days in a row", icon: "🔥", goal: 3, progress: s => s.streak },
-    { id: "streak-7", name: "Week of Play", desc: "Play on 7 days in a row", icon: "📅", goal: 7, progress: s => s.streak },
-    { id: "night-owl", name: "Night Owl", desc: "Start a game between midnight and 5 AM", icon: "🌙", goal: 1, progress: () => stats.flags.nightOwl ? 1 : 0 },
-    { id: "weekend", name: "Weekend Warrior", desc: "Play on a Saturday or Sunday", icon: "🛋️", goal: 1, progress: () => stats.flags.weekend ? 1 : 0 },
-    { id: "flashback", name: "Flashback", desc: "Play 10 Flash games", icon: "⚡", goal: 10, progress: s => countCategory(s, "flash") },
-    { id: "retro", name: "Retro Pilot", desc: "Play 10 emulator games", icon: "📼", goal: 10, progress: s => countCategory(s, "emulator") },
-    { id: "all-rounder", name: "All-Rounder", desc: "Play a game, a Flash title, an emulator title and an app", icon: "🧩", goal: 4, progress: s => ["games", "flash", "emulator", "apps"].filter(cat => s.categories.includes(cat)).length },
-    { id: "critic-3", name: "Game Critic", desc: "Rate 3 games", icon: "⭐", goal: 3, progress: s => s.rated },
-    { id: "note-taker", name: "Note Taker", desc: "Write notes on 2 games", icon: "📝", goal: 2, progress: s => s.noted },
-    { id: "daily-3", name: "Challenge Regular", desc: "Complete 3 daily challenges", icon: "📅", goal: 3, progress: s => s.dailyDone },
-    { id: "weekly-1", name: "Weekly Winner", desc: "Complete a weekly challenge", icon: "🏅", goal: 1, progress: s => s.weeklyDone },
-    { id: "switchyard-three-star", name: "Perfect Dispatcher", desc: "Earn three stars on any Switchyard Express yard", icon: "🚦", goal: 1, progress: () => stats.unlocked["switchyard-three-star"] ? 1 : 0 },
-    { id: "switchyard-endless-10", name: "Endless Line", desc: "Deliver 10 trains in one Endless Yard run", icon: "🚂", goal: 1, progress: () => stats.unlocked["switchyard-endless-10"] ? 1 : 0 },
-    { id: "lantern-first-escape", name: "First Light", desc: "Escape the Sunken Grotto in Lantern Depths", icon: "🏮", goal: 1, progress: () => stats.unlocked["lantern-first-escape"] ? 1 : 0 },
-    { id: "lantern-hidden-treasure", name: "Deep Glint", desc: "Find a hidden treasure in Lantern Depths", icon: "💎", goal: 1, progress: () => stats.unlocked["lantern-hidden-treasure"] ? 1 : 0 },
-    { id: "harbor-first-rescue", name: "Safe Harbor", desc: "Complete a Harbor Rescue mission", icon: "⛵", goal: 1, progress: () => stats.unlocked["harbor-first-rescue"] ? 1 : 0 },
-    { id: "harbor-three-star", name: "Storm Rider", desc: "Earn three stars in Harbor Rescue", icon: "🌊", goal: 1, progress: () => stats.unlocked["harbor-three-star"] ? 1 : 0 }
-  ];
+  const ACHIEVEMENTS = P.ACHIEVEMENTS;
   const GAME_ACHIEVEMENT_IDS = new Set([
     "switchyard-three-star", "switchyard-endless-10", "lantern-first-escape",
     "lantern-hidden-treasure", "harbor-first-rescue", "harbor-three-star"
   ]);
-  function countCategory(s, category) {
-    let count = 0;
-    for (const id of Object.keys(stats.games)) if (itemsById.get(id)?.category === category) count += 1;
-    return count;
+  const GENRE_TAGS = new Set(["action", "adventure", "arcade", "puzzle", "racing", "sports", "multiplayer", "strategy", "horror", "rhythm", "memory"]);
+  function readLocalJson(key, fallback) {
+    try { const raw = localStorage.getItem(key); return raw === null ? fallback : JSON.parse(raw); } catch { return fallback; }
+  }
+  function itemHasGenre(item, genre) {
+    if (!item) return false;
+    const genres = genresById.get(item.id) || [];
+    const tags = Array.isArray(item.tags) ? item.tags : [];
+    return genres.includes(genre) || tags.includes(genre);
+  }
+  /* Flat, verified metrics used by achievements, missions and the cabinet.
+     Game results come from the local records the players write (turbo-original-*),
+     Workshop levels from saved playtested levels, Party Cup and Challenge history. */
+  function collectPassportMetrics() {
+    const s = summary();
+    const m = {
+      unique: s.unique, plays: s.plays, totalMs: s.totalMs, favorites: s.favorites, playlists: s.playlists, playlistGames: s.playlistGames,
+      streak: s.streak, rated: s.rated, noted: s.noted, dailyDone: s.dailyDone, weeklyDone: s.weeklyDone, multi: s.multi, genres: s.genres,
+      categories: s.categories, nightOwl: Boolean(stats.flags && stats.flags.nightOwl), weekend: Boolean(stats.flags && stats.flags.weekend),
+      flashCount: 0, emulatorCount: 0, gameAch: stats.unlocked,
+      puzzleWins: 0, puzzleGamesWon: 0, puzzlePlays: 0, sokobanWins: 0, sokobanPlays: 0,
+      racingWins: 0, racingGamesWon: 0, racingGamesScored: 0, racingRuns: 0,
+      multiplayerWins: 0, multiplayerGamesWon: 0, multiplayerPlays: 0,
+      bestScoreMax: 0, gamesWithBestScore: 0, originalWins: 0, originalGamesWon: 0, originalPlays: 0, originalGamesPlayed: 0, originalTabsWon: 0,
+      partyCups: 0, challengeWins: 0, workshopLevels: 0, workshopHardLevels: 0, workshopTutorial: 0
+    };
+    for (const [id, game] of Object.entries(stats.games)) {
+      const item = itemsById.get(id);
+      if (!item || !game || !game.plays) continue;
+      if (item.category === "flash") m.flashCount += 1;
+      if (item.category === "emulator") m.emulatorCount += 1;
+    }
+    const wonGames = new Set(), playedGames = new Set(), racingWon = new Set(), racingScored = new Set();
+    const puzzleWon = new Set(), multiplayerWon = new Set(), tabsWon = new Set();
+    let statsKeys = [];
+    try { for (let i = 0; i < localStorage.length; i += 1) { const key = localStorage.key(i); if (key && key.startsWith("turbo-original-stats:")) statsKeys.push(key); } } catch { statsKeys = []; }
+    for (const key of statsKeys.slice(0, 400)) {
+      const gameId = key.slice("turbo-original-stats:".length);
+      if (!/^[a-z0-9-]{2,40}$/.test(gameId)) continue;
+      const catalogId = `library-source/html5-games/tgo-${gameId}.html`;
+      const item = itemsById.get(catalogId);
+      if (!item) continue;
+      const raw = readLocalJson(key, null);
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) continue;
+      const plays = clampInt(Number(raw.plays), 0, 1000000);
+      const wins = clampInt(Number(raw.wins), 0, 1000000);
+      let best = clampInt(Number(raw.bestScore), 0, 1e9);
+      const legacyBest = readLocalJson(`turbo-original-best:${gameId}`, 0);
+      best = Math.max(best, clampInt(Number(legacyBest), 0, 1e9));
+      const runs = wins + plays;
+      const puzzle = itemHasGenre(item, "puzzle");
+      const racing = itemHasGenre(item, "racing");
+      const multiplayer = isMultiplayer(item);
+      m.originalWins += wins;
+      m.originalPlays += runs;
+      m.bestScoreMax = Math.max(m.bestScoreMax, best);
+      if (best > 0) m.gamesWithBestScore += 1;
+      if (runs > 0) playedGames.add(gameId);
+      if (racing) { m.racingRuns += runs; if (best > 0) racingScored.add(gameId); }
+      if (puzzle) m.puzzlePlays += runs;
+      if (gameId === "sokoban") m.sokobanPlays += runs;
+      if (multiplayer) m.multiplayerPlays += runs;
+      if (wins > 0) {
+        wonGames.add(gameId);
+        if (puzzle) { m.puzzleWins += wins; puzzleWon.add(gameId); }
+        if (racing) { m.racingWins += wins; racingWon.add(gameId); }
+        if (multiplayer) { m.multiplayerWins += wins; multiplayerWon.add(gameId); }
+        if (gameId === "sokoban") m.sokobanWins += wins;
+        const genres = genresById.get(catalogId);
+        const names = new Set([...(Array.isArray(genres) ? genres : []), ...(Array.isArray(item.tags) ? item.tags : [])]);
+        let addedTab = false;
+        for (const name of names) if (GENRE_TAGS.has(name)) { tabsWon.add(name); addedTab = true; }
+        if (!addedTab) tabsWon.add(item.category || "games");
+      }
+    }
+    m.originalGamesWon = wonGames.size;
+    m.originalGamesPlayed = playedGames.size;
+    m.puzzleGamesWon = puzzleWon.size;
+    m.racingGamesWon = racingWon.size;
+    m.racingGamesScored = racingScored.size;
+    m.multiplayerGamesWon = multiplayerWon.size;
+    m.originalTabsWon = tabsWon.size;
+    const history = readLocalJson("turbogames:party:history", []);
+    m.partyCups = Array.isArray(history) ? history.filter(entry => entry && Array.isArray(entry.champions) && entry.champions.length > 0).slice(0, 500).length : 0;
+    const duelHistory = readLocalJson("turbogames:challenge:history", []);
+    m.challengeWins = Array.isArray(duelHistory) ? duelHistory.filter(entry => entry && entry.valid === true && entry.outcome === "win").slice(0, 500).length : 0;
+    const levels = readLocalJson("turbogames:workshop:levels", []);
+    if (Array.isArray(levels)) {
+      const tested = levels.filter(entry => entry && entry.playtested === true && Number(entry.bestMoves) >= 1);
+      m.workshopLevels = Math.min(1000, tested.length);
+      m.workshopHardLevels = tested.filter(entry => entry.difficulty === "hard" || entry.difficulty === "expert").length;
+    }
+    const shopPrefs = readLocalJson("turbogames:workshop:prefs", null);
+    m.workshopTutorial = shopPrefs && shopPrefs.tutorialDone === true ? 1 : 0;
+    return m;
+  }
+  function passportActivityBase(ids) {
+    const out = { puzzleGames: 0, racingGames: 0, multiplayerGames: 0, differentTabs: 0 };
+    const tabs = new Set();
+    for (const id of ids) {
+      const item = itemsById.get(id);
+      if (!item) continue;
+      tabs.add(item.category || "games");
+      if (itemHasGenre(item, "puzzle")) out.puzzleGames += 1;
+      if (itemHasGenre(item, "racing")) out.racingGames += 1;
+      if (isMultiplayer(item)) out.multiplayerGames += 1;
+    }
+    out.differentTabs = tabs.size;
+    return out;
+  }
+  function passportActivityForDay(day) {
+    const activity = activityForDay(day);
+    const ids = [...new Set((activity.ids || []).filter(id => itemsById.has(id)))];
+    const firstToday = Object.values(stats.games).filter(game => game && game.first && dayKey(new Date(game.first)) === day).length;
+    return {
+      plays: activity.plays || 0, differentGames: ids.length, minutes: Math.floor((stats.days[day] || 0) / 60000),
+      firstToday, daysPlayed: activity.plays > 0 ? 1 : 0, ...passportActivityBase(ids)
+    };
+  }
+  function passportActivityForWeek() {
+    const ids = new Set();
+    let plays = 0, minutes = 0, daysPlayed = 0;
+    for (const day of weekDays()) {
+      const activity = activityForDay(day);
+      plays += activity.plays || 0;
+      minutes += Math.floor((stats.days[day] || 0) / 60000);
+      if (activity.plays > 0) daysPlayed += 1;
+      for (const id of activity.ids || []) if (itemsById.has(id)) ids.add(id);
+    }
+    return { plays, differentGames: ids.size, minutes, daysPlayed, ...passportActivityBase([...ids]) };
+  }
+  function passportContext(metrics) {
+    return {
+      now: Date.now(), today: dayKey(), week: weekKey(), metrics, unlocked: stats.unlocked,
+      challengeKeys: stats.challenges, dailyActivity: passportActivityForDay(dayKey()), weekActivity: passportActivityForWeek()
+    };
+  }
+  function passportCompletion() {
+    const info = passportInfo();
+    return P.completionOf({ state: passportState, level: info.level, unlocked: stats.unlocked });
+  }
+  function creditPassportLaunchToday(gameId) {
+    const today = dayKey();
+    const credit = P.creditLaunch(passportState, today, gameId);
+    passportState = credit.state;
+    savePassport();
+    return credit.gained;
+  }
+  function creditPassportTimeToday(activeMinutes) {
+    const credit = P.creditTime(passportState, dayKey(), activeMinutes);
+    passportState = credit.state;
+    savePassport();
+    return credit.gained;
   }
 
   const pendingUnlocks = [];
   let unlockFlush = 0;
   function flushUnlocks() {
     const item = pendingUnlocks.shift();
-    if (!item) return;
-    toast(`Achievement unlocked: ${item.name}. ${item.desc}.`, { icon: item.icon, tone: "achievement" });
+    if (!item) { unlockFlush = 0; return; }
+    toast(item.message, { icon: item.icon, tone: item.tone || "achievement" });
     unlockFlush = setTimeout(flushUnlocks, 900);
+  }
+  function refreshPassportUI() {
+    if (dialogIsOpen("tg-stats-dialog")) renderStats();
+    if (dialogIsOpen("tg-passport-dialog")) renderPassport();
+    if (dialogIsOpen("tg-hub-dialog")) renderHub();
+    updatePlusBadges();
+  }
+  /* Evaluate all progression once. XP claims, rewards and firsts are keyed, so
+     repeated calls (or other tabs and backup imports) never pay twice. */
+  /* Keep achievements unlocked by another open tab before this tab evaluates. */
+  function mergeStoredUnlocks() {
+    try {
+      const stored = store.get("plus:stats", null);
+      if (!stored || !stored.unlocked || typeof stored.unlocked !== "object") return;
+      let added = false;
+      for (const [id, at] of Object.entries(stored.unlocked)) {
+        if (!Object.prototype.hasOwnProperty.call(stats.unlocked, id)) {
+          stats.unlocked[id] = Number.isFinite(Number(at)) ? Number(at) : Date.now();
+          added = true;
+        }
+      }
+      if (added) saveStats();
+    } catch {}
+  }
+  function runPassport(silent = false) {
+    mergeStoredUnlocks();
+    const result = P.evaluate(passportContext(collectPassportMetrics()), passportState);
+    if (Object.keys(result.unlocked).length !== Object.keys(stats.unlocked).length) {
+      stats.unlocked = result.unlocked;
+      saveStats();
+    }
+    passportState = result.state;
+    savePassport();
+    ensurePassportSelection();
+    if (!silent) {
+      for (const item of result.newAchievements) pendingUnlocks.push({ message: `Achievement unlocked: ${item.name}. ${item.desc}. (+${item.xp} XP)`, icon: item.icon, tone: "achievement" });
+      for (const mission of result.newMissions) pendingUnlocks.push({ message: `${mission.kind === "daily" ? "Daily mission" : "Weekly mission"} complete: ${mission.title}. (+${mission.xp} XP)`, icon: mission.icon, tone: "achievement" });
+      if (!result.leveledUp) {
+        for (const reward of result.newRewards) pendingUnlocks.push({ message: `New reward: ${reward.name} (${P.KIND_LABELS[reward.kind] || "reward"}).`, icon: reward.icon, tone: "achievement" });
+      }
+    }
+    refreshPassportUI();
+    return result;
   }
   function checkAchievements(silent = false) {
     recordChallengeCompletions();
-    const s = summary();
-    let changed = false;
-    for (const achievement of ACHIEVEMENTS) {
-      if (stats.unlocked[achievement.id]) continue;
-      let value = 0;
-      try { value = achievement.progress(s) || 0; } catch { value = 0; }
-      if (value >= achievement.goal) {
-        stats.unlocked[achievement.id] = Date.now();
-        changed = true;
-        if (!silent) pendingUnlocks.push(achievement);
+    const result = runPassport(silent);
+    if (!silent) {
+      if (pendingUnlocks.length && !unlockFlush) flushUnlocks();
+      if (result.leveledUp || result.newAchievements.length || result.newMissions.length || result.newRewards.length) {
+        playRewardSound(result.leveledUp ? "levelup" : "reward");
       }
+      if (result.leveledUp) showLevelUp(result);
     }
-    if (changed) saveStats();
-    if (!silent && pendingUnlocks.length && !unlockFlush) flushUnlocks();
-    updatePlusBadges();
-    if (changed && dialogIsOpen("tg-stats-dialog")) renderStats();
-    return changed;
+    return Boolean(result.newAchievements.length || result.leveledUp || result.newMissions.length || result.newRewards.length);
   }
 
   // ---------------------------------------------------------------------------
@@ -574,17 +762,23 @@
   // flushes the visible span so no elapsed time is lost.
   // ---------------------------------------------------------------------------
   let session = null;
+  /* Input heartbeat for time XP: a game earns time XP only while the player has
+     interacted recently. A game left open without input earns nothing. */
+  function noteInput() { if (session) session.lastInput = Date.now(); }
   function addVisibleTime() {
     if (!session || !session.readyAt) return;
     const now = Date.now();
-    session.acc += Math.min(Math.max(0, now - session.last), 6 * 60 * 60 * 1000);
+    const delta = Math.min(Math.max(0, now - session.last), 6 * 60 * 60 * 1000);
+    session.acc += delta;
+    if (document.activeElement && document.activeElement.id === "game-frame") session.lastInput = now;
+    if (session.lastInput && now - session.lastInput <= 2 * 60 * 1000) session.xpAcc += delta;
     session.last = now;
   }
   function beginPlay(item) {
     if (!item || !itemsById.has(item.id)) return;
     finishSession();
-    // Pending only: a failed launch must not change plays, streaks or days.
-    session = { id: item.id, title: item.title, readyAt: 0, acc: 0, last: Date.now(), counted: false };
+    // Pending only: a failed launch must not change plays, streaks, days or XP.
+    session = { id: item.id, title: item.title, readyAt: 0, acc: 0, xpAcc: 0, lastInput: Date.now(), last: Date.now(), counted: false };
   }
   function countLaunch() {
     if (!session || session.counted) return;
@@ -593,7 +787,8 @@
     const target = stats.games[session.id];
     session.before = {
       hadGame: Boolean(target), plays: target ? target.plays : 0, first: target ? target.first : 0, last: target ? target.last : 0,
-      streakLast: stats.streak.last, streakCount: stats.streak.count
+      streakLast: stats.streak.last, streakCount: stats.streak.count,
+      unlocked: { ...stats.unlocked }, passport: JSON.stringify(passportState)
     };
     if (stats.streak.last !== today) {
       const yesterday = dayKey(new Date(now - 86400000));
@@ -617,6 +812,7 @@
     if (days.length > 90) for (const old of days.slice(0, days.length - 90)) delete stats.activity[old];
     session.counted = true;
     saveStats();
+    creditPassportLaunchToday(session.id);
     checkAchievements();
     refreshStatUI();
   }
@@ -643,6 +839,10 @@
         else delete stats.games[session.id];
       }
       stats.streak = { last: before.streakLast, count: before.streakCount };
+      if (before.unlocked) stats.unlocked = { ...before.unlocked };
+      if (before.passport) {
+        try { passportState = P.normalizeState(JSON.parse(before.passport)); savePassport(); } catch { /* Keep the current Passport. */ }
+      }
     }
     session = null;
     saveStats();
@@ -664,6 +864,7 @@
     stats.days[today] = Math.min((stats.days[today] || 0) + duration, 24 * 60 * 60 * 1000);
     stats.sessions.unshift({ id: active.id, at: Date.now(), ms: duration });
     stats.sessions = stats.sessions.slice(0, 40);
+    if (active.xpAcc >= 5 * 60 * 1000) creditPassportTimeToday(Math.min(25, Math.floor(active.xpAcc / 60000)));
     saveStats();
     checkAchievements();
     refreshStatUI();
@@ -847,6 +1048,60 @@
       area.remove();
       return ok;
     } catch { return false; }
+  }
+
+  // Optional reward sounds: short synthesised tones, no audio files. Off means silent.
+  let rewardAudio = null;
+  function playRewardSound(kind = "reward") {
+    if (prefs.sound === "off") return;
+    try {
+      const AudioCtor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtor) return;
+      if (!rewardAudio) rewardAudio = new AudioCtor();
+      if (rewardAudio.state === "suspended") rewardAudio.resume().catch(() => {});
+      const notes = kind === "levelup" ? [523.25, 659.25, 783.99, 1046.5] : [659.25, 880];
+      const start = rewardAudio.currentTime + 0.02;
+      notes.forEach((freq, index) => {
+        const osc = rewardAudio.createOscillator();
+        const gain = rewardAudio.createGain();
+        const at = start + index * 0.11;
+        osc.type = "triangle";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.0001, at);
+        gain.gain.exponentialRampToValueAtTime(0.08, at + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.26);
+        osc.connect(gain);
+        gain.connect(rewardAudio.destination);
+        osc.start(at);
+        osc.stop(at + 0.28);
+      });
+    } catch { /* Sound is optional and can be blocked by the browser. */ }
+  }
+  // Polished level-up card. Calm and low-power modes keep it still.
+  let levelUpTimer = 0;
+  function closeLevelUp() {
+    clearTimeout(levelUpTimer);
+    document.getElementById("tg-levelup")?.remove();
+  }
+  function showLevelUp(result) {
+    closeLevelUp();
+    const info = P.levelInfo(result.xpAfter);
+    const rewards = [...(result.newRewards || [])];
+    const card = el("div", { id: "tg-levelup", class: "tg-levelup", role: "dialog", "aria-modal": "true", "aria-labelledby": "tg-levelup-title", "aria-describedby": "tg-levelup-desc" },
+      el("div", { class: "tg-levelup-glow", "aria-hidden": "true" }),
+      el("div", { class: "tg-levelup-card" },
+        el("p", { class: "eyebrow" }, "Arcade Passport"),
+        el("span", { class: "tg-levelup-burst", "aria-hidden": "true" }, "⭐"),
+        el("h2", { id: "tg-levelup-title" }, "LEVEL UP!"),
+        el("strong", { class: "tg-levelup-number", id: "tg-levelup-level" }, `Level ${info.level}`),
+        el("p", { id: "tg-levelup-desc", class: "tg-levelup-desc" }, info.maxed ? "You reached the top Passport level. Thank you for playing!" : `You earned ${result.xpGained.toLocaleString()} XP. ${info.xpToNext} XP to level ${info.level + 1}.`),
+        rewards.length ? el("ul", { class: "tg-levelup-rewards", id: "tg-levelup-rewards" }, rewards.slice(0, 8).map(reward => el("li", {}, el("span", { "aria-hidden": "true" }, reward.icon || "🎁"), `${reward.name} · ${P.KIND_LABELS[reward.kind] || "reward"}`))) : null,
+        el("div", { class: "tg-levelup-bar", "aria-hidden": "true" }, el("span", { style: { width: `${Math.round(info.progress * 100)}%` } })),
+        el("button", { type: "button", class: "primary-action tg-compact-action", id: "tg-levelup-close", onclick: closeLevelUp }, "Continue")));
+    card.addEventListener("click", event => { if (event.target === card) closeLevelUp(); });
+    document.body.append(card);
+    document.getElementById("tg-levelup-close")?.focus({ preventScroll: true });
+    levelUpTimer = setTimeout(closeLevelUp, 6500);
   }
 
   function dialogIsOpen(id) {
@@ -2073,6 +2328,7 @@
     options.append(
       segment("Grid density", "density", [["comfortable", "Comfortable"], ["compact", "Compact"]], prefs.density, value => { prefs.density = value; savePrefs(); applyTheme(true); renderTheme(); }),
       segment("Motion", "motion", [["on", "Smooth"], ["off", "Calm"]], prefs.motion, value => { prefs.motion = value; savePrefs(); applyTheme(true); renderTheme(); }),
+      segment("Reward sounds", "sound", [["on", "On"], ["off", "Off"]], prefs.sound, value => { prefs.sound = value; savePrefs(); renderTheme(); if (value === "on") playRewardSound("reward"); toast(value === "on" ? "Reward sounds on." : "Reward sounds off. All rewards stay the same."); }),
       segment("Background glow", "glow", [["on", "On"], ["off", "Off"]], prefs.glow, value => { prefs.glow = value; savePrefs(); applyTheme(true); renderTheme(); }),
       segment("Low-performance mode", "lowPower", [["off", "Off"], ["on", "On"]], prefs.lowPower ? "on" : "off", value => { prefs.lowPower = value === "on"; savePrefs(); applyTheme(true); renderTheme(); toast(prefs.lowPower ? "Low-performance mode on. Heavy effects are reduced." : "Low-performance mode off."); }),
       segment("Homepage layout", "homeLayout", [["discover", "Discover"], ["library", "Library first"]], prefs.homeLayout === "library" || new URLSearchParams(location.search).get("home") === "library" ? "library" : "discover", value => {
@@ -2143,10 +2399,217 @@
     if (dialogIsOpen("tg-stats-dialog")) renderStats();
     if (dialogIsOpen("tg-hub-dialog")) renderHub();
   }
+  function passportHeroEl(showButton = true) {
+    const info = passportInfo();
+    const completion = passportCompletion();
+    return el("section", { class: "tg-stats-section tg-passport-hero", "aria-labelledby": "tg-passport-hero-title" },
+      el("div", { class: "tg-passport-hero-head" },
+        profileAvatar("tg-profile-avatar-lg"),
+        el("div", { class: "tg-passport-hero-copy" },
+          el("span", { class: "tg-stat-label" }, "Arcade Passport"),
+          el("h3", { id: "tg-passport-hero-title" }, `${profile.name} · Level ${info.level}`, titleChip()),
+          el("div", { class: "tg-level-bar", role: "progressbar", "aria-label": "Passport level progress", "aria-valuemin": "0", "aria-valuemax": String(Math.max(1, info.need)), "aria-valuenow": String(info.current) },
+            el("span", { id: "tg-passport-xp-fill", style: { width: `${Math.round(info.progress * 100)}%` } })),
+          el("span", { class: "tg-level-meta", id: "tg-passport-xp-label" }, info.maxed ? `${info.xp.toLocaleString()} XP · Top level reached` : `${info.current} / ${info.need} XP to level ${info.level + 1} · ${info.xp.toLocaleString()} XP total`)),
+        el("div", { class: "tg-passport-completion" }, el("strong", { id: "tg-passport-completion-value" }, `${completion.percent}%`), el("span", {}, "Passport complete"))),
+      el("div", { class: "tg-passport-hero-actions" },
+        showButton ? el("button", { type: "button", class: "primary-action tg-compact-action", id: "tg-open-passport", onclick: () => { $("#tg-stats-dialog")?.close(); openPassport(); } }, "Open Arcade Passport") : null,
+        el("span", { class: "tg-muted-note" }, `${completion.unlockedCount} of ${completion.totalCount} achievements · ${info.xp.toLocaleString()} XP`)));
+  }
+  function achievementCard(achievement, m) {
+    const unlockedAt = stats.unlocked[achievement.id];
+    const value = Math.min(achievement.goal, Math.max(0, Math.floor(Number(achievement.progress(m)) || 0)));
+    const percent = Math.min(100, Math.round((value / achievement.goal) * 100));
+    return el("article", { class: `tg-achievement${unlockedAt ? " is-unlocked" : ""}`, dataset: { achievement: achievement.id } },
+      el("span", { class: "tg-achievement-icon", "aria-hidden": "true" }, achievement.icon),
+      el("div", { class: "tg-achievement-copy" },
+        el("strong", {}, achievement.name),
+        el("span", {}, achievement.desc),
+        el("div", { class: "tg-achievement-progress", role: "progressbar", "aria-label": `${achievement.name} progress`, "aria-valuemin": "0", "aria-valuemax": String(achievement.goal), "aria-valuenow": String(value) },
+          el("span", { style: { width: `${percent}%` } })),
+        el("span", { class: "tg-achievement-meta" }, `${unlockedAt ? `Unlocked ${new Date(unlockedAt).toLocaleDateString()} · ` : `${value} / ${achievement.goal} · `}+${achievement.xp} XP`)));
+  }
+  function achievementGroups(m, filter = "all") {
+    const wrap = el("div", { class: "tg-achievement-cats" });
+    for (const category of P.categorySummaries(stats.unlocked)) {
+      if (filter !== "all" && filter !== category.id) continue;
+      const list = ACHIEVEMENTS.filter(item => item.category === category.id);
+      const grid = el("div", { class: "tg-achievement-grid" });
+      for (const achievement of list) grid.append(achievementCard(achievement, m));
+      wrap.append(el("div", { class: "tg-achievement-category", dataset: { category: category.id } },
+        el("div", { class: "tg-achievement-category-head" },
+          el("span", { class: "tg-achievement-category-name" }, `${category.icon} ${category.label}`),
+          el("span", { class: "tg-achievement-category-count" }, `${category.done} / ${category.total} · ${category.percent}%`)),
+        el("div", { class: "tg-achievement-progress tg-category-progress", role: "progressbar", "aria-label": `${category.label} completion`, "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(category.percent) },
+          el("span", { style: { width: `${category.percent}%` } })),
+        grid));
+    }
+    return wrap;
+  }
+  let passportFilter = "all";
+  function openPassport() {
+    const dialog = ensureDialog("tg-passport-dialog", "Progression", "Arcade Passport");
+    dialog.querySelector(".tg-sheet-shell")?.classList.remove("tg-sheet-small");
+    checkAchievements(true);
+    renderPassport();
+    openSheet(dialog);
+  }
+  function renderPassport() {
+    const body = $("#tg-passport-dialog-body");
+    if (!body) return;
+    const m = collectPassportMetrics();
+    const info = passportInfo();
+    const completion = passportCompletion();
+    const owned = P.itemsWithOwnership(info.level, stats.unlocked);
+    const today = dayKey();
+    const board = P.missionBoard(passportActivityForDay(today), passportActivityForWeek(), today, weekKey());
+    const paid = key => Boolean(passportState.claims[key]);
+    body.replaceChildren();
+    body.append(passportHeroEl(false));
+
+    const overviewTile = (label, value, percent) => el("div", { class: "tg-passport-tile" },
+      el("span", { class: "tg-stat-label" }, label), el("strong", {}, value),
+      el("div", { class: "tg-achievement-progress", role: "progressbar", "aria-label": `${label} completion`, "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(percent) },
+        el("span", { style: { width: `${percent}%` } })));
+    body.append(el("section", { class: "tg-stats-section tg-passport-overview" },
+      el("h3", {}, "Completion percentages"),
+      el("div", { class: "tg-passport-tiles" },
+        overviewTile("Passport", `${completion.percent}%`, completion.percent),
+        overviewTile("Achievements", `${completion.unlockedCount} / ${completion.totalCount}`, completion.achievements),
+        overviewTile("Level", `${info.level} / ${P.MAX_LEVEL}`, completion.level),
+        overviewTile("Collectibles", `${completion.collectibles}%`, completion.collectibles)),
+      el("p", { class: "tg-section-label" }, "Achievement categories"),
+      el("div", { class: "tg-passport-cat-grid" }, P.categorySummaries(stats.unlocked).map(category => el("div", { class: "tg-passport-cat", dataset: { category: category.id } },
+        el("span", {}, `${category.icon} ${category.label}`),
+        el("strong", {}, `${category.percent}%`),
+        el("div", { class: "tg-achievement-progress", role: "progressbar", "aria-label": `${category.label} completion`, "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(category.percent) },
+          el("span", { style: { width: `${category.percent}%` } })))))));
+
+    const missionCard = mission => {
+      const percent = Math.min(100, Math.round((mission.value / mission.goal) * 100));
+      const done = mission.done;
+      return el("article", { class: `tg-passport-mission tg-challenge${done ? " is-done" : ""}`, dataset: { mission: mission.id, kind: mission.kind } },
+        el("span", { class: "tg-challenge-icon", "aria-hidden": "true" }, mission.icon),
+        el("div", { class: "tg-challenge-copy" },
+          el("span", { class: "tg-challenge-label" }, `${mission.kind === "daily" ? "Daily mission" : "Weekly mission"} · +${mission.xp} XP`),
+          el("strong", {}, mission.title),
+          el("span", {}, mission.desc),
+          el("div", { class: "tg-achievement-progress", role: "progressbar", "aria-label": `${mission.title} progress`, "aria-valuemin": "0", "aria-valuemax": String(mission.goal), "aria-valuenow": String(mission.value) },
+            el("span", { style: { width: `${percent}%` } })),
+          el("span", { class: "tg-challenge-meta" }, done ? (paid(mission.claimKey) ? "Completed ✓ XP added" : "Completed ✓") : `${mission.value} / ${mission.goal} ${mission.unit}`)));
+    };
+    body.append(el("section", { class: "tg-stats-section", "aria-labelledby": "tg-passport-daily-title" },
+      el("h3", { id: "tg-passport-daily-title" }, "Daily missions"),
+      el("p", { class: "tg-muted-note" }, "Three fresh missions each day, based on real play. Missing a day never removes XP or rewards."),
+      el("div", { class: "tg-passport-missions" }, board.daily.map(missionCard))));
+
+    const weekly = weeklyChallenge();
+    const weeklyPercent = Math.min(100, Math.round((weekly.value / weekly.goal) * 100));
+    const weeklyCard = el("article", { class: `tg-challenge tg-passport-weekly-challenge${weekly.done ? " is-done" : ""}` },
+      el("span", { class: "tg-challenge-icon", "aria-hidden": "true" }, weekly.icon),
+      el("div", { class: "tg-challenge-copy" },
+        el("span", { class: "tg-challenge-label" }, "Weekly challenge · +60 XP"),
+        el("strong", {}, weekly.title),
+        el("span", {}, weekly.desc),
+        el("div", { class: "tg-achievement-progress", role: "progressbar", "aria-label": "Weekly challenge progress", "aria-valuemin": "0", "aria-valuemax": String(weekly.goal), "aria-valuenow": String(weekly.value) },
+          el("span", { style: { width: `${weeklyPercent}%` } })),
+        el("span", { class: "tg-challenge-meta" }, weekly.done ? "Completed ✓ XP added" : `${weekly.value} / ${weekly.goal} ${weekly.unit}`)));
+    body.append(el("section", { class: "tg-stats-section" },
+      el("h3", {}, "Weekly challenges"),
+      el("p", { class: "tg-muted-note" }, "Three weekly missions plus the weekly challenge. A fresh set starts every Monday, with no penalty if you skip a week."),
+      el("div", { class: "tg-passport-missions" }, [weeklyCard, ...board.weekly.map(missionCard)])));
+
+    body.append(el("section", { class: "tg-stats-section" },
+      el("h3", {}, "Milestone rewards"),
+      el("p", { class: "tg-muted-note" }, "Reach a level to earn its rewards. Every reward is cosmetic and free. Rewards never repeat."),
+      el("div", { class: "tg-passport-milestones" }, P.MILESTONES.map(group => {
+        const earned = info.level >= group.level;
+        return el("div", { class: `tg-passport-milestone${earned ? " is-earned" : ""}`, dataset: { level: group.level } },
+          el("span", { class: "tg-passport-milestone-level" }, `Lv ${group.level}`),
+          el("div", { class: "tg-passport-milestone-copy" },
+            el("strong", {}, earned ? "Earned ✓" : `${group.xpAt.toLocaleString()} XP`),
+            el("span", {}, group.rewards.map(reward => `${reward.icon || "🎁"} ${reward.name}`).join(" · "))));
+      }))));
+
+    const cabinetItem = (item, kind) => el("div", { class: `tg-passport-${kind}${item.owned ? " is-earned" : ""}`, dataset: { id: item.id }, title: item.owned ? item.note : item.unlockText },
+      el("span", { class: "tg-achievement-icon", "aria-hidden": "true" }, item.owned ? item.icon : "🔒"),
+      el("strong", {}, item.owned ? item.name : "Locked"),
+      el("span", {}, item.owned ? item.note : item.unlockText));
+    const recent = P.recentAchievements(stats.unlocked, 3);
+    body.append(el("section", { class: "tg-stats-section" },
+      el("h3", {}, "Trophy cabinet"),
+      el("p", { class: "tg-section-label" }, `Trophies · ${owned.trophy.filter(item => item.owned).length} of ${owned.trophy.length}`),
+      el("div", { class: "tg-passport-cabinet" }, owned.trophy.map(item => cabinetItem(item, "trophy"))),
+      el("p", { class: "tg-section-label" }, `Collectible badges · ${owned.badge.filter(item => item.owned).length} of ${owned.badge.length}`),
+      el("div", { class: "tg-passport-cabinet" }, owned.badge.map(item => cabinetItem(item, "badge"))),
+      el("p", { class: "tg-muted-note" }, recent.length ? `Latest achievements: ${recent.map(item => `${item.icon} ${item.name}`).join(" · ")}` : "Play a game to start your cabinet.")));
+
+    const firstsCtx = { metrics: m, unlockedCount: Object.keys(stats.unlocked).length, level: info.level, xp: info.xp, missionCount: Object.keys(passportState.claims).filter(key => key.startsWith("mission:daily:")).length };
+    const firsts = P.firstsWithState(passportState, firstsCtx);
+    body.append(el("section", { class: "tg-stats-section" },
+      el("h3", {}, `Personal milestones · ${firsts.filter(item => item.done).length} of ${firsts.length}`),
+      el("div", { class: "tg-passport-firsts" }, firsts.map(first => el("div", { class: `tg-passport-first${first.done ? " is-done" : ""}`, dataset: { first: first.id } },
+        el("span", { "aria-hidden": "true" }, first.done ? first.icon : "·"),
+        el("div", {}, el("strong", {}, first.name), el("span", {}, first.done && first.at ? `Earned ${new Date(first.at).toLocaleDateString()}` : first.desc)))))));
+
+    const pickCosmetic = (kind, id) => {
+      const result = P.selectCosmetic(passportState, kind, id, stats.unlocked);
+      if (!result.ok) { toast(result.reason, { icon: "🔒" }); return; }
+      passportState = result.state;
+      savePassport();
+      if (kind === "accent") {
+        const accent = P.ACCENTS.find(item => item.id === id);
+        prefs.accent = accent && accent.color ? accent.color : "";
+        savePrefs();
+        applyTheme(true);
+      }
+      renderPassport();
+      if (dialogIsOpen("tg-stats-dialog")) renderStats();
+      if (dialogIsOpen("tg-hub-dialog")) renderHub();
+      renderShelves();
+      toast(`${result.item.name} selected.`, { icon: "✨" });
+    };
+    const choiceRow = (kind, list, label) => el("div", { class: "tg-passport-choice-group" },
+      el("p", { class: "tg-section-label" }, label),
+      el("div", { class: "tg-passport-choices" }, list.map(item => el("button", {
+        type: "button", class: `tg-passport-choice tg-passport-${kind}-choice${passportState.selected[kind] === item.id ? " is-active" : ""}${item.owned ? "" : " is-locked"}`,
+        dataset: { kind, id: item.id }, disabled: !item.owned, "aria-pressed": String(passportState.selected[kind] === item.id),
+        title: item.owned ? item.note : `${item.unlockText}`,
+        onclick: () => pickCosmetic(kind, item.id)
+      },
+        el("span", { class: `tg-passport-choice-preview tg-passport-preview-${kind}`, style: kind === "accent" ? { background: item.color || "var(--lime)" } : kind === "frame" ? { background: profile.color, color: "#0b1018" } : null, "aria-hidden": "true" }, kind === "frame" ? profile.avatar : kind === "title" ? "🏷️" : ""),
+        el("strong", {}, item.name),
+        el("span", {}, item.owned ? (passportState.selected[kind] === item.id ? "Selected" : item.note) : `🔒 ${item.unlockText}`)))));
+    body.append(el("section", { class: "tg-stats-section" },
+      el("h3", {}, "Customize your Passport"),
+      el("p", { class: "tg-muted-note" }, "Frames, accents and titles come from levels and achievements. They are only for display."),
+      choiceRow("frame", owned.frame, "Profile frames"),
+      choiceRow("accent", owned.accent, "Theme accents"),
+      choiceRow("title", owned.title, "Player titles")));
+
+    const filters = el("div", { class: "tg-passport-filters", role: "group", "aria-label": "Achievement category" },
+      [{ id: "all", label: `All ${ACHIEVEMENTS.length}`, icon: "🏅" }, ...P.CATEGORIES].map(category => el("button", {
+        type: "button", class: `tg-passport-filter${passportFilter === category.id ? " is-active" : ""}`, "aria-pressed": String(passportFilter === category.id),
+        onclick: () => { passportFilter = category.id; renderPassport(); }
+      }, `${category.icon} ${category.label}`)));
+    body.append(el("section", { class: "tg-stats-section" },
+      el("h3", {}, `Achievements · ${completion.unlockedCount} of ${ACHIEVEMENTS.length}`),
+      filters, achievementGroups(m, passportFilter)));
+
+    body.append(el("section", { class: "tg-stats-section tg-passport-footer" },
+      el("div", { class: "tg-pref-row" },
+        el("span", { class: "tg-pref-label" }, "Reward sounds"),
+        el("div", { class: "tg-segment", role: "group", "aria-label": "Reward sounds" }, [["on", "On"], ["off", "Off"]].map(([value, text]) => el("button", {
+          type: "button", class: "tg-segment-button", "aria-pressed": String(prefs.sound === value),
+          onclick: () => { prefs.sound = value; savePrefs(); renderPassport(); if (value === "on") playRewardSound("reward"); }
+        }, text)))),
+      el("p", { class: "tg-muted-note" }, "Arcade Passport is free and optional. No ads, no paid items, no currencies and no penalties for missed days. Everything stays in this browser.")));
+  }
   function renderStats() {
     const body = $("#tg-stats-body");
     if (!body) return;
     const s = summary();
+    const m = collectPassportMetrics();
     const unlockedCount = ACHIEVEMENTS.filter(achievement => stats.unlocked[achievement.id]).length;
     body.replaceChildren();
     const cards = el("div", { class: "tg-stat-grid" },
@@ -2154,10 +2617,10 @@
       el("div", { class: "tg-stat-card" }, el("span", { class: "tg-stat-label" }, "Titles played"), el("strong", {}, s.unique.toLocaleString()), el("span", { class: "tg-stat-note" }, `${s.plays.toLocaleString()} ${s.plays === 1 ? "session" : "sessions"} opened`)),
       el("div", { class: "tg-stat-card" }, el("span", { class: "tg-stat-label" }, "Day streak"), el("strong", {}, `${s.streak} ${s.streak === 1 ? "day" : "days"}`), el("span", { class: "tg-stat-note" }, stats.streak.last ? `Last played ${stats.streak.last}` : "Play today to start a streak")),
       el("div", { class: "tg-stat-card" }, el("span", { class: "tg-stat-label" }, "Achievements"), el("strong", {}, `${unlockedCount} / ${ACHIEVEMENTS.length}`), el("span", { class: "tg-stat-note" }, `${s.favorites} saved · ${s.playlists} ${s.playlists === 1 ? "collection" : "collections"}`)));
-    body.append(cards);
+    body.append(cards, passportHeroEl(true));
 
     // Gaming profile with a customisable avatar and name.
-    const avatar = el("span", { class: "tg-profile-avatar", style: { background: profile.color, color: "#0b1018" }, "aria-hidden": "true" }, profile.avatar);
+    const avatar = profileAvatar();
     const nameInput = el("input", { type: "text", maxLength: 30, value: profile.name, "aria-label": "Profile name", placeholder: "Your player name" });
     nameInput.addEventListener("change", () => {
       profile.name = nameInput.value.trim().slice(0, 30) || defaultProfile.name;
@@ -2179,7 +2642,7 @@
     body.append(el("section", { class: "tg-stats-section tg-profile-card", "aria-labelledby": "tg-profile-title" },
       el("div", { class: "tg-profile-head" },
         avatar,
-        el("div", { class: "tg-profile-copy" }, el("h3", { id: "tg-profile-title" }, "Gaming profile"), el("p", { class: "tg-muted-note" }, "Your name and avatar appear on this device only.")),
+        el("div", { class: "tg-profile-copy" }, el("h3", { id: "tg-profile-title" }, "Gaming profile", titleChip()), el("p", { class: "tg-muted-note" }, "Your name and avatar appear on this device only.")),
         el("div", { class: "tg-profile-name" }, el("label", {}, el("span", { class: "tg-stat-label" }, "Player name"), nameInput))),
       el("div", { class: "tg-profile-options" },
         el("div", { class: "tg-field" }, el("span", {}, "Avatar"), avatarChoices),
@@ -2230,22 +2693,10 @@
       body.append(el("section", { class: "tg-stats-section" }, el("h3", {}, "Most played"), list));
     }
 
-    const grid = el("div", { class: "tg-achievement-grid" });
-    for (const achievement of ACHIEVEMENTS) {
-      const unlockedAt = stats.unlocked[achievement.id];
-      let value = 0;
-      try { value = achievement.progress(s) || 0; } catch { value = 0; }
-      const percent = Math.min(100, Math.round((value / achievement.goal) * 100));
-      grid.append(el("article", { class: `tg-achievement${unlockedAt ? " is-unlocked" : ""}` },
-        el("span", { class: "tg-achievement-icon", "aria-hidden": "true" }, achievement.icon),
-        el("div", { class: "tg-achievement-copy" },
-          el("strong", {}, achievement.name),
-          el("span", {}, achievement.desc),
-          el("div", { class: "tg-achievement-progress", role: "progressbar", "aria-label": `${achievement.name} progress`, "aria-valuemin": "0", "aria-valuemax": String(achievement.goal), "aria-valuenow": String(Math.min(value, achievement.goal)) },
-            el("span", { style: { width: `${percent}%` } })),
-          el("span", { class: "tg-achievement-meta" }, unlockedAt ? `Unlocked ${new Date(unlockedAt).toLocaleDateString()}` : `${Math.min(value, achievement.goal)} / ${achievement.goal}`))));
-    }
-    body.append(el("section", { class: "tg-stats-section" }, el("h3", {}, `Achievements · ${unlockedCount} of ${ACHIEVEMENTS.length}`), grid));
+    body.append(el("section", { class: "tg-stats-section", id: "tg-achievements-section" },
+      el("h3", {}, `Achievements · ${unlockedCount} of ${ACHIEVEMENTS.length}`),
+      el("p", { class: "tg-muted-note" }, "Grouped by category. Open the Arcade Passport for daily missions, weekly challenges, rewards and the trophy cabinet."),
+      achievementGroups(m)));
 
     const resetButton = el("button", { type: "button", class: `tg-small-ghost tg-danger${resetStatsArmed ? " is-armed" : ""}` }, resetStatsArmed ? "Click again to erase stats" : "Reset stats & achievements");
     resetButton.addEventListener("click", () => {
@@ -2265,7 +2716,7 @@
       updatePlusBadges();
       renderStats();
       renderShelves();
-      toast("Playtime statistics reset. Saved games and collections are unchanged.");
+      toast("Playtime statistics reset. Saved games, collections and Passport rewards are unchanged.");
     });
     body.append(el("div", { class: "tg-stats-footer" }, resetButton, el("span", { class: "tg-muted-note" }, "Stats, saved games and collections stay in this browser.")));
   }
@@ -3337,9 +3788,10 @@ document.addEventListener("DOMContentLoaded",run);
     const unlocked = ACHIEVEMENTS.filter(achievement => stats.unlocked[achievement.id]).length;
     const theme = THEMES.find(entry => entry.id === prefs.theme) || THEMES[0];
     body.replaceChildren();
+    const passportLevel = passportInfo().level;
     body.append(el("button", { type: "button", class: "tg-hub-profile", onclick: () => { $("#tg-hub-dialog").close(); openStats(); } },
-      el("span", { class: "tg-profile-avatar", style: { background: profile.color, color: "#0b1018" }, "aria-hidden": "true" }, profile.avatar),
-      el("span", { class: "tg-hub-profile-copy" }, el("strong", {}, profile.name), el("span", {}, `${s.played || s.unique} titles played · ${formatDuration(s.totalMs, true)} playtime`)),
+      profileAvatar("tg-profile-avatar-hub"),
+      el("span", { class: "tg-hub-profile-copy" }, el("strong", {}, profile.name, titleChip()), el("span", {}, `Level ${passportLevel} · ${s.played || s.unique} titles played · ${formatDuration(s.totalMs, true)} playtime`)),
       el("span", { class: "tg-hub-arrow", html: svg("arrow") })));
     const cards = [
       { icon: "star", title: "Ratings, notes & reports", note: `${s.rated} rated · ${s.noted} notes · ${reports.length} saved reports`, onClick: () => openNotes() },
@@ -3349,6 +3801,7 @@ document.addEventListener("DOMContentLoaded",run);
       { icon: "workshop", title: "Workshop", note: "Build Sokoban levels · playtest · share", onClick: () => { $("#tg-hub-dialog").close(); location.href = "workshop.html"; } },
       { icon: "folder", title: "Collections", note: playlists.length ? `${playlists.length} playlist${playlists.length === 1 ? "" : "s"} · ${s.playlistGames} ${s.playlistGames === 1 ? "game" : "games"}` : "Build custom playlists", onClick: () => openCollections() },
       { icon: "dice", title: "Surprise me", note: "Spin up a random game", onClick: () => openRandom("any") },
+      { icon: "passport", title: "Arcade Passport", note: `Level ${passportLevel} · ${P.xpOf(passportState).toLocaleString()} XP · ${passportCompletion().percent}% complete`, onClick: () => { $("#tg-hub-dialog").close(); openPassport(); } },
       { icon: "trophy", title: "Stats & achievements", note: `${unlocked} / ${ACHIEVEMENTS.length} unlocked · ${formatDuration(s.totalMs, true)} played`, onClick: openStats },
       { icon: "palette", title: "Themes & homepage", note: `${theme.name}${prefs.accent ? " + custom accent" : ""} · ${prefs.homeLayout === "library" ? "Library first" : prefs.lowPower ? "Low-power mode" : prefs.density === "compact" ? "Compact grid" : "Comfortable grid"}`, onClick: openThemes },
       { icon: "shield", title: "Proxies", note: prefs.proxy ? "Routing on · fallback ready" : "Safe gateway for game files", onClick: openProxies },
@@ -3410,11 +3863,11 @@ document.addEventListener("DOMContentLoaded",run);
     body.append(
       el("section", { class: "tg-backup-section" },
         el("h3", {}, "Move or protect your library"),
-        el("p", {}, "Export your saved games, recent history, collections, stats and look as one JSON file. Import it on another device or browser. Nothing is uploaded."),
+        el("p", {}, "Export your saved games, recent history, collections, stats, Arcade Passport progress and look as one JSON file. Import it on another device or browser. Nothing is uploaded."),
         el("div", { class: "tg-backup-actions" }, exportButton)),
       el("section", { class: "tg-backup-section" },
         el("h3", {}, "Restore from a backup"),
-        el("p", {}, "Importing merges saved games, collections, ratings, notes and achievements. Existing items stay."),
+        el("p", {}, "Importing merges saved games, collections, ratings, notes, achievements and Passport XP and rewards. Existing items stay and no reward is counted twice. Older backups without Passport data keep your current Passport."),
         el("label", { class: "tg-field", for: "tg-import-file" }, el("span", {}, "Backup file"), fileInput),
         el("div", { class: "tg-backup-actions" }, importButton)),
       store.get("plus:recovery", null) ? el("section", { class: "tg-backup-section" },
@@ -3426,13 +3879,13 @@ document.addEventListener("DOMContentLoaded",run);
   }
   function backupPayload() {
     return {
-      app: "TurboGames", version: 2, exportedAt: new Date().toISOString(),
+      app: "TurboGames", version: 3, exportedAt: new Date().toISOString(),
       favorites: readRawLibrary("favorites"), recent: readRawLibrary("recent"),
-      playlists, stats, ratings, profile, reports: reports.slice(0, 50),
+      playlists, stats, ratings, profile, reports: reports.slice(0, 50), passport: passportState,
       look: {
         theme: prefs.theme, density: prefs.density, motion: prefs.motion, glow: prefs.glow,
         accent: prefs.accent, lowPower: prefs.lowPower, touch: prefs.touch, homeLayout: prefs.homeLayout,
-        sections: prefs.sections, hiddenSections: prefs.hiddenSections
+        sound: prefs.sound, sections: prefs.sections, hiddenSections: prefs.hiddenSections
       }
     };
   }
@@ -3457,6 +3910,7 @@ document.addEventListener("DOMContentLoaded",run);
       store.set("plus:playlists", playlists);
     }
     if (snapshot.stats && typeof snapshot.stats === "object") { store.set("plus:stats", snapshot.stats); stats = loadStats(); }
+    if (snapshot.passport && typeof snapshot.passport === "object") { store.set("plus:passport", P.normalizeState(snapshot.passport)); passportState = P.normalizeState(store.get("plus:passport", null)); }
     if (snapshot.ratings && typeof snapshot.ratings === "object") { store.set("plus:ratings", snapshot.ratings); ratings = loadRatings(); }
     if (snapshot.profile && typeof snapshot.profile === "object") { store.set("plus:profile", snapshot.profile); profile = loadProfile(); }
     if (Array.isArray(snapshot.reports)) { store.set("plus:reports", snapshot.reports); reports = loadReports(); }
@@ -3469,10 +3923,12 @@ document.addEventListener("DOMContentLoaded",run);
       prefs.accent = typeof look.accent === "string" && /^#[0-9a-f]{6}$/i.test(look.accent) ? look.accent.toLowerCase() : "";
       prefs.lowPower = look.lowPower === true;
       if (["auto", "on", "off"].includes(look.touch)) prefs.touch = look.touch;
+      if (["on", "off"].includes(look.sound)) prefs.sound = look.sound;
       if (Array.isArray(look.sections)) { const valid = [...new Set(look.sections.filter(key => HOME_KEYS.includes(key)))]; for (const key of HOME_KEYS) if (!valid.includes(key)) valid.push(key); prefs.sections = valid; }
       if (Array.isArray(look.hiddenSections)) prefs.hiddenSections = [...new Set(look.hiddenSections.filter(key => HOME_KEYS.includes(key)))];
       savePrefs(); applyTheme(true);
     }
+    ensurePassportSelection();
     T.refreshRemoteState?.();
     T.render();
     updatePlusBadges();
@@ -3563,8 +4019,8 @@ document.addEventListener("DOMContentLoaded",run);
       for (const [day, ms] of Object.entries(data.stats.days || {}).slice(-400)) {
         if (/^\d{4}-\d{2}-\d{2}$/.test(day)) stats.days[day] = Math.max(stats.days[day] || 0, clampInt(ms, 0, 86400000));
       }
-      for (const id of Object.keys(data.stats.unlocked || {})) {
-        if (ACHIEVEMENTS.some(achievement => achievement.id === id) && !stats.unlocked[id]) { stats.unlocked[id] = Date.now(); changes += 1; }
+      for (const [id, at] of Object.entries(data.stats.unlocked || {})) {
+        if (ACHIEVEMENTS.some(achievement => achievement.id === id) && !stats.unlocked[id]) { stats.unlocked[id] = clampInt(at, 0, 9e15) || Date.now(); changes += 1; }
       }
       if (data.stats.streak && typeof data.stats.streak === "object") {
         const count = clampInt(data.stats.streak.count, 0, 100000);
@@ -3588,9 +4044,20 @@ document.addEventListener("DOMContentLoaded",run);
       if (data.stats.challenges && typeof data.stats.challenges === "object") {
         stats.challenges ||= { daily: [], weekly: [] };
         for (const kind of ["daily", "weekly"]) {
-          if (Array.isArray(data.stats.challenges[kind])) stats.challenges[kind] = [...new Set([...stats.challenges[kind], ...data.stats.challenges[kind].filter(key => typeof key === "string" && /^[0-9a-z-]{4,30}$/.test(key))])].slice(-120);
+          if (Array.isArray(data.stats.challenges[kind])) stats.challenges[kind] = [...new Set([...stats.challenges[kind], ...data.stats.challenges[kind].filter(key => typeof key === "string" && /^[0-9a-z:_-]{4,40}$/.test(key))])].slice(-120);
         }
       }
+    }
+    // Arcade Passport: merge XP claims, rewards and firsts without counting anything twice.
+    // Older backups (version 1 and 2) have no Passport field, so current progress stays.
+    if (data.passport && typeof data.passport === "object" && !Array.isArray(data.passport)) {
+      const incoming = P.normalizeState(data.passport);
+      const beforeXp = P.xpOf(passportState);
+      const beforeClaims = Object.keys(passportState.claims).length;
+      const mergedPassport = P.mergeStates(passportState, incoming);
+      passportState = mergedPassport;
+      if (Object.keys(passportState.claims).length !== beforeClaims || P.xpOf(passportState) !== beforeXp) changes += 1;
+      savePassport();
     }
     if (data.look && typeof data.look === "object") {
       if (THEMES.some(theme => theme.id === data.look.theme)) prefs.theme = data.look.theme;
@@ -3601,6 +4068,7 @@ document.addEventListener("DOMContentLoaded",run);
       if (typeof data.look.accent === "string" && data.look.accent === "") prefs.accent = "";
       if (typeof data.look.lowPower === "boolean") prefs.lowPower = data.look.lowPower;
       if (["auto", "on", "off"].includes(data.look.touch)) prefs.touch = data.look.touch;
+      if (["on", "off"].includes(data.look.sound)) prefs.sound = data.look.sound;
       if (["discover", "library"].includes(data.look.homeLayout)) prefs.homeLayout = data.look.homeLayout;
       if (Array.isArray(data.look.sections)) { const valid = [...new Set(data.look.sections.filter(key => HOME_KEYS.includes(key)))]; for (const key of HOME_KEYS) if (!valid.includes(key)) valid.push(key); prefs.sections = valid; }
       if (Array.isArray(data.look.hiddenSections)) prefs.hiddenSections = [...new Set(data.look.hiddenSections.filter(key => HOME_KEYS.includes(key)))];
@@ -3608,15 +4076,20 @@ document.addEventListener("DOMContentLoaded",run);
     }
     savePlaylists();
     saveStats();
+    savePassport();
     saveRatings();
     saveProfile();
     saveReports();
+    ensurePassportSelection();
     T.refreshRemoteState?.();
     T.render();
     renderShelves();
     checkAchievements();
-    status.className = "tg-backup-status is-good";
-    status.textContent = changes ? `Backup imported. ${changes} ${changes === 1 ? "item" : "items"} added or updated.` : "Backup read. Your library already has everything in it.";
+    const message = changes ? `Backup imported. ${changes} ${changes === 1 ? "item" : "items"} added or updated.` : "Backup read. Your library already has everything in it.";
+    // Rebuild the dialog so the recovery point from this import appears at once.
+    openBackup();
+    const freshStatus = $("#tg-backup-dialog .tg-backup-status");
+    if (freshStatus) { freshStatus.className = "tg-backup-status is-good"; freshStatus.textContent = message; }
   }
 
   // ---------------------------------------------------------------------------
@@ -3625,6 +4098,7 @@ document.addEventListener("DOMContentLoaded",run);
   function openTarget(target) {
     if (target === "collections") openCollections();
     else if (target === "stats") openStats();
+    else if (target === "passport") openPassport();
     else if (target === "themes") openThemes();
     else if (target === "proxies") openProxies();
     else if (target === "backup") openBackup();
@@ -3754,6 +4228,11 @@ document.addEventListener("DOMContentLoaded",run);
       refreshStatUI();
       renderShelves();
     }
+    if (event.key === null || event.key === "turbogames:plus:passport") {
+      passportState = P.normalizeState(store.get("plus:passport", null));
+      refreshPassportUI();
+      renderShelves();
+    }
     if (event.key === null || event.key === "turbogames:theme") {
       Object.assign(prefs, loadPrefs());
       applyTheme(false);
@@ -3761,6 +4240,10 @@ document.addEventListener("DOMContentLoaded",run);
     }
   });
 
+  // Any pointer, key, touch, wheel or game-frame focus marks the player as active.
+  ["pointerdown", "keydown", "touchstart", "wheel"].forEach(type => window.addEventListener(type, noteInput, { capture: true, passive: true }));
+  $("#game-frame")?.addEventListener("focus", noteInput);
+  document.addEventListener("keydown", event => { if (event.key === "Escape" && document.getElementById("tg-levelup")) closeLevelUp(); });
   window.addEventListener("turbo:open", event => {
     if (event.detail?.item) { beginPlay(event.detail.item); hideSuggestions(); }
     releaseAllTouchKeys(true);
@@ -3818,7 +4301,9 @@ document.addEventListener("DOMContentLoaded",run);
     if (!achievement || stats.unlocked[data.id]) return;
     stats.unlocked[data.id] = Date.now();
     saveStats();
-    toast(`Achievement unlocked: ${achievement.name}. ${achievement.desc}.`, { icon: achievement.icon, tone: "achievement" });
+    toast(`Achievement unlocked: ${achievement.name}. ${achievement.desc}. (+${achievement.xp} XP)`, { icon: achievement.icon, tone: "achievement" });
+    const result = runPassport(true);
+    if (result.leveledUp) { playRewardSound("levelup"); showLevelUp(result); } else { playRewardSound("reward"); }
     refreshStatUI();
   });
 
@@ -3845,7 +4330,7 @@ document.addEventListener("DOMContentLoaded",run);
   (function openFromUrl() {
     const params = new URLSearchParams(location.search);
     const panel = params.get("panel");
-    if (panel && ["collections", "stats", "themes", "proxies", "backup", "shortcuts", "hub", "random", "advanced"].includes(panel)) {
+    if (panel && ["collections", "stats", "passport", "themes", "proxies", "backup", "shortcuts", "hub", "random", "advanced"].includes(panel)) {
       setTimeout(() => openTarget(panel), 60);
     } else if (params.get("list")) {
       setTimeout(() => openCollections("shared-preview"), 80);
