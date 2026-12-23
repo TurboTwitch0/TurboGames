@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" width="480" height="480" role="img" aria-labelledby="title desc">
+  <title id="title">Lantern Depths</title>
+  <desc id="desc">A hooded cave explorer lifts a warm lantern into a dark blue grotto, lighting glowing crystals and an old stone bridge.</desc>
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="72%">
+      <stop offset="0" stop-color="#0d3b40"/>
+      <stop offset="0.55" stop-color="#051c22"/>
+      <stop offset="1" stop-color="#02090d"/>
+    </radialGradient>
+    <radialGradient id="lamp" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#fff6cf" stop-opacity=".98"/>
+      <stop offset="0.35" stop-color="#ffd879" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#ffb347" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="crystal" cx="50%" cy="40%" r="60%">
+      <stop offset="0" stop-color="#d9fbff"/>
+      <stop offset="0.45" stop-color="#59d8f2"/>
+      <stop offset="1" stop-color="#155b78"/>
+    </radialGradient>
+    <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b4a4e"/>
+      <stop offset="1" stop-color="#07171b"/>
+    </linearGradient>
+    <linearGradient id="cloak" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3f7482"/>
+      <stop offset="1" stop-color="#16303a"/>
+    </linearGradient>
+    <linearGradient id="titleGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff3c4"/>
+      <stop offset="1" stop-color="#ffc96b"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+    <filter id="tiny" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="1.4"/>
+    </filter>
+  </defs>
+
+  <rect width="480" height="480" fill="url(#bg)"/>
+
+  <!-- cave mouth and rock arches -->
+  <path d="M0 0h480v122c-36 16-64 4-92 18-34 17-78 6-112-6-42-15-78 9-118 2C112 128 56 140 0 118Z" fill="#030c10"/>
+  <path d="M0 96c46 10 88 2 128 14 36 11 68 2 104-8 32-9 78-4 108 8 48 18 92 0 140 4v58c-52 6-92 20-138 8-36-10-72-8-108-2-38 6-76 12-112 0C78 168 40 174 0 160Z" fill="url(#rock)"/>
+  <path d="M0 118c44 10 82 6 124 16 38 9 72 2 108-6 34-8 76-6 108 4 48 16 96 2 140 8" fill="none" stroke="#2b6d72" stroke-width="3" opacity=".55"/>
+
+  <!-- distant cave layers -->
+  <path d="M0 250c62-36 108-20 160 2 40 17 82 14 122-2 54-22 118-34 198 12v92c-70-26-134-12-198 12-50 19-102 8-146-8-48-17-90-11-136 16Z" fill="#08252b"/>
+  <path d="M0 306c58-22 108-4 160 16 44 17 92 12 134-6 56-24 116-26 186 4v72c-64-16-128-8-188 12-56 18-108 6-150-8-48-16-94-8-142 18Z" fill="#0a2f36"/>
+
+  <!-- left rock wall -->
+  <path d="M0 150c30 22 48 52 42 94-5 40-22 70-10 108 8 26-6 44-32 62v-40c12-14 18-34 14-56-7-40-4-78-14-112Z" fill="#06161a"/>
+  <!-- right rock wall -->
+  <path d="M480 136c-38 24-58 58-50 102 7 38 26 66 14 104-8 24 4 48 36 66v-52c-14-14-20-34-14-58 8-40 2-78 14-112Z" fill="#06161a"/>
+
+  <!-- hidden rune bridge -->
+  <g opacity=".9">
+    <path d="M298 350c24-12 50-12 76 0v20c-26-12-52-12-76 0Z" fill="#12383d"/>
+    <g fill="none" stroke="#7df0e0" stroke-width="2" opacity=".75">
+      <path d="M312 354l8-5 8 5-8 5Z"/>
+      <path d="M336 352l8-5 8 5-8 5Z"/>
+      <path d="M358 354l7-4 7 4-7 4Z"/>
+    </g>
+    <circle cx="344" cy="350" r="34" fill="#7df0e0" opacity=".12" filter="url(#soft)"/>
+  </g>
+
+  <!-- water pool -->
+  <ellipse cx="360" cy="404" rx="94" ry="26" fill="#0e4b61"/>
+  <ellipse cx="360" cy="400" rx="94" ry="24" fill="#0d5870"/>
+  <g fill="none" stroke="#7dd7ea" stroke-width="2.5" stroke-linecap="round" opacity=".5">
+    <path d="M304 396c14-6 28-6 42 0s28 6 42 0"/>
+    <path d="M326 408c12-5 24-5 36 0s24 5 36 0"/>
+  </g>
+
+  <!-- floor -->
+  <path d="M0 372c92-24 172-10 246 8 82 20 154 10 234-14v114H0Z" fill="#0b2b30"/>
+  <path d="M0 372c92-24 172-10 246 8 82 20 154 10 234-14" fill="none" stroke="#1d5257" stroke-width="3" opacity=".8"/>
+
+  <!-- crystal cluster left -->
+  <g>
+    <circle cx="92" cy="330" r="52" fill="#59d8f2" opacity=".16" filter="url(#soft)"/>
+    <path d="M70 362l10-46 14 22 10-34 16 58Z" fill="url(#crystal)"/>
+    <path d="M92 304l12 58H82Z" fill="#9beeff" opacity=".55"/>
+    <path d="M54 370l8-28 10 14 6-18 10 32Z" fill="url(#crystal)" opacity=".85"/>
+    <ellipse cx="88" cy="366" rx="36" ry="8" fill="#04181c" opacity=".7"/>
+  </g>
+
+  <!-- small crystal right -->
+  <g>
+    <circle cx="408" cy="268" r="34" fill="#c9a6ff" opacity=".2" filter="url(#soft)"/>
+    <path d="M398 300l7-32 10 16 7-24 10 40Z" fill="#b58cff"/>
+    <path d="M415 260l8 40h-12Z" fill="#e8d8ff" opacity=".6"/>
+  </g>
+
+  <!-- spikes -->
+  <g transform="translate(176 350)">
+    <ellipse cx="28" cy="28" rx="36" ry="8" fill="#04181c" opacity=".7"/>
+    <path d="M2 26L12 4l10 22ZM20 26L30 2l10 24ZM40 26l8-16 8 16Z" fill="#9db0bb"/>
+    <path d="M12 4l10 22H15Z" fill="#5f7480"/>
+    <path d="M30 2l10 24h-8Z" fill="#5f7480"/>
+  </g>
+
+  <!-- explorer with lantern -->
+  <g>
+    <circle cx="258" cy="294" r="120" fill="url(#lamp)"/>
+    <ellipse cx="232" cy="398" rx="60" ry="15" fill="#02090d" opacity=".7"/>
+    <!-- cloak body -->
+    <path d="M196 392c-4-42 10-86 38-90 30-4 46 36 42 82-2 14-14 18-38 18-26 0-40-2-42-10Z" fill="url(#cloak)"/>
+    <path d="M216 300c0-16 10-28 22-28s22 12 22 28c0 20-10 34-22 34s-22-14-22-34Z" fill="#234852"/>
+    <!-- hood -->
+    <path d="M204 300c2-30 18-48 34-48 18 0 30 18 30 46-10-8-18-12-30-12-12 0-24 4-34 14Z" fill="#1a3741"/>
+    <path d="M220 300c8-10 26-12 36-2 2 14-6 26-18 26s-20-10-18-24Z" fill="#e7d2aa"/>
+    <!-- eyes -->
+    <circle cx="231" cy="308" r="2.6" fill="#12232a"/>
+    <circle cx="244" cy="308" r="2.6" fill="#12232a"/>
+    <!-- arm and lantern -->
+    <path d="M262 340c18 4 34 14 44 30" fill="none" stroke="#2a5560" stroke-width="15" stroke-linecap="round"/>
+    <path d="M300 364l6 12" fill="none" stroke="#e0b96a" stroke-width="3" stroke-linecap="round"/>
+    <g transform="translate(298 374)">
+      <rect x="-14" y="6" width="34" height="42" rx="8" fill="#ffe9a8"/>
+      <rect x="-14" y="6" width="34" height="42" rx="8" fill="none" stroke="#a8792f" stroke-width="4"/>
+      <rect x="-18" y="0" width="42" height="9" rx="4" fill="#c7953e"/>
+      <rect x="-12" y="48" width="30" height="7" rx="3" fill="#8a6228"/>
+      <path d="M-7 14h20v26H-7Z" fill="#fff8dc"/>
+      <ellipse cx="3" cy="27" rx="10" ry="15" fill="#fffdf0"/>
+      <circle cx="3" cy="27" r="36" fill="#ffe08a" opacity=".32" filter="url(#soft)"/>
+      <path d="M3-12v8" stroke="#c7953e" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <!-- small pouch -->
+    <path d="M276 376c8-2 16 2 18 10 2 8-6 14-14 12-8-2-12-18-4-22Z" fill="#8a5a2b"/>
+  </g>
+
+  <!-- floating dust motes -->
+  <g fill="#ffe6a3">
+    <circle cx="150" cy="196" r="2.4" opacity=".65"/>
+    <circle cx="326" cy="160" r="2" opacity=".5"/>
+    <circle cx="390" cy="206" r="1.6" opacity=".45"/>
+    <circle cx="252" cy="146" r="1.8" opacity=".5"/>
+    <circle cx="118" cy="270" r="1.8" opacity=".45"/>
+    <circle cx="342" cy="300" r="2" opacity=".5"/>
+    <circle cx="200" cy="228" r="1.5" opacity=".55"/>
+  </g>
+  <g fill="#7df0e0">
+    <circle cx="88" cy="306" r="2" opacity=".8"/>
+    <circle cx="108" cy="360" r="1.6" opacity=".6"/>
+    <circle cx="414" cy="264" r="1.8" opacity=".7"/>
+  </g>
+
+  <!-- dark vignette top and bottom for text -->
+  <path d="M0 0h480v120c-80 20-160 10-240-6C160 100 80 104 0 124Z" fill="#02090d" opacity=".82"/>
+  <path d="M0 408c80-14 160-6 240 4 80 10 160 8 240-6v74H0Z" fill="#02090d" opacity=".72"/>
+
+  <!-- title -->
+  <g text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700">
+    <text x="240" y="64" font-size="46" fill="url(#titleGrad)" letter-spacing="1.5">LANTERN</text>
+    <text x="240" y="109" font-size="38" fill="#d8fbff" letter-spacing="8">DEPTHS</text>
+  </g>
+  <g transform="translate(240 132)">
+    <path d="M-70 0h52M186-5h-52" stroke="#ffe6a3" stroke-width="1.5" opacity=".45"/>
+    <path d="M-12 0l12-8 12 8-12 8Z" fill="#7df0e0" opacity=".8"/>
+    <circle cx="-20" cy="0" r="2.4" fill="#ffe6a3" opacity=".7"/>
+    <circle cx="20" cy="0" r="2.4" fill="#ffe6a3" opacity=".7"/>
+  </g>
+  <text x="240" y="454" text-anchor="middle" font-family="system-ui, sans-serif" font-size="15" font-weight="600" fill="#a9e8e0" letter-spacing="3">A LIGHT IN THE DEEP</text>
+</svg>

@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-labelledby="title">
+  <title id="title">Switchyard Express. A steam train approaches a glowing junction under a night sky.</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#07131b"/><stop offset=".55" stop-color="#14313a"/><stop offset="1" stop-color="#2b3a2b"/></linearGradient>
+    <radialGradient id="moon" cx=".35" cy=".3" r=".8"><stop stop-color="#ffe9a8"/><stop offset="1" stop-color="#ffb44a"/></radialGradient>
+    <linearGradient id="rail" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#5a6a70"/><stop offset=".5" stop-color="#d5e0e2"/><stop offset="1" stop-color="#5a6a70"/></linearGradient>
+    <linearGradient id="loco" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffd66b"/><stop offset=".5" stop-color="#f0a52d"/><stop offset="1" stop-color="#8a4d10"/></linearGradient>
+    <linearGradient id="words" x1="0" y1="0" x2=".2" y2="1"><stop stop-color="#fff6cf"/><stop offset="1" stop-color="#ffc44d"/></linearGradient>
+    <filter id="bloom" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+    <pattern id="sleepers" width="42" height="46" patternUnits="userSpaceOnUse"><rect y="18" width="42" height="9" rx="3" fill="#3e2a1b"/></pattern>
+  </defs>
+  <rect width="480" height="480" fill="url(#sky)"/>
+  <circle cx="382" cy="92" r="68" fill="#ffd67a" opacity=".16" filter="url(#bloom)"/>
+  <circle cx="382" cy="92" r="34" fill="url(#moon)"/>
+  <g fill="#ffffff" opacity=".55"><circle cx="44" cy="60" r="2"/><circle cx="112" cy="34" r="2.4"/><circle cx="176" cy="82" r="1.8"/><circle cx="286" cy="46" r="2"/><circle cx="448" cy="176" r="1.8"/><circle cx="30" cy="150" r="1.6"/></g>
+  <!-- Distant ridge and town -->
+  <path d="M0 238 70 198l62 28 74-54 82 50 72-34 120 44v100H0Z" fill="#0a1c22"/>
+  <g fill="#173039"><rect x="326" y="212" width="24" height="52"/><rect x="358" y="190" width="30" height="74"/><rect x="398" y="204" width="20" height="60"/><path d="M352 190l21-18 21 18ZM320 212l12-12 12 12ZM394 204l12-12 12 12Z" fill="#1e3e46"/></g>
+  <g fill="#ffd06b" opacity=".85"><rect x="365" y="206" width="6" height="8"/><rect x="378" y="224" width="6" height="8"/><rect x="336" y="228" width="5" height="7"/><rect x="404" y="220" width="5" height="7"/></g>
+  <!-- Yard ground -->
+  <path d="M0 262h480v218H0Z" fill="#14261f"/>
+  <path d="M0 300h480v180H0Z" fill="#1a2a22" opacity=".8"/>
+  <g opacity=".35" fill="#0c1a15"><circle cx="28" cy="430" r="18"/><circle cx="452" cy="408" r="24"/><circle cx="420" cy="452" r="16"/></g>
+  <!-- Fan of rails -->
+  <g stroke-linecap="round" fill="none">
+    <path d="M-20 358C150 344 300 322 520 286" stroke="#42301f" stroke-width="22"/>
+    <path d="M-20 358C150 344 300 322 520 286" stroke="#d8e3e4" stroke-width="7" stroke-dasharray="1 0"/>
+    <path d="M-20 336C160 330 310 312 520 268" stroke="#42301f" stroke-width="20"/>
+    <path d="M-20 336C160 330 310 312 520 268" stroke="url(#rail)" stroke-width="6"/>
+    <path d="M-20 384C150 362 290 350 520 360" stroke="#42301f" stroke-width="20"/>
+    <path d="M-20 384C150 362 290 350 520 360" stroke="url(#rail)" stroke-width="6"/>
+    <path d="M330 318C390 352 420 400 470 492" stroke="#42301f" stroke-width="19"/>
+    <path d="M330 318C390 352 420 400 470 492" stroke="url(#rail)" stroke-width="6"/>
+    <path d="M96 352C118 396 80 438 24 480" stroke="#42301f" stroke-width="18"/>
+    <path d="M96 352C118 396 80 438 24 480" stroke="url(#rail)" stroke-width="6"/>
+  </g>
+  <!-- Switch lantern and lever -->
+  <g transform="translate(326 314)">
+    <circle r="26" fill="#8dffb4" opacity=".28" filter="url(#bloom)"/>
+    <rect x="-4" y="-34" width="8" height="48" rx="3" fill="#cfdbe0"/>
+    <circle cy="-34" r="11" fill="#0c1f1c" stroke="#d8f7e2" stroke-width="3"/>
+    <circle cy="-34" r="6" fill="#8dffb4"/>
+    <path d="M0 10 26 28" stroke="#ffc857" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="27" cy="29" r="7" fill="#ffc857"/>
+  </g>
+  <!-- Signal mast right -->
+  <g transform="translate(444 250)">
+    <rect x="-4" y="0" width="8" height="122" rx="3" fill="#b9c7ce"/>
+    <rect x="-16" y="-34" width="32" height="64" rx="10" fill="#0c1c22" stroke="#d7e4e8" stroke-width="3"/>
+    <circle cy="-16" r="8" fill="#ff6b6b"/><circle cy="-16" r="15" fill="#ff6b6b" opacity=".3" filter="url(#bloom)"/>
+    <circle cy="10" r="8" fill="#243a34"/>
+  </g>
+  <!-- Steam locomotive on main line -->
+  <g transform="translate(46 250) rotate(-4)">
+    <ellipse cx="150" cy="144" rx="142" ry="12" fill="#06110f" opacity=".6"/>
+    <!-- Steam clouds -->
+    <g fill="#f4f7f2" opacity=".85">
+      <circle cx="208" cy="-20" r="22"/><circle cx="238" cy="-36" r="17"/><circle cx="262" cy="-52" r="13"/><circle cx="184" cy="-10" r="13" opacity=".7"/>
+    </g>
+    <!-- Cab -->
+    <rect x="18" y="34" width="70" height="74" rx="10" fill="#203a41" stroke="#d7e4e8" stroke-width="4"/>
+    <rect x="30" y="46" width="28" height="26" rx="5" fill="#ffe08a"/>
+    <rect x="64" y="46" width="14" height="26" rx="4" fill="#86d5e2"/>
+    <path d="M8 42h88l10-14H30Z" fill="#2d5058" stroke="#d7e4e8" stroke-width="3"/>
+    <!-- Boiler -->
+    <rect x="88" y="54" width="112" height="54" rx="26" fill="url(#loco)" stroke="#4a2a0c" stroke-width="4"/>
+    <rect x="102" y="64" width="82" height="10" rx="5" fill="#fff0bd" opacity=".6"/>
+    <rect x="100" y="84" width="88" height="7" rx="3" fill="#8c4a12" opacity=".7"/>
+    <!-- Front -->
+    <path d="M188 62h18c9 0 15 7 15 15v18c0 8-6 14-15 14h-18Z" fill="#3b4d52" stroke="#d7e4e8" stroke-width="3"/>
+    <circle cx="216" cy="88" r="11" fill="#fff4bf" stroke="#3b4d52" stroke-width="3"/>
+    <circle cx="216" cy="88" r="24" fill="#ffe38c" opacity=".44" filter="url(#bloom)"/>
+    <!-- Chimney -->
+    <rect x="166" y="22" width="22" height="38" rx="6" fill="#33464b" stroke="#d7e4e8" stroke-width="3"/>
+    <path d="M160 24h34l-5-10h-24Z" fill="#ffc857" stroke="#4a2a0c" stroke-width="3"/>
+    <circle cx="174" cy="58" r="6" fill="#fff0b0"/>
+    <!-- Wheels -->
+    <g fill="#122026" stroke="#ffd777" stroke-width="4"><circle cx="116" cy="118" r="21"/><circle cx="166" cy="118" r="21"/><circle cx="58" cy="118" r="15"/></g>
+    <g fill="#ffd777"><circle cx="116" cy="118" r="6"/><circle cx="166" cy="118" r="6"/><circle cx="58" cy="118" r="5"/></g>
+    <path d="M54 116h116" stroke="#ffd777" stroke-width="5" stroke-linecap="round"/>
+    <!-- Cowcatcher -->
+    <path d="M210 112h28l-8 22h-34Z" fill="#ffc857" stroke="#4a2a0c" stroke-width="3"/>
+  </g>
+  <!-- Foreground lamp posts and fence -->
+  <g stroke="#0c1712" stroke-width="5" stroke-linecap="round"><path d="M34 404v62M72 414v52M416 420v58"/></g>
+  <g fill="#ffd777"><circle cx="34" cy="402" r="7"/><circle cx="72" cy="412" r="6"/><circle cx="416" cy="418" r="7"/></g>
+  <!-- Title plate -->
+  <path d="M20 24h14v432H20Z" fill="#ffc857" opacity=".9"/>
+  <g font-family="'Arial Black',Arial,sans-serif" font-weight="1000" text-anchor="middle" stroke="#08151a" stroke-width="12" stroke-linejoin="round" paint-order="stroke">
+    <text x="270" y="88" font-size="72" fill="url(#words)" textLength="374" lengthAdjust="spacingAndGlyphs">SWITCHYARD</text>
+    <text x="270" y="160" font-size="94" fill="#ffe7a6" textLength="332" lengthAdjust="spacingAndGlyphs">EXPRESS</text>
+  </g>
+  <g font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="13" letter-spacing="3" fill="#bfe9d4">
+    <text x="270" y="452" text-anchor="middle">RAIL DISPATCH PUZZLE</text>
+  </g>
+</svg>
