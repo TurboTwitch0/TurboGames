@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1018" />
+    <title>TurboGames Party Cup</title>
+    <meta name="description" content="TurboGames Party Cup: 2 to 8 players share one device, pass it around, play real TurboGames originals and crown a champion." />
+    <link rel="icon" href="assets/brand/turbogames-mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="party.css" />
+    <script src="party-core.js" defer></script>
+    <script src="party.js" defer></script>
+  </head>
+  <body>
+    <div class="party-bg" aria-hidden="true">
+      <span class="party-glow glow-a"></span>
+      <span class="party-glow glow-b"></span>
+      <span class="party-glow glow-c"></span>
+    </div>
+    <header class="party-top">
+      <a class="party-brand" href="index.html" aria-label="Back to TurboGames">
+        <img src="assets/brand/turbogames-mark.svg" width="38" height="38" alt="" />
+        <span class="party-brand-copy"><strong>TurboGames</strong><span>Party Cup</span></span>
+      </a>
+      <nav class="party-top-actions" aria-label="Party Cup options">
+        <button type="button" id="party-history-btn" class="party-btn ghost small">
+          <span id="history-btn-label">History</span>
+          <span id="history-count" class="party-badge" aria-hidden="true">0</span>
+        </button>
+        <button type="button" id="party-sound-btn" class="party-btn ghost small" aria-pressed="true">Sound on</button>
+      </nav>
+    </header>
+    <main id="party-app" class="party-main">
+      <noscript><p class="party-noscript">Party Cup needs JavaScript to run.</p></noscript>
+      <section id="screen-landing" class="party-screen" aria-label="Party Cup setup" hidden></section>
+      <section id="screen-stage" class="party-screen" aria-label="Party Cup tournament" hidden></section>
+      <section id="screen-podium" class="party-screen" aria-label="Final podium" hidden></section>
+      <section id="screen-history" class="party-screen" aria-label="Tournament history" hidden></section>
+    </main>
+    <canvas id="party-confetti" class="party-confetti" aria-hidden="true"></canvas>
+    <div id="party-toast" class="party-toast" role="status" aria-live="polite" hidden></div>
+    <dialog id="party-dialog" class="party-dialog" aria-labelledby="party-dialog-title"></dialog>
+  </body>
+</html>

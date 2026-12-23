@@ -1026,6 +1026,12 @@ html[data-motion="on"]:not([data-lowpower="on"]) .tg-shelf-track > * { animation
   .search-assist p { font-size: 12px; }
   .tg-genre-tile:hover { transform: none; }
 }
+/* Party Cup shortcut in the header and hero. */
+.tg-party-button { color: var(--lime) !important; border-color: #d6ff6459 !important; background: #d6ff640f !important; text-decoration: none; }
+.tg-party-button:hover { border-color: var(--lime) !important; background: #d6ff641c !important; }
+.is-embedded .tg-party-button { display: none; }
+.tg-party-hero { color: var(--lime); font-weight: 800; }
+
 @media (prefers-reduced-motion: reduce) {
   html[data-motion="on"]:not([data-lowpower="on"]) .tg-shelf,
   html[data-motion="on"]:not([data-lowpower="on"]) .tg-shelf-track > * { animation: none !important; }

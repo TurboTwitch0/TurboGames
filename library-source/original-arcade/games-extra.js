@@ -1446,11 +1446,14 @@
     modes: [
       { id: "coast", label: "Mint Coast", desc: "Nine friendly holes. No water." },
       { id: "dunes", label: "Sunset Dunes", desc: "Nine holes with sand, water and boost pads." },
-      { id: "peaks", label: "Neon Peaks", desc: "Nine tough holes with lots of hazards." }
+      { id: "peaks", label: "Neon Peaks", desc: "Nine tough holes with lots of hazards." },
+      { id: "party3", label: "3 Holes", desc: "A quick three-hole sprint for parties. Finish within three strokes of par to win." }
     ],
     init(s, mode) {
-      s.mode = mode || "coast";
-      s.courseName = s.mode === "dunes" ? "Sunset Dunes" : s.mode === "peaks" ? "Neon Peaks" : "Mint Coast";
+      const quick = mode === "party3";
+      s.mode = quick ? "coast" : (mode || "coast");
+      s.bestKey = quick ? "party3" : s.mode;
+      s.courseName = quick ? "Party Sprint (3 holes)" : s.mode === "dunes" ? "Sunset Dunes" : s.mode === "peaks" ? "Neon Peaks" : "Mint Coast";
       s.layouts = [
         { start: { x: 200, y: 480 }, hole: { x: 740, y: 150 }, par: 2, walls: [{ x: 430, y: 280, w: 80, h: 140 }] },
         { start: { x: 200, y: 500 }, hole: { x: 250, y: 140 }, par: 3, walls: [{ x: 500, y: 100, w: 80, h: 190 }, { x: 300, y: 330, w: 180, h: 60 }] },
@@ -1462,6 +1465,7 @@
         { start: { x: 160, y: 160 }, hole: { x: 800, y: 470 }, par: 3, walls: [{ x: 300, y: 200, w: 60, h: 240 }, { x: 520, y: 120, w: 60, h: 240 }, { x: 620, y: 400, w: 60, h: 140 }] },
         { start: { x: 480, y: 520 }, hole: { x: 480, y: 120 }, par: 4, walls: [{ x: 230, y: 300, w: 160, h: 60 }, { x: 570, y: 300, w: 160, h: 60 }, { x: 430, y: 200, w: 100, h: 50 }] }
       ];
+      if (quick) s.layouts = s.layouts.slice(0, 3);
       s.free = [
         { x: 160, y: 180, w: 110, h: 90 }, { x: 700, y: 300, w: 110, h: 90 }, { x: 640, y: 100, w: 120, h: 70 },
         { x: 140, y: 330, w: 80, h: 70 }, { x: 740, y: 430, w: 90, h: 80 }
@@ -1488,7 +1492,7 @@
       });
       s.pars = s.holes.map(h => h.par);
       s.totalPar = s.pars.reduce((a, b) => a + b, 0);
-      s.hole = 0; s.strokes = 0; s.total = 0; s.done = false; s.bestTotal = load("best-" + s.mode, 0);
+      s.hole = 0; s.strokes = 0; s.total = 0; s.done = false; s.bestTotal = load("best-" + s.bestKey, 0);
       s.left = 112; s.right = 848; s.top = 66; s.bottom = 548;
       loadPutt(s);
     },
@@ -1644,7 +1648,7 @@
     s.hole++; s.strokes = 0;
     if (s.hole >= s.holes.length) {
       s.hole = s.holes.length - 1; s.done = true;
-      if (!s.bestTotal || s.total < s.bestTotal) { s.bestTotal = s.total; save("best-" + s.mode, s.total); }
+      if (!s.bestTotal || s.total < s.bestTotal) { s.bestTotal = s.total; save("best-" + (s.bestKey || s.mode), s.total); }
       const diff = s.total - s.totalPar;
       if (diff <= 3) {
         add(Math.max(0, (6 - Math.max(0, diff)) * 40));

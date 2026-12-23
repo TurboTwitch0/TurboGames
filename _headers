@@ -37,6 +37,18 @@
 /index.html
   Cache-Control: public, max-age=0, must-revalidate
 
+/party.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/party.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/party-core.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/party.css
+  Cache-Control: public, max-age=0, must-revalidate
+
 /catalog.js
   Cache-Control: public, max-age=0, must-revalidate
 

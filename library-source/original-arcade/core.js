@@ -37,6 +37,7 @@
   let game, state, canvas, ctx, wrap, stage, overlay, lastTime = 0, raf = 0;
   let pointer = { x: W / 2, y: H / 2, down: false };
   let menuOpen = true, captureMode = false, shake = 0, muted = false, started = false;
+  let party = null, partySent = false;
 
   function bestKey(modeId) {
     if (!modeId || modeId === "classic" || modeId === "default") return "turbo-original-best:" + game.id;
@@ -221,7 +222,28 @@
     bumpStat(TGO.S.won ? "wins" : "plays");
     TGO.sfx(TGO.S.won ? "win" : "lose");
     showOverlay();
+    if (party) sendPartyResult();
   };
+
+  /* ---------- Party Cup result bridge (inactive outside a Party Cup turn) ---------- */
+  function postParty(payload) {
+    if (!party) return;
+    try { window.parent.postMessage(payload, "*"); } catch {}
+  }
+  function sendPartyResult() {
+    if (!party || partySent) return;
+    partySent = true;
+    postParty({
+      type: "turbogames:party-result",
+      token: party.token,
+      gameId: game.id,
+      mode: TGO.S.mode,
+      score: Math.max(0, Math.floor(Number(TGO.S.score) || 0)),
+      won: !!TGO.S.won,
+      time: Math.round((Number(TGO.S.time) || 0) * 100) / 100,
+      message: String(TGO.S.msg || "")
+    });
+  }
   TGO.win = function (message) { TGO.end(message, { won: true }); };
   TGO.add = function (n) {
     TGO.S.score += n || 1;
@@ -343,6 +365,7 @@
 
   function reset(modeId) {
     if (!game) return;
+    partySent = false;
     state = {};
     TGO.S.score = 0; TGO.S.time = 0; TGO.S.over = false; TGO.S.won = false; TGO.S.newBest = false;
     TGO.S.msg = ""; TGO.S.paused = false;
@@ -416,6 +439,8 @@
       #tgo-wrap{height:100%;display:flex;flex-direction:column;background:radial-gradient(circle at 50% 20%,#132132,#080b10 72%)}
       #tgo-hud{display:flex;align-items:center;gap:8px;padding:7px 12px;background:#0d121bf2;border-bottom:1px solid #263244;min-height:44px;box-sizing:border-box;flex-wrap:nowrap}
       #tgo-title{font-weight:800;font-size:14px;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+      #tgo-wrap.is-party #tgo-hud{border-bottom:3px solid var(--party-color,#d6ff64)}
+      #tgo-wrap.is-party #tgo-best-stat{display:none}
       .tgo-stat{display:flex;align-items:center;gap:5px;font:700 11px ui-monospace,Consolas,monospace;color:#9fb0c7;white-space:nowrap}
       .tgo-stat b{color:#d6ff64;font-size:13px}
       #tgo-hud button{min-height:34px;padding:0 11px;border:1px solid #35445a;border-radius:9px;background:#172131;color:#f4f7fb;font:700 11px inherit;cursor:pointer}
@@ -460,7 +485,7 @@
       <div id="tgo-hud">
         <span id="tgo-title"></span>
         <span class="tgo-stat"><span>Score</span><b id="tgo-score">0</b></span>
-        <span class="tgo-stat"><span>Best</span><b id="tgo-best">0</b></span>
+        <span class="tgo-stat" id="tgo-best-stat"><span>Best</span><b id="tgo-best">0</b></span>
         <button id="tgo-mode" type="button" hidden>Mode</button>
         <button id="tgo-pause" type="button">Pause</button>
         <button id="tgo-restart" type="button">Restart</button>
@@ -591,10 +616,43 @@
     const id = window.ORIGINAL_GAME;
     game = TGO.games[id];
     if (!game) { document.body.textContent = "Unknown game: " + id; return; }
+    let partyConfig = null;
+    try {
+      const query = new URLSearchParams(location.search);
+      const token = query.get("tgParty");
+      if (token && /^[a-z0-9-]{8,80}$/i.test(token)) {
+        const color = query.get("tgColor") || "";
+        partyConfig = {
+          token,
+          mode: (query.get("tgMode") || "").slice(0, 24),
+          player: (query.get("tgPlayer") || "").replace(/[\u0000-\u001f]/g, "").slice(0, 16),
+          color: /^#[0-9a-f]{6}$/i.test(color) ? color : "#d6ff64"
+        };
+      }
+    } catch {}
+    party = partyConfig;
     buildDom();
+    if (party) {
+      wrap.classList.add("is-party");
+      wrap.style.setProperty("--party-color", party.color);
+      window.addEventListener("message", event => {
+        const message = event.data;
+        if (!message || message.type !== "turbogames:party-finish" || message.token !== party.token) return;
+        if (TGO.S.over || menuOpen) return;
+        TGO.S.paused = false;
+        TGO.end(`Turn ended early — score ${Math.floor(TGO.S.score)}.`, { won: false });
+      });
+    }
     TGO.S.best = loadOverallBest();
     started = true;
     showMenu();
+    if (party) {
+      const modes = game.modes || [];
+      const wanted = party.mode && modes.some(m => m.id === party.mode) ? party.mode : (modes[0]?.id || "classic");
+      reset(wanted);
+      wrap.querySelector("#tgo-title").textContent = game.title + (party.player ? " · " + party.player : "");
+      postParty({ type: "turbogames:party-ready", token: party.token, gameId: game.id });
+    }
     syncHud();
     raf = requestAnimationFrame(frame);
     window.addEventListener("pagehide", () => { cancelAnimationFrame(raf); saveBest(); });
