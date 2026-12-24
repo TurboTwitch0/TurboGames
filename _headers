@@ -100,6 +100,9 @@
 /proxy-destinations.js
   Cache-Control: public, max-age=0, must-revalidate
 
+/proxy-core.js
+  Cache-Control: public, max-age=0, must-revalidate
+
 /ads-config.js
   Cache-Control: public, max-age=0, must-revalidate
 

@@ -35,12 +35,14 @@
     Object.freeze({
       id: "githack-raw", name: "RawCDN", host: "rawcdn.githack.com",
       purpose: "Public game builds hosted on GitHub",
-      probe: null, limitMb: 10, extensions: ALL
+      probe: "https://rawcdn.githack.com/jquery/jquery/3.7.1/package.json",
+      limitMb: 10, extensions: ALL
     }),
     Object.freeze({
       id: "githack-bb", name: "BB CDN", host: "bbcdn.githack.com",
-      purpose: "Public game builds hosted on GitHub",
-      probe: null, limitMb: 10, extensions: ALL
+      purpose: "Public game builds hosted on Bitbucket",
+      probe: "https://bbcdn.githack.com/pedrorijo91/hello-slick/raw/HEAD/LICENSE",
+      limitMb: 10, extensions: ALL
     }),
     Object.freeze({
       id: "cdnjs", name: "cdnjs", host: "cdnjs.cloudflare.com",

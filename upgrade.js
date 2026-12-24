@@ -2727,39 +2727,75 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Proxy client + dialog.
+  // Proxy client + dashboard.
   // ---------------------------------------------------------------------------
+  const CORE = window.TurboProxyCore || null;
   const proxyCatalog = window.TurboProxyDestinations;
   const proxyByHost = proxyCatalog?.byHost instanceof Map ? proxyCatalog.byHost : new Map();
   const proxyList = proxyCatalog?.destinations || [];
-  const gateway = { checked: false, ok: false, at: 0, list: proxyList, policy: null };
-  let proxyProbes = null;
-  let proxyError = "";
+  const PROXY_STATE_KEY = "plus:proxy-state";
+  const proxyGateway = { checked: false, ok: false, at: 0, ms: 0, checking: false, error: "", policy: null, limits: new Map() };
+  let proxyData = CORE ? CORE.normalizeState(store.get(PROXY_STATE_KEY, null)) : null;
+  let proxyBusy = false;
+  let proxyTesting = new Set();
+  let proxyUrlDraft = "";
+  let proxyUrlResult = { text: "", tone: "" };
+  let proxyTicker = null;
+  let proxyGatewayPromise = null;
 
+  function saveProxyState(next) {
+    if (!CORE) return;
+    proxyData = CORE.normalizeState(next);
+    store.set(PROXY_STATE_KEY, proxyData);
+  }
+  function proxyDestination(id) {
+    return proxyList.find(entry => entry.id === id) || null;
+  }
   function approvedDestination(raw) {
-    let url;
-    try { url = new URL(raw); } catch { return null; }
-    if (url.protocol !== "https:" || url.username || url.password || url.port) return null;
-    const destination = proxyByHost.get(url.hostname.toLowerCase());
-    if (!destination) return null;
-    const last = url.pathname.split("/").pop() || "";
-    const dot = last.lastIndexOf(".");
-    const ext = dot > 0 ? last.slice(dot + 1).toLowerCase() : "";
-    if (!ext || !(destination.extensions || []).includes(ext)) return null;
-    return destination;
+    if (!CORE) return null;
+    const check = CORE.checkUrl(raw, proxyCatalog);
+    return check.ok ? check.destination : null;
   }
   async function checkGateway(force = false) {
-    if (gateway.checked && !force && Date.now() - gateway.at < 5 * 60 * 1000) return gateway;
-    try {
-      const response = await fetch("/api/proxy?list=1", { headers: { Accept: "application/json" }, cache: force ? "no-store" : "default" });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const data = await response.json();
-      if (data?.service !== "TurboGames Proxy Gateway" || !Array.isArray(data.destinations)) throw new Error("Unexpected reply");
-      gateway.checked = true; gateway.ok = true; gateway.at = Date.now(); gateway.list = data.destinations; gateway.policy = data.policy || null; gateway.error = "";
-    } catch {
-      gateway.checked = true; gateway.ok = false; gateway.at = Date.now(); gateway.error = "Gateway not reachable";
-    }
-    return gateway;
+    if (!CORE) return proxyGateway;
+    const age = Date.now() - proxyGateway.at;
+    if (!force && proxyGateway.checked && age < (proxyGateway.ok ? CORE.GATEWAY_TTL_MS : CORE.GATEWAY_COOLDOWN_MS)) return proxyGateway;
+    if (proxyGatewayPromise) return proxyGatewayPromise;
+    proxyGatewayPromise = (async () => {
+      proxyGateway.checking = true;
+      const started = Date.now();
+      try {
+        const response = await fetch("/api/proxy?list=1", { headers: { Accept: "application/json" }, cache: force ? "no-store" : "default" });
+        if (!response.ok) {
+          const data = await response.json().catch(() => null);
+          const serverCode = typeof data?.error === "string" && CORE.explainError(data.error).code === data.error ? data.error : "";
+          const code = serverCode || (response.status === 429 ? "rate_limited" : response.status >= 500 ? "gateway_unavailable" : "network_error");
+          throw Object.assign(new Error(`HTTP ${response.status}`), { code });
+        }
+        const data = await response.json();
+        if (data?.service !== "TurboGames Proxy Gateway" || !Array.isArray(data.destinations)) throw Object.assign(new Error("Unexpected reply"), { code: "network_error" });
+        proxyGateway.checked = true;
+        proxyGateway.ok = true;
+        proxyGateway.at = Date.now();
+        proxyGateway.ms = proxyGateway.at - started;
+        proxyGateway.error = "";
+        proxyGateway.policy = data.policy || null;
+        proxyGateway.limits = new Map(data.destinations.map(entry => [entry.id, entry]));
+        if (proxyData) saveProxyState(CORE.recordGatewayCheck(proxyData, { ok: true, checked: true, ms: proxyGateway.ms }, proxyGateway.at));
+      } catch (error) {
+        proxyGateway.checked = true;
+        proxyGateway.ok = false;
+        proxyGateway.at = Date.now();
+        proxyGateway.ms = 0;
+        proxyGateway.error = error?.code || "network_error";
+        if (proxyData) saveProxyState(CORE.recordGatewayCheck(proxyData, { ok: false, checked: true, error: proxyGateway.error }, proxyGateway.at));
+      } finally {
+        proxyGateway.checking = false;
+        proxyGatewayPromise = null;
+      }
+      return proxyGateway;
+    })();
+    return proxyGatewayPromise;
   }
   function attrValue(value) {
     return String(value).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -2768,182 +2804,351 @@
     const encoded = encodeURIComponent(raw).replace(/['()!*~]/g, char => "%" + char.charCodeAt(0).toString(16).toUpperCase());
     return `${location.origin}/api/proxy?url=${encoded}`;
   };
-  const PROXY_FALLBACK_SCRIPT = `<script>(function(){document.addEventListener("error",function(event){var node=event.target;if(!node||!node.getAttribute||!node.hasAttribute("data-turbo-direct"))return;var direct=node.getAttribute("data-turbo-direct");node.removeAttribute("data-turbo-direct");if(!direct)return;try{if(node.tagName==="LINK"){node.href=direct;}else{node.src=direct;}}catch(error){}},true);})();</script>`;
-  // Classic scripts need ordered recovery. A parser-blocking proxy script that
-  // fails swaps to its direct URL through document.write while the parser waits,
-  // so later scripts cannot run early. Deferred scripts run as one queue after
-  // parsing and before page DOMContentLoaded listeners.
-  const PROXY_SCRIPT_BOOTSTRAP = `<script>(function(){
-function text(url){try{var x=new XMLHttpRequest();x.open("GET",url,false);x.send(null);if(x.status>=200&&x.status<300)return x.responseText;}catch(e){}return null;}
-window.__tgPxNow=function(proxy,direct){
-  var code=text(proxy);
-  if(typeof code==="string"&&code.length){document.write("<script>"+code.replace(/<\\/script/gi,"<\\\\/script")+"<\\/script>");return;}
-  document.write('<script src="'+String(direct).replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'"><\\/script>');
-};
-var queue=[],started=false;
-function run(){
-  if(started)return;started=true;
-  while(queue.length){
-    var job=queue.shift();
-    var code=text(job.proxy);
-    if(typeof code!=="string"||!code.length)code=text(job.direct);
-    if(typeof code==="string"&&code.length){var s=document.createElement("script");s.textContent=code;document.head.appendChild(s);}
-    else {var f=document.createElement("script");f.src=job.direct;f.async=false;document.head.appendChild(f);}
-  }
-}
-window.__tgPxDefer=function(proxy,direct){queue.push({proxy:proxy,direct:direct});if(document.readyState!=="loading")run();};
-document.addEventListener("DOMContentLoaded",run);
+  // Classic parser-blocking scripts keep their place in the page. A failed
+  // proxied script writes its direct script at the same parser point, so the
+  // next script still waits for it and no script runs twice. Styles, images
+  // and media restore their direct address through the same error listener.
+  const PROXY_BOOTSTRAP = `<script>(function(){
+function clean(value){return String(value||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function hostOf(node){try{return new URL(node.getAttribute("data-turbo-direct")).hostname.toLowerCase();}catch(e){return "";}}
+function report(kind,node){try{var host=hostOf(node);if(!host)return;var cfg=window.__TURBOGAMES_CONFIG__;parent.postMessage({type:"turbogames:proxy",event:kind,host:host},(cfg&&cfg.parentOrigin)||"*");}catch(e){}}
+window.__tgProxyLoad=function(node){report("proxy-ok",node);};
+window.__tgProxyDirect=function(node){var direct=node.getAttribute("data-turbo-direct");if(!direct)return;node.onerror=null;report("fallback",node);document.write('<script src="'+clean(direct)+'"><\\/script>');};
+window.__tgProxyFallback=function(node){var direct=node.getAttribute("data-turbo-direct");if(!direct)return;node.removeAttribute("data-turbo-direct");report("fallback",node);try{if(node.tagName==="LINK"){node.href=direct;}else{node.src=direct;}}catch(e){}};
+document.addEventListener("error",function(event){var node=event.target;if(!node||!node.getAttribute||!node.hasAttribute("data-turbo-direct"))return;if(node.tagName==="SCRIPT")return;window.__tgProxyFallback(node);},true);
 })();</script>`;
   function rewriteHtml(html) {
-    if (!prefs.proxy || !gateway.ok || typeof html !== "string" || !html) return html;
+    if (!prefs.proxy || !CORE || !proxyData || typeof html !== "string" || !html) return html;
     if (!/<script|<link|<img|<source|<audio|<video/i.test(html)) return html;
     let changed = false;
-    // 1. Approved classic scripts go through the ordered loader. Module and
-    // async scripts keep their original direct URL so their semantics do not change.
-    let output = html.replace(/<script\b([^>]*?)\bsrc\s*=\s*([\"'])(https:\/\/[^\"'\s>]+)\2([^>]*)>/gi, (match, before, quote, url, after) => {
-      if (/\bdata-turbo-proxy\b/i.test(match)) return match;
-      if (/\btype\s*=\s*[\"']?module\b/i.test(match) || /\basync\b/i.test(match)) return match;
-      if (!approvedDestination(url)) return match;
+    const allowed = destination => destination && CORE.canRouteHost(proxyData, proxyGateway, destination.host);
+    // 1. Approved classic scripts keep their parser position. A failed proxy
+    // load writes the direct script at the same point, in order, once.
+    let output = html.replace(/<script\b([^>]*)>/gi, (match, attrs) => {
+      if (/\bdata-turbo-/i.test(attrs)) return match;
+      const srcMatch = attrs.match(/\bsrc\s*=\s*(["'])(https:\/\/[^"'\s>]+)\1/i);
+      if (!srcMatch) return match;
+      if (/\b(?:defer|async|nomodule)\b/i.test(attrs)) return match;
+      const typeMatch = attrs.match(/\btype\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+      if (typeMatch) {
+        const type = (typeMatch[1] || typeMatch[2] || typeMatch[3] || "").trim().toLowerCase();
+        if (type && !/^(?:text|application)\/(?:x-)?javascript$/.test(type)) return match;
+      }
+      const rawUrl = srcMatch[2].replace(/&amp;/g, "&");
+      const destination = approvedDestination(rawUrl);
+      if (!allowed(destination)) return match;
       changed = true;
-      const direct = JSON.stringify(url).replace(/</g, "\\u003c");
-      const proxy = JSON.stringify(proxiedAttr(url)).replace(/</g, "\\u003c");
-      const loader = /\bdefer\b/i.test(match) ? "__tgPxDefer" : "__tgPxNow";
-      return `<script data-turbo-proxy data-turbo-direct="${attrValue(url)}">${loader}(${proxy},${direct})<\/script>`;
+      const quoted = srcMatch[1];
+      const newSrc = `src=${quoted}${attrValue(proxiedAttr(rawUrl))}${quoted}`;
+      const rewritten = attrs.replace(srcMatch[0], () => newSrc) +
+        ` data-turbo-proxy="1" data-turbo-direct="${attrValue(rawUrl)}" onload="window.__tgProxyLoad&&window.__tgProxyLoad(this)" onerror="window.__tgProxyDirect&&window.__tgProxyDirect(this)"`;
+      return `<script${rewritten}>`;
     });
-    // 2. Styles, images and media keep an error listener that restores the direct URL.
-    const attributePattern = /<(link|img|source|audio|video)\b([^>]*?)\s(src|href)\s*=\s*([\"'])(https:\/\/[^\"'\s>]+)\4([^>]*)>/gi;
+    // 2. Styles, images, audio, video and sources keep an error fallback.
+    const attributePattern = /<(link|img|source|audio|video)\b([^>]*?)\s(src|href)\s*=\s*(["'])(https:\/\/[^"'\s>]+)\4([^>]*)>/gi;
     output = output.replace(attributePattern, (match, tag, before, attr, quote, url, after) => {
       if (/\bdata-turbo-proxy\b/i.test(match)) return match;
-      if (!approvedDestination(url)) return match;
+      const rawUrl = url.replace(/&amp;/g, "&");
+      const destination = approvedDestination(rawUrl);
+      if (!allowed(destination)) return match;
+      if (tag === "link" && !/\brel\s*=\s*["']?(?:stylesheet|preload|icon|prefetch|modulepreload)\b/i.test(match)) return match;
       changed = true;
-      const direct = attrValue(url);
-      const target = attrValue(proxiedAttr(url));
-      return `<${tag} data-turbo-proxy data-turbo-direct="${direct}"${before} ${attr}=${quote}${target}${quote}${after}>`;
+      return `<${tag} data-turbo-proxy="1" data-turbo-direct="${attrValue(rawUrl)}"${before} ${attr}=${quote}${attrValue(proxiedAttr(rawUrl))}${quote}${after}>`;
     });
     if (!changed) return html;
-    const marker = output.indexOf("__TURBOGAMES_CONFIG__");
-    const injectBootstrap = (text, once) => {
-      const headScripts = `${PROXY_SCRIPT_BOOTSTRAP}${PROXY_FALLBACK_SCRIPT}`;
+    const injectBootstrap = text => {
       const doctype = text.match(/^\uFEFF?\s*<!doctype[^>]*>/i);
-      if (doctype) return text.slice(0, doctype[0].length) + headScripts + text.slice(doctype[0].length);
+      if (doctype) return text.slice(0, doctype[0].length) + PROXY_BOOTSTRAP + text.slice(doctype[0].length);
       const head = text.search(/<head\b[^>]*>/i);
       if (head !== -1) {
         const end = text.indexOf(">", head);
-        return text.slice(0, end + 1) + headScripts + text.slice(end + 1);
+        return text.slice(0, end + 1) + PROXY_BOOTSTRAP + text.slice(end + 1);
       }
-      return headScripts + text;
+      return PROXY_BOOTSTRAP + text;
     };
-    if (marker !== -1) {
-      const close = output.indexOf("</script>", marker);
-      if (close !== -1) return injectBootstrap(output, true);
-    }
-    return injectBootstrap(output, false);
+    return injectBootstrap(output);
   }
   window.TurboProxy = Object.freeze({
     rewriteHtml,
     isApprovedUrl: url => Boolean(approvedDestination(url)),
-    status: () => ({ checked: gateway.checked, ok: gateway.ok }),
+    status: () => ({ checked: proxyGateway.checked, ok: proxyGateway.ok, at: proxyGateway.at, ms: proxyGateway.ms, error: proxyGateway.error }),
+    state: () => proxyData,
     destinations: proxyList
   });
-  function proxyStorageKey() { return "plus:proxy-probes"; }
-  function readCachedProbes() {
-    try {
-      const raw = JSON.parse(sessionStorage.getItem(proxyStorageKey()) || "null");
-      if (raw && raw.at && Date.now() - raw.at < 10 * 60 * 1000 && Array.isArray(raw.results)) return raw.results;
-    } catch { /* storage can be blocked */ }
-    return null;
-  }
-  function cacheProbes(results) {
-    try { sessionStorage.setItem(proxyStorageKey(), JSON.stringify({ at: Date.now(), results })); } catch { /* ignore */ }
+
+  // Game frames report real file outcomes. A successful proxied script records
+  // its host and time. A direct fallback starts a short cooldown for that host.
+  window.addEventListener("message", event => {
+    const data = event.data;
+    if (!CORE || !data || data.type !== "turbogames:proxy" || typeof data.host !== "string") return;
+    const frame = document.getElementById("game-frame");
+    if (!frame || event.source !== frame.contentWindow) return;
+    const host = CORE.normalizeHost(data.host);
+    if (!proxyByHost.has(host)) return;
+    const kind = data.event === "fallback" ? "fallback" : data.event === "proxy-ok" ? "proxy-ok" : "";
+    if (!kind) return;
+    saveProxyState(CORE.noteRuntimeEvent(proxyData, { event: kind, host }, Date.now()));
+    if (dialogIsOpen("tg-proxies-dialog")) renderProxies();
+  });
+
+  function proxyTimeLabel(timestamp) {
+    if (!timestamp) return "Never";
+    try { return new Date(timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }); } catch { return "—"; }
   }
   async function directProbe(destination) {
-    if (!destination.probe) return { id: destination.id, ok: null, status: 0, ms: 0, note: "No test file" };
+    if (!destination.probe) return { id: destination.id, ok: null, verified: false, status: 0, ms: 0, bytes: 0, type: "", checkedAt: Date.now(), error: null, note: "No test file" };
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 6000);
     const started = performance.now();
     try {
       await fetch(destination.probe, { method: "HEAD", mode: "no-cors", cache: "no-store", signal: controller.signal });
-      return { id: destination.id, ok: true, status: 0, ms: Math.round(performance.now() - started), note: "Direct check" };
+      return { id: destination.id, ok: true, verified: false, status: 0, ms: Math.round(performance.now() - started), bytes: 0, type: "", checkedAt: Date.now(), error: null, note: "Direct host reachable; the browser cannot verify the file without the gateway." };
     } catch (error) {
-      return { id: destination.id, ok: false, status: 0, ms: Math.round(performance.now() - started), note: error.name === "AbortError" ? "Timeout" : "Blocked or offline" };
+      const timeout = error?.name === "AbortError";
+      return { id: destination.id, ok: false, verified: false, status: 0, ms: Math.round(performance.now() - started), bytes: 0, type: "", checkedAt: Date.now(), error: timeout ? "timeout" : "network_error", note: timeout ? "Direct check timed out." : "Direct check was blocked or the device is offline." };
     } finally { clearTimeout(timer); }
   }
-  async function runProbes() {
-    const state = await checkGateway();
-    if (state.ok) {
-      try {
-        const response = await fetch("/api/proxy?check=all", { cache: "no-store" });
-        if (response.ok) {
-          const data = await response.json();
-          if (Array.isArray(data.results)) { proxyProbes = data.results; cacheProbes(proxyProbes); return proxyProbes; }
+  async function testDestination(id, { fresh = true } = {}) {
+    const destination = proxyDestination(id);
+    if (!destination || !CORE) return null;
+    if (proxyTesting.has(id)) return null;
+    proxyTesting.add(id);
+    syncProxyList();
+    let result = null;
+    try {
+      if (!proxyGateway.checked) await checkGateway();
+      if (proxyGateway.ok) {
+        let response = null;
+        try {
+          response = await fetch(`/api/proxy?check=${encodeURIComponent(id)}${fresh ? "&fresh=1" : ""}`, { headers: { Accept: "application/json" }, cache: "no-store" });
+        } catch { response = null; }
+        if (response && response.ok) {
+          const data = await response.json().catch(() => null);
+          if (data && data.result && typeof data.result === "object") result = { ...data.result, id, verified: data.result.verified === true };
+        } else if (response) {
+          const data = await response.json().catch(() => null);
+          const retryAfter = Math.max(1, Number(response.headers.get("Retry-After")) || Number(data?.retryAfter) || 60);
+          if (response.status === 429 || data?.error === "rate_limited") {
+            result = { id, ok: false, verified: false, status: 429, ms: 0, bytes: 0, type: "", checkedAt: Date.now(), error: "rate_limited", retryAfterSeconds: retryAfter, note: `Too many requests. Retry in ${retryAfter} seconds.` };
+          } else if (data && typeof data.error === "string") {
+            const explanation = CORE.explainError(data.error, { upstreamStatus: data.upstreamStatus || response.status, retryAfter: data.retryAfter });
+            result = { id, ok: false, verified: false, status: response.status, ms: 0, bytes: 0, type: "", checkedAt: Date.now(), error: explanation.code, note: explanation.text };
+          }
         }
-      } catch { /* fall through to direct checks */ }
+        if (!result) {
+          const direct = await directProbe(destination);
+          result = { ...direct, note: direct.ok ? "Gateway test failed. Direct host reachable, but the file is not verified." : "Gateway test failed. " + direct.note };
+        }
+      } else {
+        result = await directProbe(destination);
+      }
+      saveProxyState(CORE.recordProbe(proxyData, result, Date.now()));
+    } finally {
+      proxyTesting.delete(id);
+      renderProxies();
     }
-    proxyProbes = await Promise.all(proxyList.map(destination => directProbe(destination)));
-    cacheProbes(proxyProbes);
-    return proxyProbes;
-  }
-  async function testSingleDestination(id) {
-    const destination = proxyList.find(entry => entry.id === id);
-    if (!destination) return null;
-    const state = await checkGateway();
-    let result;
-    if (state.ok) {
-      try {
-        const response = await fetch(`/api/proxy?check=${encodeURIComponent(id)}`, { cache: "no-store" });
-        if (response.ok) { const data = await response.json(); result = data.result; }
-      } catch { /* fall back below */ }
-    }
-    if (!result) result = await directProbe(destination);
-    if (!result.note && !state.ok) result = { ...result, note: "Direct check" };
-    proxyProbes = (proxyProbes || []).filter(entry => entry.id !== id).concat(result);
-    cacheProbes(proxyProbes);
     return result;
   }
-  function probeRow(destination, result, busy = false) {
-    const status = busy ? "checking" : !result ? "unknown" : result.ok === null ? "unknown" : result.ok ? "online" : "offline";
-    const statusText = busy ? "Checking…" : status === "online" ? `Online${result.ms ? ` · ${result.ms} ms` : ""}` : status === "offline" ? (result.note || "Offline") : status === "unknown" ? (result?.note || "Not tested") : "Not tested";
-    return el("div", { class: "tg-proxy-row", dataset: { destination: destination.id } },
-      el("div", { class: "tg-proxy-row-main" },
-        el("strong", {}, destination.name),
-        el("span", { class: "tg-proxy-host" }, destination.host),
-        el("span", { class: "tg-proxy-purpose" }, destination.purpose)),
-      el("span", { class: `tg-status-pill is-${status}` }, el("span", { class: "tg-status-dot", "aria-hidden": "true" }), statusText),
-      el("button", { type: "button", class: "tg-small-ghost tg-proxy-test", disabled: busy, dataset: { proxyTest: destination.id }, "aria-label": `Test ${destination.name}` }, "Test"));
+  async function runAllProbes() {
+    if (proxyBusy || !CORE) return;
+    proxyBusy = true;
+    renderProxies("testing");
+    try {
+      if (!proxyGateway.checked) await checkGateway();
+      const now = Date.now();
+      const targets = proxyList.filter(destination => CORE.cooldownRemaining(proxyData, destination.id, now) === 0);
+      if (!targets.length) {
+        toast("Every destination is in a retry cooldown. Wait for a countdown, then test again.", { tone: "warn" });
+        return;
+      }
+      if (proxyGateway.ok) {
+        let response = null;
+        try {
+          response = await fetch("/api/proxy?check=all&fresh=1", { headers: { Accept: "application/json" }, cache: "no-store" });
+        } catch { response = null; }
+        if (response && response.ok) {
+          const data = await response.json().catch(() => null);
+          if (data && Array.isArray(data.results)) {
+            let next = proxyData;
+            for (const entry of data.results) {
+              if (!entry || typeof entry !== "object" || !proxyDestination(entry.id)) continue;
+              next = CORE.recordProbe(next, { ...entry, verified: entry.verified === true }, Date.now());
+            }
+            saveProxyState(next);
+            return;
+          }
+        }
+        if (response && response.status === 429) {
+          const retryAfter = Math.max(1, Number(response.headers.get("Retry-After")) || 60);
+          toast(`Too many tests. Try again in ${retryAfter} seconds. Games keep loading directly meanwhile.`, { tone: "warn" });
+          return;
+        }
+        // Gateway failed during the test: report it and use unverified direct checks.
+        proxyGateway.ok = false;
+        proxyGateway.checked = true;
+        proxyGateway.at = Date.now();
+        proxyGateway.error = "network_error";
+        saveProxyState(CORE.recordGatewayCheck(proxyData, { ok: false, checked: true, error: "network_error" }, proxyGateway.at));
+      }
+      const results = await Promise.all(targets.map(destination => directProbe(destination)));
+      let next = proxyData;
+      for (const result of results) {
+        next = CORE.recordProbe(next, { ...result, note: result.ok ? "Gateway unavailable. Direct host reachable, but the file is not verified." : "Gateway unavailable. " + result.note }, Date.now());
+      }
+      saveProxyState(next);
+    } finally {
+      proxyBusy = false;
+      renderProxies();
+    }
   }
+  async function checkUrlThroughGateway(raw, destination) {
+    proxyUrlResult = { text: "", tone: "" };
+    renderProxies();
+    const started = performance.now();
+    if (!proxyGateway.checked) await checkGateway();
+    if (proxyGateway.ok) {
+      try {
+        const response = await fetch(`/api/proxy?url=${encodeURIComponent(raw)}`, { method: "HEAD", cache: "no-store" });
+        const ms = Math.round(performance.now() - started);
+        if (response.ok) {
+          const type = response.headers.get("Content-Type") || "file";
+          const verifiedBy = response.headers.get("X-Turbo-Proxy-Destination") || destination.name;
+          proxyUrlResult = { tone: "good", text: `Gateway verified ${type} from ${verifiedBy}: HTTP ${response.status} in ${CORE.formatMs(ms)}. This checks one file, not the whole game.` };
+        } else {
+          const data = await response.json().catch(() => null);
+          const code = data?.error || (response.status === 429 ? "rate_limited" : "upstream_status");
+          const explanation = CORE.explainError(code, { upstreamStatus: data?.upstreamStatus || response.status, retryAfter: Number(response.headers.get("Retry-After")) || data?.retryAfter });
+          proxyUrlResult = { tone: "bad", text: `${explanation.text} (Gateway HTTP ${response.status}, ${CORE.formatMs(ms)}.)` };
+          if (code === "rate_limited") {
+            const retryAfter = Math.max(1, Number(response.headers.get("Retry-After")) || data?.retryAfter || 60);
+            const next = CORE.normalizeState(proxyData);
+            next.cooldowns[destination.id] = { until: Date.now() + retryAfter * 1000, reason: "rate_limited" };
+            saveProxyState(next);
+          }
+        }
+      } catch {
+        proxyUrlResult = { tone: "bad", text: `${CORE.explainError("network_error").text} The game will use the direct address instead.` };
+      }
+    } else {
+      const direct = await directProbe(destination);
+      proxyUrlResult = direct.ok
+        ? { tone: "", text: `The gateway is not reachable. The direct host answered in ${CORE.formatMs(direct.ms)}, but the browser cannot verify the file without the gateway. The game will use the direct address.` }
+        : { tone: "bad", text: `The gateway is not reachable, and the direct check failed: ${direct.note}` };
+    }
+    renderProxies();
+  }
+
+  function syncProxyRow(row, destination, now) {
+    if (!row || !CORE) return;
+    const view = CORE.destinationView(proxyData, destination, now);
+    const testing = proxyTesting.has(destination.id);
+    const pill = row.querySelector(".tg-status-pill");
+    const label = row.querySelector(".tg-status-label");
+    const detail = row.querySelector(".tg-proxy-detail");
+    const meta = row.querySelector(".tg-proxy-meta");
+    const button = row.querySelector("[data-proxy-test]");
+    if (pill && label) {
+      pill.className = `tg-status-pill is-${testing ? "checking" : view.status}`;
+      label.textContent = testing ? "Testing…" : view.label;
+    }
+    if (detail) detail.textContent = view.detail;
+    if (meta) {
+      const probe = view.probe;
+      const bits = [];
+      if (probe?.ms) bits.push(`Response ${CORE.formatMs(probe.ms)}`);
+      if (probe?.bytes) bits.push(`${CORE.formatBytes(probe.bytes)} sampled`);
+      bits.push(`Last success: ${view.lastSuccessAt ? CORE.formatRelative(view.lastSuccessAt, now) : "Never"}`);
+      if (probe?.checkedAt) bits.push(`Checked ${CORE.formatRelative(probe.checkedAt, now)}${probe.cached ? " (cached)" : ""}`);
+      meta.textContent = bits.join(" · ");
+    }
+    if (button) {
+      const cooling = view.cooldownMs > 0;
+      button.disabled = testing || cooling || proxyBusy;
+      button.textContent = testing ? "Testing…" : cooling ? `Retry in ${CORE.formatSeconds(view.cooldownMs)}` : "Test";
+      button.setAttribute("aria-label", cooling ? `Retry ${destination.name} in ${CORE.formatSeconds(view.cooldownMs)}` : `Test ${destination.name}`);
+    }
+  }
+  function syncProxyList() {
+    if (!CORE) return;
+    const now = Date.now();
+    for (const destination of proxyList) {
+      const row = document.querySelector(`[data-proxy-row="${destination.id}"]`);
+      if (row) syncProxyRow(row, destination, now);
+    }
+    const totals = CORE.summarizeDestinations(proxyData, proxyList, now);
+    const summary = document.querySelector("#tg-proxy-totals");
+    if (summary) summary.textContent = `${totals.working} working · ${totals.failed + totals.cooldown} need attention · ${totals.untested + totals.unverified} not tested`;
+    const testAll = document.querySelector("#tg-proxy-test-all");
+    if (testAll) {
+      testAll.disabled = proxyBusy || proxyTesting.size > 0;
+      testAll.textContent = proxyBusy ? "Testing…" : "Test all";
+    }
+  }
+  function updateProxyTicker() {
+    if (!CORE) return;
+    if (!dialogIsOpen("tg-proxies-dialog")) { stopProxyTicker(); return; }
+    syncProxyList();
+  }
+  function startProxyTicker() {
+    if (proxyTicker) return;
+    proxyTicker = setInterval(updateProxyTicker, 1000);
+  }
+  function stopProxyTicker() {
+    if (proxyTicker) { clearInterval(proxyTicker); proxyTicker = null; }
+  }
+  document.querySelector("#tg-proxies-dialog")?.addEventListener("close", stopProxyTicker);
+
   function renderProxies(state = "idle") {
     const body = $("#tg-proxies-body");
     if (!body) return;
+    if (!CORE) {
+      body.replaceChildren(el("p", { class: "tg-muted-note" }, "The proxy dashboard files did not load. Games still load directly from their original sources."));
+      return;
+    }
+    const active = document.activeElement;
+    const focusId = active && body.contains(active) ? active.id : "";
+    const now = Date.now();
+    const draft = proxyUrlDraft;
     body.replaceChildren();
-    const checking = state === "checking" || !gateway.checked;
-    const online = gateway.ok;
-    const banner = el("section", { class: `tg-proxy-banner${online ? " is-online" : gateway.checked ? " is-offline" : ""}` },
-      el("div", { class: "tg-proxy-banner-copy" },
-        el("span", { class: "tg-status-pill " + (checking ? "is-checking" : online ? "is-online" : "is-offline") }, el("span", { class: "tg-status-dot", "aria-hidden": "true" }), checking ? "Checking gateway…" : online ? "Gateway online" : "Gateway unavailable")),
-      el("p", {}, online
-        ? "The gateway relays approved game files only: JavaScript, CSS, images, fonts, audio, video, WebAssembly and JSON from the approved hosts below. HTML pages, SVG, Flash files, archives, saves and accounts never pass through it. If a proxied file fails, the game loads the direct address instead."
-        : gateway.checked
-          ? "This host does not answer the proxy gateway. Games still load directly from their original approved sources, and the checks below fall back to direct tests."
-          : "Checking the gateway on this site…"));
+    const checking = state === "testing" || !proxyGateway.checked || proxyGateway.checking;
+    const online = proxyGateway.ok;
+    const gatewayState = checking ? "Checking gateway…" : online ? "Gateway online" : "Gateway unavailable";
+    const statusIntro = checking
+      ? "Checking the gateway on this site. This uses one small cached request."
+      : online
+        ? `The gateway answered in ${CORE.formatMs(proxyGateway.ms)}. It relays only approved game files from the hosts below. If a proxied file fails, the game loads the direct address instead.`
+        : `${CORE.explainError(proxyGateway.error || "network_error").text} Games load directly from their original sources until the gateway returns.`;
+    const lastSuccess = proxyData.lastSuccess.gateway || proxyData.lastGatewayOkAt;
+    const banner = el("section", { class: `tg-proxy-banner${online ? " is-online" : proxyGateway.checked ? " is-offline" : ""}` },
+      el("div", { class: "tg-proxy-banner-head" },
+        el("span", { class: `tg-status-pill ${checking ? "is-checking" : online ? "is-online" : "is-offline"}` },
+          el("span", { class: "tg-status-dot", "aria-hidden": "true" }),
+          el("span", { class: "tg-status-label" }, gatewayState)),
+        el("button", { type: "button", class: "secondary-action tg-compact-action", id: "tg-proxy-recheck", disabled: checking || proxyGateway.checking }, proxyGateway.checking ? "Checking…" : "Recheck gateway")),
+      el("p", {}, statusIntro),
+      el("dl", { class: "tg-proxy-status-grid" },
+        el("div", {}, el("dt", {}, "Last successful connection"), el("dd", {}, lastSuccess ? `${proxyTimeLabel(lastSuccess)} · ${CORE.formatRelative(lastSuccess, now)}` : "Never on this device")),
+        el("div", {}, el("dt", {}, "Last gateway reply"), el("dd", {}, proxyGateway.at ? `${proxyTimeLabel(proxyGateway.at)} · ${online ? CORE.formatMs(proxyGateway.ms) : "failed"}` : "Not checked yet")),
+        el("div", {}, el("dt", {}, "Saved routing preference"), el("dd", {}, prefs.proxy ? "Proxy on · direct fallback ready" : "Direct only")))
+      );
     body.append(banner);
 
     const toggle = el("input", { type: "checkbox", id: "tg-proxy-toggle", checked: prefs.proxy });
     toggle.addEventListener("change", async () => {
       if (toggle.checked) {
         toggle.disabled = true;
+        renderProxies("checking-gateway");
         const result = await checkGateway(true);
-        toggle.disabled = false;
         if (!result.ok) {
-          toggle.checked = false;
           prefs.proxy = false;
           savePrefs();
-          toast("The proxy gateway is not available here. Games still load directly.", { tone: "warn" });
+          toast("The proxy gateway is not reachable here. Games still load directly.", { tone: "warn" });
           renderProxies();
           return;
         }
         prefs.proxy = true;
         savePrefs();
-        toast("Proxy routing is on for approved game files. Direct fallback stays ready.", { icon: "🛡️" });
+        toast("Proxy routing is saved on for approved game files. Direct fallback stays ready.", { icon: "🛡️" });
       } else {
         prefs.proxy = false;
         savePrefs();
@@ -2951,109 +3156,178 @@ document.addEventListener("DOMContentLoaded",run);
       }
       renderProxies();
     });
-    const toggleRow = el("div", { class: "tg-proxy-toggle-row" },
-      el("label", { class: "tg-switch", for: "tg-proxy-toggle" }, toggle, el("span", { class: "tg-switch-track", "aria-hidden": "true" }), el("span", { class: "tg-switch-copy" }, el("strong", {}, "Route approved game files through the proxy"), el("span", {}, "Classic scripts, styles, images, fonts, media and game data from the approved hosts. Classic scripts recover in order. Module and async scripts stay direct, and local games, saves and accounts never use the proxy."))));
-    body.append(toggleRow);
+    body.append(el("div", { class: "tg-proxy-toggle-row" },
+      el("label", { class: "tg-switch", for: "tg-proxy-toggle" }, toggle, el("span", { class: "tg-switch-track", "aria-hidden": "true" }),
+        el("span", { class: "tg-switch-copy" },
+          el("strong", {}, "Route approved game files through the proxy"),
+          el("span", {}, "Classic scripts, styles, images, fonts, media and game data from the approved hosts. A failed proxied script loads its direct address at the same point in the page. Deferred, module and async scripts, local games, saves and accounts stay direct. Saved on this device."))),
+      prefs.proxy && proxyGateway.checked && !online
+        ? el("p", { class: "tg-proxy-warning" }, "Routing is saved on, but the gateway is not reachable now. Games load directly until it returns.")
+        : null));
 
+    const totals = CORE.summarizeDestinations(proxyData, proxyList, now);
     const listHead = el("div", { class: "tg-proxy-list-head" },
-      el("h3", {}, "Approved destinations"),
-      el("button", { type: "button", class: "secondary-action tg-compact-action", id: "tg-proxy-test-all", disabled: checking }, checking ? "Testing…" : "Test all"));
+      el("div", {},
+        el("h3", {}, "Approved destinations"),
+        el("p", { class: "tg-proxy-totals", id: "tg-proxy-totals" }, `${totals.working} working · ${totals.failed + totals.cooldown} need attention · ${totals.untested + totals.unverified} not tested`)),
+      el("button", { type: "button", class: "secondary-action tg-compact-action", id: "tg-proxy-test-all", disabled: proxyBusy || proxyTesting.size > 0 }, proxyBusy ? "Testing…" : "Test all"));
     const list = el("div", { class: "tg-proxy-list", id: "tg-proxy-list" });
     for (const destination of proxyList) {
-      const result = proxyProbes?.find(entry => entry.id === destination.id);
-      const limit = Math.min(destination.limitMb || 8, (gateway.policy?.maxFileMb) || 8);
-      const row = probeRow(destination, result, state === "checking" && !result);
-      const purpose = row.querySelector(".tg-proxy-purpose");
-      if (purpose) purpose.textContent = `${destination.purpose} · files up to ${limit} MB`;
+      const serverLimit = proxyGateway.limits.get(destination.id)?.limitMb;
+      const limit = Number.isFinite(serverLimit) ? serverLimit : Math.min(destination.limitMb || 8, Number(proxyGateway.policy?.maxFileMb) || 8);
+      const view = CORE.destinationView(proxyData, destination, now);
+      const testing = proxyTesting.has(destination.id);
+      const pill = el("span", { class: `tg-status-pill is-${testing ? "checking" : view.status}` },
+        el("span", { class: "tg-status-dot", "aria-hidden": "true" }),
+        el("span", { class: "tg-status-label" }, testing ? "Testing…" : view.label));
+      const cooling = view.cooldownMs > 0;
+      const button = el("button", { type: "button", class: "tg-small-ghost tg-proxy-test", dataset: { proxyTest: destination.id }, disabled: testing || cooling || proxyBusy, "aria-label": `Test ${destination.name}` }, testing ? "Testing…" : cooling ? `Retry in ${CORE.formatSeconds(view.cooldownMs)}` : "Test");
+      const row = el("div", { class: "tg-proxy-row", dataset: { destination: destination.id, proxyRow: destination.id } },
+        el("div", { class: "tg-proxy-row-main" },
+          el("strong", {}, destination.name),
+          el("span", { class: "tg-proxy-host" }, destination.host),
+          el("span", { class: "tg-proxy-purpose" }, `${destination.purpose} · files up to ${limit} MB`),
+          el("span", { class: "tg-proxy-detail" }, view.detail),
+          el("span", { class: "tg-proxy-meta" },
+            [
+              view.probe?.ms ? `Response ${CORE.formatMs(view.probe.ms)}` : "",
+              view.probe?.bytes ? `${CORE.formatBytes(view.probe.bytes)} sampled` : "",
+              `Last success: ${view.lastSuccessAt ? CORE.formatRelative(view.lastSuccessAt, now) : "Never"}`,
+              view.probe?.checkedAt ? `Checked ${CORE.formatRelative(view.probe.checkedAt, now)}${view.probe.cached ? " (cached)" : ""}` : ""
+            ].filter(Boolean).join(" · "))),
+        pill,
+        button);
       list.append(row);
     }
-    body.append(el("section", { class: "tg-proxy-section" }, listHead, list));
+    body.append(el("section", { class: "tg-proxy-section" },
+      listHead,
+      el("p", { class: "tg-proxy-note" }, "A destination shows Working only after the gateway fetched real file bytes with an allowed file type. A gateway reply alone is not enough. When the gateway is offline, direct checks show as Not verified because the browser cannot read the file."),
+      list));
 
+    // URL checker
     const form = el("form", { class: "tg-proxy-check-form" });
-    const input = el("input", { type: "url", placeholder: "Paste an approved file URL to check it", "aria-label": "Check an approved URL", autocomplete: "off", spellcheck: false });
-    const result = el("p", { class: "tg-proxy-check-result", role: "status", "aria-live": "polite" }, "");
+    const input = el("input", { type: "url", placeholder: "Paste an approved file URL to check it", "aria-label": "Check an approved URL", autocomplete: "off", spellcheck: false, value: draft });
+    input.addEventListener("input", () => { proxyUrlDraft = input.value; });
+    const result = el("p", { class: `tg-proxy-check-result${proxyUrlResult.tone ? " is-" + proxyUrlResult.tone : ""}`, role: "status", "aria-live": "polite" }, proxyUrlResult.text);
     form.append(el("label", { class: "tg-field" }, el("span", {}, "Check a URL before loading"), input), el("button", { type: "submit", class: "tg-small-primary" }, "Check URL"));
     form.addEventListener("submit", async event => {
       event.preventDefault();
       const raw = input.value.trim();
+      proxyUrlDraft = raw;
       if (!raw) { input.focus(); return; }
-      const destination = approvedDestination(raw);
-      if (!destination) {
-        let hostApproved = false;
-        try { hostApproved = proxyByHost.has(new URL(raw).hostname.toLowerCase()); } catch { /* invalid URL */ }
-        result.className = "tg-proxy-check-result is-bad";
-        result.textContent = hostApproved
-          ? "That host is approved, but this file type is not. Only game-resource files (JS, CSS, images, fonts, media, WebAssembly and JSON) can use the gateway."
-          : "Not approved. Only the hosts in the list above can use the proxy.";
+      const check = CORE.checkUrl(raw, proxyCatalog);
+      if (!check.ok) {
+        proxyUrlResult = { tone: "bad", text: check.explanation.text };
+        renderProxies();
         return;
       }
-      result.className = "tg-proxy-check-result";
-      result.textContent = `Approved host (${destination.name}). Testing through the gateway…`;
-      const state = await checkGateway();
-      if (!state.ok) {
-        result.textContent = `${destination.name} is approved, but the gateway is not reachable on this host. The game will use the direct address instead.`;
-        return;
-      }
-      const started = performance.now();
-      try {
-        const response = await fetch(`/api/proxy?url=${encodeURIComponent(raw)}`, { method: "HEAD", cache: "no-store" });
-        const ms = Math.round(performance.now() - started);
-        result.className = `tg-proxy-check-result ${response.ok ? "is-good" : "is-bad"}`;
-        result.textContent = response.ok ? `Gateway answered HTTP ${response.status} in ${ms} ms.` : `Gateway answered HTTP ${response.status}. Direct loading will be used if this file fails.`;
-      } catch {
-        result.className = "tg-proxy-check-result is-bad";
-        result.textContent = "The gateway request failed. The game will fall back to the direct address.";
-      }
+      await checkUrlThroughGateway(raw, check.destination);
     });
     body.append(el("section", { class: "tg-proxy-section" }, el("h3", {}, "URL checker"), form, result));
 
-    const activeExts = gateway.policy?.extensions || [];
+    // Automatic recovery summary
+    const runtime = proxyData.runtime;
+    const lastFallback = runtime.lastFallback;
+    const recoveryText = runtime.proxyOk || runtime.fallbacks
+      ? `Proxied files loaded: ${runtime.proxyOk}. Direct fallbacks used: ${runtime.fallbacks}.${lastFallback ? ` Last fallback: ${lastFallback.host} at ${proxyTimeLabel(lastFallback.at)}.` : ""}`
+      : "No proxied game files have loaded in this browser yet. When a proxied script, style, image or media file fails, the game loads its direct address once and in order.";
+    body.append(el("section", { class: "tg-proxy-section tg-proxy-recovery" },
+      el("h3", {}, "Automatic recovery"),
+      el("p", { class: "tg-proxy-note" }, recoveryText)));
+
+    // Diagnostic report
+    const report = CORE.buildDiagnostics({
+      state: proxyData,
+      destinations: proxyList,
+      gateway: { checked: proxyGateway.checked, ok: proxyGateway.ok, checking: proxyGateway.checking, at: proxyGateway.at, ms: proxyGateway.ms, error: proxyGateway.error, policy: proxyGateway.policy, preference: prefs.proxy },
+      now,
+      page: location.origin + location.pathname,
+      userAgent: navigator.userAgent,
+      online: navigator.onLine
+    });
+    const reportArea = el("textarea", { class: "tg-proxy-report-text", id: "tg-proxy-report-text", readonly: true, rows: 7, "aria-label": "Diagnostic report" }, report);
+    const reportStatus = el("p", { class: "tg-proxy-check-result", id: "tg-proxy-report-status", role: "status", "aria-live": "polite" }, "");
+    const copyReport = el("button", { type: "button", class: "tg-small-primary", id: "tg-proxy-copy-report" }, "Copy report");
+    copyReport.addEventListener("click", async () => {
+      const text = $("#tg-proxy-report-text")?.value || report;
+      const ok = await copyText(text);
+      reportStatus.className = `tg-proxy-check-result ${ok ? "is-good" : "is-bad"}`;
+      reportStatus.textContent = ok ? "Diagnostic report copied. It has no IP address, cookie or login data." : "Copy was blocked. Select the report text above and copy it manually.";
+    });
+    body.append(el("section", { class: "tg-proxy-section tg-proxy-diagnostics" },
+      el("div", { class: "tg-proxy-list-head" }, el("h3", {}, "Diagnostic report"), copyReport),
+      el("p", { class: "tg-proxy-note" }, "Share this report when you ask for help. It lists status, times, error codes and hosts. It does not include IP addresses, cookies, logins or full file URLs."),
+      reportArea,
+      reportStatus));
+
+    // Troubleshooting
+    body.append(el("details", { class: "tg-proxy-section tg-proxy-help" },
+      el("summary", {}, "Connection troubleshooting"),
+      el("ol", {},
+        el("li", {}, "Check that this device is online, then press Recheck gateway. A green gateway is separate from each destination's Working status."),
+        el("li", {}, "Press Test all. A destination shows Working only after a real file check. Not verified means the browser reached the host but could not read the file."),
+        el("li", {}, "A red destination may be blocked on your network or down at the source. Let the file load directly: the game uses the direct address automatically."),
+        el("li", {}, "Too many requests shows a countdown. The gateway limits tests and files per visitor and per server instance to keep hosting costs low. Games still load directly during a cooldown."),
+        el("li", {}, "Unsupported file type, file too large or blocked redirect means the file is outside the safe gateway rules. It loads from its original address."),
+        el("li", {}, "Turn routing off to compare. If a game works only with routing off, copy the diagnostic report and share it."))));
+
+    // Technical limits
+    const policy = proxyGateway.policy;
     body.append(el("section", { class: "tg-proxy-section tg-proxy-about" },
       el("h3", {}, "What the gateway supports"),
       el("ul", {},
-        el("li", {}, "Supported files: classic and deferred JavaScript, CSS, PNG, JPEG, WebP, GIF, AVIF and ICO images, web fonts, audio, video, WebAssembly and JSON game data from the eight hosts above."),
-        el("li", {}, "Not supported: HTML, XHTML, XML, SVG, Flash SWF, PDF, archives, executables and extensionless URLs. Module and async scripts keep their direct address."),
-        el("li", {}, `Limits: files up to ${gateway.policy?.maxFileMb || 8} MB (per-host limits are 4–16 MB), ${gateway.policy?.timeoutSeconds || 7.5} seconds per request, ${gateway.policy?.redirects ?? 2} redirects, and ${gateway.policy?.perIpPerMinute || 90} file requests per minute per visitor. Extra load is refused with HTTP 429.`),
-        el("li", {}, "Safe recovery: a failed classic script loads its direct address at the same point in the page, so the next script still waits for it. Failed deferred scripts use the same ordered queue. Styles, images and media restore their direct addresses through their error event."),
-        el("li", {}, "No cookies, logins, request bodies or credentials pass through. Only GET and HEAD are allowed, redirects are re-checked, origin headers are dropped, and every reply has nosniff plus a sandbox policy."),
-        el("li", {}, "Cost protection: same-origin browser requests only, per-visitor and warm-instance minute and daily budgets, a hard 8 MB ceiling, short timeouts and edge caching. Direct loading always works if the gateway is off or offline."))));
+        el("li", {}, "Supported files: classic JavaScript, CSS, PNG, JPEG, WebP, GIF, AVIF and ICO images, web fonts, audio, video, WebAssembly and JSON game data from the approved hosts above. ROM archives pass only from Internet Archive."),
+        el("li", {}, "Not supported: HTML, XHTML, XML, SVG, Flash SWF, PDF, programs and extensionless or traversal URLs. Deferred, module and async scripts keep their direct address."),
+        el("li", {}, `Limits: files up to ${policy?.maxFileMb || 8} MB, ${policy?.timeoutSeconds || 7.5} seconds per request, ${policy?.redirects ?? 2} redirects, ${policy?.perIpPerMinute || 90} file requests per minute per visitor and ${policy?.probesPerIpPerMinute || 12} tests per minute. Extra load is refused with HTTP 429 and a Retry-After time.`),
+        el("li", {}, "Safe recovery: a failed proxied classic script loads its direct address at the same parser point, executes once, and later scripts still wait for it. Failed styles, images and media restore their direct addresses."),
+        el("li", {}, "Security: HTTPS only, approved public hosts only, private networks blocked, cookies and credentials dropped, redirects re-checked, origin headers stripped, and every reply has nosniff plus a sandbox policy. Remote documents cannot run under the TurboGames origin."),
+        el("li", {}, "Cost protection: sandboxed game frames and same-origin pages only, per-visitor and warm-instance minute and daily budgets, a hard size ceiling, short timeouts, verified probe cache and edge caching. Direct loading always works if the gateway is off or offline."))));
 
-    const testAll = $("#tg-proxy-test-all", body);
-    testAll?.addEventListener("click", async () => {
-      testAll.disabled = true;
-      testAll.textContent = "Testing…";
-      proxyProbes = null;
-      await refreshProxyStatus();
+    // Events for this render.
+    $("#tg-proxy-recheck", body)?.addEventListener("click", async () => {
+      proxyGateway.checked = false;
+      renderProxies("checking-gateway");
+      await checkGateway(true);
+      renderProxies();
     });
+    $("#tg-proxy-test-all", body)?.addEventListener("click", () => { runAllProbes(); });
     $$("[data-proxy-test]", body).forEach(button => button.addEventListener("click", async () => {
       const id = button.dataset.proxyTest;
-      if (!proxyList.some(entry => entry.id === id)) return;
-      button.disabled = true;
-      button.textContent = "…";
-      await testSingleDestination(id);
-      renderProxies();
+      if (!proxyDestination(id)) return;
+      await testDestination(id, { fresh: true });
     }));
-  }
-  let proxyRefreshing = false;
-  async function refreshProxyStatus() {
-    if (proxyRefreshing) return;
-    proxyRefreshing = true;
-    renderProxies("checking");
-    try {
-      proxyProbes = readCachedProbes();
-      await checkGateway(true);
-      if (!proxyProbes) await runProbes();
-    } catch { proxyError = "Reliability check failed"; }
-    proxyRefreshing = false;
-    renderProxies();
-  }
-  function openProxies() {
-    if (!proxyProbes) proxyProbes = readCachedProbes();
-    renderProxies(proxyProbes ? "idle" : "checking");
-    openSheet($("#tg-proxies-dialog"));
-    refreshProxyStatus();
+    // Restore focus after a rebuild.
+    if (focusId) $("#" + focusId, body)?.focus({ preventScroll: true });
   }
 
+  let proxyRefreshing = false;
+  async function refreshProxyStatus() {
+    if (!CORE || proxyRefreshing) return;
+    proxyRefreshing = true;
+    try {
+      if (!proxyGateway.checked) renderProxies("checking-gateway");
+      await checkGateway(false);
+      renderProxies();
+      // First visit only: run one test pass so every row has a starting
+      // status. Later opens reuse saved results until the user asks.
+      if (!Object.keys(proxyData.probes).length && !proxyBusy) await runAllProbes();
+    } catch {
+      proxyGateway.checked = true;
+      proxyGateway.ok = false;
+      proxyGateway.at = Date.now();
+      proxyGateway.error = "network_error";
+      renderProxies();
+    } finally {
+      proxyRefreshing = false;
+    }
+  }
+  function openProxies() {
+    proxyUrlResult = { text: "", tone: "" };
+    renderProxies(proxyGateway.checked ? "idle" : "checking-gateway");
+    openSheet($("#tg-proxies-dialog"));
+    startProxyTicker();
+    refreshProxyStatus();
+  }
   // ---------------------------------------------------------------------------
   // Player guide, personal ratings, notes, issue reports, focus mode and touch pad.
   // ---------------------------------------------------------------------------

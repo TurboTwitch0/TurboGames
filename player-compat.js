@@ -644,6 +644,9 @@
     if (event.target && event.target !== window) {
       // Godot launchers report progress and retry their initial engine tag.
       // A failed second attempt still gets the normal player notice.
+      // A failed proxied file is retried at its direct address by the proxy
+      // bootstrap. The direct tag reports its own error if that also fails.
+      if (event.target.hasAttribute("data-turbo-proxy")) return;
       const failedSrc = event.target.getAttribute("src")?.trim();
       if (event.target.tagName === "SCRIPT" && !event.target.hasAttribute("data-turbo-godot")
           && !event.target.hasAttribute("data-turbo-unity-loader") && failedSrc && failedSrc !== "//") {

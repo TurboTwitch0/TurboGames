@@ -1845,7 +1845,8 @@
       const bootstrap = `<base href="${escapeAttribute(base)}">${flashHead}<script id="gamedistribution-jssdk"></script><script>window.__TURBOGAMES_CONFIG__=${serialized};window.RufflePlayer=window.RufflePlayer||{};window.RufflePlayer.config={...(window.RufflePlayer.config||{}),${flashConfig}publicPath:${rufflePath}};<\/script>${support.bootstrap}`;
       const doctype = html.match(/^\uFEFF?\s*<!doctype[^>]*>/i);
       html = doctype ? html.slice(0, doctype[0].length) + bootstrap + html.slice(doctype[0].length) : bootstrap + html;
-      if (window.TurboProxy?.rewriteHtml) html = window.TurboProxy.rewriteHtml(html);
+      // Never proxy-rewrite a page that runs with same-origin storage access.
+      if (window.TurboProxy?.rewriteHtml && !nativeStorageGames.has(item?.source)) html = window.TurboProxy.rewriteHtml(html);
       frame.srcdoc = html;
       if (support.viewport) {
         support.viewport.mountCanvasPlayer(playerSurface, frame, item.source, nonce,
