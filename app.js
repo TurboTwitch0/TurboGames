@@ -1818,6 +1818,26 @@
           .replace(`<script defer src="arcade/${item.id}.js"><\/script>`, "")
           .replace("</body>", () => support.controls + support.game + "</body>");
       }
+      // In offline mode the service worker cannot serve requests made by a
+      // sandboxed frame. Inline same-origin game scripts that the offline
+      // cache already holds, so original games start without a network.
+      if (document.documentElement.dataset.offline === "on") {
+        const tags = [...html.matchAll(/<script\b([^>]*?)\bsrc\s*=\s*["']([^"']+)["']([^>]*?)>\s*<\/script>/gi)];
+        for (const tag of tags) {
+          const attrs = tag[1] + tag[3];
+          if (/\b(?:type|defer|async|integrity|crossorigin|nomodule|data-turbo-)\b/i.test(attrs)) continue;
+          let scriptUrl;
+          try { scriptUrl = new URL(tag[2], base); } catch { continue; }
+          if (scriptUrl.origin !== location.origin || scriptUrl.search || scriptUrl.hash) continue;
+          try {
+            const scriptResponse = await fetchGamePage(scriptUrl, signal);
+            if (!scriptResponse.ok) continue;
+            const scriptText = await scriptResponse.text();
+            if (!scriptText.trim() || /<\/script\b/i.test(scriptText)) continue;
+            html = html.replace(tag[0], () => `<script>${scriptText}<\/script>`);
+          } catch { /* Leave the original tag so its own error handling runs. */ }
+        }
+      }
       if (localArcade(item)) config.closeOnEscape = true;
       config.refreshOnReload = true;
       const serialized = JSON.stringify(config).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");

@@ -37,9 +37,11 @@
     <link rel="stylesheet" data-core href="player-tools.css" />
     <link rel="stylesheet" href="upgrade.css" />
     <link rel="stylesheet" href="bigscreen.css" />
+    <link rel="stylesheet" href="offline.css" />
     <link rel="icon" href="assets/brand/turbogames-mark.svg" type="image/svg+xml" />
     <link rel="preload" as="image" href="assets/brand/orbit-preview.webp" type="image/webp" fetchpriority="high" />
     <link rel="apple-touch-icon" href="outputs/turbogames-brand-kit/turbogames-mark.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
     <script src="catalog.js" defer data-provides="TURBO_CATALOG"></script>
     <script src="game-categories.js" defer data-provides="TurboGameCategories"></script>
     <script src="cover-art.js" defer></script>
@@ -48,6 +50,7 @@
     <script src="proxy-destinations.js" defer></script>
     <script src="passport-core.js" defer data-provides="TurboPassportCore"></script>
     <script src="save-core.js" defer data-provides="TurboSaveCore"></script>
+    <script src="offline-core.js" defer data-provides="TurboOfflineCore"></script>
     <script src="upgrade.js" defer></script>
     <script src="bigscreen.js" defer></script>
     <script>
@@ -117,7 +120,20 @@
         </nav>
       </header>
 
+      <div id="tg-offline-banner" class="tg-offline-banner" role="status" hidden>
+        <span id="tg-offline-banner-text">You are offline. Installed games still work.</span>
+        <button type="button" class="secondary-action tg-compact-action" id="tg-offline-banner-open" data-tg-open="offline">Offline Games</button>
+      </div>
+
       <main id="top">
+        <section id="tg-offline-home" class="tg-offline-home" aria-labelledby="tg-offline-home-title" hidden>
+          <div class="tg-offline-home-head">
+            <p class="eyebrow">Offline home</p>
+            <h1 id="tg-offline-home-title">Ready to play without internet</h1>
+            <p id="tg-offline-home-note" class="tg-offline-home-note"></p>
+          </div>
+          <div id="tg-offline-home-grid" class="tg-offline-home-grid"></div>
+        </section>
         <section class="welcome" aria-labelledby="featured-title">
           <div class="welcome-copy">
             <p class="featured-label">Featured</p>
@@ -256,7 +272,7 @@
         </section>
       </main>
 
-      <footer class="footer"><a class="brand footer-brand" href="#top"><img class="brand-symbol" src="assets/brand/turbogames-mark.svg" width="36" height="36" alt="" /><span>Turbo<span class="brand-accent">Games</span></span></a><div class="footer-links"><div class="tg-footer-tools"><button type="button" data-tg-open="collections">Collections</button><button type="button" data-tg-open="stats">Stats &amp; achievements</button><button type="button" data-tg-open="themes">Themes</button><button type="button" data-tg-open="proxies">Proxies</button><button type="button" data-tg-open="backup">Backup</button><button type="button" data-tg-open="saves">Saves</button></div><a href="google-sites.html">Add to Google Sites ↗</a><a href="https://docs.google.com/document/d/1_FmH3BlSBQI7FGgAQL59-ZPe8eCxs35wel6JUyVaG8Q/preview">Credits ↗</a><span>Your library and supported game saves stay in this browser.<br />Some games load files from their original sites.</span></div></footer>
+      <footer class="footer"><a class="brand footer-brand" href="#top"><img class="brand-symbol" src="assets/brand/turbogames-mark.svg" width="36" height="36" alt="" /><span>Turbo<span class="brand-accent">Games</span></span></a><div class="footer-links"><div class="tg-footer-tools"><button type="button" data-tg-open="collections">Collections</button><button type="button" data-tg-open="stats">Stats &amp; achievements</button><button type="button" data-tg-open="themes">Themes</button><button type="button" data-tg-open="proxies">Proxies</button><button type="button" data-tg-open="backup">Backup</button><button type="button" data-tg-open="saves">Saves</button><button type="button" data-tg-open="offline">Offline</button></div><a href="google-sites.html">Add to Google Sites ↗</a><a href="https://docs.google.com/document/d/1_FmH3BlSBQI7FGgAQL59-ZPe8eCxs35wel6JUyVaG8Q/preview">Credits ↗</a><span>Your library and supported game saves stay in this browser.<br />Some games load files from their original sites.</span></div></footer>
     </div>
 
     <dialog id="mobile-filter-dialog" class="mobile-filter-dialog" aria-labelledby="mobile-filter-title">

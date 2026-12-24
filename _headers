@@ -121,3 +121,16 @@
 
 /google-sites.html
   Cache-Control: public, max-age=0, must-revalidate
+
+/sw.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/offline-core.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/offline.css
+  Cache-Control: public, max-age=0, must-revalidate
+
+/manifest.webmanifest
+  Content-Type: application/manifest+json
+  Cache-Control: public, max-age=0, must-revalidate

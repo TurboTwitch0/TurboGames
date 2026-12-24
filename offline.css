@@ -1,0 +1,114 @@
+/* TurboGames Offline Games: connection banner, offline homepage and dialog. */
+.tg-offline-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap;
+  margin: 12px 0 0; padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--lime) 40%, var(--line)); border-radius: 14px;
+  background: color-mix(in srgb, var(--lime) 10%, var(--panel)); color: var(--ink); font-size: 12px; line-height: 1.5;
+}
+.tg-offline-banner[hidden] { display: none; }
+
+.tg-offline-home {
+  display: grid; gap: 14px; margin: 18px 0 22px; padding: 20px;
+  border: 1px solid var(--line); border-radius: 20px;
+  background: radial-gradient(ellipse at 12% 0%, color-mix(in srgb, var(--lime) 14%, transparent), transparent 58%), var(--panel);
+}
+.tg-offline-home[hidden] { display: none; }
+.tg-offline-home-head h1 { margin: 4px 0 6px; font-size: clamp(24px, 3.4vw, 38px); letter-spacing: -1.1px; line-height: 1.08; }
+.tg-offline-home-note { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.tg-offline-home-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.tg-offline-home-card {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 15px; background: var(--panel);
+}
+.tg-offline-home-card img { width: 56px; height: 56px; border-radius: 11px; object-fit: cover; background: #0b1018; flex: 0 0 auto; }
+.tg-offline-home-copy { display: grid; gap: 4px; min-width: 0; flex: 1 1 100px; }
+.tg-offline-home-copy strong { font-size: 13px; overflow-wrap: anywhere; }
+.tg-offline-home-card .tg-offline-play { flex: 0 0 auto; }
+.tg-offline-home-empty {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap;
+  padding: 14px; border: 1px dashed var(--line); border-radius: 15px; color: var(--muted); font-size: 13px; line-height: 1.55;
+}
+.tg-offline-home-empty p { margin: 0; }
+
+/* While offline, replace the online homepage with the offline homepage. */
+html[data-offline="on"] .welcome,
+html[data-offline="on"] #feature-ribbon,
+html[data-offline="on"] #recent-shelf,
+html[data-offline="on"] #tg-shelves,
+html[data-offline="on"] #catalog-ad,
+html[data-offline="on"] #catalog { display: none !important; }
+
+/* Offline Games dialog */
+.tg-sheet.tg-offline-shell { width: min(980px, calc(100vw - 24px)); }
+#tg-offline-dialog-body { display: grid; gap: 16px; align-content: start; }
+.tg-offline-section { display: grid; gap: 10px; }
+.tg-offline-section h3 { margin: 0; font-size: 16px; letter-spacing: -.3px; }
+.tg-offline-section h4 { margin: 2px 0 0; font-size: 12px; color: var(--muted); letter-spacing: .02em; }
+.tg-offline-note { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.tg-offline-alert {
+  margin: 0; padding: 11px 13px; border: 1px solid color-mix(in srgb, #ffb08a 55%, var(--line)); border-radius: 12px;
+  background: #ffb08a14; color: #ffd0b0; font-size: 12px; line-height: 1.55;
+}
+.tg-offline-headline { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; }
+.tg-offline-pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border: 1px solid var(--line);
+  border-radius: 99px; font-size: 11px; font-weight: 600; line-height: 1.5; white-space: nowrap;
+}
+.tg-offline-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.tg-offline-pill.is-online { color: var(--lime); border-color: color-mix(in srgb, var(--lime) 45%, var(--line)); }
+.tg-offline-pill.is-offline { color: #ffb08a; border-color: #ffb08a66; }
+.tg-offline-install { margin-left: auto; }
+.tg-offline-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.tg-offline-stats .tg-stat-card { padding: 12px 13px; gap: 4px; }
+.tg-offline-stats .tg-stat-card strong { font-size: clamp(17px, 2vw, 22px); }
+.tg-offline-browser-usage { color: var(--muted); font-size: 10px; line-height: 1.45; }
+.tg-offline-group { display: grid; gap: 8px; }
+.tg-offline-list { display: grid; gap: 8px; }
+.tg-offline-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px 12px; flex-wrap: wrap;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel);
+}
+.tg-offline-card.is-installed { border-color: color-mix(in srgb, var(--lime) 34%, var(--line)); }
+.tg-offline-card-main { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 230px; }
+.tg-offline-cover { width: 52px; height: 52px; border-radius: 11px; object-fit: cover; background: #0b1018; flex: 0 0 auto; }
+.tg-offline-copy { display: grid; gap: 3px; min-width: 0; }
+.tg-offline-copy strong { font-size: 13px; overflow-wrap: anywhere; }
+.tg-offline-copy > span { color: var(--muted); font-size: 11px; line-height: 1.4; }
+.tg-offline-badges { display: flex; flex-wrap: wrap; gap: 5px; }
+.tg-offline-badge {
+  display: inline-flex; align-items: center; padding: 2px 7px; border: 1px solid var(--line); border-radius: 99px;
+  background: var(--panel-raised); color: var(--ink); font-size: 10px; line-height: 1.5; white-space: nowrap;
+}
+.tg-offline-badge.is-quiet { color: var(--muted); }
+.tg-offline-badge.is-ready { color: var(--lime); border-color: color-mix(in srgb, var(--lime) 45%, var(--line)); }
+.tg-offline-badge.is-update { color: #ffcf65; border-color: #ffcf6555; }
+.tg-offline-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; flex: 0 1 auto; }
+.tg-offline-progress { display: grid; gap: 4px; flex: 1 1 170px; min-width: 140px; max-width: 260px; }
+.tg-offline-progress[hidden] { display: none; }
+.tg-offline-progress-bar { display: block; height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.tg-offline-progress-bar span { display: block; height: 100%; border-radius: inherit; background: var(--lime); transition: width .15s linear; }
+.tg-offline-progress-text { color: var(--muted); font-size: 11px; line-height: 1.4; }
+.tg-offline-confirm {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; flex: 1 1 100%;
+  padding: 8px 10px; border: 1px solid #ffb08a55; border-radius: 11px; background: #ffb08a12; color: #ffd0b0; font-size: 11px; line-height: 1.5;
+}
+.tg-offline-confirm > span { flex: 1 1 220px; }
+.tg-offline-empty {
+  margin: 0; padding: 12px 13px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: 12px; line-height: 1.55;
+}
+.tg-offline-footnote { padding-top: 2px; }
+
+@media (max-width: 760px) {
+  .tg-offline-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tg-offline-home { padding: 16px; }
+}
+@media (max-width: 520px) {
+  .tg-offline-actions { flex: 1 1 100%; }
+  .tg-offline-actions .primary-action, .tg-offline-actions .secondary-action { flex: 1 1 auto; }
+  .tg-offline-home-card .tg-offline-play { flex: 1 1 100%; }
+  .tg-offline-card { padding: 10px; }
+  .tg-offline-stats .tg-stat-card strong { font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tg-offline-progress-bar span { transition: none; }
+}

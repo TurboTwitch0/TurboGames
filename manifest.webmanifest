@@ -1,0 +1,26 @@
+{
+  "name": "TurboGames",
+  "short_name": "TurboGames",
+  "description": "Play browser games and TurboGames originals. Download supported original games for offline play.",
+  "id": "/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1018",
+  "theme_color": "#0b1018",
+  "icons": [
+    {
+      "src": "outputs/turbogames-brand-kit/turbogames-mark.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/brand/turbogames-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
