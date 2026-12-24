@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-23T17:59:09.132523+00:00",
+  "checked_at": "2026-12-24T17:52:31.418233+00:00",
   "result": "attention",
   "catalog_entries": 3169,
   "local": {
@@ -13,98 +13,18 @@
     "checked": 3343,
     "skipped": 0,
     "counts": {
-      "reachable": 3291,
-      "http-error": 44,
-      "connection-error": 8
+      "reachable": 3289,
+      "connection-error": 13,
+      "http-error": 41
     },
-    "issues": 52
+    "issues": 54
   },
   "errors": [],
   "remote_issue_examples": [
     {
-      "source": "library-source/html5-games/cldogeminer2.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clblockblast.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clcrazycars.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clcrazycars.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clclashofvikings.html",
-      "result": "http-error",
-      "status": 403
-    },
-    {
-      "source": "library-source/html5-games/clsupersantakicker.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clkanyezone.html",
+      "source": "library-source/emulated/nds/clscribblenauts.html",
       "result": "connection-error",
       "status": null
-    },
-    {
-      "source": "library-source/emulated/psx/clgta.html",
-      "result": "connection-error",
-      "status": null
-    },
-    {
-      "source": "library-source/emulated/psx/clwipeout2097.html",
-      "result": "connection-error",
-      "status": null
-    },
-    {
-      "source": "library-source/emulated/psx/clfinalfantasyVII.html",
-      "result": "connection-error",
-      "status": null
-    },
-    {
-      "source": "library-source/emulated/psx/clfinalfantasyVIId2.html",
-      "result": "connection-error",
-      "status": null
-    },
-    {
-      "source": "library-source/emulated/nds/clpokeblack.html",
-      "result": "connection-error",
-      "status": null
-    },
-    {
-      "source": "library-source/html5-games/clnetattack.html",
-      "result": "connection-error",
-      "status": null
-    },
-    {
-      "source": "library-source/html5-games/clbottlecracks.html",
-      "result": "connection-error",
-      "status": null
-    },
-    {
-      "source": "library-source/emulated/n64/clturokdinosaurhunter.html",
-      "result": "http-error",
-      "status": 403
-    },
-    {
-      "source": "library-source/emulated/snes/clsuperbomberman5.html",
-      "result": "http-error",
-      "status": 403
-    },
-    {
-      "source": "library-source/emulated/bootleg/clkartfighter.html",
-      "result": "http-error",
-      "status": 403
     },
     {
       "source": "library-source/html5-games/clstickmanhook.html",
@@ -137,6 +57,11 @@
       "status": 404
     },
     {
+      "source": "library-source/emulated/pokemon/clpokedreamstone.html",
+      "result": "connection-error",
+      "status": null
+    },
+    {
       "source": "library-source/html5-games/cljetrush.html",
       "result": "http-error",
       "status": 400
@@ -168,6 +93,81 @@
     },
     {
       "source": "library-source/html5-games/Vs. Among Us Skeld Symphony.html",
+      "result": "http-error",
+      "status": 404
+    },
+    {
+      "source": "library-source/html5-games/clcamilla.html",
+      "result": "http-error",
+      "status": 404
+    },
+    {
+      "source": "library-source/html5-games/clcamilla.html",
+      "result": "http-error",
+      "status": 404
+    },
+    {
+      "source": "library-source/html5-games/clLSE.html",
+      "result": "http-error",
+      "status": 404
+    },
+    {
+      "source": "library-source/html5-games/clLSE.html",
+      "result": "http-error",
+      "status": 404
+    },
+    {
+      "source": "library-source/html5-games/clanemonesfall.html",
+      "result": "http-error",
+      "status": 404
+    },
+    {
+      "source": "library-source/html5-games/clanemonesfall.html",
+      "result": "http-error",
+      "status": 404
+    },
+    {
+      "source": "library-source/html5-games/clmonsterswing.html",
+      "result": "http-error",
+      "status": 404
+    },
+    {
+      "source": "library-source/html5-games/clmonsterswing.html",
+      "result": "http-error",
+      "status": 404
+    },
+    {
+      "source": "library-source/html5-games/clbill.html",
+      "result": "http-error",
+      "status": 404
+    },
+    {
+      "source": "library-source/html5-games/clbill.html",
+      "result": "http-error",
+      "status": 404
+    },
+    {
+      "source": "library-source/html5-games/clsayorisnotebook.html",
+      "result": "http-error",
+      "status": 404
+    },
+    {
+      "source": "library-source/html5-games/clsayorisnotebook.html",
+      "result": "http-error",
+      "status": 404
+    },
+    {
+      "source": "library-source/html5-games/clshaggy.html",
+      "result": "http-error",
+      "status": 404
+    },
+    {
+      "source": "library-source/html5-games/clshaggy.html",
+      "result": "http-error",
+      "status": 404
+    },
+    {
+      "source": "library-source/html5-games/clsilver.html",
       "result": "http-error",
       "status": 404
     }
