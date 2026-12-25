@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-24T17:52:31.418233+00:00",
+  "checked_at": "2026-12-25T17:53:16.941483+00:00",
   "result": "attention",
   "catalog_entries": 3169,
   "local": {
@@ -13,51 +13,21 @@
     "checked": 3343,
     "skipped": 0,
     "counts": {
-      "reachable": 3289,
-      "connection-error": 13,
-      "http-error": 41
+      "reachable": 3273,
+      "connection-error": 20,
+      "http-error": 50
     },
-    "issues": 54
+    "issues": 70
   },
   "errors": [],
   "remote_issue_examples": [
     {
-      "source": "library-source/emulated/nds/clscribblenauts.html",
+      "source": "library-source/emulated/pokemon/clpokeemeraldenhanced.html",
       "result": "connection-error",
       "status": null
     },
     {
-      "source": "library-source/html5-games/clstickmanhook.html",
-      "result": "http-error",
-      "status": 400
-    },
-    {
-      "source": "library-source/html5-games/clstickmanhook.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clultrakill.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clcreaturecardidle.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clcreaturecardidle.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clcreaturecardidle.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/emulated/pokemon/clpokedreamstone.html",
+      "source": "library-source/emulated/arcade/clmetalslug2.html",
       "result": "connection-error",
       "status": null
     },
@@ -85,11 +55,26 @@
       "source": "library-source/html5-games/cldtm.html",
       "result": "http-error",
       "status": 404
+    },
+    {
+      "source": "library-source/html5-games/PVZM.html",
+      "result": "http-error",
+      "status": 403
     },
     {
       "source": "library-source/html5-games/Vs. Among Us Skeld Symphony.html",
       "result": "http-error",
       "status": 400
+    },
+    {
+      "source": "library-source/emulated/pokemon/clpokemonsors.html",
+      "result": "connection-error",
+      "status": null
+    },
+    {
+      "source": "library-source/emulated/pokemon/clpokemonsaiph2.html",
+      "result": "connection-error",
+      "status": null
     },
     {
       "source": "library-source/html5-games/Vs. Among Us Skeld Symphony.html",
@@ -168,6 +153,21 @@
     },
     {
       "source": "library-source/html5-games/clsilver.html",
+      "result": "http-error",
+      "status": 404
+    },
+    {
+      "source": "library-source/html5-games/clsilver.html",
+      "result": "http-error",
+      "status": 404
+    },
+    {
+      "source": "library-source/html5-games/clmegacd.html",
+      "result": "http-error",
+      "status": 404
+    },
+    {
+      "source": "library-source/html5-games/clmegacd.html",
       "result": "http-error",
       "status": 404
     }
