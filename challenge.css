@@ -288,3 +288,39 @@ a { color: inherit; }
   .ch-screen, .ch-glow, .ch-hero-art svg, .ch-spinner { animation: none; }
   html { scroll-behavior: auto; }
 }
+
+/* ---------- Mobile usability upgrade ---------- */
+html, body { overflow-x: clip; }
+.ch-top { position: sticky; top: 0; z-index: 30; background: #060d16e6; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.ch-btn:focus-visible, .ch-chip:focus-visible, .ch-game-card:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+@media (max-width: 900px) {
+  .ch-hero-art { display: none; }
+  .ch-hero { padding: 0 2px 12px; gap: 8px; }
+  .ch-title { font-size: clamp(32px, 10vw, 46px); margin: 4px 0 8px; }
+  .ch-lead { margin-bottom: 10px; font-size: 14px; line-height: 1.5; }
+  .ch-tag { padding: 6px 10px; font-size: 11.5px; }
+  .ch-kicker { font-size: 10px; }
+  .ch-main { padding-top: 12px; }
+}
+@media (max-width: 620px) {
+  .ch-btn, .ch-btn.small, .ch-chip { min-height: 44px; }
+  .ch-chip { padding: 0 16px; }
+  .ch-brand { min-height: 44px; }
+  input, select { font-size: 16px; }
+  .ch-input { font-size: 16px; min-height: 48px; }
+  .ch-dialog { padding: 12px; }
+  .ch-dialog-card { padding: 18px 16px; border-radius: 18px; max-height: 88dvh; overflow-y: auto; }
+  .ch-dialog-actions .ch-btn { flex: 1 1 auto; min-height: 46px; }
+  .ch-link-row .ch-btn { min-height: 46px; }
+  .ch-toast { bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .ch-play-frame { height: calc(100svh - 300px); }
+}
+/* Tablets and landscape phones: finger-sized controls and 16px fields without the phone layout. */
+@media (min-width: 621px) and (max-width: 1024px) {
+  .ch-btn, .ch-btn.small, .ch-chip { min-height: 44px; }
+  .ch-chip { padding: 0 16px; }
+  .ch-brand { min-height: 44px; }
+  input, select { font-size: 16px; }
+  .ch-input { font-size: 16px; min-height: 48px; }
+  .ch-dialog-actions .ch-btn, .ch-link-row .ch-btn { min-height: 46px; }
+}

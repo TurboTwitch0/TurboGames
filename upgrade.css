@@ -654,10 +654,10 @@ body:has(dialog.tg-sheet[open]) { overflow: hidden; }
   .player-proxy-note { top: 78px; max-width: calc(100% - 16px); padding: 7px 10px; font-size: 10px; }
   #player-status:not(:empty) + #player-proxy-note { top: 112px; }
   .tg-proxy-list-head { align-items: stretch; }
-  .tg-proxy-list-head > button { flex: 1 1 100%; min-height: 42px; }
+  .tg-proxy-list-head > button { flex: 1 1 100%; min-height: 44px; }
   .tg-proxy-row { grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 9px 10px; }
   .tg-proxy-row .tg-status-pill { grid-column: 1 / -1; grid-row: 2; }
-  .tg-proxy-row .tg-proxy-test { grid-column: 2; grid-row: 1; min-height: 42px; min-width: 84px; }
+  .tg-proxy-row .tg-proxy-test { grid-column: 2; grid-row: 1; min-height: 44px; min-width: 84px; }
   .tg-proxy-check-form > button { flex: 1 1 100%; min-height: 44px; }
   .tg-proxy-check-form .tg-field input { min-height: 44px; }
   .tg-proxy-help li { padding-left: 2px; }
@@ -1341,4 +1341,401 @@ html[data-lowpower="on"] .tg-levelup { backdrop-filter: none; }
   .tg-save-item-actions { width: 100%; }
   .tg-save-item-actions .secondary-action { flex: 1 1 auto; }
   .tg-save-preview-grid { grid-template-columns: 1fr; }
+}
+
+/* ===========================================================================
+   Mobile usability & gameplay upgrade
+   Phones and tablets: navigation, sheets, touch targets, keyboard safety,
+   compact player chrome and the smaller new panels.
+   =========================================================================== */
+html { -webkit-text-size-adjust: 100%; }
+html, body { max-width: 100%; overflow-x: clip; }
+button, a, [role="button"], summary { touch-action: manipulation; }
+body:has(dialog[open]) { overflow: hidden; }
+.game-dialog iframe { overscroll-behavior: contain; }
+
+/* Mobile navigation button, bottom bar and menu sheet */
+.tg-mobile-menu {
+  display: none; align-items: center; justify-content: center; gap: 7px; flex: 0 0 auto;
+  min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid #49566a; border-radius: 12px;
+  background: var(--panel); color: var(--ink); font: 650 12px var(--sans, system-ui, sans-serif);
+}
+.tg-mobile-menu svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; }
+.tg-mobile-menu:hover, .tg-mobile-menu[aria-expanded="true"] { border-color: var(--lime); color: var(--lime); background: color-mix(in srgb, var(--lime) 10%, var(--panel)); }
+.tg-mobile-menu span { display: none; }
+@media (min-width: 640px) and (max-width: 860px) { .tg-mobile-menu { padding: 0 14px; } .tg-mobile-menu span { display: inline; } }
+.tg-bottom-nav { display: none; }
+
+.tg-nav-sheet {
+  width: min(560px, 100vw); max-width: none; max-height: min(88dvh, 760px); margin: auto auto 0; padding: 0;
+  overflow: hidden; border: 1px solid var(--line); border-bottom: 0; border-radius: 22px 22px 0 0;
+  color: var(--ink); background: linear-gradient(180deg, var(--panel-raised) -30%, var(--bg) 48%);
+  box-shadow: 0 -24px 90px #000d; 
+}
+.tg-nav-sheet::backdrop { background: #070a0fd4; backdrop-filter: blur(8px); }
+.tg-nav-sheet[open] { display: block; animation: tg-nav-in .22s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes tg-nav-in { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+.tg-nav-shell { display: flex; flex-direction: column; max-height: min(88dvh, 760px, calc(var(--tg-vv-height, 100dvh) - 10px)); }
+.tg-nav-head {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-shrink: 0;
+  padding: 20px 18px 12px; touch-action: none; cursor: grab;
+}
+.tg-nav-head::before, .tg-sheet-swipe > .tg-sheet-shell > .tg-sheet-head::before {
+  content: ""; position: absolute; top: 7px; left: 50%; width: 42px; height: 4px; margin-left: -21px;
+  border-radius: 99px; background: #4a586c; pointer-events: none;
+}
+.tg-nav-head .eyebrow { margin: 0 0 3px; color: var(--lime); font-size: 9px; }
+.tg-nav-head h2 { margin: 0; font-size: 26px; line-height: 1.05; letter-spacing: -.8px; }
+.tg-nav-body {
+  display: grid; gap: 10px; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  padding: 4px 16px calc(18px + env(safe-area-inset-bottom));
+}
+.tg-nav-label { margin: 4px 2px 0; color: var(--muted); font: 600 9px var(--mono); letter-spacing: 1px; text-transform: uppercase; }
+.tg-nav-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.tg-nav-grid a, .tg-nav-grid button {
+  display: flex; align-items: center; gap: 9px; min-height: 58px; padding: 9px 10px; border: 1px solid var(--line);
+  border-radius: 13px; background: color-mix(in srgb, var(--panel) 88%, transparent); color: var(--ink);
+  text-align: left; text-decoration: none; font: inherit;
+}
+.tg-nav-grid a:active, .tg-nav-grid button:active, .tg-nav-tools button:active { border-color: var(--lime); background: color-mix(in srgb, var(--lime) 10%, var(--panel)); }
+.tg-nav-grid a > span:last-child, .tg-nav-grid button > span:last-child { display: grid; gap: 2px; min-width: 0; }
+.tg-nav-grid strong { font-size: 12px; line-height: 1.2; }
+.tg-nav-grid small { color: var(--muted); font-size: 9.5px; line-height: 1.3; }
+.tg-nav-icon {
+  display: grid; place-items: center; flex: 0 0 32px; width: 32px; height: 32px; border-radius: 10px;
+  background: color-mix(in srgb, var(--lime) 12%, var(--panel-raised)); color: var(--lime); font-size: 15px;
+}
+.tg-nav-icon svg, .tg-nav-controller svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tg-nav-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+.tg-nav-tools button {
+  flex: 1 1 auto; min-height: 44px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 11px;
+  background: var(--panel); color: var(--ink); font: 600 11px var(--sans, system-ui, sans-serif);
+}
+.tg-nav-controller {
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--violet) 50%, var(--line)); border-radius: 13px;
+  background: color-mix(in srgb, var(--violet) 10%, var(--panel)); color: var(--ink); font: 650 12px var(--sans, system-ui, sans-serif);
+}
+@media (max-height: 520px) {
+  .tg-nav-sheet { width: min(680px, calc(100vw - 12px)); max-height: calc(100dvh - 8px); margin: 4px auto; border-radius: 20px; }
+  .tg-nav-shell { max-height: calc(100dvh - 8px); }
+  .tg-nav-head { padding: 14px 16px 7px; }
+  .tg-nav-head .eyebrow { display: none; }
+  .tg-nav-head h2 { font-size: 20px; }
+  .tg-nav-body { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 8px 12px; padding: 2px 14px 12px; align-content: start; }
+  .tg-nav-label, .tg-nav-grid, .tg-nav-controller { grid-column: 1 / -1; }
+  .tg-nav-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tg-nav-grid a, .tg-nav-grid button { min-height: 48px; padding: 7px 8px; }
+  .tg-nav-grid small { display: none; }
+  .tg-nav-label:nth-of-type(2), .tg-nav-tools { grid-column: 1 / -1; }
+}
+
+@media (max-width: 860px) {
+  .topbar {
+    flex-wrap: nowrap; min-height: 64px; padding: 9px 0; gap: 10px; align-items: center;
+  }
+  .topbar > .brand { flex: 0 0 auto; gap: 8px; margin-right: 0; font-size: 21px; }
+  .topbar > .brand .brand-symbol { width: 34px; height: 34px; }
+  .topbar .searchbox {
+    order: 0; flex: 1 1 160px; width: auto; min-width: 0; max-width: none; height: 44px; margin: 0;
+  }
+  .topbar .searchbox kbd { display: none; }
+  .topbar .searchbox input { align-self: stretch; height: 100%; min-height: 38px; font-size: 16px; }
+  .topbar .searchbox input::placeholder { font-size: 13px; }
+  /* Keep the Saved and Recent shortcuts reachable in the top bar; other shortcuts live in Menu and the bottom bar. */
+  .library-shortcuts { display: flex !important; order: 0; flex: 0 0 auto; gap: 5px; margin-left: 0 !important; }
+  .library-shortcuts > :not(#header-saved):not(#header-recent) { display: none !important; }
+  .tg-mobile-menu { display: inline-flex; order: 0; }
+  @media (max-width: 480px) and (min-height: 521px) {
+    .topbar { flex-wrap: wrap; padding: 8px 0 9px; gap: 7px 8px; }
+    .topbar > .brand { order: 0; }
+    .library-shortcuts { order: 1; margin-left: auto !important; }
+    .tg-mobile-menu { order: 2; }
+    .topbar .searchbox { order: 3; flex: 1 1 100%; }
+    .tg-suggestions { top: 116px; }
+  }
+  .is-embedded .tg-mobile-menu { display: none !important; }
+  .is-embedded .topbar {
+    flex-wrap: wrap; min-height: 0; padding: 12px 0; gap: 10px;
+  }
+  .is-embedded .topbar .searchbox { order: 2; flex: 1 1 100%; }
+  .is-embedded .library-shortcuts { order: 1; margin-left: auto !important; }
+  .is-embedded .library-shortcuts > * { display: flex !important; }
+
+  .tg-suggestions {
+    position: fixed; top: 68px; left: 8px; right: 8px; width: auto; z-index: 46;
+    max-height: min(58dvh, calc(var(--tg-vv-height, 100dvh) - 84px));
+    padding: 6px; border-radius: 15px;
+  }
+  .tg-suggestion { padding: 8px 10px; font-size: 13px; }
+
+  .catalog-section, .game-card :is(.card-launch, .save-game), #clear-search, .mobile-filter-toggle { scroll-margin-top: 82px; }
+}
+@media (max-width: 520px) {
+  .topbar > .brand > span { display: none; }
+}
+@media (max-width: 860px) and (min-height: 521px) {
+  .tg-bottom-nav {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    padding: 5px max(6px, env(safe-area-inset-left)) calc(5px + env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-right));
+    border-top: 1px solid var(--line); background: #0b1018f7; box-shadow: 0 -10px 30px #0007;
+  }
+  .tg-bottom-nav a, .tg-bottom-nav button {
+    display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 52px; padding: 4px 2px;
+    border: 0; border-radius: 12px; background: transparent; color: var(--muted); text-decoration: none;
+    font: 650 10px var(--sans, system-ui, sans-serif);
+  }
+  .tg-bottom-nav svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .tg-bottom-nav .tg-bottom-hub {
+    position: static; display: grid; justify-items: center; align-content: center; gap: 2px;
+    width: auto; height: auto; min-height: 52px; padding: 4px 2px; border: 0; border-radius: 12px;
+    background: transparent; color: var(--muted); font: 650 10px var(--sans, system-ui, sans-serif);
+  }
+  .tg-bottom-nav .tg-bottom-hub .shortcut-label { display: inline; }
+  .tg-bottom-nav .tg-bottom-hub svg { width: 21px; height: 21px; }
+  .tg-bottom-nav .tg-bottom-hub:active, .tg-bottom-nav .tg-bottom-hub:focus-visible { color: var(--lime); background: color-mix(in srgb, var(--lime) 10%, transparent); }
+  .tg-bottom-nav a:active, .tg-bottom-nav button:active, .tg-bottom-nav a:focus-visible, .tg-bottom-nav button:focus-visible { color: var(--lime); background: color-mix(in srgb, var(--lime) 10%, transparent); }
+  body:not(.tg-keyboard-open) .site-shell { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+  body:has(dialog[open]) .tg-bottom-nav, body.tg-keyboard-open .tg-bottom-nav { display: none; }
+  .tg-toasts { bottom: calc(74px + env(safe-area-inset-bottom)); }
+}
+
+/* Sheets become touch-friendly bottom sheets on phones. Swipe the header down to close. */
+.tg-sheet-swipe > .tg-sheet-shell > .tg-sheet-head, .mobile-filter-header, .tg-nav-head { touch-action: none; }
+@media (max-width: 700px), (max-width: 960px) and (max-height: 520px) {
+  dialog.tg-sheet {
+    width: 100vw; max-width: 100vw; margin: auto 0 0; border-left: 0; border-right: 0; border-bottom: 0;
+    border-radius: 20px 20px 0 0; max-height: calc(100dvh - 8px);
+  }
+  dialog.tg-sheet .tg-sheet-shell {
+    max-height: min(92dvh, calc(var(--tg-vv-height, 100dvh) - 8px));
+  }
+  dialog.tg-sheet .tg-sheet-head {
+    position: relative; padding: 20px 16px 12px; gap: 10px;
+  }
+  dialog.tg-sheet .tg-sheet-head .eyebrow { margin-bottom: 2px; }
+  dialog.tg-sheet .tg-sheet-head h2 { font-size: clamp(21px, 6vw, 28px); letter-spacing: -.7px; }
+  dialog.tg-sheet .tg-sheet-body { padding: 15px 15px calc(20px + env(safe-area-inset-bottom)); gap: 14px; }
+  .tg-sheet.tg-picker, .tg-sheet.tg-random, .tg-sheet.tg-theme, .tg-sheet.tg-advanced,
+  .tg-sheet.tg-touch-settings, .tg-sheet.tg-gameinfo, .tg-sheet.tg-notes,
+  .tg-sheet.tg-save-shell, #tg-save-preview-dialog .tg-sheet-shell, .tg-sheet.tg-offline-shell {
+    width: 100vw; max-width: 100vw;
+  }
+  .mobile-filter-dialog { inset: auto 0 0; width: 100vw; max-width: 100vw; border-radius: 20px 20px 0 0; border-left: 0; border-right: 0; border-bottom: 0; max-height: calc(var(--tg-vv-height, 100dvh) - 8px); }
+  .mobile-filter-shell { max-height: min(92dvh, calc(var(--tg-vv-height, 100dvh) - 8px)); }
+  .mobile-filter-header { position: relative; padding: 20px 18px 12px; touch-action: none; }
+  .mobile-filter-header::before {
+    content: ""; position: absolute; top: 7px; left: 50%; width: 42px; height: 4px; margin-left: -21px;
+    border-radius: 99px; background: #4a586c; pointer-events: none;
+  }
+  .mobile-filter-header h2 { font-size: 24px; }
+  .mobile-filter-content { padding: 14px 16px 18px; }
+  .mobile-filter-footer { padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); }
+}
+body.tg-keyboard-open dialog.tg-sheet[open],
+body.tg-keyboard-open .mobile-filter-dialog,
+body.tg-keyboard-open .tg-nav-sheet {
+  margin-top: max(6px, var(--tg-vv-top, 0px)); margin-bottom: 0;
+  max-height: calc(var(--tg-vv-height, 100dvh) - 10px);
+}
+body.tg-keyboard-open dialog.tg-sheet .tg-sheet-shell,
+body.tg-keyboard-open .mobile-filter-shell,
+body.tg-keyboard-open .tg-nav-shell {
+  max-height: calc(var(--tg-vv-height, 100dvh) - 10px);
+}
+body.tg-keyboard-open dialog.tg-sheet { border-radius: 16px 16px 0 0; }
+body.tg-keyboard-open .tg-sheet-head::before, body.tg-keyboard-open .mobile-filter-header::before, body.tg-keyboard-open .tg-nav-head::before { display: none; }
+body.tg-keyboard-open .tg-sheet-head, body.tg-keyboard-open .mobile-filter-header, body.tg-keyboard-open .tg-nav-head { padding-top: 12px; }
+
+/* Compact landscape header and suggestions offset */
+@media (max-height: 520px) and (orientation: landscape) {
+  .topbar { min-height: 56px; padding: 6px 0; flex-wrap: nowrap; gap: 10px; }
+  .topbar > .brand > span { display: none; }
+  .topbar .searchbox { order: 0; flex: 1 1 auto; width: auto; max-width: none; min-width: 0; height: 44px; }
+  .topbar .searchbox kbd { display: none; }
+  .tg-suggestions { top: 60px; }
+  .catalog-section, .game-card :is(.card-launch, .save-game), #clear-search, .mobile-filter-toggle { scroll-margin-top: 68px; }
+  .tg-nav-sheet { margin-top: 4px; margin-bottom: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tg-nav-sheet[open] { animation: none; }
+}
+
+/* Larger, easier touch targets across new panels. */
+@media (max-width: 860px), (pointer: coarse) {
+  input[type="text"], input[type="search"], input[type="url"], input[type="email"], input[type="password"], input[type="number"], select, textarea {
+    font-size: 16px !important;
+  }
+  input[type="text"], input[type="search"], input[type="url"], input[type="email"], input[type="password"], input[type="number"], input:not([type]), select {
+    min-height: 44px;
+  }
+  input[type="file"] { width: 100%; min-height: 44px; font-size: 16px; }
+  .tg-sheet button, .tg-nav-sheet button, .mobile-filter-dialog button { min-height: 44px; min-width: 44px; }
+  .tg-mini-add { top: 5px; right: 5px; width: 44px; height: 44px; font-size: 22px; border-radius: 12px; }
+  .tg-chip { min-height: 44px; padding: 8px 12px; }
+  .tg-small-ghost, .tg-small-primary { min-height: 44px; }
+  .tg-icon-ghost { width: 44px; height: 44px; }
+  .tg-footer-tools { display: flex; flex-wrap: wrap; gap: 4px 2px; }
+  .tg-footer-tools button, .tg-footer-tools a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 10px; }
+  .tg-offline-actions .secondary-action, .tg-offline-actions .primary-action,
+  .tg-col-actions .tg-small-ghost, .tg-random-actions button,
+  .tg-info-actions .tg-small-ghost, .tg-save-item-actions .secondary-action,
+  .tg-save-detail-actions .secondary-action, .tg-save-detail-actions .primary-action { min-height: 44px; }
+  .tg-offline-actions .secondary-action, .tg-offline-actions .primary-action { flex: 1 1 auto; }
+  .tg-col-game { min-height: 56px; }
+  .tg-col-game-launch { min-height: 46px; padding: 4px 0; }
+  .tg-passport-filter { min-height: 44px; padding: 8px 13px; }
+  .tg-passport-choice { min-height: 48px; }
+  .tg-proxy-test { min-height: 44px; }
+  .tg-proxy-help summary { min-height: 44px; }
+  .tg-touch-editbar .tg-touch-tool { height: 44px; }
+  .tg-save-input { min-height: 44px; }
+  .tg-save-keys summary { min-height: 44px; display: flex; align-items: center; }
+  .tg-close, .dialog-actions .icon-button, .mobile-filter-header .icon-button { width: 44px; height: 44px; }
+}
+
+/* New profile editor row */
+.tg-profile-name { flex: 1 1 220px; max-width: 340px; }
+.tg-profile-name-form { display: grid; gap: 8px; }
+.tg-profile-name-form label { display: grid; gap: 5px; }
+.tg-profile-input-row { display: flex; align-items: center; gap: 6px; }
+.tg-profile-input-row input { flex: 1; min-width: 0; width: auto; }
+.tg-profile-count { flex: 0 0 auto; min-width: 34px; color: var(--muted); font: 10px var(--mono); text-align: right; }
+.tg-profile-name-form .tg-small-primary { min-height: 44px; width: 100%; }
+.tg-profile-status { margin: 0; min-height: 1.4em; }
+.tg-info-controller { align-items: flex-start; padding: 11px 13px; border: 1px dashed var(--line); border-radius: 13px; background: color-mix(in srgb, var(--panel) 65%, transparent); }
+.tg-info-controller .tg-muted-note { flex: 1 1 190px; margin: 0; }
+
+/* Offline search and paging */
+.tg-offline-search { display: grid; gap: 8px; padding: 12px 13px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.tg-offline-search .tg-field { margin: 0; }
+.tg-offline-search .tg-field input {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--panel-raised); color: var(--ink);
+}
+.tg-offline-search-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; color: var(--muted); font-size: 11px; line-height: 1.45; }
+.tg-offline-search-meta .tg-small-ghost { min-height: 44px; }
+.tg-offline-more-wrap { display: grid; gap: 8px; justify-items: start; padding-top: 2px; }
+.tg-offline-more-wrap .secondary-action { min-height: 44px; }
+
+/* Loading progress: spinner pulse, elapsed time and rotating tips */
+.player-loading-mark { animation: tg-loading-pulse 1.5s ease-in-out infinite; transform-origin: 50% 50%; }
+@keyframes tg-loading-pulse { 0%, 100% { transform: scale(.94); opacity: .78; } 50% { transform: scale(1.06); opacity: 1; } }
+.loading-elapsed { margin: 9px 0 0; min-height: 1.2em; color: var(--lime); font: 650 10px var(--mono); letter-spacing: .5px; text-align: center; }
+.loading-tip { max-width: 46ch; margin: 6px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.45; text-align: center; }
+@media (max-height: 370px) { .loading-tip { display: none; } }
+
+/* Player chrome: tighter portrait rows and one compact landscape row. */
+@media (max-width: 460px) and (min-height: 521px) {
+  .player-surface { --player-toolbar-height: 134px; }
+  .game-dialog .dialog-bar {
+    display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 26px 88px; gap: 4px;
+    height: 134px; padding: 8px 8px; align-content: center;
+  }
+  .game-dialog .dialog-title-wrap { align-items: center; height: 26px; width: 100%; padding: 0 4px; gap: 6px; }
+  .game-dialog .player-category { display: none; }
+  .game-dialog .dialog-title-wrap h2 { overflow: hidden; font-size: 14px; line-height: 26px; white-space: nowrap; text-overflow: ellipsis; }
+  .game-dialog .dialog-actions { width: 100%; height: 88px; flex-wrap: wrap; gap: 3px; justify-content: flex-end; align-content: flex-start; }
+  body.tg-focus-mode .player-surface, body.tg-pseudo-fullscreen .player-surface { --player-toolbar-height: 96px; }
+  body.tg-focus-mode .game-dialog .dialog-bar, body.tg-pseudo-fullscreen .game-dialog .dialog-bar {
+    height: 96px; grid-template-rows: 88px; gap: 0; padding: 4px 8px; align-content: center;
+  }
+  body.tg-focus-mode .game-dialog .dialog-title-wrap, body.tg-pseudo-fullscreen .game-dialog .dialog-title-wrap { display: none; }
+  body.tg-focus-mode .game-dialog iframe, body.tg-pseudo-fullscreen .game-dialog iframe { height: calc(100% - 96px); }
+  body.tg-focus-mode .player-loading, body.tg-focus-mode .player-recovery,
+  body.tg-pseudo-fullscreen .player-loading, body.tg-pseudo-fullscreen .player-recovery { inset: 96px 0 0; }
+}
+@media (min-width: 461px) and (max-width: 620px) and (min-height: 521px) {
+  .player-surface { --player-toolbar-height: 100px; }
+  .game-dialog .dialog-bar { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 28px 44px; gap: 4px; height: 100px; padding: 8px 10px; align-content: center; }
+  .game-dialog .dialog-title-wrap { align-items: center; height: 28px; padding: 0 4px; }
+  .game-dialog .player-category { display: none; }
+  .game-dialog .dialog-title-wrap h2 { font-size: 14px; line-height: 28px; }
+  .game-dialog .dialog-actions { width: 100%; height: 44px; flex-wrap: nowrap; gap: 3px; justify-content: flex-end; }
+  body.tg-focus-mode .player-surface, body.tg-pseudo-fullscreen .player-surface { --player-toolbar-height: 54px; }
+  body.tg-focus-mode .game-dialog .dialog-bar, body.tg-pseudo-fullscreen .game-dialog .dialog-bar { height: 54px; grid-template-rows: 44px; gap: 0; padding: 5px 10px; }
+  body.tg-focus-mode .game-dialog .dialog-title-wrap, body.tg-pseudo-fullscreen .game-dialog .dialog-title-wrap { display: none; }
+  body.tg-focus-mode .game-dialog iframe, body.tg-pseudo-fullscreen .game-dialog iframe { height: calc(100% - 54px); }
+  body.tg-focus-mode .player-loading, body.tg-focus-mode .player-recovery,
+  body.tg-pseudo-fullscreen .player-loading, body.tg-pseudo-fullscreen .player-recovery { inset: 54px 0 0; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .player-surface { --player-toolbar-height: 54px; }
+  .game-dialog .dialog-bar {
+    display: flex; align-items: center; gap: 6px; height: 54px; padding: 5px 8px;
+  }
+  .game-dialog .dialog-title-wrap { flex: 1 1 auto; width: auto; min-width: 0; height: 44px; padding: 0 4px; }
+  .game-dialog .player-category { display: none; }
+  .game-dialog .dialog-title-wrap h2 { overflow: hidden; font-size: 12px; line-height: 1.2; white-space: nowrap; text-overflow: ellipsis; }
+  .game-dialog .dialog-actions { flex: 0 0 auto; width: auto; height: 44px; flex-wrap: nowrap; gap: 3px; align-content: center; }
+  .game-dialog .dialog-actions .icon-button { width: 44px; height: 44px; }
+  body.tg-focus-mode .player-surface, body.tg-pseudo-fullscreen .player-surface { --player-toolbar-height: 54px; }
+  body.tg-focus-mode .game-dialog .dialog-title-wrap, body.tg-pseudo-fullscreen .game-dialog .dialog-title-wrap { display: none; }
+  body.tg-focus-mode .game-dialog .dialog-bar, body.tg-pseudo-fullscreen .game-dialog .dialog-bar { height: 54px; padding: 5px 8px; }
+  body.tg-focus-mode .game-dialog iframe, body.tg-pseudo-fullscreen .game-dialog iframe { height: calc(100% - 54px); }
+  body.tg-focus-mode .player-loading, body.tg-focus-mode .player-recovery,
+  body.tg-pseudo-fullscreen .player-loading, body.tg-pseudo-fullscreen .player-recovery { inset: 54px 0 0; }
+}
+
+/* Immersive fullscreen fallback when the Fullscreen API is unavailable or blocked. */
+body.tg-pseudo-fullscreen .site-shell, body.tg-pseudo-fullscreen .tg-bottom-nav { display: none !important; }
+body.tg-pseudo-fullscreen .game-dialog {
+  position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; border-radius: 0;
+  padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); padding-bottom: env(safe-area-inset-bottom);
+}
+body.tg-pseudo-fullscreen .game-dialog .dialog-bar { box-shadow: 0 1px 0 #ffffff10; }
+/* Keep the fullscreen notice out of the layout so the game gets the full height. */
+body.tg-pseudo-fullscreen .game-dialog .player-status {
+  position: absolute; top: calc(var(--player-toolbar-height, 54px) + 6px); left: 8px; right: 8px; z-index: 9;
+  margin: 0; padding: 7px 10px; border-radius: 10px; background: #0b1018e6; box-shadow: 0 4px 16px #0008;
+  font-size: 11px; line-height: 1.4; text-align: center;
+}
+body.tg-pseudo-fullscreen .tg-touch-controls { z-index: 11; }
+
+/* Keyboard obstruction: hide the bottom bar and keep sheet content compact. */
+body.tg-keyboard-open .tg-nav-body { padding-bottom: 12px; }
+@media (max-width: 860px), (pointer: coarse) {
+  .tg-toasts { bottom: auto; top: calc(68px + env(safe-area-inset-top)); max-width: calc(100vw - 20px); }
+}
+/* Touch scrolling: keep horizontal tab, shelf and collection rails smooth but contained. */
+.tabs, .tg-shelf-track, .tg-collection-track, .recent-shelf-grid, .tg-col-list, .tg-passport-filters {
+  -webkit-overflow-scrolling: touch; overscroll-behavior-inline: contain;
+}
+.tabs > .tab, .tg-passport-filters > * { scroll-snap-align: start; }
+.tabs { scroll-snap-type: x proximity; }
+
+
+/* Player toolbar with a save notice: fixed height, notice stays inside the title row. */
+@media (min-width: 461px) and (max-width: 620px) and (min-height: 521px) {
+  .player-surface { --player-toolbar-height: 112px; }
+  .game-dialog .dialog-bar { height: 112px; grid-template-rows: 48px 44px; gap: 4px; padding: 8px 10px; }
+  .game-dialog .dialog-title-wrap { flex-direction: column; align-items: flex-start; justify-content: center; height: 48px; gap: 0; overflow: hidden; }
+  .game-dialog .dialog-title-wrap h2 { font-size: 14px; line-height: 20px; }
+  .game-dialog #player-tip:not(:empty) { display: -webkit-box; max-width: 100%; margin-top: 1px; overflow: hidden; font-size: 10px; line-height: 1.15; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+}
+@media (max-width: 460px) and (min-height: 521px) {
+  .player-surface { --player-toolbar-height: 160px; }
+  .game-dialog .dialog-bar { height: 160px; grid-template-rows: 48px 92px; gap: 4px; padding: 8px 8px; }
+  .game-dialog .dialog-title-wrap { flex-direction: column; align-items: flex-start; justify-content: center; height: 48px; gap: 0; overflow: hidden; }
+  .game-dialog .dialog-title-wrap h2 { font-size: 14px; line-height: 20px; }
+  .game-dialog #player-tip:not(:empty) { display: -webkit-box; max-width: 100%; margin-top: 1px; overflow: hidden; font-size: 10px; line-height: 1.15; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .game-dialog .dialog-actions { height: 92px; gap: 4px 3px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .game-dialog .dialog-title-wrap { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; overflow: hidden; }
+  .game-dialog .player-title-copy { max-width: 100%; min-width: 0; overflow: hidden; }
+  .game-dialog .dialog-title-wrap h2 { max-width: 100%; overflow: hidden; font-size: 12px; line-height: 15px; white-space: nowrap; text-overflow: ellipsis; }
+  .game-dialog #player-tip:not(:empty) { display: block; max-width: 100%; margin-top: 1px; overflow: hidden; font-size: 9px; line-height: 11px; white-space: nowrap; text-overflow: ellipsis; }
+}
+@media (max-width: 860px) {
+  .tg-sheet .tg-segment-button, .tg-passport-dialog .tg-segment-button { min-height: 44px; min-width: 44px; padding: 9px 14px; }
+}
+/* Keep the filter row wrapping inside its card on tablets and phones, where fonts can be wider. */
+@media (max-width: 1100px) {
+  .collection-toolbar > .collection-filters {
+    flex-wrap: wrap; flex-shrink: 1; width: 100%; max-width: 100%; margin-left: 0; gap: 8px 14px;
+  }
+  .collection-filters .availability-filter { min-width: 0; }
+  .collection-filters .sort-label { flex-wrap: wrap; max-width: 100%; }
+  .collection-filters .sort-label select { max-width: min(165px, 52vw); }
 }

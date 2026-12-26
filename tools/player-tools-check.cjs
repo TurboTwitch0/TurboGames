@@ -166,15 +166,27 @@ async function run() {
         ? route.fulfill({ status: 503, contentType: 'text/plain', body: 'controlled test failure' }) : route.fallback();
     };
     await page.route(sourceURL, orbitRoute);
+    // A cached restart can finish within one frame, so watch for the loading state instead of polling for it.
+    await page.evaluate(() => {
+      const node = document.querySelector('#player-loading');
+      window.__sawReloadLoading = !node.hidden;
+      new MutationObserver(() => { if (!node.hidden) window.__sawReloadLoading = true; })
+        .observe(node, { attributes: true, attributeFilter: ['hidden'] });
+    });
     await page.locator('#reload-game').click();
-    await page.locator('#player-loading').waitFor({ state: 'visible' });
     await gameOpen();
     await page.locator('#player-loading').waitFor({ state: 'hidden' });
+    assert.equal(await page.evaluate(() => Boolean(window.__sawReloadLoading)), true, 'Cached restart shows the loading state');
     assert.equal(await page.locator('#player-recovery').isVisible(), false, 'Cached page restart must not fail while the source is offline');
     assert.equal(cachedReloadRequests, 0, 'Cached page restart must reuse the downloaded page without contacting the offline source');
     await page.unroute(sourceURL, orbitRoute);
     // A cold page has no cached game page. A failed download must show the real recovery panel and Retry must download it.
-    const cold = await context.newPage();
+    // Keep the service worker out of this fresh tab so the controlled 503 stays in the page network layer.
+    const coldContext = await browser.newContext({ viewport: { width: 1440, height: 1000 }, hasTouch: true });
+    await coldContext.addInitScript(() => {
+      try { if (window.ServiceWorkerContainer) ServiceWorkerContainer.prototype.register = () => new Promise(() => {}); } catch {}
+    });
+    const cold = await coldContext.newPage();
     cold.setDefaultTimeout(15000);
     const coldErrors = [];
     cold.on('pageerror', error => coldErrors.push(error.message));
@@ -190,6 +202,7 @@ async function run() {
     await cold.locator('#player-loading').waitFor({ state: 'hidden' });
     await cold.locator('#player-recovery').waitFor({ state: 'hidden' });
     await cold.close();
+    await coldContext.close();
     assert.deepEqual(coldErrors, []);
     report.checks.push('Restart and Back/Forward reset stale sharing without losing favorites; a cached page restarts offline while an uncached game recovers through the actual Retry flow');
 

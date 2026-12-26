@@ -150,6 +150,42 @@
     }
     if (label) progress.setAttribute("aria-label", label);
   };
+  // Loading clock and helpful tips. These are generic hints, not invented progress.
+  const loadingElapsed = document.querySelector("#loading-elapsed");
+  const loadingTip = document.querySelector("#loading-tip");
+  const LOADING_TIPS = [
+    "First open of big games can take longer while files download.",
+    "Keep this tab open. You can rotate your phone for a wider view.",
+    "If loading stalls, use Open in new tab or try again from the recovery panel.",
+    "On phones, the game guide explains the controls and touch layout."
+  ];
+  let loadingClockStart = 0, loadingClockTimer = 0, loadingTipIndex = 0;
+  function updateLoadingElapsed() {
+    if (!loadingElapsed) return;
+    const seconds = Math.max(0, Math.floor((performance.now() - loadingClockStart) / 1000));
+    loadingElapsed.textContent = seconds < 1 ? "Just started" : `${seconds}s elapsed`;
+  }
+  function stopLoadingClock() {
+    clearInterval(loadingClockTimer);
+    loadingClockTimer = 0;
+    if (loadingElapsed) loadingElapsed.textContent = "";
+    if (loadingTip) loadingTip.textContent = "";
+  }
+  function startLoadingClock() {
+    stopLoadingClock();
+    loadingClockStart = performance.now();
+    loadingTipIndex = 0;
+    if (loadingTip) loadingTip.textContent = LOADING_TIPS[0];
+    updateLoadingElapsed();
+    loadingClockTimer = setInterval(() => {
+      updateLoadingElapsed();
+      const seconds = Math.floor((performance.now() - loadingClockStart) / 1000);
+      if (loadingTip && seconds > 0 && seconds % 5 === 0) {
+        loadingTipIndex = (loadingTipIndex + 1) % LOADING_TIPS.length;
+        loadingTip.textContent = LOADING_TIPS[loadingTipIndex];
+      }
+    }, 500);
+  }
   const feedback = document.querySelector("#action-feedback");
   const pickButton = document.querySelector("#pick-game");
   const quickPick = document.querySelector("#quick-pick");
@@ -256,6 +292,7 @@
   let pendingSave;
   let loadController;
   let launchTimer;
+  let pseudoFullscreen = false;
   let nativeStartupTimer;
   let focusAfterRestart = false;
   let focusAfterFullscreen = false;
@@ -1745,6 +1782,7 @@
     const loadingProxyStatus = document.querySelector("#loading-proxy-status");
     if (loadingProxyStatus) { loadingProxyStatus.hidden = true; loadingProxyStatus.textContent = ""; }
     setLaunchProgress(null, "Game page loading");
+    startLoadingClock();
     downloadStatus.textContent = item.sourceBytes > 2 * 1024 * 1024 ? `Game page: ${(item.sourceBytes / 1048576).toFixed(1)} MB uncompressed. Preparing the game and support files…` : "Preparing the game page and support files. Some games download more files after opening.";
 
     launchTimer = setTimeout(() => { if (activeNonce === nonce && !loading.hidden) document.querySelector("#slow-loading").hidden = false; }, 12000);
@@ -1985,6 +2023,7 @@
     return related?.playerAssets === "arcade" && related.sourceStatus !== "unavailable" ? related : null;
   }
   function showRecovery(message, missing = false) {
+    stopLoadingClock();
     focusAfterRestart = false;
     clearTimeout(launchTimer);
     clearTimeout(nativeStartupTimer);
@@ -2126,6 +2165,7 @@
   function finishLoading() {
     clearTimeout(launchTimer);
     clearTimeout(nativeStartupTimer);
+    stopLoadingClock();
     setLaunchProgress(100, "Game ready");
     loading.hidden = true;
     playerStatus.textContent = runtimeIssue;
@@ -2435,9 +2475,12 @@
     closeSharePanel();
     shareLink.value = "";
     if (document.fullscreenElement === playerSurface) document.exitFullscreen().catch(() => {});
+    setPseudoFullscreen(false);
+    stopLoadingClock();
     flushSave();
     clearTimeout(launchTimer);
     clearTimeout(nativeStartupTimer);
+    stopLoadingClock();
     loadController?.abort();
     hideSaveTip();
     window.dispatchEvent(new CustomEvent("turbo:close", { detail: { item: activeItem } }));
@@ -2459,6 +2502,7 @@
   dialog.addEventListener("cancel", event => {
     event.preventDefault();
     if (!playerShare.hidden) closeSharePanel(true);
+    else if (pseudoFullscreen) setPseudoFullscreen(false);
     else if (document.body.classList.contains("tg-focus-mode")) window.dispatchEvent(new CustomEvent("turbo:leave-focus"));
     else closePlayer();
   });
@@ -2476,26 +2520,8 @@
     }
   });
   fullscreenButton.addEventListener("blur", () => { focusAfterFullscreen = false; });
-  fullscreenButton.addEventListener("click", async () => {
-    const requestedFrame = frame;
-    try {
-      if (document.fullscreenElement) {
-        focusAfterFullscreen = false;
-        await document.exitFullscreen();
-      } else {
-        await playerSurface.requestFullscreen();
-        if (document.fullscreenElement === playerSurface && frame === requestedFrame) {
-          if (loading.hidden) focusReadyGame(fullscreenButton);
-          else focusAfterFullscreen = document.activeElement === fullscreenButton;
-        }
-      }
-    } catch {
-      playerStatus.textContent = "Fullscreen is blocked by this page. Use Open in new tab for the full arcade.";
-      openTab.focus();
-    }
-  });
-  document.addEventListener("fullscreenchange", event => {
-    const expanded = Boolean(document.fullscreenElement);
+  function updateFullscreenUI() {
+    const expanded = Boolean(document.fullscreenElement) || pseudoFullscreen;
     const label = expanded ? "Exit fullscreen" : "Go fullscreen";
     fullscreenButton.setAttribute("aria-label", label);
     fullscreenButton.title = label;
@@ -2503,6 +2529,46 @@
     fullscreenButton.querySelector("path").setAttribute("d", expanded
       ? "M4 9h5V4M15 4v5h5M20 15h-5v5M9 20v-5H4"
       : "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5");
+  }
+  function setPseudoFullscreen(on) {
+    pseudoFullscreen = Boolean(on) && dialog.open;
+    document.body.classList.toggle("tg-pseudo-fullscreen", pseudoFullscreen);
+    updateFullscreenUI();
+    window.dispatchEvent(new CustomEvent("turbo:fullscreen-fallback", { detail: { active: pseudoFullscreen } }));
+  }
+  fullscreenButton.addEventListener("click", async () => {
+    const requestedFrame = frame;
+    if (document.fullscreenElement) {
+      focusAfterFullscreen = false;
+      document.exitFullscreen().catch(() => {});
+      return;
+    }
+    if (pseudoFullscreen) {
+      setPseudoFullscreen(false);
+      playerStatus.textContent = "";
+      return;
+    }
+    if (typeof playerSurface.requestFullscreen !== "function") {
+      setPseudoFullscreen(true);
+      playerStatus.textContent = "Immersive fullscreen is on. For browser fullscreen, open the game in a new tab.";
+      return;
+    }
+    try {
+      await playerSurface.requestFullscreen();
+      if (document.fullscreenElement === playerSurface && frame === requestedFrame) {
+        if (loading.hidden) focusReadyGame(fullscreenButton);
+        else focusAfterFullscreen = document.activeElement === fullscreenButton;
+      }
+    } catch {
+      // Some mobile browsers block the Fullscreen API inside dialogs or webviews.
+      // Fill the screen inside the page instead, so gameplay still gets all the room.
+      setPseudoFullscreen(true);
+      playerStatus.textContent = "Immersive fullscreen is on. Browser fullscreen is blocked here; open in a new tab for system fullscreen.";
+    }
+  });
+  document.addEventListener("fullscreenchange", event => {
+    const expanded = Boolean(document.fullscreenElement);
+    updateFullscreenUI();
     if (!expanded && event.target === playerSurface && dialog.open) {
       // Clickteam suspends the simulation and even scene loading on blur.
       if (frame.closest(".canvas-player")) {

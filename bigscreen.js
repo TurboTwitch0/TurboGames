@@ -321,7 +321,9 @@
       });
       button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span class="shortcut-label">Big Screen</span>';
       button.addEventListener("click", () => openBigScreen());
-      nav.insertBefore(button, $("#tg-hub-button"));
+      const hubButton = $("#tg-hub-button");
+      if (hubButton && hubButton.parentElement === nav) nav.insertBefore(button, hubButton);
+      else nav.append(button);
     }
     const heroLinks = $(".hero-links");
     if (heroLinks && !$("#tg-bigscreen-hero-button")) {
@@ -1026,10 +1028,18 @@
       try { dialog.showModal(); } catch { dialog.setAttribute("open", ""); }
     }
     resetDirections();
-    requestAnimationFrame(() => {
+    // Focus right away so a quick arrow press cannot be undone by a later frame callback.
+    const focusTarget = () => {
       if (!dialog.open) return;
       const target = (focusSelector && dialog.querySelector(focusSelector)) || modalFocusables(dialog)[0];
       target?.focus({ preventScroll: true });
+    };
+    focusTarget();
+    requestAnimationFrame(() => {
+      if (!dialog.open) return;
+      const active = document.activeElement;
+      if (active && dialog.contains(active) && active !== dialog && active.matches?.("button, [href], input, select, textarea, [tabindex]")) return;
+      focusTarget();
     });
   }
   function closeBsDialog(restoreFocus = true) {
@@ -1118,7 +1128,7 @@
     if (quickDialog.open) {
       const target = focusAction ? quickDialog.querySelector(`[data-quick="${focusAction}"]`) : null;
       const next = target || quickDialog.querySelector(".tg-bs-quick-btn");
-      if (next) requestAnimationFrame(() => { if (quickDialog.open) next.focus({ preventScroll: true }); });
+      if (next) next.focus({ preventScroll: true });
     }
   }
   function resumeFromQuick() {
@@ -1445,6 +1455,10 @@
     if (button) button.textContent = document.fullscreenElement ? "Exit fullscreen" : "Fullscreen";
     if (quickOpen()) renderQuick(document.activeElement?.dataset?.quick || "");
   }
+  function openControllerSettings() {
+    if (!open) openBigScreen();
+    openSettings();
+  }
   function openBigScreen() {
     if (open) return;
     open = true;
@@ -1683,6 +1697,7 @@
   window.TurboBigScreen = Object.freeze({
     version: 1,
     open: openBigScreen,
+    openControllerSettings,
     close: leaveBigScreen,
     isOpen: () => open,
     getSelectedId: () => selectedId,

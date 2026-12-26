@@ -503,3 +503,65 @@
 @media (prefers-reduced-motion: reduce) {
   .health-page *, .health-page *::before, .health-page *::after { transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Mobile usability: compact header, 44px controls, bottom-sheet details. */
+.health-page { overflow-x: clip; }
+.health-page { -webkit-text-size-adjust: 100%; }
+@media (max-width: 640px) {
+  .health-page input[type="search"], .health-page select { font-size: 16px !important; }
+  .health-shell { width: calc(100% - 24px); }
+  .health-topbar-inner { min-height: 60px; gap: 8px; }
+  .health-topbar .brand { min-width: 0; }
+  .health-library-link { min-height: 44px; margin-left: auto; padding: 0 12px; }
+  .health-reset { min-height: 44px; padding: 0 15px; }
+  .health-controls-foot { gap: 10px; }
+  .health-active-filters { flex: 1 1 160px; }
+  .health-chip { min-height: 32px; }
+  .health-chip button { width: 26px; height: 26px; }
+  .health-card-foot { gap: 8px; }
+  .health-detail-button { min-height: 44px; padding: 8px 14px; white-space: normal; text-align: left; }
+  .health-dialog {
+    width: calc(100% - 12px); max-height: calc(100dvh - 14px); margin: auto auto 6px; border-radius: 20px;
+  }
+  .health-dialog-shell { max-height: calc(100dvh - 14px); }
+  .health-dialog-close { flex-basis: 44px; width: 44px; height: 44px; }
+  .health-dialog-head { padding: 16px 15px 12px; gap: 10px; }
+  .health-dialog-body { padding: 14px 15px calc(20px + env(safe-area-inset-bottom)); }
+  .health-primary-link, .health-secondary-link { min-height: 46px; padding: 10px 14px; }
+  .health-guide summary { min-height: 52px; }
+  .health-footer-links { gap: 2px 10px; }
+  .health-footer-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 2px; }
+  .health-method-links a { display: inline-flex; align-items: center; min-height: 44px; }
+  .health-hero { padding-top: 26px; }
+  .health-hero h1 { font-size: clamp(40px, 14vw, 62px); }
+  .health-panel { scroll-margin-top: 68px; }
+  .health-hero-note { padding: 14px; }
+}
+@media (max-width: 460px) {
+  .health-nav { display: none; }
+  .health-topbar-inner { gap: 6px; }
+  .health-topbar .brand { font-size: 19px; gap: 7px; }
+  .health-topbar .brand-symbol { width: 34px; height: 34px; }
+}
+
+
+/* Long words and large text must wrap inside cards, including in Firefox. */
+.health-page { overflow-wrap: anywhere; }
+.health-stat-top { flex-wrap: wrap; }
+.health-stat-top span { min-width: 0; }
+/* Touch targets for tablet and landscape health checks. */
+.health-topbar .brand { display: inline-flex; align-items: center; min-height: 44px; }
+.health-reset, .health-detail-button { min-height: 44px; }
+.health-chip { min-height: 44px; padding: 4px 6px 4px 12px; }
+.health-chip button { width: 34px; height: 34px; }
+@media (max-width: 1024px) {
+  .health-topbar a, .health-footer a { display: inline-flex; align-items: center; min-height: 44px; }
+  .health-footer-links { gap: 2px 10px; }
+}
+@media (max-width: 1024px) {
+  .health-method-links a { display: inline-flex; align-items: center; min-height: 44px; }
+  .health-page button { min-height: 44px; }
+  .health-page input:not([type="checkbox"]):not([type="radio"]), .health-page select { min-height: 44px; font-size: 16px !important; }
+  .health-chip { padding: 0 0 0 12px; }
+  .health-chip button { width: 44px; height: 44px; }
+}

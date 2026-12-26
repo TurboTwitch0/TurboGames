@@ -507,3 +507,65 @@ a { color: inherit; }
   .podium-step { opacity: 1 !important; transform: none !important; }
   .party-hero-art svg, .pass-avatar, .podium-avatar, .podium-crown { animation: none !important; }
 }
+
+/* ---------- Mobile usability upgrade ---------- */
+html, body { overflow-x: clip; }
+.rounds-head { flex-wrap: wrap; }
+.rounds-head .party-btn { max-width: 100%; }
+.party-top { position: sticky; top: 0; z-index: 30; background: #070d15e6; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.party-btn:focus-visible, .swatch:focus-visible, .icon-remove:focus-visible, .avatar-choice:focus-visible, .stepper-btn:focus-visible, .playlist-game:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+@media (max-width: 720px), (max-width: 1024px) and (max-height: 520px) and (orientation: landscape) {
+  .party-hero-art { display: none; }
+  .party-hero { padding: 0 2px 12px; gap: 8px; }
+  .party-title { font-size: clamp(32px, 10vw, 46px); margin: 4px 0 8px; }
+  .party-lead { margin-bottom: 10px; font-size: 14px; line-height: 1.5; }
+  .party-tag { padding: 6px 10px; font-size: 11.5px; }
+  .party-kicker { font-size: 10px; }
+  .party-steps { margin-bottom: 14px; gap: 6px; }
+  .party-steps li { padding: 8px 9px; gap: 7px; }
+  .party-steps li div span { font-size: 10.5px; line-height: 1.35; }
+  .party-main { padding-top: 12px; }
+}
+@media (max-width: 560px) {
+  .party-top-actions .party-btn.small, .party-btn.small, .party-btn { min-height: 44px; }
+  .party-brand { min-height: 44px; }
+  input, select { font-size: 16px; }
+  .slot-select { min-height: 44px; font-size: 16px; }
+  .check-row { min-height: 44px; padding: 4px 0; }
+  .name-input, .save-playlist-row input { min-height: 46px; font-size: 16px; }
+  .stepper-btn { width: 44px; height: 44px; }
+  .icon-remove { flex-basis: 44px; width: 44px; height: 44px; font-size: 22px; }
+  .swatch { width: 44px; height: 44px; }
+  .swatches { gap: 2px; }
+  .avatar-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .avatar-choice { min-height: 48px; font-size: 23px; }
+  .seg-btn { min-height: 46px; }
+  .attempt-dot { width: 34px; height: 34px; }
+  .party-dialog { max-width: min(94vw, 440px); }
+  .party-dialog-card { padding: 18px 16px; max-height: 88dvh; overflow-y: auto; }
+  .party-dialog-actions .party-btn { flex: 1 1 auto; min-height: 46px; }
+  .party-toast { bottom: calc(14px + env(safe-area-inset-bottom)); }
+}
+/* Tablets and landscape phones: keep every control finger-sized without the phone-only layout. */
+@media (min-width: 561px) and (max-width: 1024px) {
+  .party-btn.small, .party-btn { min-height: 44px; }
+  .party-brand { min-height: 44px; }
+  input, select { font-size: 16px; }
+  .slot-select { min-height: 44px; font-size: 16px; }
+  .check-row { min-height: 44px; padding: 4px 0; }
+  .name-input, .save-playlist-row input { min-height: 46px; font-size: 16px; }
+  .stepper-btn { width: 44px; height: 44px; }
+  .icon-remove { flex-basis: 44px; width: 44px; height: 44px; font-size: 22px; }
+  .swatch { width: 44px; height: 44px; }
+  .swatches { gap: 2px; }
+  .avatar-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .avatar-choice { min-height: 48px; font-size: 23px; }
+  .seg-btn { min-height: 46px; }
+  .attempt-dot { width: 34px; height: 34px; }
+  .party-dialog-actions .party-btn { min-height: 46px; }
+}
+@media (max-width: 380px) {
+  .party-steps { grid-template-columns: minmax(0, 1fr); }
+  .party-steps li:nth-child(n+3) { display: none; }
+  .party-top-actions .party-btn.small { padding: 0 10px; }
+}

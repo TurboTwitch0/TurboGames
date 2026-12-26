@@ -209,6 +209,16 @@ Run `node tools/quick-play-check.cjs` for the focused recent shelf, scoped previ
 
 Run `node tools/library-navigation-check.cjs` and `node tools/player-tools-check.cjs` for the persistent library shortcuts, real category counts, cross-tab updates, player favorites, native/manual link copying, fullscreen state, focus recovery, and phone/landscape layout checks. Both support `TURBO_TEST_URL` and `TURBO_REPORT_PATH` for checking a deployment without changing committed local reports.
 
+## Mobile and touch upgrade
+
+Phones and tablets get a bottom navigation bar on tall screens, a menu sheet with swipe-to-close, and touch-friendly sheets for Turbo Hub, Collections, Offline Games, Save Manager, Proxies, Profile and achievements, and Themes. The menu includes Controller setup. On portrait phones the search field takes a full row with a 16px input, and the collection filters wrap inside their card on tablets.
+
+Player chrome uses a compact portrait toolbar or a single row in short landscape. Save notices stay inside the toolbar without covering the game. Games show an elapsed loading clock with tips, and use an in-page fullscreen fallback when the browser blocks the Fullscreen API. Touch controls keep 44px targets in portrait, landscape and fullscreen, accept multiple fingers, and stay hidden for games with native touch controls. Profile edits confirm and stay saved; Offline Games has search and paging.
+
+Party Cup, Challenge, Workshop, Workshop play and Game Health use 44px controls and 16px fields across phone, landscape and tablet widths. Existing catalog entries, artwork and saves are preserved.
+
+Run `node tools/mobile-upgrade-check.cjs` for menu and sheet gestures, tool sheets, loading, controller setup, fullscreen fallback, and layout sweeps at 320x568, 360x800, 390x844, 430x932, 560x320, 667x375, 844x390, 768x1024 and 1024x768. Set `TURBO_BROWSER=firefox` to run the same checks in Firefox. Tests use emulated mobile viewports and touch input in a headless browser, not physical devices. `node tools/mobile-player-check.cjs` covers real touch gameplay with browser-emulated multi-touch, saved touch layouts, fullscreen controls and native-touch games.
+
 Run `node tools/return-navigation-check.cjs` for player-close/Back/Forward focus, later catalog pages, empty Saved recovery, featured and quick-pick return controls, modified links, and phone layouts.
 
 Run `node tools/library-recovery-check.cjs` for unreadable Saved/Recent preservation, usable tab-local changes, independent collections, and recovery after reload. It uses only synthetic library values and the existing local starter titles.

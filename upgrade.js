@@ -298,6 +298,8 @@
     return profile;
   }
   let profile = loadProfile();
+  let profileSavedNotice = "";
+  let profileRenderTimer = 0;
   function saveProfile() { store.set("plus:profile", profile); }
 
   // Arcade Passport: XP, levels, missions, rewards and cosmetics. All local.
@@ -1122,9 +1124,44 @@
       if (closer && dialog.contains(closer)) dialog.close();
     });
   }
+  // Swipe down on a sheet header to close it on touch screens.
+  function enableSheetSwipe(dialog) {
+    if (!dialog) return;
+    dialog.classList.add("tg-sheet-swipe");
+    const header = dialog.querySelector(".tg-sheet-head, .tg-nav-head, .mobile-filter-header");
+    if (!header || header.dataset.tgSwipe === "1") return;
+    header.dataset.tgSwipe = "1";
+    let startY = 0, startX = 0, pointerId = null, dragging = false;
+    header.addEventListener("pointerdown", event => {
+      if (event.pointerType === "mouse" || event.target.closest?.("button, a, input, select, textarea, label")) return;
+      pointerId = event.pointerId; startY = event.clientY; startX = event.clientX; dragging = true;
+      try { header.setPointerCapture(event.pointerId); } catch {}
+      dialog.style.transition = "none";
+    });
+    header.addEventListener("pointermove", event => {
+      if (!dragging || event.pointerId !== pointerId) return;
+      const dy = event.clientY - startY, dx = event.clientX - startX;
+      if (dy > 0 && dy > Math.abs(dx) * 0.8) {
+        dialog.style.transform = `translateY(${Math.min(dy, 260)}px)`;
+        if (event.cancelable) event.preventDefault();
+      }
+    });
+    const finish = event => {
+      if (!dragging || (event.pointerId !== undefined && event.pointerId !== pointerId)) return;
+      dragging = false; pointerId = null;
+      const dy = Math.max(0, (event.clientY || startY) - startY);
+      dialog.style.transition = "transform .18s ease";
+      dialog.style.transform = "";
+      setTimeout(() => { if (dialog.style) dialog.style.transition = ""; }, 200);
+      if (dy > 70 && dialog.open) dialog.close();
+    };
+    header.addEventListener("pointerup", finish);
+    header.addEventListener("pointercancel", finish);
+  }
   function openSheet(dialog) {
     if (!dialog) return;
     wireSheet(dialog);
+    enableSheetSwipe(dialog);
     if (dialog.open) return;
     const other = $("dialog.tg-sheet[open]");
     if (other && other !== dialog) other.close();
@@ -2628,15 +2665,27 @@
     // Gaming profile with a customisable avatar and name.
     const avatar = profileAvatar();
     const nameInput = el("input", { type: "text", maxLength: 30, value: profile.name, "aria-label": "Profile name", placeholder: "Your player name" });
-    nameInput.addEventListener("change", () => {
+    const nameCount = el("span", { class: "tg-profile-count", "aria-hidden": "true" }, `${nameInput.value.length}/30`);
+    const initialProfileStatus = profileSavedNotice || "Saved on this device.";
+    profileSavedNotice = "";
+    const profileStatus = el("p", { class: "tg-profile-status tg-muted-note", role: "status", "aria-live": "polite" }, initialProfileStatus);
+    const saveName = () => {
       profile.name = nameInput.value.trim().slice(0, 30) || defaultProfile.name;
       saveProfile();
-      setTimeout(() => {
+      profileStatus.textContent = `Saved as ${profile.name}.`;
+      profileSavedNotice = `Saved as ${profile.name}.`;
+      clearTimeout(profileRenderTimer);
+      profileRenderTimer = setTimeout(() => {
         if (dialogIsOpen("tg-stats-dialog")) renderStats();
         if (dialogIsOpen("tg-hub-dialog")) renderHub();
         renderShelves();
       }, 0);
-    });
+    };
+    nameInput.addEventListener("input", () => { nameCount.textContent = `${nameInput.value.length}/30`; profileStatus.textContent = nameInput.value.trim() === profile.name ? "Saved on this device." : "Unsaved change. Tap Save name."; });
+    nameInput.addEventListener("change", saveName);
+    const nameForm = el("form", { class: "tg-profile-name-form", onsubmit: event => { event.preventDefault(); saveName(); } },
+      el("label", {}, el("span", { class: "tg-stat-label" }, "Player name"), el("span", { class: "tg-profile-input-row" }, nameInput, nameCount)),
+      el("button", { type: "submit", class: "tg-small-primary", id: "tg-profile-save" }, "Save name"));
     const avatarChoices = el("div", { class: "tg-avatar-grid", role: "group", "aria-label": "Choose your avatar" });
     for (const emoji of AVATARS) {
       avatarChoices.append(el("button", { type: "button", class: `tg-avatar-choice${profile.avatar === emoji ? " is-active" : ""}`, "aria-pressed": String(profile.avatar === emoji), "aria-label": `Avatar ${emoji}`, onclick: () => { profile.avatar = emoji; saveProfile(); setTimeout(() => { if (dialogIsOpen("tg-stats-dialog")) renderStats(); if (dialogIsOpen("tg-hub-dialog")) renderHub(); }, 0); } }, emoji));
@@ -2649,7 +2698,7 @@
       el("div", { class: "tg-profile-head" },
         avatar,
         el("div", { class: "tg-profile-copy" }, el("h3", { id: "tg-profile-title" }, "Gaming profile", titleChip()), el("p", { class: "tg-muted-note" }, "Your name and avatar appear on this device only.")),
-        el("div", { class: "tg-profile-name" }, el("label", {}, el("span", { class: "tg-stat-label" }, "Player name"), nameInput))),
+        el("div", { class: "tg-profile-name" }, nameForm, profileStatus)),
       el("div", { class: "tg-profile-options" },
         el("div", { class: "tg-field" }, el("span", {}, "Avatar"), avatarChoices),
         el("div", { class: "tg-field" }, el("span", {}, "Avatar color"), colorChoices))));
@@ -3786,7 +3835,9 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
         el("button", { type: "button", class: "tg-small-ghost", onclick: () => saveReport("Report saved on this device.") }, "Save report")),
       reportStatus);
 
-    body.append(head, guide, ratingSection, reportSection, el("div", { class: "tg-info-footer" },
+    body.append(head, guide, el("div", { class: "tg-info-actions tg-info-controller" },
+      el("button", { type: "button", class: "secondary-action tg-compact-action", id: "tg-gameinfo-controller", disabled: typeof window.TurboBigScreen?.openControllerSettings !== "function", onclick: () => { dialog.close(); window.TurboBigScreen?.openControllerSettings?.(); } }, "Controller setup"),
+      el("span", { class: "tg-muted-note" }, "Connect a controller, press a button, then remap buttons or test vibration in Big Screen Mode.")), ratingSection, reportSection, el("div", { class: "tg-info-footer" },
       el("button", { type: "button", class: "tg-small-ghost", onclick: () => openNotes() }, "All my notes & reports"),
       el("button", { type: "button", class: "tg-small-ghost", onclick: () => { dialog.close(); } }, "Close")));
     openSheet(dialog);
@@ -3857,6 +3908,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
   const TOUCH_ORDER = ["up", "left", "right", "down", "stick", "a", "b", "fire", "start"];
   const TOUCH_STORE_PREFIX = "plus:touch:";
   const TOUCH_HOLD_MS = 60;
+  const TOUCH_MIN_RELEASE_MS = 80;
   let touchPad, touchLayer, touchCtx = null;
   let touchItem = null, touchLayout = null, touchEditing = false, touchRaf = 0;
   const touchControlEls = new Map();
@@ -3869,7 +3921,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     return Math.max(min, Math.min(max, Number.isFinite(value) ? value : fallback));
   }
   function touchDefaultLayout() {
-    return { v: 1, mode: "auto", hand: "right", size: 1, opacity: 0.72, hidden: false, controls: {} };
+    return { v: 1, mode: "auto", hand: "right", size: 1, opacity: 0.72, hidden: false, haptics: true, controls: {} };
   }
   function sanitizeTouchLayout(raw) {
     const layout = touchDefaultLayout();
@@ -3879,6 +3931,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     layout.size = clampNumber(Number(raw.size), 0.7, 1.5, 1);
     layout.opacity = clampNumber(Number(raw.opacity), 0.2, 1, 0.72);
     layout.hidden = Boolean(raw.hidden);
+    if (raw.haptics === false) layout.haptics = false;
     if (raw.controls && typeof raw.controls === "object") {
       for (const id of TOUCH_ORDER) {
         const saved = raw.controls[id];
@@ -3915,6 +3968,8 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     if (item.touchPad) return true;
     if (/library-source\/html5-games\/tgo-/.test(source)) return true;
     if (item.category === "emulator" || item.playerAssets === "arcade") return true;
+    // Local TurboGames arcade pages (Orbit Breaker, Little Match, ...) have their own pointer and touch input.
+    if (source.startsWith("games/")) return true;
     if (item.playerAssets === "nds" || item.playerAssets === "cabinet") return true;
     if (/library-source\/(?:html5-games|flash)\/(?:cl2048[^/]*|cl1|clsuperliquidsoccer|cldoodlejumpgoober|clsonic\d*mobile)\.html$/i.test(source)) return true;
     return Array.isArray(item.tags) && item.tags.some(tag => String(tag).toLowerCase() === "touch");
@@ -3946,6 +4001,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       state.downAt = performance.now();
       touchHeldKeys.add(key);
       sendTouchKey(key, true);
+      if (touchLayout?.haptics !== false && typeof navigator.vibrate === "function") { try { navigator.vibrate(8); } catch {} }
     }
     state.count += 1;
     touchPointers.set(pointerId, { key, button });
@@ -3974,7 +4030,10 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     }
     // Keep very short taps visible for at least a few frames so games that read
     // keys in their update loop do not miss them.
-    const wait = Math.max(0, TOUCH_HOLD_MS - (performance.now() - state.downAt));
+    // Also keep the key down briefly after release: the keydown message can
+    // reach the game frame later than pointerdown, so a fixed hold from
+    // pointerdown alone can produce only one short frame in the game.
+    const wait = Math.max(0, TOUCH_HOLD_MS - (performance.now() - state.downAt), TOUCH_MIN_RELEASE_MS);
     if (wait <= 0) { finish(); return; }
     if (state.timer) clearTimeout(state.timer);
     state.timer = setTimeout(() => { state.timer = 0; finish(); }, wait);
@@ -4334,7 +4393,13 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       intro, modeRow, handRow,
       slider("Button size", "size", 70, 150, 5),
       slider("Transparency", "opacity", 20, 100, 5),
-      el("p", { class: "tg-muted-note" }, "Auto uses a joystick for action, driving and platform games, and a D-pad for other games. Joystick supports diagonal movement. To move or resize a button, choose Edit layout, drag the button, then drag its corner dot."),
+      segment("Button vibration", "touch-haptics", [["on", "On"], ["off", "Off"]], touchLayout.haptics === false ? "off" : "on", value => {
+        touchLayout.haptics = value === "on";
+        saveTouchLayout();
+        renderTouchSettings();
+        if (touchLayout.haptics && typeof navigator.vibrate === "function") { try { navigator.vibrate(18); } catch {} }
+      }),
+      el("p", { class: "tg-muted-note" }, "Auto uses a joystick for action, driving and platform games, and a D-pad for other games. Joystick supports diagonal movement. Vibration is a short tap response on phones that support it. To move or resize a button, choose Edit layout, drag the button, then drag its corner dot."),
       el("div", { class: "tg-touch-settings-actions" }, editButton, fullscreenButton, resetButton, doneButton)
     );
   }
@@ -5263,7 +5328,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     online: navigator.onLine !== false,
     shell: null, games: {}, loaded: false, sw: "unknown", swError: "",
     progress: {}, status: null, confirm: null, busy: false,
-    installPrompt: null, estimate: null
+    installPrompt: null, estimate: null, query: "", limit: 12
   };
   const OFFLINE_KIND_ORDER = ["arcade", "original"];
 
@@ -5642,25 +5707,59 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
         OFFLINE.installPrompt ? el("button", { type: "button", class: "secondary-action tg-compact-action tg-offline-install", id: "tg-offline-install", onclick: () => offlineInstallPrompt() }, "Install app") : null),
       el("div", { class: "tg-offline-stats" }, statCards),
       el("p", { class: "tg-offline-note" }, `Offline files are stored only on this device. ${OFFLINE.shell ? `Shared app files: version ${OFFLINE.shell.version}.` : "Shared app files are still being prepared in the background."} Only first-party TurboGames files are cached. Games from other sites, emulator files, Flash files, proxies and personal data are never cached.`)));
+    const queryText = normalize(OFFLINE.query || "").trim();
+    const queryTokens = queryText.split(" ").filter(Boolean);
+    const matchesQuery = game => !queryTokens.length || queryTokens.every(token => normalize(`${game.title} ${O.kindLabel(game.kind)} ${game.id}`).includes(token));
+    const shownInstalled = installedIds.map(id => O.gameById(id)).filter(game => game && matchesQuery(game));
+    const availableAll = O.listGames().filter(game => !installedSet.has(game.id) && matchesQuery(game));
+    const availableShown = availableAll.slice(0, OFFLINE.limit);
+    const bodyScroll = body.scrollTop;
+    const searchInput = el("input", { type: "search", id: "tg-offline-search", placeholder: "Search games to download", "aria-label": "Search offline games", autocomplete: "off", spellcheck: false, value: OFFLINE.query || "" });
+    const syncSearch = () => {
+      OFFLINE.query = searchInput.value.slice(0, 80);
+      OFFLINE.limit = 12;
+      renderOfflineGames();
+      const next = $("#tg-offline-search");
+      if (next) {
+        next.focus({ preventScroll: true });
+        try { next.setSelectionRange(next.value.length, next.value.length); } catch {}
+      }
+    };
+    searchInput.addEventListener("input", syncSearch);
+    const searchWrap = el("div", { class: "tg-offline-search" },
+      el("label", { class: "tg-field" }, el("span", {}, "Find a game"), searchInput),
+      el("div", { class: "tg-offline-search-meta" }, queryText
+        ? el("span", {}, `${shownInstalled.length + availableAll.length} ${shownInstalled.length + availableAll.length === 1 ? "match" : "matches"} for “${OFFLINE.query.trim()}”`)
+        : el("span", {}, `${installedIds.length} installed · ${availableAll.length} available to download`),
+        queryText || OFFLINE.limit > 12 ? el("button", { type: "button", class: "tg-small-ghost", onclick: () => { OFFLINE.query = ""; OFFLINE.limit = 12; renderOfflineGames(); } }, "Clear search") : null));
+    if (queryText) searchInput.value = OFFLINE.query;
+    body.append(searchWrap);
     body.append(el("section", { class: "tg-offline-section tg-offline-installed-section" },
-      el("h3", {}, `Installed games (${installedIds.length})`),
+      el("h3", {}, `Installed games (${shownInstalled.length}${queryText ? ` of ${installedIds.length}` : ""})`),
       el("p", { class: "tg-offline-note" }, "These games work without internet. Remove download deletes only the game files. Your saves and progress stay in Save Manager."),
-      el("div", { class: "tg-offline-list", id: "tg-offline-installed" }, installedIds.length
-        ? installedIds.map(id => { const game = O.gameById(id); return game ? offlineGameCard(game, { installed: true }) : null; }).filter(Boolean)
-        : el("p", { class: "tg-offline-empty" }, online ? "No offline games installed yet. Download one below." : "No offline games installed yet. Connect to the internet to download games."))));
+      el("div", { class: "tg-offline-list", id: "tg-offline-installed" }, shownInstalled.length
+        ? shownInstalled.map(game => offlineGameCard(game, { installed: true }))
+        : el("p", { class: "tg-offline-empty" }, queryText ? "No installed games match this search." : online ? "No offline games installed yet. Download one below." : "No offline games installed yet. Connect to the internet to download games."))));
     const availableSection = el("section", { class: "tg-offline-section tg-offline-available-section" });
-    availableSection.append(el("h3", {}, `Download original games (${available.length} available)`),
+    availableSection.append(el("h3", {}, queryText ? `Download original games (${availableAll.length} matching)` : `Download original games (${availableAll.length} available)`),
       el("p", { class: "tg-offline-note" }, "Sizes show the game files for each title. Shared TurboGames app and game engine files are cached once and appear in total offline storage. Download works only while you are online."));
     for (const kind of OFFLINE_KIND_ORDER) {
-      const games = available.filter(game => game.kind === kind);
+      const games = availableShown.filter(game => game.kind === kind);
       if (!games.length) continue;
+      const groupTotal = availableAll.filter(game => game.kind === kind).length;
       availableSection.append(el("div", { class: "tg-offline-group", "data-offline-kind": kind },
-        el("h4", {}, `${O.kindLabel(kind)} (${games.length})`),
+        el("h4", {}, `${O.kindLabel(kind)} (${games.length}${games.length < groupTotal ? ` of ${groupTotal}` : ""})`),
         el("div", { class: "tg-offline-list" }, games.map(game => offlineGameCard(game)))));
     }
-    if (!available.length) availableSection.append(el("p", { class: "tg-offline-empty" }, "Every supported original game is downloaded and ready offline."));
+    if (!availableAll.length) availableSection.append(el("p", { class: "tg-offline-empty" }, queryText ? "No downloadable games match this search. Try a shorter name or clear the search." : "Every supported original game is downloaded and ready offline."));
+    if (availableShown.length < availableAll.length) {
+      availableSection.append(el("div", { class: "tg-offline-more-wrap" },
+        el("p", { class: "tg-offline-note" }, `Showing ${availableShown.length} of ${availableAll.length} downloadable games. Search to find a title faster.`),
+        el("button", { type: "button", class: "secondary-action tg-compact-action", id: "tg-offline-more", onclick: () => { OFFLINE.limit += 12; renderOfflineGames(); } }, `Show ${Math.min(12, availableAll.length - availableShown.length)} more games`)));
+    }
     body.append(availableSection);
     body.append(el("p", { class: "tg-offline-note tg-offline-footnote" }, "A new copy downloads to a separate cache first. If a download fails or is interrupted, your working offline copy stays as it was. An update replaces the old copy only after every file is saved."));
+    body.scrollTop = bodyScroll;
   }
   async function offlineInstallPrompt() {
     const prompt = OFFLINE.installPrompt;
@@ -5768,6 +5867,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     const cards = [
       { icon: "star", title: "Ratings, notes & reports", note: `${s.rated} rated · ${s.noted} notes · ${reports.length} saved reports`, onClick: () => openNotes() },
       { icon: "fullscreen", title: "Big Screen Mode", note: "Play with a controller on a TV or large screen", onClick: () => { $("#tg-hub-dialog").close(); window.TurboBigScreen?.open?.(); } },
+      { icon: "sliders", title: "Controller setup", note: "Remap buttons, vibration and test a connected controller", onClick: () => { $("#tg-hub-dialog").close(); window.TurboBigScreen?.openControllerSettings?.(); } },
       { icon: "health", title: "Game Health", note: "Browser-checked status, known issues & troubleshooting", onClick: () => { $("#tg-hub-dialog").close(); location.href = "health.html"; } },
       { icon: "party", title: "Party Cup", note: "2–8 players · one device · pass and play", onClick: () => { $("#tg-hub-dialog").close(); location.href = "party.html"; } },
       { icon: "challenge", title: "Challenge a Friend", note: "Score to beat · same seed · share a link", onClick: () => { $("#tg-hub-dialog").close(); location.href = "challenge.html"; } },
@@ -6139,6 +6239,115 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
   // ---------------------------------------------------------------------------
   // Keyboard shortcuts and global events.
   // ---------------------------------------------------------------------------
+  // Mobile navigation, swipe-to-close sheets and keyboard-safe viewport sizes.
+  function initMobileUX() {
+    const updateViewport = () => {
+      const vv = window.visualViewport;
+      const height = vv ? Math.round(vv.height) : window.innerHeight;
+      const top = vv ? Math.round(vv.offsetTop) : 0;
+      root.style.setProperty("--tg-vv-height", `${height}px`);
+      root.style.setProperty("--tg-vv-top", `${top}px`);
+      const keyboard = Boolean(vv && window.innerHeight - vv.height > 120 && vv.height < 600);
+      document.body.classList.toggle("tg-keyboard-open", keyboard);
+    };
+    updateViewport();
+    window.visualViewport?.addEventListener("resize", updateViewport, { passive: true });
+    window.visualViewport?.addEventListener("scroll", updateViewport, { passive: true });
+    window.addEventListener("resize", updateViewport, { passive: true });
+    window.addEventListener("orientationchange", updateViewport, { passive: true });
+    $$("dialog").forEach(enableSheetSwipe);
+
+    const keepFieldVisible = target => {
+      if (!target || !["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+      const scroller = target.closest(".tg-sheet-body, .tg-nav-body, .mobile-filter-content, .tg-info-section, .tg-collections-layout");
+      if (!scroller) return;
+      const field = target.getBoundingClientRect();
+      const box = scroller.getBoundingClientRect();
+      if (field.bottom > box.bottom - 28 || field.top < box.top + 12) {
+        try { target.scrollIntoView({ block: "center", inline: "nearest", behavior: prefs.motion === "off" ? "auto" : "smooth" }); } catch {}
+      }
+    };
+    document.addEventListener("focusin", event => {
+      const target = event.target;
+      if (!target?.matches?.("input, textarea, select")) return;
+      setTimeout(() => { if (document.activeElement === target) { updateViewport(); keepFieldVisible(target); } }, 260);
+    });
+  }
+  function initMobileNav() {
+    const navDialog = $("#tg-nav-sheet");
+    const menuButton = $("#tg-mobile-menu");
+    if (navDialog && menuButton) {
+      const setExpanded = value => menuButton.setAttribute("aria-expanded", String(value));
+      const closeNav = () => { if (navDialog.open) navDialog.close(); };
+      const toggleNav = () => {
+        if (navDialog.open) { closeNav(); return; }
+        try { navDialog.showModal(); } catch { navDialog.setAttribute("open", ""); }
+        enableSheetSwipe(navDialog);
+        setExpanded(true);
+      };
+      menuButton.addEventListener("click", toggleNav);
+      $("#tg-nav-close")?.addEventListener("click", closeNav);
+      navDialog.addEventListener("close", () => setExpanded(false));
+      navDialog.addEventListener("click", event => { if (event.target === navDialog) closeNav(); });
+      // Close the menu before another dialog opens or a navigation action runs.
+      navDialog.addEventListener("click", event => {
+        const openButton = event.target.closest?.("[data-tg-open], [data-tg-controller]");
+        if (openButton) {
+          closeNav();
+          if (openButton.hasAttribute("data-tg-controller")) setTimeout(() => window.TurboBigScreen?.openControllerSettings?.(), 40);
+        }
+      }, true);
+      navDialog.addEventListener("click", event => {
+        const action = event.target.closest?.("[data-tg-nav]")?.dataset.tgNav;
+        if (!action) return;
+        event.preventDefault();
+        closeNav();
+        const catalog = $("#catalog");
+        if (action === "home") window.scrollTo({ top: 0, behavior: prefs.motion === "off" ? "auto" : "smooth" });
+        else if (action === "browse") catalog?.scrollIntoView({ behavior: prefs.motion === "off" ? "auto" : "smooth", block: "start" });
+        else if (action === "saved" || action === "recent") {
+          $(action === "saved" ? "#header-saved" : "#header-recent")?.click();
+          catalog?.scrollIntoView({ behavior: prefs.motion === "off" ? "auto" : "smooth", block: "start" });
+        } else if (action === "search") {
+          window.scrollTo({ top: 0, behavior: prefs.motion === "off" ? "auto" : "smooth" });
+          setTimeout(() => searchInput?.focus({ preventScroll: false }), 40);
+        } else if (action === "filters") {
+          setTimeout(() => $("#open-mobile-filters")?.click(), 40);
+        }
+      });
+    }
+    const bottomNav = $("#tg-bottom-nav");
+    bottomNav?.addEventListener("click", event => {
+      const saved = event.target.closest?.("[data-tg-bottom='saved']");
+      if (!saved) return;
+      $("#header-saved")?.click();
+      $("#catalog")?.scrollIntoView({ behavior: prefs.motion === "off" ? "auto" : "smooth", block: "start" });
+    });
+    // On phones and tablets the real Hub button joins the bottom bar, so it
+    // keeps its ID, listener and 44px target. It returns to the top bar on wide screens.
+    const headerHub = $("#tg-hub-button");
+    const headerNav = headerHub?.parentElement;
+    const hubSlot = bottomNav?.querySelector("[data-tg-open='hub']");
+    const narrowNav = window.matchMedia("(max-width: 860px)");
+    if (headerHub && headerNav && hubSlot && !$("#tg-hub-button")?.closest("#tg-bottom-nav")) {
+      const placeHub = () => {
+        if (narrowNav.matches) {
+          if (headerHub.parentElement !== bottomNav) {
+            hubSlot.replaceWith(headerHub);
+            headerHub.classList.add("tg-bottom-hub");
+          }
+        } else if (headerHub.parentElement === bottomNav) {
+          headerHub.replaceWith(hubSlot);
+          headerNav.append(headerHub);
+          headerHub.classList.remove("tg-bottom-hub");
+        }
+      };
+      placeHub();
+      if (typeof narrowNav.addEventListener === "function") narrowNav.addEventListener("change", placeHub);
+      else narrowNav.addListener?.(placeHub);
+    }
+  }
+
   function openTarget(target) {
     if (target === "collections") openCollections();
     else if (target === "stats") openStats();
@@ -6154,6 +6363,10 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     else if (target === "advanced") openAdvanced();
   }
   function wireEvents() {
+    $$(".searchbox").forEach(box => box.addEventListener("click", event => {
+      if (event.target.closest?.("button, input, a")) return;
+      $("#search")?.focus({ preventScroll: true });
+    }));
     $("#tg-hub-button")?.addEventListener("click", openHub);
     $$("[data-tg-open]").forEach(button => button.addEventListener("click", () => openTarget(button.dataset.tgOpen)));
     $("#hero-random")?.addEventListener("click", () => openRandom("any"));
@@ -6185,6 +6398,9 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       if (event.ctrlKey || event.metaKey || event.altKey || typing) return;
       const key = event.key.toLowerCase();
       if (T.isGameOpen()) {
+        if (key === "escape" && document.body.classList.contains("tg-pseudo-fullscreen")) {
+          event.preventDefault(); event.stopPropagation(); $("#fullscreen-button")?.click(); return;
+        }
         if (key === "escape" && touchEditing) {
           event.preventDefault(); event.stopPropagation(); setTouchEditing(false); return;
         }
@@ -6228,6 +6444,8 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
   // Boot.
   // ---------------------------------------------------------------------------
   applyTheme(false);
+  initMobileUX();
+  initMobileNav();
   wireEvents();
   wirePlayerExtras();
   wireSearch();

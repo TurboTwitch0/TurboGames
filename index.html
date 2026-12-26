@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0b1018" />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
@@ -119,6 +119,7 @@
           <a id="tg-workshop-button" class="library-shortcut tg-workshop-button" href="workshop.html" aria-label="Open TurboGames Workshop"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></svg><span class="shortcut-label">Workshop</span></a>
           <button id="tg-hub-button" class="library-shortcut tg-hub-button" type="button" aria-label="Open Turbo Hub" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.6"/><rect x="14" y="4" width="6" height="6" rx="1.6"/><rect x="4" y="14" width="6" height="6" rx="1.6"/><rect x="14" y="14" width="6" height="6" rx="1.6"/></svg><span class="shortcut-label">Hub</span></button>
         </nav>
+        <button id="tg-mobile-menu" class="tg-mobile-menu" type="button" aria-label="Open navigation menu" aria-controls="tg-nav-sheet" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
       </header>
 
       <div id="tg-offline-banner" class="tg-offline-banner" role="status" hidden>
@@ -284,6 +285,46 @@
       </div>
     </dialog>
 
+    <dialog id="tg-nav-sheet" class="tg-nav-sheet" aria-labelledby="tg-nav-title">
+      <div class="tg-nav-shell">
+        <header class="tg-nav-head"><div><p class="eyebrow">TurboGames</p><h2 id="tg-nav-title">Menu</h2></div><button id="tg-nav-close" class="icon-button close-button" type="button" aria-label="Close navigation menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+        <div class="tg-nav-body">
+          <p class="tg-nav-label">Explore</p>
+          <div class="tg-nav-grid">
+            <a href="#top" data-tg-nav="home"><span class="tg-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4Z"/></svg></span><span><strong>Home</strong><small>Featured and picks</small></span></a>
+            <a href="#catalog" data-tg-nav="browse"><span class="tg-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span><span><strong>Browse games</strong><small>Search and categories</small></span></a>
+            <button type="button" data-tg-nav="saved"><span class="tg-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.8 5.8a5.5 5.5 0 0 0-7.8 0L12 7l-1-1.2a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-8.4a5.5 5.5 0 0 0 0-7.8Z"/></svg></span><span><strong>Saved</strong><small>Your favorites</small></span></button>
+            <button type="button" data-tg-nav="recent"><span class="tg-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.7 7M3 4v7h7M12 7v5l3 2"/></svg></span><span><strong>Recent</strong><small>Jump back in</small></span></button>
+            <a href="party.html"><span class="tg-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19l4-11 7 7-11 4ZM14 4l1.2 2.4M18.5 3.5l.4 2.7M21 9l-2.4 1M10.5 3l.8 1.8"/></svg></span><span><strong>Party Cup</strong><small>Pass and play</small></span></a>
+            <a href="challenge.html"><span class="tg-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 12 20 5M18 3l2 2-2 2"/></svg></span><span><strong>Challenge a Friend</strong><small>Share a score</small></span></a>
+            <a href="workshop.html"><span class="tg-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span><span><strong>Workshop</strong><small>Build and share levels</small></span></a>
+            <a href="health.html"><span class="tg-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-7 4.5 14 2.5-7H21"/></svg></span><span><strong>Game Health</strong><small>Status and fixes</small></span></a>
+          </div>
+          <p class="tg-nav-label">Tools</p>
+          <div class="tg-nav-tools">
+            <button type="button" data-tg-nav="search">Search</button>
+            <button type="button" data-tg-nav="filters">Filters</button>
+            <button type="button" data-tg-open="hub">Turbo Hub</button>
+            <button type="button" data-tg-open="collections">Collections</button>
+            <button type="button" data-tg-open="offline">Offline Games</button>
+            <button type="button" data-tg-open="saves">Save Manager</button>
+            <button type="button" data-tg-open="proxies">Proxies</button>
+            <button type="button" data-tg-open="stats">Profile &amp; achievements</button>
+            <button type="button" data-tg-open="themes">Themes &amp; layout</button>
+          </div>
+          <button type="button" class="tg-nav-controller" data-tg-controller><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a4 4 0 0 1 4 4v3a2.5 2.5 0 0 1-4.5 1.5L15 15H9l-1.5 1.5A2.5 2.5 0 0 1 3 15v-3a4 4 0 0 1 4-4Zm1 3v3M6.5 12.5h3M16 11.5h.01M18 13.5h.01"/></svg> Controller setup</button>
+        </div>
+      </div>
+    </dialog>
+
+    <nav id="tg-bottom-nav" class="tg-bottom-nav" aria-label="Quick navigation">
+      <a href="#top" data-tg-bottom="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4Z"/></svg><span>Home</span></a>
+      <a href="#catalog" data-tg-bottom="browse"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Browse</span></a>
+      <button type="button" data-tg-bottom="saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 5.8a5.5 5.5 0 0 0-7.8 0L12 7l-1-1.2a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-8.4a5.5 5.5 0 0 0 0-7.8Z"/></svg><span>Saved</span></button>
+      <a href="party.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l4-11 7 7-11 4ZM14 4l1.2 2.4M18.5 3.5l.4 2.7M21 9l-2.4 1M10.5 3l.8 1.8"/></svg><span>Party</span></a>
+      <button type="button" data-tg-open="hub"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.6"/><rect x="14" y="4" width="6" height="6" rx="1.6"/><rect x="4" y="14" width="6" height="6" rx="1.6"/><rect x="14" y="14" width="6" height="6" rx="1.6"/></svg><span>Hub</span></button>
+    </nav>
+
     <dialog id="game-dialog" class="game-dialog" aria-labelledby="dialog-title">
       <div id="player-surface" class="player-surface">
       <div class="dialog-bar">
@@ -309,7 +350,7 @@
       </section>
       <p id="player-status" class="player-status" role="status"></p>
       <p id="player-proxy-note" class="player-proxy-note" role="status" aria-live="polite" hidden></p>
-      <div id="player-loading" class="player-loading" role="status" hidden><img src="assets/brand/turbogames-mark.svg" width="64" height="64" alt="" /><h3>Opening game…</h3><p id="download-status" aria-live="off"></p><div class="launch-progress-row"><progress id="launch-progress" aria-label="Game page loading"></progress><span id="launch-progress-label" class="launch-progress-label" aria-hidden="true"></span></div><p id="loading-proxy-status" class="loading-proxy-status" hidden></p><div id="slow-loading" class="slow-loading" hidden><p>Still loading. Large games and files from other sites can take longer.</p><div><button id="cancel-loading" class="text-button" type="button">Cancel and browse</button><a id="loading-new-tab" class="text-button" target="_blank" rel="noopener noreferrer">Open in new tab <svg class="arrow-up-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div></div></div>
+      <div id="player-loading" class="player-loading" role="status" hidden><img class="player-loading-mark" src="assets/brand/turbogames-mark.svg" width="64" height="64" alt="" /><h3>Opening game…</h3><p id="download-status" aria-live="off"></p><div class="launch-progress-row"><progress id="launch-progress" aria-label="Game page loading"></progress><span id="launch-progress-label" class="launch-progress-label" aria-hidden="true"></span></div><p id="loading-elapsed" class="loading-elapsed" aria-hidden="true"></p><p id="loading-tip" class="loading-tip"></p><p id="loading-proxy-status" class="loading-proxy-status" hidden></p><div id="slow-loading" class="slow-loading" hidden><p>Still loading. Large games and files from other sites can take longer.</p><div><button id="cancel-loading" class="text-button" type="button">Cancel and browse</button><a id="loading-new-tab" class="text-button" target="_blank" rel="noopener noreferrer">Open in new tab <svg class="arrow-up-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div></div></div>
       <div id="player-recovery" class="player-recovery" hidden>
         <span class="recovery-icon" aria-hidden="true">↻</span>
         <h3 id="recovery-title">This game couldn't load</h3>

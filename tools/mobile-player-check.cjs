@@ -516,11 +516,11 @@ async function checkMobileHomepage(browser) {
 
 async function checkRealGames(browser) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
-  const page = await context.newPage();
+  let page = await context.newPage();
   page.setDefaultTimeout(20000);
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
-  const client = await touchClient(page);
+  let client = await touchClient(page);
 
   // Platformer: real HTML5 platformer driven by joystick and Fire.
   const soul = await openGame(page, soulGame);
@@ -553,6 +553,13 @@ async function checkRealGames(browser) {
   assert.equal(afterJump, 0, "Soul Jumper should release every key when fingers lift");
   report.gameplay.push({ game: "Soul Jumper", type: "platformer (HTML5, generic touch pad)", result: `hero moved x ${Math.round(start.x)} -> ${Math.round(moved.x)}, jumped to y ${Math.round(apex)}; keys released` });
 
+  // Start the next games on a fresh page so Chromium does not keep the synthetic multi-touch page state.
+  await page.close();
+  page = await context.newPage();
+  page.setDefaultTimeout(20000);
+  page.on("pageerror", error => errors.push(error.message));
+  client = await touchClient(page);
+
   // Racing: Skyline Sprint with its own native touch controls.
   await page.setViewportSize({ width: 844, height: 390 });
   const race = await openGame(page, racingGame);
@@ -584,18 +591,26 @@ async function checkRealGames(browser) {
   const shooter = await openGame(page, shooterGame);
   await page.waitForTimeout(1600);
   assert.equal(await page.evaluate(() => document.body.classList.contains("tg-touch-active")), false, "Star Defenders uses native touch controls; external pad must stay hidden");
+  // The original game opens on its mode menu; start Campaign before testing the touch pad.
+  const campaignButton = shooter.getByRole("button", { name: /Campaign/i });
+  if (await campaignButton.count()) {
+    await campaignButton.first().tap();
+    await page.waitForTimeout(350);
+  }
   const fireBox = await shooter.locator('#tgo-touch .tgo-btn[aria-label="FIRE"]').boundingBox();
   const rightBox = await shooter.locator('#tgo-touch .tgo-btn[aria-label="ArrowRight"]').boundingBox();
   assert.ok(fireBox && fireBox.width >= 43.5 && fireBox.height >= 43.5, "Native FIRE button should be at least 44px");
   assert.ok(rightBox && rightBox.width >= 43.5 && rightBox.height >= 43.5, "Native arrow button should be at least 44px");
   await page.touchscreen.tap(rightBox.x + rightBox.width / 2, rightBox.y + rightBox.height / 2);
-  await touch(client, "touchStart", [{ x: fireBox.x + fireBox.width / 2, y: fireBox.y + fireBox.height / 2, id: 61 }]);
+  // A CDP session made after the game frame exists is needed to send touch input into the frame.
+  const shooterClient = await touchClient(page);
+  await touch(shooterClient, "touchStart", [{ x: fireBox.x + fireBox.width / 2, y: fireBox.y + fireBox.height / 2, id: 61 }]);
   let score = 0;
   for (let i = 0; i < 25 && score === 0; i++) {
     await page.waitForTimeout(160);
     score = await shooter.evaluate(() => Number(TGO.S.score) || 0);
   }
-  await touch(client, "touchEnd");
+  await touch(shooterClient, "touchEnd");
   await page.waitForTimeout(150);
   const shooterKeys = await shooter.evaluate(() => Object.values(TGO.keys).filter(Boolean).length);
   assert.ok(score > 0, "Holding the native FIRE touch button should destroy invaders and score");

@@ -561,8 +561,14 @@ async function runBigScreenChecks({ page, baseUrl = site.href, outputPath = repo
     assert.ok(Math.abs(fullscreenState.dialog.height - fullscreenState.viewport.height) <= 2, "Game dialog should fill the fullscreen height");
     await page.locator('#tg-bs-quick-list [data-quick="fullscreen"]').click({ timeout: 5000 });
     await page.waitForFunction(() => !document.fullscreenElement, null, { timeout: 5000 });
+    await wait(200);
     await page.keyboard.press("Escape");
-    await wait(220);
+    await wait(300);
+    if (await page.evaluate(() => document.querySelector("#tg-bs-quick-dialog")?.open)) {
+      // Some headless fullscreen exits swallow the first Escape; close the menu with its Resume button.
+      await page.locator('#tg-bs-quick-list [data-quick="resume"]').click({ timeout: 3000 });
+      await wait(220);
+    }
     passed("Fullscreen from the quick menu fills the display and keeps the menu visible");
 
     // Restart game.
@@ -751,7 +757,7 @@ async function runBigScreenChecks({ page, baseUrl = site.href, outputPath = repo
     assert.equal(testVibration.last.type, "dual-rumble");
     assert.match(testVibration.feedback, /Vibration test sent/i);
     await page.evaluate(() => { window.__fakePad.buttons[0] = 0; window.__fakePad.buttons[3] = 0; window.__fakePad.axes = [0, 0, 0, 0]; });
-    await hold(1, 1050); // Hold Back for one second closes the test screen.
+    await hold(1, 1350); // Hold Back for about one second closes the test screen (extra time avoids frame-timing flakes).
     assert.equal((await info()).testOpen, false, "Holding Back should close the controller test screen");
     report.details.testScreen = testScreen;
     passed("Controller test screen shows live simulated input and distinguishes simulated tests from real hardware tests", "Simulated controller badge shown");

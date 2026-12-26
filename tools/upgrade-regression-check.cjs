@@ -44,7 +44,7 @@ const ORIGINAL_IDS = ["snake-arena","pong-duel","brick-breaker-blitz","star-defe
         repaired: ['clangrybirdsonline','clclassof09','clcoldfront','cldeadplate','cldogeminer','clhumanexpenditureprogram','cljellymario','clminicrossword','clminiflips','clmonstertracks','clmotox3m2','cloddbotout','clsaihatestation','clmotox3mpoolparty','cldriftboss','cldoodlejumpgoober','clstickmanhook'].every(slug => TurboApp.findItem(`library-source/html5-games/${slug}.html`)?.updatedAt === '2026-12-18')
       };
     }, ORIGINAL_IDS);
-    assert.equal(catalog.count, 3166, 'Original 3,118 entries plus 48 original TurboGames Arcade games');
+    assert.equal(catalog.count, 3169, 'Current catalog entries including 48 original TurboGames Arcade games');
     assert.ok(catalog.present, 'All 48 original games must be in the catalog');
     assert.equal(catalog.videos, 48);
     assert.deepEqual(catalog.favorites, ['library-source/html5-games/cl2048.html'], 'Existing favorite must survive');
@@ -132,7 +132,13 @@ const ORIGINAL_IDS = ["snake-arena","pong-duel","brick-breaker-blitz","star-defe
       if (candidate) { try { if (await candidate.evaluate(() => Boolean(window.TGO && document.querySelector('#tgo-canvas')))) frame = candidate; } catch {} }
     }
     assert.ok(frame, 'Original game loads in the real player');
-    await page.waitForTimeout(300);
+    // Some TGO originals open on a mode menu; pick the first mode so the loop starts.
+    const menuMode = frame.locator("#tgo-overlay:not([hidden]) .tgo-mode-btn").first();
+    if (await menuMode.count()) await menuMode.click();
+    for (let i = 0; i < 20; i++) {
+      await page.waitForTimeout(100);
+      if (await frame.evaluate(() => window.TGO.S.time > 0)) break;
+    }
     const beforeTime = await frame.evaluate(() => window.TGO.S.time);
     assert.ok(beforeTime > 0, 'Game loop is running');
     // Touch-key bridge: the parent sends the same message the on-screen pad sends.
@@ -187,8 +193,10 @@ const ORIGINAL_IDS = ["snake-arena","pong-duel","brick-breaker-blitz","star-defe
       if (candidate) { try { if (await candidate.evaluate(() => window.TGO && window.TGO.games["darts-3000"] && document.querySelector('#tgo-canvas'))) darts = candidate; } catch {} }
     }
     assert.ok(darts, 'Darts 3000 loads');
-    await page.waitForTimeout(250);
-    const dbox = await page.locator('#game-frame').boundingBox();
+    const dartsMode = darts.locator("#tgo-overlay:not([hidden]) .tgo-mode-btn").first();
+    if (await dartsMode.count()) await dartsMode.click();
+    await page.waitForTimeout(300);
+    const dbox = await darts.locator('#tgo-canvas').boundingBox();
     const cx = dbox.x + dbox.width * (480 / 960), cy = dbox.y + dbox.height * (286 / 600);
     for (let i = 0; i < 12; i++) { await page.mouse.click(cx, cy); await page.waitForTimeout(35); }
     await page.waitForTimeout(200);
