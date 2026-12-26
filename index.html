@@ -105,6 +105,9 @@
           <img class="brand-symbol" src="assets/brand/turbogames-mark.svg" width="40" height="40" alt="" />
           <span>Turbo<span class="brand-accent">Games</span></span>
         </a>
+        <button id="tg-net-status" class="tg-net-status" type="button" data-tg-open="offline" data-state="online" aria-label="Connection status: Online. Open Offline Games" title="Online — open Offline Games">
+          <span class="tg-net-dot" aria-hidden="true"></span><span id="tg-net-label">Online</span>
+        </button>
         <div class="searchbox">
           <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
           <input id="search" type="search" autocomplete="off" enterkeyhint="search" placeholder="Search games and apps" aria-label="Search all games and apps" />
@@ -133,6 +136,11 @@
             <p class="eyebrow">Offline home</p>
             <h1 id="tg-offline-home-title">Ready to play without internet</h1>
             <p id="tg-offline-home-note" class="tg-offline-home-note"></p>
+          </div>
+          <div class="tg-offline-home-tools">
+            <input id="tg-offline-home-search" type="search" placeholder="Search downloaded games" aria-label="Search downloaded offline games" autocomplete="off" spellcheck="false" />
+            <button type="button" id="tg-offline-home-clear" class="secondary-action tg-compact-action" hidden>Clear search</button>
+            <span id="tg-offline-home-meta" class="tg-offline-home-meta"></span>
           </div>
           <div id="tg-offline-home-grid" class="tg-offline-home-grid"></div>
         </section>

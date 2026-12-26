@@ -131,3 +131,197 @@ test("storage summary adds game files and shared shell files without double coun
   // Old shell data without a valid cache name is ignored.
   assert.equal(core.summarizeStorage(registry, { version: "t1" }).shellBytes, 0);
 });
+
+test("offline list covers every compatible first-party original game and no third-party wrapper", () => {
+  const games = core.listGames();
+  assert.equal(games.length, 62, "all 62 compatible first-party originals are supported");
+  const ids = new Set(games.map(game => game.id));
+  for (const id of ["pulsar-hockey","skyline-sprint","glow-circuit","pocket-putt","stack-shift","beat-harbor","luma-relay","gravity-garden","coastline-rally","switchyard-express","lantern-depths","harbor-rescue","little-match","orbit-breaker"]) {
+    assert.equal(ids.has(id), true, `arcade/local original ${id} is supported`);
+  }
+  const tgoFiles = fs.readdirSync(path.join(root, "library-source/html5-games")).filter(name => /^tgo-.*\.html$/.test(name));
+  assert.equal(tgoFiles.length, 48);
+  for (const name of tgoFiles) {
+    const id = `library-source/html5-games/${name}`;
+    assert.equal(ids.has(id), true, `${name} is supported offline`);
+  }
+  for (const excluded of ["slope", "sandspiel", "orb-farm", "realmz-io", "bonk-io", "skribbl-io", "gartic-io"]) {
+    assert.equal(ids.has(excluded), false, `${excluded} is an outside or link-only wrapper and must not be cached`);
+  }
+  assert.equal(games.filter(game => game.kind === "arcade").length, 12);
+});
+
+test("content fingerprints and the release manifest match disk files", () => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, "offline-manifest.json"), "utf8"));
+  assert.equal(manifest.version, 1);
+  assert.equal(manifest.shell, core.SHELL_VERSION);
+  assert.equal(manifest.games.length, core.GAMES.length);
+  const crypto = require("node:crypto");
+  for (const game of core.GAMES) {
+    const entry = manifest.games.find(item => item.id === game.id);
+    assert.ok(entry, `manifest has ${game.id}`);
+    assert.deepEqual(entry.files, game.files);
+    assert.equal(entry.bytes, game.bytes);
+    const hash = crypto.createHash("sha256");
+    let bytes = 0;
+    for (const file of game.files) {
+      const data = fs.readFileSync(path.join(root, file.slice(1)));
+      bytes += data.length;
+      hash.update(file); hash.update("\0"); hash.update(data); hash.update("\0");
+    }
+    const version = "f" + hash.digest("hex").slice(0, 12);
+    assert.equal(entry.version, version, `${game.id} version is the content fingerprint`);
+    assert.equal(game.version, version);
+    assert.equal(entry.bytes, bytes);
+    assert.equal(core.isValidVersion(version), true);
+  }
+});
+
+test("service worker version and import stay in step with the shell version", () => {
+  const sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
+  const coreSource = fs.readFileSync(path.join(root, "offline-core.js"), "utf8");
+  const shell = coreSource.match(/const SHELL_VERSION = "([^"]+)";/)[1];
+  const swVersion = sw.match(/const SW_VERSION = "([^"]+)";/)[1];
+  assert.equal(swVersion, shell);
+  assert.match(sw, /importScripts\("\/offline-core\.js\?v=" \+ SW_VERSION\)/);
+  assert.match(sw, /updateViaCache/ .source ? /skipWaiting\(\)/ : /skipWaiting\(\)/);
+  assert.match(sw, /request\.cache === "reload"/, "fresh downloads bypass the installed cache");
+  assert.match(sw, /if \(url\.search && !isNavigation\) return;/, "queries only pass for navigation");
+  assert.match(sw, /if \(path === "\/api" \|\| path\.startsWith\("\/api\/"\)/, "proxy and API paths are never intercepted");
+  assert.equal(core.SHELL_FILES.includes("/offline-manifest.json"), true);
+  assert.equal(core.SHELL_FILES.includes("/sw.js"), false);
+});
+
+test("release target validation only allows allowlisted files and identical file sets", () => {
+  const game = core.gameById("glow-circuit");
+  const target = core.targetGame(game, { id: game.id, version: "f123456789abc", bytes: game.bytes + 4, files: game.files });
+  assert.equal(target.version, "f123456789abc");
+  assert.equal(target.bytes, game.bytes + 4);
+  assert.equal(core.targetGame(game, { id: game.id, version: "x1", bytes: 1, files: [...game.files, "/api/proxy"] }), null);
+  assert.equal(core.targetGame(game, { id: game.id, version: "bad version!", bytes: 1, files: game.files }), null);
+  assert.equal(core.targetGame(game, { id: "other", version: "x1", bytes: 1, files: game.files }), null);
+  const manifest = core.normalizeManifest({
+    version: 1, shell: core.SHELL_VERSION,
+    games: [
+      { id: game.id, version: "f123456789abc", bytes: game.bytes + 4, files: game.files },
+      { id: game.id, version: "bad version!", bytes: 1, files: game.files },
+      { id: "unknown", version: "x1", bytes: 1, files: game.files },
+      { id: game.id, version: "f999999999999", bytes: 2, files: [...game.files, "/games/evil.js"] }
+    ]
+  });
+  assert.equal(manifest.games[game.id].version, "f123456789abc");
+  assert.equal(core.normalizeManifest({ version: 2, shell: core.SHELL_VERSION, games: [] }).shell, "");
+});
+
+test("installed status needs the exact current version, not only a newer-looking string", () => {
+  const game = core.gameById("glow-circuit");
+  const files = game.files.map(file => ({ path: file, bytes: 5 }));
+  const entry = core.makeInstalledEntry(game, files, 1000);
+  assert.equal(core.installedStatus(game, entry), "ready");
+  assert.equal(core.installedStatus({ ...game, version: "z-newer" }, entry), "update");
+  assert.equal(core.installedStatus({ ...game, version: "a-older" }, entry), "update");
+  assert.equal(core.installedStatus({ ...game, version: game.version, files: [...game.files, "/games/other.js"] }, entry), "update");
+});
+
+test("download plan lists missing games, updates and exact byte estimates", () => {
+  const games = core.listGames();
+  const empty = core.downloadPlan(games, { games: {} });
+  assert.equal(empty.missing.length, games.length);
+  assert.equal(empty.updates.length, 0);
+  assert.equal(empty.missingBytes, games.reduce((total, game) => total + game.bytes, 0));
+  const first = games[0];
+  const entry = core.makeInstalledEntry(first, first.files.map(file => ({ path: file, bytes: 1 })), 10);
+  const plan = core.downloadPlan(games, { games: { [first.id]: entry } });
+  assert.equal(plan.missing.includes(first.id), false);
+  assert.equal(plan.updates.length, 0);
+  const outdatedGame = { ...first, version: "f-new" };
+  const plan2 = core.downloadPlan([outdatedGame, games[1]], { games: { [first.id]: entry } });
+  assert.deepEqual(plan2.updates, [first.id]);
+  assert.deepEqual(plan2.missing, [games[1].id]);
+  assert.equal(plan2.updateBytes, first.bytes);
+  assert.equal(plan2.totalBytes, first.bytes + games[1].bytes);
+  assert.equal(core.downloadPlan([first], { games: { [first.id]: { ...entry, version: "old", cache: core.cacheNameFor(first.id, "old") } } }).updates.length, 1);
+});
+
+test("saved scores are extracted from first-party game save formats", () => {
+  assert.deepEqual(core.extractGameScore("library-source/html5-games/tgo-snake-arena.html", {
+    "turbo-original-stats:snake-arena": JSON.stringify({ bestScore: 420, wins: 2, plays: 5 }),
+    "turbo-original-best:snake-arena": "350"
+  }), { score: 420, label: "Best score" });
+  assert.deepEqual(core.extractGameScore("library-source/html5-games/tgo-darts-3000.html", { "turbo-original-best:darts-3000": "180" }), { score: 180, label: "Best score" });
+  assert.deepEqual(core.extractGameScore("glow-circuit", { "glow-circuit:highScore": "77" }), { score: 77, label: "Best score" });
+  assert.deepEqual(core.extractGameScore("skyline-sprint", { "skyline-sprint:records": JSON.stringify({ list: [], score: 55 }) }), null, "non-score records are ignored");
+  assert.equal(core.extractGameScore("glow-circuit", { "glow-circuit:scores": JSON.stringify([{ score: 10 }, { score: 44 }]) })?.score, 44);
+  assert.equal(core.extractGameScore("glow-circuit", null), null);
+  assert.equal(core.extractGameScore("glow-circuit", "not json"), null);
+  assert.equal(core.extractGameScore("glow-circuit", { "glow-circuit:bestScore": "-5" }), null);
+  assert.equal(core.extractGameScore("glow-circuit", { "glow-circuit:bestScore": "99999999999999999" }), null);
+  const norm = core.normalizeScores({
+    "glow-circuit": { score: 12.9, label: "Best score", at: 5, offline: true },
+    "not-a-game": { score: 5 }, "skyline-sprint": { score: -1 }, "pulsar-hockey": { score: 3, label: 7 }
+  });
+  assert.deepEqual(Object.keys(norm), ["glow-circuit", "pulsar-hockey"]);
+  assert.equal(norm["glow-circuit"].score, 12);
+  assert.equal(norm["glow-circuit"].offline, true);
+  assert.equal(norm["pulsar-hockey"].label, "Best score");
+});
+
+test("queue rules pause interrupted jobs, drop unknown games and keep progress", () => {
+  const raw = [
+    { id: "glow-circuit", action: "download", state: "running", percent: 40, bytes: 100, totalBytes: 300, addedAt: 10 },
+    { id: "skyline-sprint", action: "update", state: "paused", reason: "interrupted", percent: 12, bytes: 5, totalBytes: 50 },
+    { id: "glow-circuit", action: "download", state: "queued" },
+    { id: "not-a-game", action: "download", state: "queued" },
+    { id: "pocket-putt", action: "weird", state: "weird", error: "x".repeat(500), attempts: 999 },
+    null, "string"
+  ];
+  const queue = core.normalizeQueue(raw, core.GAMES.map(game => game.id));
+  assert.equal(queue.length, 3);
+  assert.equal(queue[0].state, "paused");
+  assert.equal(queue[0].reason, "interrupted");
+  assert.equal(queue[0].percent, 40);
+  assert.equal(queue[0].bytes, 100);
+  assert.equal(queue[0].totalBytes, 300);
+  assert.equal(queue[1].action, "update");
+  assert.equal(queue[1].reason, "interrupted");
+  assert.equal(queue[2].action, "download");
+  assert.equal(queue[2].state, "paused");
+  assert.equal(queue[2].attempts, 20);
+  assert.equal(queue[2].error.length, 180);
+  assert.deepEqual(core.normalizeQueue("bad"), []);
+});
+
+test("offline metrics, journal and storage estimates validate and warn correctly", () => {
+  const metrics = core.normalizeOfflineMetrics({
+    everInstalled: { "glow-circuit": true, "not-a-game": true },
+    offlinePlays: 4, offlineSyncs: 2,
+    offlineScores: { "skyline-sprint": 123, "not-a-game": 4 }
+  });
+  assert.deepEqual(Object.keys(metrics.everInstalled), ["glow-circuit"]);
+  assert.deepEqual(Object.keys(metrics.offlineScores), ["skyline-sprint"]);
+  assert.equal(metrics.offlinePlays, 4);
+  assert.equal(metrics.offlineSyncs, 2);
+  const journal = core.normalizeJournal({
+    pending: { "glow-circuit": { at: 100, reason: "save" }, "bad": { at: 5 } },
+    pendingPlay: true, lastSync: 99
+  });
+  assert.deepEqual(Object.keys(journal.pending), ["glow-circuit"]);
+  assert.equal(journal.pendingPlay, true);
+  assert.equal(journal.lastSync, 99);
+  const low = core.storageStatus({ usage: 950, quota: 1000 }, 100);
+  assert.equal(low.free, 50);
+  assert.equal(low.low, true);
+  assert.equal(low.canFit, false);
+  const tiny = core.storageStatus({ usage: 100, quota: 1000 }, 0);
+  assert.equal(tiny.low, true, "under 8 MB free is low");
+  assert.equal(tiny.canFit, false, "a 64 KB safety margin must fit");
+  const small = core.storageStatus({ usage: 100, quota: 4 * 1024 * 1024 }, 0);
+  assert.equal(small.low, true, "under 8 MB free is low");
+  assert.equal(small.canFit, true);
+  const huge = core.storageStatus({ usage: 50 * 1024 * 1024, quota: 10 * 1024 * 1024 * 1024 }, 50 * 1024 * 1024);
+  assert.equal(huge.low, false);
+  assert.equal(huge.canFit, true);
+  assert.equal(core.storageStatus(null, 10).canFit, true);
+  assert.equal(core.stageCacheName("glow-circuit", "f1"), "tg-offline-stage-glow-circuit-vf1");
+  assert.equal(core.normalizeShell(null), null);
+});

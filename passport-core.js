@@ -77,11 +77,12 @@
     { id: "multiplayer", label: "Multiplayer & friends", icon: "🎮" },
     { id: "scores", label: "High scores", icon: "🎯" },
     { id: "originals", label: "Original games", icon: "🏆" },
-    { id: "workshop", label: "Workshop", icon: "🧱" }
+    { id: "workshop", label: "Workshop", icon: "🧱" },
+    { id: "offline", label: "Offline play", icon: "📥" }
   ]);
   const CATEGORY_IDS = new Set(CATEGORIES.map(category => category.id));
 
-  /* ---------- Achievements (30 existing + 31 new = 61) ---------- */
+  /* ---------- Achievements (30 existing + 31 new + 6 offline = 67) ---------- */
   const A = (id, name, desc, icon, category, goal, xp, progress) => Object.freeze({ id, name, desc, icon, category, goal, xp, progress });
   const ACHIEVEMENTS = Object.freeze([
     /* Existing TurboGames achievements. Same ids, names, descriptions, icons and goals. */
@@ -147,7 +148,15 @@
     A("workshop-expert", "Floor Planner", "Save a Hard or Expert Workshop level", "📐", "workshop", 1, 60, m => m.workshopHardLevels),
     A("workshop-tutorial", "Workshop Student", "Finish the Workshop tutorial", "🎓", "workshop", 1, 30, m => m.workshopTutorial ? 1 : 0),
     A("daily-7", "Mission Regular", "Complete 7 daily challenges or missions", "📆", "challenges", 7, 80, m => m.dailyDone),
-    A("weekly-4", "Weekly Champion", "Complete 4 weekly challenges", "🗓️", "challenges", 4, 80, m => m.weeklyDone)
+    A("weekly-4", "Weekly Champion", "Complete 4 weekly challenges", "🗓️", "challenges", 4, 80, m => m.weeklyDone),
+
+    /* Offline play achievements. Progress comes from the local offline ledger. */
+    A("offline-first", "Offline Ready", "Download your first game for offline play", "📥", "offline", 1, 20, m => m.offlineInstalled || 0),
+    A("offline-five", "Offline Pack", "Download 5 games for offline play", "🎒", "offline", 5, 40, m => m.offlineInstalled || 0),
+    A("offline-twenty", "Carry the Arcade", "Download 20 games for offline play", "🧳", "offline", 20, 80, m => m.offlineInstalled || 0),
+    A("offline-play", "No Signal, Still Playing", "Play a downloaded game while offline", "✈️", "offline", 1, 30, m => m.offlinePlays || 0),
+    A("offline-score", "Offline High Score", "Set a high score after playing offline", "🎯", "offline", 1, 30, m => m.offlineScores || 0),
+    A("offline-sync", "Back in Sync", "Reconnect and sync offline progress", "🔄", "offline", 1, 30, m => m.offlineSyncs || 0)
   ]);
   const ACHIEVEMENT_BY_ID = new Map(ACHIEVEMENTS.map(item => [item.id, item]));
   const LEGACY_ACHIEVEMENT_IDS = Object.freeze(ACHIEVEMENTS.slice(0, 30).map(item => item.id));

@@ -112,3 +112,127 @@ html[data-offline="on"] #catalog { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .tg-offline-progress-bar span { transition: none; }
 }
+
+/* Clear online/offline indicator in the top bar. */
+.tg-net-status {
+  display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto;
+  height: 36px; padding: 0 11px; border: 1px solid var(--line); border-radius: 99px;
+  background: var(--panel); color: var(--lime); font: 700 11px/1 var(--mono, ui-monospace, monospace);
+  letter-spacing: .03em; white-space: nowrap; cursor: pointer;
+}
+.tg-net-status:hover { border-color: var(--lime); background: color-mix(in srgb, var(--lime) 10%, var(--panel)); }
+.tg-net-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 20%, transparent); flex: 0 0 auto; }
+.tg-net-status[data-state="offline"] { color: #ffb08a; border-color: #ffb08a66; background: #ffb08a12; }
+.tg-net-status[data-state="syncing"] { color: #6ee7f2; border-color: #6ee7f266; background: #6ee7f212; }
+.tg-net-status[data-state="syncing"] .tg-net-dot { animation: tg-net-pulse 1s ease-in-out infinite; }
+@keyframes tg-net-pulse { 50% { opacity: .35; } }
+@media (max-width: 480px) {
+  .tg-net-status { height: 34px; padding: 0 8px; font-size: 10px; gap: 5px; }
+  .tg-net-dot { width: 7px; height: 7px; }
+}
+@media (max-width: 860px) and (min-height: 521px) and (max-width: 480px) {
+  .tg-net-status { order: 1; }
+  .library-shortcuts { order: 2; margin-left: auto !important; }
+  .tg-mobile-menu { order: 3; }
+  .topbar .searchbox { order: 4; }
+}
+@media (max-width: 860px) and (min-height: 521px) {
+  .tg-net-status { order: 1; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .tg-net-status { height: 34px; padding: 0 9px; }
+}
+@media (prefers-reduced-motion: reduce) { .tg-net-status[data-state="syncing"] .tg-net-dot { animation: none; } }
+
+/* Dedicated offline home search and summary. */
+.tg-offline-home-tools { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; }
+.tg-offline-home-tools input {
+  flex: 1 1 220px; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid var(--line);
+  border-radius: 12px; background: var(--panel); color: var(--ink); font: inherit; font-size: 16px;
+}
+.tg-offline-home-tools input:focus { outline: 2px solid color-mix(in srgb, var(--lime) 65%, transparent); outline-offset: 1px; }
+.tg-offline-home-tools .secondary-action { flex: 0 0 auto; }
+.tg-offline-home-meta { color: var(--muted); font-size: 11px; line-height: 1.45; flex: 1 1 100%; }
+.tg-offline-best { color: var(--lime); font-size: 11px; font-weight: 600; line-height: 1.4; }
+.tg-offline-home-copy .tg-offline-best { color: var(--lime); }
+
+/* Dialog additions: updates, queue, library panels, storage management. */
+.tg-offline-update-banner {
+  padding: 12px 13px; border: 1px solid #ffcf6555; border-radius: 14px;
+  background: color-mix(in srgb, #ffcf65 7%, var(--panel));
+}
+.tg-offline-update-banner h3 { color: #ffcf65; }
+.tg-offline-batch-actions { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; }
+.tg-offline-batch-actions .primary-action, .tg-offline-batch-actions .secondary-action { flex: 0 1 auto; }
+.tg-offline-update-app { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; }
+.tg-offline-update-app .secondary-action { flex: 0 0 auto; }
+.tg-offline-notice {
+  display: block; margin-top: 2px; padding: 5px 8px; border-radius: 8px;
+  background: color-mix(in srgb, #ffcf65 9%, transparent); color: #ffe3a3; font-size: 11px; line-height: 1.5;
+}
+.tg-offline-queue-section {
+  padding: 12px 13px; border: 1px solid var(--line); border-radius: 15px; background: var(--panel);
+}
+.tg-offline-queue-summary { color: var(--ink); }
+.tg-offline-queue-tools, .tg-offline-job-actions, .tg-offline-storage-actions { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; }
+.tg-offline-queue-tools .primary-action, .tg-offline-queue-tools .secondary-action,
+.tg-offline-job-actions .primary-action, .tg-offline-job-actions .secondary-action,
+.tg-offline-storage-actions .primary-action, .tg-offline-storage-actions .secondary-action { flex: 0 1 auto; min-height: 44px; }
+.tg-offline-queue-list { display: grid; gap: 8px; }
+.tg-offline-job {
+  display: grid; gap: 8px; padding: 10px 11px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--panel-raised, var(--panel));
+}
+.tg-offline-job.is-failed { border-color: #ffb08a66; background: #ffb08a10; }
+.tg-offline-job.is-paused { border-color: #ffcf6555; }
+.tg-offline-job-main { display: grid; gap: 6px; min-width: 0; }
+.tg-offline-job-copy { display: grid; gap: 3px; min-width: 0; }
+.tg-offline-job-copy strong { font-size: 13px; overflow-wrap: anywhere; }
+.tg-offline-job-status { color: var(--muted); font-size: 11px; line-height: 1.45; overflow-wrap: anywhere; }
+.tg-offline-job .tg-offline-progress { max-width: none; width: 100%; }
+.tg-offline-card.is-queued { border-color: color-mix(in srgb, #ffcf65 35%, var(--line)); }
+.tg-offline-highlights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tg-offline-panel {
+  display: grid; align-content: start; gap: 8px; min-width: 0; padding: 12px 13px;
+  border: 1px solid var(--line); border-radius: 15px; background: var(--panel);
+}
+.tg-offline-panel h3 { margin: 0; }
+.tg-offline-offline-achievements, .tg-offline-scores { display: grid; gap: 7px; }
+.tg-offline-offline-achievement, .tg-offline-score-row {
+  display: flex; align-items: center; gap: 8px 9px; padding: 8px 9px; border: 1px solid var(--line);
+  border-radius: 11px; background: var(--panel-raised, var(--panel)); min-width: 0;
+}
+.tg-offline-offline-achievement { opacity: .72; }
+.tg-offline-offline-achievement.is-unlocked { opacity: 1; border-color: color-mix(in srgb, var(--lime) 35%, var(--line)); }
+.tg-offline-achievement-icon { font-size: 19px; line-height: 1; flex: 0 0 auto; }
+.tg-offline-achievement-copy, .tg-offline-score-copy { display: grid; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.tg-offline-achievement-copy strong, .tg-offline-score-copy strong { font-size: 12px; overflow-wrap: anywhere; }
+.tg-offline-achievement-copy span, .tg-offline-score-copy span { color: var(--muted); font-size: 10.5px; line-height: 1.4; overflow-wrap: anywhere; }
+.tg-offline-score-row img { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; background: #0b1018; flex: 0 0 auto; }
+.tg-offline-score-value { display: grid; justify-items: end; gap: 1px; font-size: 13px; font-weight: 700; color: var(--lime); white-space: nowrap; flex: 0 0 auto; }
+.tg-offline-score-value small { color: #ffcf65; font-size: 9px; font-weight: 600; }
+.tg-offline-storage-section {
+  padding: 12px 13px; border: 1px solid var(--line); border-radius: 15px; background: var(--panel);
+}
+.tg-offline-storage-bar { display: block; height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.tg-offline-storage-bar span { display: block; height: 100%; border-radius: inherit; background: var(--lime); transition: width .2s linear; }
+.tg-offline-storage-section .tg-offline-alert { width: 100%; }
+.tg-offline-danger-action.is-armed { border-color: #ffb08a; color: #ffd0b0; }
+.tg-offline-empty { overflow-wrap: anywhere; }
+.tg-offline-card, .tg-offline-copy, .tg-offline-note, .tg-offline-status { overflow-wrap: anywhere; }
+
+@media (max-width: 760px) {
+  .tg-offline-highlights { grid-template-columns: 1fr; }
+  .tg-offline-batch-actions { width: 100%; }
+  .tg-offline-batch-actions .primary-action { flex: 1 1 100%; }
+}
+@media (max-width: 520px) {
+  .tg-offline-queue-section, .tg-offline-storage-section, .tg-offline-update-banner { padding: 10px; }
+  .tg-offline-queue-tools .primary-action, .tg-offline-queue-tools .secondary-action,
+  .tg-offline-job-actions .primary-action, .tg-offline-job-actions .secondary-action,
+  .tg-offline-storage-actions .primary-action, .tg-offline-storage-actions .secondary-action { flex: 1 1 auto; }
+  .tg-offline-home-tools .secondary-action { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tg-offline-storage-bar span { transition: none; }
+}

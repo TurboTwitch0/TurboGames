@@ -1,8 +1,17 @@
-/* TurboGames service worker: caches only allowlisted first-party files.
+/* TurboGames service worker: caches only allowlisted first-party shell files.
    It never caches network responses in the fetch handler, never handles
    cross-origin or proxy requests, and keeps old offline copies until a new
-   copy is complete. Rules and file lists live in offline-core.js. */
-importScripts("/offline-core.js");
+   copy is complete. Rules and file lists live in offline-core.js.
+
+   Outdated worker safety:
+   - SW_VERSION changes with every offline release and is part of the
+     offline-core.js import URL, so a browser cannot reuse an old rule file.
+   - Shell and navigation requests are network-first. Unknown paths bypass
+     the worker, so a new release is never blocked by an old worker.
+   - The new shell is installed and validated before skipWaiting. Activation
+     removes only old shell caches. */
+const SW_VERSION = "2026-12-26.2";
+importScripts("/offline-core.js?v=" + SW_VERSION);
 const C = self.TurboOfflineCore;
 const ORIGIN = self.location.origin;
 const SHELL_CACHE = C.shellCacheName(C.SHELL_VERSION);
@@ -46,6 +55,7 @@ self.addEventListener("install", event => {
         if (new URL(response.url).origin !== ORIGIN) throw new Error("Blocked shell origin");
         const buffer = await response.arrayBuffer();
         if (!buffer.byteLength) throw new Error(`Empty shell file: ${path}`);
+        if (buffer.byteLength > C.MAX_FILE_BYTES) throw new Error(`Oversized shell file: ${path}`);
         const type = response.headers.get("Content-Type") || "application/octet-stream";
         await cache.put(abs(path), new Response(buffer, { status: 200, headers: { "Content-Type": type } }));
         files.push({ path, bytes: buffer.byteLength });
@@ -67,8 +77,9 @@ self.addEventListener("install", event => {
   })());
 });
 
-/* Activate: keep the current shell and every game cache. Old shell caches
-   from earlier versions are removed only after the new shell is complete. */
+/* Activate: keep the current shell and every game, registry and staging
+   cache. Old shell caches from earlier versions are removed only after the
+   new shell is complete. */
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
     const names = await caches.keys();
@@ -98,13 +109,23 @@ async function loadState() {
     const registryCache = await caches.open(REGISTRY_CACHE);
     const shell = C.normalizeShell(await readJson(registryCache, SHELL_KEY));
     const registry = C.normalizeRegistry(await readJson(registryCache, GAMES_KEY));
-    const gameByPath = new Map();
-    for (const entry of Object.values(registry.games)) {
-      for (const file of entry.files) gameByPath.set(file.path, entry);
-    }
-    return { shell, gameByPath };
-  })().catch(() => ({ shell: null, gameByPath: new Map() }));
+    const games = new Map();
+    for (const entry of Object.values(registry.games)) games.set(entry.id, entry);
+    return { shell, games, gameByPath: new Map(), key: "" };
+  })().catch(() => ({ shell: null, games: new Map(), gameByPath: new Map(), key: "" }));
   return statePromise;
+}
+/* Cache the path-to-game lookup separately when the registry changes. */
+let pathIndex = { key: "", map: new Map() };
+async function gameForPath(path) {
+  const state = await loadState();
+  const key = [...state.games.entries()].map(([id, entry]) => `${id}:${entry.version}`).join("|");
+  if (pathIndex.key !== key) {
+    const map = new Map();
+    for (const entry of state.games.values()) for (const file of entry.files) map.set(file.path, entry);
+    pathIndex = { key, map };
+  }
+  return pathIndex.map.get(path) || null;
 }
 
 async function matchCache(cacheName, path) {
@@ -120,13 +141,19 @@ async function cachedShell(path) {
   return matchCache(state.shell.cache, path);
 }
 async function networkFirst(request, path) {
-  try { return await fetch(request); }
-  catch (error) {
+  try {
+    const response = await fetch(request);
+    if (response && response.ok && new URL(response.url).origin === ORIGIN) return response;
+    if (response) return response;
+  } catch (error) {
     const cached = await cachedShell(path);
     if (cached) return cached;
     throw error;
   }
+  return fetch(request);
 }
+/* Navigations may carry deep-link queries such as /?play=glow-circuit. The
+   query is never cached or used as a cache key. Online always uses network. */
 async function offlineNavigation(request, path) {
   try { return await fetch(request); }
   catch { /* Offline or no network: use the cached shell. */ }
@@ -147,16 +174,21 @@ self.addEventListener("fetch", event => {
   if (!path) return;
   // Never touch the proxy, API routes or internal registry keys.
   if (path === "/api" || path.startsWith("/api/") || path.startsWith("/__tg_offline__/")) return;
-  if (url.search) return;
   const isNavigation = request.mode === "navigate";
+  // Only navigation requests may carry a query string. Resource requests with
+  // a query bypass the worker, so new cache-busted release files are untouched.
+  if (url.search && !isNavigation) return;
   event.respondWith((async () => {
     try {
-      const state = await loadState();
-      const installed = state.gameByPath.get(path);
+      const installed = path === "/" || path === "/index.html" ? null : await gameForPath(path);
       if (installed) {
-        // Installed game files come from their own versioned cache first.
-        const cached = await matchCache(installed.cache, path);
-        if (cached) return cached;
+        // A fresh download or update asks for the network copy. Never return
+        // the old cached file to an explicit reload/no-store request.
+        const wantsFresh = request.cache === "reload" || request.cache === "no-store";
+        if (!wantsFresh) {
+          const cached = await matchCache(installed.cache, path);
+          if (cached) return cached;
+        }
         return await fetch(request);
       }
       if (isNavigation) return await offlineNavigation(request, path);

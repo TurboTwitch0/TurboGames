@@ -1965,7 +1965,7 @@
       // In offline mode the service worker cannot serve requests made by a
       // sandboxed frame. Inline same-origin game scripts that the offline
       // cache already holds, so original games start without a network.
-      if (document.documentElement.dataset.offline === "on") {
+      if (document.documentElement.dataset.offline === "on" || navigator.onLine === false) {
         const tags = [...html.matchAll(/<script\b([^>]*?)\bsrc\s*=\s*["']([^"']+)["']([^>]*?)>\s*<\/script>/gi)];
         for (const tag of tags) {
           const attrs = tag[1] + tag[3];
