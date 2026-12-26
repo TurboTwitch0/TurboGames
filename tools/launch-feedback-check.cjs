@@ -31,6 +31,18 @@ async function checkActions(page, panel) {
   const releases = [];
   try {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    // Keep controlled download routes visible: an active offline service worker
+    // can pass same-origin game requests around page.route().
+    await context.addInitScript(() => {
+      if (window !== window.top) return;
+      try {
+        if (navigator.serviceWorker) {
+          Object.defineProperty(navigator.serviceWorker, "register", {
+            configurable: true, value: () => Promise.reject(new Error("Service worker disabled in test"))
+          });
+        }
+      } catch {}
+    });
     if (!['127.0.0.1', 'localhost'].includes(new URL(site).hostname)) {
       const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
       api = await request.newContext({ ...(proxy ? { proxy: { server: proxy } } : {}), timeout: 25000 });

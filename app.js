@@ -1459,20 +1459,80 @@
     }
     return html;
   }
-  // Retry temporary failures once for the local game document and its
-  // shared support files. A missing file goes straight to recovery.
-  async function fetchGamePage(source, signal) {
-    const options = signal ? { signal } : {};
-    try {
-      const response = await fetch(source, options);
-      if (![408, 502, 503, 504].includes(response.status)) return response;
+  // Retry temporary failures with a short bounded backoff for the local game
+  // document and its shared support files. A missing file goes straight to
+  // recovery. Retry-After is respected; a long rate-limit window is not retried.
+  const TEMPORARY_STATUSES = [408, 425, 429, 500, 502, 503, 504];
+  function retryAfterMs(response) {
+    const raw = response.headers?.get?.("Retry-After");
+    if (!raw) return 0;
+    const text = raw.trim();
+    if (/^\d+$/.test(text)) return Number(text) * 1000;
+    const at = Date.parse(text);
+    return Number.isFinite(at) ? Math.max(0, at - Date.now()) : 0;
+  }
+  function waitForRetry(ms, signal) {
+    if (!ms) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      const finish = error => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        signal?.removeEventListener?.("abort", onAbort);
+        if (error) reject(error); else resolve();
+      };
+      const onAbort = () => finish(signal.reason || Object.assign(new Error("Aborted"), { name: "AbortError" }));
+      const timer = setTimeout(() => finish(), ms);
+      if (signal) {
+        if (signal.aborted) { finish(onAbortError()); return; }
+        signal.addEventListener("abort", onAbort, { once: true });
+      }
+    });
+  }
+  function onAbortError() {
+    return Object.assign(new Error("Aborted"), { name: "AbortError" });
+  }
+  function pageStatusMessage(status) {
+    if (status === 404) return "The game page was not found (HTTP 404). This source may have changed. Try again or choose another game.";
+    if (status === 403) return "The server refused this game page (HTTP 403: access denied). Check your connection and try again.";
+    if (status === 429) return "The server is busy (HTTP 429). Wait a moment, then try again.";
+    if (status === 410) return "The game page is no longer available (HTTP 410).";
+    if (status >= 500) return "The game server is temporarily unavailable (HTTP " + status + "). Try again in a moment.";
+    return "A file needed to start this game could not be downloaded (HTTP " + status + "). Check your connection and try again.";
+  }
+  async function fetchGamePage(source, signal, options = {}) {
+    const attempts = Math.max(1, options.attempts || 2);
+    const init = signal ? { signal } : {};
+    for (let attempt = 1; ; attempt++) {
+      let response;
+      try {
+        response = await fetch(source, init);
+      } catch (error) {
+        if (signal?.aborted || !(error instanceof TypeError) || attempt >= attempts) throw error;
+        const delay = Math.min(2000, 400 * (2 ** (attempt - 1)));
+        options.onRetry?.({ attempt, attempts, delay, reason: "The connection was interrupted." });
+        await waitForRetry(delay, signal);
+        continue;
+      }
+      if (!TEMPORARY_STATUSES.includes(response.status)) return response;
+      const retryAfter = retryAfterMs(response);
+      if (retryAfter > 30000 || attempt >= attempts) {
+        if (!response.ok) {
+          const failure = new Error(pageStatusMessage(response.status));
+          failure.pageMessage = failure.message;
+          failure.retryAfter = retryAfter;
+          if (retryAfter > 30000) failure.pageMessage += " The server asked to wait " + Math.ceil(retryAfter / 1000) + " seconds before another try.";
+          response.body?.cancel().catch(() => {});
+          throw failure;
+        }
+        return response;
+      }
       response.body?.cancel().catch(() => {});
-    } catch (error) {
-      if (signal?.aborted || !(error instanceof TypeError)) throw error;
+      const delay = retryAfter > 0 ? Math.max(300, Math.min(retryAfter, 30000)) : Math.min(2000, 400 * (2 ** (attempt - 1)));
+      options.onRetry?.({ attempt, attempts, delay, status: response.status, reason: pageStatusMessage(response.status) });
+      await waitForRetry(delay, signal);
     }
-    await new Promise(resolve => setTimeout(resolve, 400));
-    if (signal?.aborted) throw signal.reason;
-    return fetch(source, options);
   }
 
   // Only these local support files are reused. Their code still runs in the
@@ -1607,8 +1667,9 @@
     const cabinet = item.playerAssets === "cabinet";
     const touch = matchMedia("(pointer: coarse)").matches;
     const helper = (!cabinet || touch) && playerHelpers.get(item.playerAssets);
-    const [storage, compatibility, styles, controls, game, support, save, pad, viewport] = await Promise.all([
+    const [storage, recovery, compatibility, styles, controls, game, support, save, pad, viewport] = await Promise.all([
       playerAsset("vendor/indexeddb/indexeddb.js", signal),
+      playerAsset("vendor/games/source-recovery.js", signal),
       playerAsset("player-compat.js", signal),
       arcade && playerAsset("games/arcade/arcade.css", signal),
       arcade && playerAsset("games/arcade/arcade.js", signal),
@@ -1619,7 +1680,7 @@
       item.playerAssets === "clickteam" && import("./vendor/games/canvas-player.mjs")
     ]);
     const input = support && usesEmulator(item) && (cabinet || item.playerAssets === "nds") ? support : "";
-    return { bootstrap: storage + compatibility + save + pad + input, styles, controls, game, touch, viewport };
+    return { bootstrap: storage + recovery + compatibility + save + pad + input, styles, controls, game, touch, viewport };
   }
 
   function supportsLocalFile(item) {
@@ -1734,9 +1795,23 @@
         downloadStatus.textContent = "Opening the downloaded game page.";
       } else {
         [response, support] = await Promise.all([
-          fetchGamePage(source, signal), preparePlayerAssets(item, signal)
+          fetchGamePage(source, signal, {
+            attempts: 3,
+            onRetry(info) {
+              if (activeNonce !== nonce) return;
+              const label = info.status === 429 ? "The server is busy (HTTP 429)."
+                : info.status ? pageStatusMessage(info.status) : info.reason;
+              downloadStatus.textContent = label + " Trying again in " + (info.delay >= 1000 ? Math.round(info.delay / 1000) + " s" : "under 1 s") +
+                " (attempt " + (info.attempt + 1) + " of " + info.attempts + ")…";
+            }
+          }),
+          preparePlayerAssets(item, signal)
         ]);
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        if (!response.ok) {
+          const failure = new Error(pageStatusMessage(response.status));
+          failure.pageMessage = failure.message;
+          throw failure;
+        }
       }
       let html;
       if (cachedPage !== null) html = cachedPage;
@@ -1746,7 +1821,8 @@
         const chunks = [];
         let received = 0;
         let lastUpdate = 0;
-        const contentLength = Number(response.headers.get("content-length")) || 0;
+        const compressed = Boolean(response.headers.get("content-encoding"));
+        const contentLength = compressed ? 0 : Number(response.headers.get("content-length")) || 0;
         while (true) {
           const { done, value } = await reader.read();
           if (done) break;
@@ -1755,15 +1831,22 @@
           if (contentLength > 0) setLaunchProgress(Math.min(99, Math.max(4, Math.round((received / contentLength) * 92) + 4)));
           if (activeNonce === nonce && performance.now() - lastUpdate > 200) {
             const amount = received < 1048576 ? `${Math.ceil(received / 1024)} KB` : `${(received / 1048576).toFixed(1)} MB`;
-            const percent = contentLength > 0 ? ` (${Math.min(99, Math.round((received / contentLength) * 100))}%)` : "";
+            const percent = contentLength > 0 ? ` (${Math.min(100, Math.round((received / contentLength) * 100))}%)` : "";
             downloadStatus.textContent = `Game page: ${amount} downloaded${percent}. More files may load.`;
             lastUpdate = performance.now();
           }
         }
         chunks.push(decoder.decode());
         html = chunks.join("");
+        if (contentLength > 0 && received < contentLength) {
+          throw new Error("The game page stopped downloading early. Check your connection and try again.");
+        }
+        if (!html.trim()) throw new Error("The game page was empty. Try again in a moment.");
         setLaunchProgress(100);
-      } else html = await response.text();
+      } else {
+        html = await response.text();
+        if (!html.trim()) throw new Error("The game page was empty. Try again in a moment.");
+      }
       if (activeNonce !== nonce) return;
       if (!localCopy) rememberPage(item.id, Promise.resolve(html), html.length);
       if (localCopy) {
@@ -1890,7 +1973,9 @@
       }
       if (!localCopy) rememberItem(item);
     } catch (error) {
-      if (activeNonce === nonce && (timedOut || error.name !== "AbortError")) showRecovery(timedOut ? "The game page took too long to download. Check your connection, then try again or choose a smaller game." : "A file needed to start this game could not be downloaded. Check your connection and try again.");
+      if (activeNonce === nonce && (timedOut || error.name !== "AbortError")) showRecovery(timedOut
+        ? "The game page took too long to download. Check your connection, then try again or choose a smaller game."
+        : error.pageMessage || "A file needed to start this game could not be downloaded. Check your connection and try again.");
     } finally { clearTimeout(requestTimeout); }
   }
   function recoveryGame() {

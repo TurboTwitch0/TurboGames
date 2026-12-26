@@ -34,38 +34,36 @@
     })();
 
     var _fileCache = {};
-    // Download the large game data parts one at a time. Parallel large raw
-    // downloads can be dropped by the network, and response.blob() can fail in
-    // a sandboxed frame, so read each part as an ArrayBuffer and then assemble.
+    // Download the large game data parts one at a time with bounded retries,
+    // resume, real sizes, Cancel and Retry controls. Completed parts stay in
+    // memory when a later part fails. GitHub Raw is the primary address and
+    // its pinned jsDelivr copy is the approved alternative source.
     function _loadGameData() {
-      var parts = [];
-      function part(number, attempt) {
-        return fetch(PARTS_CDN + 'game.unx.part' + number).then(function(response) {
-          if (!response.ok) throw new Error('Could not download game data part ' + number + ' (HTTP ' + response.status + ').');
-          return response.arrayBuffer();
-        }).then(function(buffer) {
-          if (!buffer.byteLength) throw new Error('Game data part ' + number + ' was empty.');
-          return new Uint8Array(buffer);
-        }).catch(function(error) {
-          if (attempt >= 2) throw error;
-          return new Promise(function(resolve) { setTimeout(resolve, 700 * (attempt + 1)); })
-            .then(function() { return part(number, attempt + 1); });
-        });
-      }
-      function next(number) {
-        if (number > 3) {
-          var done = document.getElementById('loading-status');
-          if (done) done.textContent = 'Starting game…';
-          return Promise.resolve(new Blob(parts, { type: 'application/octet-stream' }));
+      var status = document.getElementById('loading-status');
+      var bar = document.getElementById('loading-bar');
+      // The runner hides #loading as soon as it initializes, before game.unx is
+      // fetched. Keep this panel outside that overlay so it stays visible.
+      return loadGameFiles([{ path: PARTS_CDN + 'game.unx', count: 3, name: 'game.unx' }], {
+        mount: document.body,
+        inline: false,
+        status: status,
+        liveStatus: true,
+        title: 'Downloading Leaf Blower Revolution',
+        panelId: 'turbo-leafblower-download',
+        maxWorkers: 1,
+        onStats: function(stats) {
+          if (bar && stats.bytesTotal > 0) {
+            bar.style.width = Math.min(100, Math.round(stats.received / stats.bytesTotal * 100)) + '%';
+          }
         }
-        var status = document.getElementById('loading-status');
-        if (status) status.textContent = 'Loading game data: part ' + number + ' of 3…';
-        return part(number, 0).then(function(bytes) {
-          parts.push(bytes);
-          return next(number + 1);
-        });
-      }
-      return next(1);
+      }).then(function(blobs) {
+        if (status) status.textContent = 'Starting game…';
+        if (bar) bar.style.width = '100%';
+        return blobs[0];
+      }).catch(function(error) {
+        if (status) status.textContent = error.message + ' Reload the game to try again.';
+        throw error;
+      });
     }
     function _fetchFile(name) {
       if (_fileCache[name]) return _fileCache[name];
@@ -73,8 +71,8 @@
         _fileCache[name] = _loadGameData();
         return _fileCache[name];
       }
-      _fileCache[name] = fetch(CDN + name).then(function(r) {
-        if (!r.ok) throw new Error('Failed to fetch ' + name);
+      _fileCache[name] = fetchGameFile(CDN + name).then(function(r) {
+        if (!r.ok) throw new Error('Failed to fetch ' + name + ' (HTTP ' + r.status + ')');
         return r.arrayBuffer();
       });
       return _fileCache[name];
@@ -204,6 +202,27 @@
     window.g_pWadLoadCallback = null;
     window.g_stackEXTEnv = [];
   </script>
-  <script src="https://cdn.jsdelivr.net/gh/eazy-man/shHH@83ad015d330009ba801f662bce541bae5edb9e34/leaf/runner.js"></script>
+  <script>
+    (function () {
+      var base = CDN + 'runner.js';
+      var sources = [base].concat(TurboSourceRecovery.alternateSources(base));
+      var attempt = 0;
+      function next() {
+        var tag = document.createElement('script');
+        tag.src = sources[Math.min(attempt, sources.length - 1)];
+        tag.onerror = function () {
+          attempt++;
+          if (attempt >= 4) {
+            var status = document.getElementById('loading-status');
+            if (status) status.textContent = 'The game engine couldn’t load. Check your connection and reload the game.';
+            return;
+          }
+          setTimeout(next, 600 * attempt);
+        };
+        document.body.appendChild(tag);
+      }
+      next();
+    })();
+  </script>
 </body>
 </html>

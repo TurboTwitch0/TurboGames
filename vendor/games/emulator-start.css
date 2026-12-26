@@ -124,6 +124,62 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
   cursor: pointer;
 }
 .emulator-download button:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+.emulator-download-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.emulator-download button.emulator-cancel {
+  background: transparent;
+  color: #fff;
+  border: 1px solid #ffffff66;
+}
+.emulator-download button[hidden] { display: none; }
+.emulator-download-files {
+  list-style: none;
+  width: min(360px, 92%);
+  max-height: 34vh;
+  overflow: auto;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  text-align: left;
+}
+.emulator-download-files li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 8px;
+  align-items: center;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: #ffffff12;
+  font-size: 12px;
+}
+.emulator-file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #fff;
+  font-weight: 700;
+}
+.emulator-file-state { grid-column: 1; color: #b8c4d4; }
+.emulator-download button.emulator-file-retry {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 12px;
+  background: transparent;
+  color: #fff;
+  border: 1px solid #ffffff66;
+}
+@media (max-height: 430px) {
+  .emulator-download { gap: 8px; padding: 10px; }
+  .emulator-download-files { max-height: 26vh; }
+  .emulator-download #first-time { max-width: 52ch; }
+}
 
 /* All three supported cabinet builds use Start, Select, Fast and Slow, in
    that order. The earliest one provides no class names for specific buttons. */

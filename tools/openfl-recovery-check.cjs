@@ -111,7 +111,7 @@ async function check(browser, { slug, icon, music, direct = false, permanent = f
         }
         await checkScope(page, frame);
         assert.equal(dataRequests.length, 2, "Retry only the interrupted character metadata");
-        assert.equal(dataRequests[1], "https://raw.githubusercontent.com/bubbls/fnf-mods/main/crunchin/assets/characters/iamgod.json");
+        assert.equal(dataRequests[1], "https://raw.githubusercontent.com/bubbls/fnf-mods/073b2f4f1e5bf5ad0b7ef794498f7fd025729694/crunchin/assets/characters/iamgod.json");
         assert.ok(await frame.evaluate(() => window.menuMusic), "No music after the preloader");
       } else await page.waitForTimeout(4200);
       assert.deepEqual(errors, []);

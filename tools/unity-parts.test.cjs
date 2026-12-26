@@ -6,10 +6,17 @@ const vm = require("node:vm");
 const { setTimeout: delay } = require("node:timers/promises");
 
 const source = fs.readFileSync(path.join(__dirname, "../library-source/html5-games/unity-parts.js"), "utf8");
+const recovery = fs.readFileSync(path.join(__dirname, "../vendor/games/source-recovery.js"), "utf8");
+const fast = { retryBaseMs: 1, jitter: false };
 function loader(fetch) {
   // The sandbox has no CacheStorage. Keep the blobs so their byte order and MIME types can be checked.
-  const sandbox = { fetch, AbortController, setTimeout, Blob, URL: { createObjectURL: blob => blob } };
-  vm.runInNewContext(source, sandbox);
+  const sandbox = {
+    fetch, AbortController, setTimeout, clearTimeout, setInterval, clearInterval,
+    Blob, Headers, Response, DOMException, URL: { createObjectURL: blob => blob }
+  };
+  const context = vm.createContext(sandbox);
+  vm.runInContext(recovery, context);
+  vm.runInContext(source, context);
   return sandbox;
 }
 
@@ -70,7 +77,7 @@ test("a failed Unity part cancels in-flight requests and leaves a useful retry m
 test("a successful HTTP response must still contain game data", async () => {
   for (const invalid of [new Response(""), new Response("<html>", { headers: { "content-type": "text/html" } })]) {
     const player = loader(async () => invalid);
-    await assert.rejects(player.loadUnityParts([{ path: "x", count: 1 }]), /empty|download/);
+    await assert.rejects(player.loadUnityParts([{ path: "x", count: 1 }], undefined, undefined, fast), /empty|download/);
   }
 });
 
@@ -302,22 +309,27 @@ test("Unity retries only the missing pieces after a temporary drop, without doub
   assert.deepEqual(progress, [[1, 3, 1], [2, 3, 2], [3, 3, 3]]);
 });
 
-test("continued server errors stop after one retry", async () => {
+test("continued server errors stop after bounded retries", async () => {
   let calls = 0;
   const player = loader(async () => {
     calls++;
     return new Response(null, { status: 502 });
   });
-  await assert.rejects(player.loadUnityParts([{ path: "test" }]), /HTTP 502/);
-  assert.equal(calls, 2);
+  await assert.rejects(player.loadUnityParts([{ path: "test" }], undefined, undefined, fast), /HTTP 502/);
+  assert.equal(calls, 4);
 });
 
 function godotLoader(fetch) {
   const sandbox = {
-    fetch, window: { fetch }, document: { baseURI: "https://assets.example/test/" },
-    URL, Response, AbortController, setTimeout, Blob
+    document: { baseURI: "https://assets.example/test/" },
+    URL, Response, AbortController, setTimeout, clearTimeout, setInterval, clearInterval,
+    Blob, Headers, DOMException, navigator: {},
   };
-  vm.runInNewContext(source, sandbox);
+  sandbox.fetch = fetch;
+  sandbox.window = sandbox;
+  const context = vm.createContext(sandbox);
+  vm.runInContext(recovery, context);
+  vm.runInContext(source, context);
   return sandbox;
 }
 

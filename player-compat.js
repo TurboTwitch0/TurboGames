@@ -269,6 +269,43 @@
     wrapDecode(window.OfflineAudioContext);
     wrapDecode(window.webkitOfflineAudioContext);
   } catch {}
+  // Multipart files fetched directly by custom launchers recover through the
+  // shared downloader: bounded retries, byte-range resume, partial reuse,
+  // integrity checks, connection waits and approved identical alternates.
+  // Loaders already using TurboSourceRecovery call the native fetch directly.
+  try {
+    const recovery = window.TurboSourceRecovery;
+    const nativeFetch = window.fetch;
+    if (recovery?.fetchRecovered && typeof nativeFetch === "function" && !nativeFetch.__turboRecovered) {
+      const recoveredFetch = function (input, init) {
+        try {
+          const request = input instanceof Request ? input : null;
+          let url = request ? request.url : String(input);
+          // Custom launchers fetch part files relative to <base>; resolve them
+          // before checking for a part suffix so recovery also covers them.
+          try { url = new URL(url, document.baseURI).href; } catch {}
+          const method = String(init?.method || request?.method || "GET").toUpperCase();
+          const headers = new Headers(init?.headers || request?.headers || undefined);
+          const partFile = /\.part\d+(?:[?#]|$)/i.test(url) && /^https?:/i.test(url);
+          const skip = !partFile || method !== "GET" || init?.body || request?.body || headers.has("range")
+            || /\/api\/proxy\b/i.test(url) || init?.credentials === "include" || request?.credentials === "include";
+          if (skip) return nativeFetch.call(this, input, init);
+          const signal = init?.signal || request?.signal || undefined;
+          return recovery.fetchRecovered(url, {
+            method: "GET", signal,
+            credentials: init?.credentials || request?.credentials,
+            mode: init?.mode || request?.mode,
+            cache: init?.cache || request?.cache,
+            redirect: init?.redirect || request?.redirect,
+            referrer: init?.referrer || request?.referrer,
+            referrerPolicy: init?.referrerPolicy || request?.referrerPolicy
+          });
+        } catch { return nativeFetch.call(this, input, init); }
+      };
+      recoveredFetch.__turboRecovered = true;
+      window.fetch = recoveredFetch;
+    }
+  } catch {}
   // Some exports always request raw mouse movement, even on platforms
   // supporting only standard pointer lock. Retry just that unsupported option.
   // Keep the browser's normal gesture, permission and sandbox checks intact.
@@ -415,11 +452,19 @@
       const source = reads.get(this);
       if (source && !this.withCredentials) {
         const headers = event.type === "readystatechange" && this.readyState === 2;
-        const temporary = [408, 502, 503, 504].includes(this.status);
+        const temporary = [408, 425, 429, 500, 502, 503, 504].includes(this.status);
         const lost = config.emulator && event.type === "error";
         if (lost || (headers && (temporary || (config.openFL && this.status === 403)))) {
           const retry = retryURL(lost ? source : this.responseURL);
-          if (retry) pending.set(this, { url: retry, lost });
+          let delay = 0;
+          if (retry && headers && (this.status === 429 || this.status === 503)) {
+            const header = this.getResponseHeader("Retry-After");
+            const seconds = header && /^\d+$/.test(header.trim()) ? Number(header.trim()) : 0;
+            // Respect a long rate-limit window instead of hammering the host.
+            if (seconds > 30) return;
+            delay = Math.max(delay, seconds * 1000);
+          }
+          if (retry) pending.set(this, { url: retry, lost, delay });
         }
       }
       const next = pending.get(this);
@@ -437,7 +482,8 @@
         this.responseType = type;
         this.send();
       };
-      if (config.emulator) setTimeout(resume, 500);
+      if (config.emulator) setTimeout(resume, Math.max(500, next.delay || 0));
+      else if (next.delay) setTimeout(resume, next.delay);
       else resume();
     }
     XMLHttpRequest.prototype.open = function (method, url, async) {

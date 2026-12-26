@@ -29,7 +29,9 @@ async function check(browser, interrupted) {
     const part = url.pathname.match(/\.part([123])$/);
     const index = Number(part[1]) - 1;
     ++calls[index];
-    if (interrupted && index === 1 && calls[index] <= 2) {
+    // Four bounded automatic attempts fail; the completed first and third
+    // files stay in memory for the manual Retry download button.
+    if (interrupted && index === 1 && calls[index] <= 4) {
       return route.fulfill({headers, status:503, body:"Please retry"});
     }
     if (!interrupted && index === 0 && calls[index] === 1) return route.abort("connectionreset");
@@ -41,13 +43,13 @@ async function check(browser, interrupted) {
     const retry = frame.getByRole("button", {name:"Retry download"});
     await retry.waitFor({timeout:9000});
     assert.match(await frame.locator(".emulator-download").textContent(), /2 of 3 files ready/);
-    assert.deepEqual(calls, [1,2,1]);
+    assert.deepEqual(calls, [1,4,1]);
     assert.equal(await frame.evaluate(() => Boolean(window.EJS_gameUrl)), false);
     await retry.tap();
   }
   await frame.waitForFunction(() => window.handedOff && Boolean(window.EJS_gameUrl), null, {timeout:9000});
   assert.equal(await frame.evaluate(async () => (await fetch(EJS_gameUrl)).text()), "onetwothree");
-  assert.deepEqual(calls, interrupted ? [1,3,1] : [2,1,1]);
+  assert.deepEqual(calls, interrupted ? [1,5,1] : [2,1,1]);
   assert.equal(await frame.locator(".emulator-download").count(), 0);
   assert.equal(await page.locator("#player-recovery").isVisible(), false);
   assert.deepEqual(errors, []);

@@ -12,7 +12,10 @@ const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
   });
   try {
     async function fixture(failures, query = "?view=new") {
-      const page = await browser.newPage({viewport: {width: 320, height: 568}, isMobile: true, hasTouch: true});
+      // Context routes also see pass-through requests made by the service worker
+      // registered on first load, so every retry is counted exactly once.
+      const context = await browser.newContext({viewport: {width: 320, height: 568}, isMobile: true, hasTouch: true});
+      const page = await context.newPage();
       const attempts = {};
       const firstError = new Promise(resolve => {
         page.on("response", response => { if (response.status() >= 400) resolve(response); });
@@ -20,7 +23,19 @@ const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
       const errors = [];
       page.setDefaultTimeout(12000);
       page.on("pageerror", error => errors.push(error.message));
-      await page.route("**/*", route => {
+      // Keep retry counts deterministic: do not let the first-load offline
+      // service worker claim the page and pass retries around the test routes.
+      await page.addInitScript(() => {
+        if (window !== window.top) return;
+        try {
+          if (navigator.serviceWorker) {
+            Object.defineProperty(navigator.serviceWorker, "register", {
+              configurable: true, value: () => Promise.reject(new Error("Service worker disabled in test"))
+            });
+          }
+        } catch {}
+      });
+      await context.route("**/*", route => {
         const url = new URL(route.request().url());
         if (url.origin !== site.origin) return route.continue();
         const path = url.pathname.substring(1);
@@ -35,7 +50,7 @@ const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
       await page.goto(new URL(query, site).href, {waitUntil:"domcontentloaded"});
       async function finish() {
         assert.deepEqual(errors, []);
-        await page.close();
+        await context.close();
       }
       return {page, attempts, firstError, finish};
     }
@@ -93,10 +108,10 @@ const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
       const {page, attempts, finish} = await fixture({[game]:failure}, "?play=orbit-breaker");
       if (failure.count === 1) await page.frameLocator("#game-frame").locator("canvas").waitFor();
       else await page.locator("#retry-game").waitFor();
-      assert.equal(attempts[game], failure.status === 404 ? 1 : 2);
+      assert.equal(attempts[game], failure.status === 404 ? 1 : failure.count === 1 ? 2 : 3);
       await finish();
     }
-    console.log("PASS one retry for temporary game errors and no automatic retry for a missing file");
+    console.log("PASS bounded retries for temporary game errors and no automatic retry for a missing file");
 
     // A failed save bridge must never allow play with an empty save store.
     const support = ["player-compat.js", "vendor/indexeddb/indexeddb.js"];

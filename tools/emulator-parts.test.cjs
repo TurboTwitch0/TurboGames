@@ -5,15 +5,24 @@ const path = require("node:path");
 const vm = require("node:vm");
 const { File } = require("node:buffer");
 const script = fs.readFileSync(path.join(__dirname, "../vendor/games/emulator-parts.js"),"utf8");
-function make(fetch, connection) {
+const recovery = fs.readFileSync(path.join(__dirname, "../vendor/games/source-recovery.js"),"utf8");
+function make(fetch, connection, onLine = true) {
   const detail = { textContent: "" };
   const scope = {
-    AbortController, Blob, File, setTimeout, navigator: { connection }, fetch,
+    AbortController, Blob, File, Headers, Response, DOMException,
+    setTimeout, clearTimeout, setInterval, clearInterval,
+    navigator: { connection, onLine }, fetch,
     document: { getElementById: () => detail }, URL: { createObjectURL: blob => blob }
   };
-  vm.runInNewContext(script, scope);
-  return { load:scope.turboEmulatorParts, detail };
+  const context = vm.createContext(scope);
+  vm.runInContext(recovery, context);
+  vm.runInContext(script, context);
+  return {
+    load: (parts, progress, archive, cache, options) => scope.turboEmulatorParts(parts, progress, archive, cache, options),
+    detail, scope
+  };
 }
+const fast = { retryBaseMs: 1, jitter: false };
 
 test("Console parts overlap in a bounded queue and keep their original order", async () => {
   let active=0, peak=0;
@@ -55,19 +64,21 @@ test("Data Saver stays sequential and named archives retain their exact name and
 });
 
 test("A bad part cancels other transfers before an invalid game reaches the emulator",async () => {
-  for (const invalid of [
-    () => new Response("missing",{status:404}),
-    () => new Response("<!DOCTYPE html>",{headers:{"Content-Type":"text/html; charset=utf-8"}}),
-    () => new Response("")
-  ]) {
+  const cases = [
+    { invalid: () => new Response("missing",{status:404}), requests: ["A","B","C"] },
+    { invalid: () => new Response("<!DOCTYPE html>",{headers:{"Content-Type":"text/html; charset=utf-8"}}),
+      requests: ["A","B","C","B","B","B"] },
+    { invalid: () => new Response(""), requests: ["A","B","C","B","B","B"] }
+  ];
+  for (const { invalid, requests: expected } of cases) {
     const requests=[];
     const { load,detail } = make(async (url,{signal})=>{
       requests.push(url);
       if (url==="B") return invalid();
       return new Promise((resolve,reject) => signal.addEventListener("abort",()=>reject(new Error("cancelled"))));
     });
-    await assert.rejects(load(["A","B","C","D"],()=>{}),/Game file 2/);
-    assert.deepEqual(requests,["A","B","C"]);
+    await assert.rejects(load(["A","B","C","D"],()=>{},null,undefined,fast),/Game file 2/);
+    assert.deepEqual(requests,expected);
     assert.match(detail.textContent,/Restart game/);
   }
 });
@@ -80,15 +91,18 @@ test("Only the interrupted part retries automatically, including connection loss
       if (url === "A") throw new TypeError("Network disconnected");
       if (url === "B") return new Response("unavailable", { status: 503 });
       if (url === "C") {
-        const response = new Response("partial");
-        response.blob = () => Promise.reject(new TypeError("Stream interrupted"));
-        return response;
+        return new Response(new ReadableStream({
+          start(controller) {
+            controller.enqueue(new TextEncoder().encode("partial"));
+            controller.error(new TypeError("Stream interrupted"));
+          }
+        }));
       }
     }
     return new Response(url);
   });
   const updates = [];
-  const game = await load(Object.keys(attempts), n => updates.push(n));
+  const game = await load(Object.keys(attempts), n => updates.push(n), null, undefined, fast);
   assert.equal(await game.text(), "ABCD");
   assert.deepEqual(attempts, { A: 2, B: 2, C: 2, D: 1 });
   assert.deepEqual(updates, [0, 1, 2, 3, 4]);
@@ -103,13 +117,13 @@ test("Manual retry reuses successful files, even when a later part finished firs
   });
   const parts = ["A", "B", "C"];
   const cache = new Array(parts.length);
-  await assert.rejects(load(parts, () => {}, null, cache), /HTTP 502/);
-  assert.deepEqual(requests, ["A", "B", "C", "B"]);
+  await assert.rejects(load(parts, () => {}, null, cache, fast), /HTTP 502/);
+  assert.deepEqual(requests, ["A", "B", "C", "B", "B", "B"]);
   broken = false;
   const progress = [];
   const spec = { name: "test.7z", type: "application/x-7z-compressed" };
-  const file = await load(parts, n => progress.push(n), spec, cache);
-  assert.deepEqual(requests, ["A", "B", "C", "B", "B"]);
+  const file = await load(parts, n => progress.push(n), spec, cache, fast);
+  assert.deepEqual(requests, ["A", "B", "C", "B", "B", "B", "B"]);
   assert.deepEqual(progress, [2, 3]);
   assert.equal(file.name, spec.name);
   assert.equal(file.type, spec.type);

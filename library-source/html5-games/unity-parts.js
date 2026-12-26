@@ -1,75 +1,286 @@
 /* Unity, Godot and GameMaker launchers share this helper. These engines
-   can reuse the browser HTTP cache, even when isolated from CacheStorage. */
-async function loadGameBlobs(files, progress, controller = new AbortController()) {
-  const parts = files.map(({ count = 1 }) => new Array(count));
-  const types = files.map(({ path, type }) => type || (path.endsWith(".wasm") ? "application/wasm" : ""));
-  const queue = files.flatMap(({ path, count, start = 1, pad = 0 }, file) =>
-    Array.from({ length: count ?? 1 }, (_, index) => {
+   can reuse the browser HTTP cache, even when isolated from CacheStorage.
+   Downloads use TurboSourceRecovery for bounded retries, byte-range resume,
+   kept completed parts, integrity checks and approved alternate sources. */
+
+function unityRecovery() {
+  if (!globalThis.TurboSourceRecovery) throw new Error("Download recovery is unavailable.");
+  return globalThis.TurboSourceRecovery;
+}
+
+function unityBuildSpecs(files, expectedMagic) {
+  const R = unityRecovery();
+  const specs = [];
+  files.forEach(({ path, count, start = 1, pad = 0, name, expectedMagic: magic }, file) => {
+    const total = count ?? 1;
+    for (let index = 0; index < total; index++) {
       const number = String(index + start).padStart(pad, "0");
       const url = count == null ? path : path.includes("{part}")
         ? path.replace("{part}", number) : path + ".part" + number;
-      return { url, file, index };
-    }));
-  let next = 0;
-  let completed = 0;
-  let bytes = 0;
-
-  // A connection reset late in a multi-file download shouldn't throw away
-  // every other completed part. Retry just that request, once, on transient
-  // errors. A missing part still aborts all workers immediately.
-  async function getPart(url, retry = true) {
-    const { signal } = controller;
-    try {
-      const response = await fetch(url, { signal });
-      if (!response.ok || /^text\/html\b/i.test(response.headers.get("Content-Type") || "")) {
-        if (!retry || ![408, 502, 503, 504].includes(response.status)) {
-          throw new Error("Could not download a game file (HTTP " + response.status + ").");
-        }
-        response.body?.cancel().catch(() => {});
-      } else {
-        return await response.blob();
-      }
-    } catch (error) {
-      if (!retry || signal.aborted || error.name !== "TypeError") throw error;
+      specs.push({
+        url,
+        name: count == null ? (name || R.fileNameFromUrl(url)) : (name ? name + ".part" + number : R.fileNameFromUrl(url)),
+        expectedMagic: magic || (file === 0 && index === 0 ? expectedMagic || files[0].expectedMagic || null : null)
+      });
     }
-    await new Promise(resolve => setTimeout(resolve, 480));
-    if (signal.aborted) throw signal.reason;
-    return getPart(url, false);
-  }
-
-  async function download() {
-    while (next < queue.length && !controller.signal.aborted) {
-      const { url, file, index } = queue[next++];
-      const blob = await getPart(url);
-      if (!blob.size) throw new Error("A game file was empty.");
-      // Some CDNs return plain WebAssembly even for .br, .gz and .unityweb
-      // names. Only label those bytes as WASM if the binary header agrees.
-      if (!index && !types[file] && blob.size >= 4 && /wasm\.(br|gz|unityweb)$/i.test(files[file].path)) {
-        const magic = new DataView(await blob.slice(0, 4).arrayBuffer()).getUint32(0);
-        if (magic === 0x0061736d) types[file] = "application/wasm";
-      }
-      parts[file][index] = blob;
-      bytes += blob.size;
-      progress?.(++completed, queue.length, bytes);
-    }
-  }
-
-  // One queue for data and WebAssembly. Blob assembly avoids holding the raw
-  // chunks, a merged byte array and a second copy for the cache simultaneously.
-  try {
-    await Promise.all(Array.from({ length: Math.min(4, queue.length) }, download));
-  } catch (error) {
-    controller.abort();
-    throw error;
-  }
-  return parts.map((chunks, index) => new Blob(chunks, {
-    type: types[index] || "application/octet-stream"
-  }));
+  });
+  return specs;
 }
 
-async function loadUnityParts(files, progress, controller) {
-  const blobs = await loadGameBlobs(files, progress, controller);
+function unityStats(states) {
+  let done = 0;
+  let received = 0;
+  let total = 0;
+  let known = true;
+  for (const state of states) {
+    if (state.done) done++;
+    received += state.received || 0;
+    if (state.total != null) total += state.total;
+    else if (state.done && state.blob) total += state.blob.size;
+    else known = false;
+  }
+  return { done, total: states.length, received, bytesTotal: known ? total : 0 };
+}
+
+async function unityBlobs(files, states) {
+  const types = files.map(({ path, type }) => type || (path.endsWith(".wasm") ? "application/wasm" : ""));
+  const blobs = [];
+  let offset = 0;
+  for (let file = 0; file < files.length; file++) {
+    const count = files[file].count ?? 1;
+    const chunks = states.slice(offset, offset + count).map(state => state.blob);
+    // Some CDNs return plain WebAssembly even for .br, .gz and .unityweb
+    // names. Only label those bytes as WASM if the binary header agrees.
+    if (!types[file] && chunks[0] && /wasm\.(br|gz|unityweb)$/i.test(files[file].path)) {
+      if (chunks[0].size >= 4) {
+        const magic = new DataView(await chunks[0].slice(0, 4).arrayBuffer()).getUint32(0);
+        if (magic === 0x0061736d) types[file] = "application/wasm";
+      }
+    }
+    blobs.push(new Blob(chunks, { type: types[file] || "application/octet-stream" }));
+    offset += count;
+  }
+  return blobs;
+}
+
+async function loadGameBlobs(files, progress, controller, options = {}) {
+  const R = unityRecovery();
+  const specs = unityBuildSpecs(files, options.expectedMagic);
+  const states = specs.map(spec => R.createState(spec));
+  const total = specs.length;
+  let complete = 0;
+  let bytes = 0;
+  const signal = controller ? controller.signal : options.signal;
+  await R.downloadQueue(states, Object.assign({}, options, {
+    signal,
+    maxWorkers: options.maxWorkers ?? 4,
+    onEvent(event) {
+      if (options.onEvent) options.onEvent(event);
+      if (event.type === "file-done") {
+        complete++;
+        bytes += states[event.index].blob.size;
+        progress?.(complete, total, bytes);
+      }
+    }
+  }));
+  return unityBlobs(files, states);
+}
+
+async function loadUnityParts(files, progress, controller, options = {}) {
+  const blobs = await loadGameBlobs(files, progress, controller, options);
   return blobs.map(blob => URL.createObjectURL(blob));
+}
+
+function waitForPanelAction(state) {
+  return new Promise(resolve => { state.resolve = resolve; });
+}
+
+// Shared download flow with stages, real sizes, Cancel, Retry failed files
+// and a Retry button for each failed file. Returns assembled blobs.
+async function loadGameFiles(files, options = {}) {
+  const R = unityRecovery();
+  const specs = unityBuildSpecs(files, options.expectedMagic);
+  const states = specs.map(spec => R.createState(spec));
+  const status = options.status || null;
+  const panel = options.panel === false ? null : R.createPanel(document, {
+    mount: options.mount || document.body || document.documentElement,
+    id: options.panelId || "turbo-download-panel",
+    title: options.title || "Downloading game files",
+    files: states.map(state => state.name),
+    inline: options.inline === true
+  });
+  const total = specs.length;
+  let complete = 0;
+  let completedBytes = 0;
+  let progress = options.progress || null;
+  let currentController = null;
+  const actionState = { resolve: null };
+  const act = action => {
+    if (!actionState.resolve) return;
+    const resolve = actionState.resolve;
+    actionState.resolve = null;
+    resolve(action);
+  };
+  if (panel) {
+    panel.onRetryAll(() => act({ type: "all" }));
+    panel.onRetryFile(index => act({ type: "file", index }));
+    panel.onCancel(() => {
+      if (currentController) currentController.abort();
+      act({ type: "cancel" });
+    });
+  }
+  const updateUi = event => {
+    const stats = unityStats(states);
+    const stageFor = () => {
+      if (event.type === "file-start") return "Downloading " + event.state.name + "…";
+      if (event.type === "attempt") return event.rangeStart
+        ? "Resuming " + event.state.name + " from " + R.formatBytes(event.rangeStart) + "…"
+        : "Downloading " + event.state.name + "…";
+      if (event.type === "bytes") return stats.done + " of " + total + " files ready · " + R.formatBytes(stats.received) +
+        (stats.bytesTotal ? " of " + R.formatBytes(stats.bytesTotal) : " downloaded");
+      if (event.type === "retry" || event.type === "waiting" || event.type === "alternate") return event.message;
+      if (event.type === "restart") return "Restarting " + event.state.name + "…";
+      if (event.type === "file-done") return stats.done + " of " + total + " files ready · " + R.formatBytes(stats.received) +
+        (stats.bytesTotal ? " of " + R.formatBytes(stats.bytesTotal) : "");
+      return null;
+    };
+    const stage = stageFor();
+    if (panel) {
+      if (stage) panel.setStage(stage);
+      panel.setBytes(stats.received, stats.bytesTotal);
+      if (event.type === "file-start") panel.setFile(event.index, { state: "active", status: "Connecting…", retryable: false });
+      else if (event.type === "attempt") panel.setFile(event.index, {
+        state: "active", retryable: false,
+        status: event.rangeStart ? "Resuming at " + R.formatBytes(event.rangeStart) + "…" : "Downloading…"
+      });
+      else if (event.type === "bytes") panel.setFile(event.index, {
+        state: "active", retryable: false,
+        status: event.total ? R.formatBytes(event.received) + " of " + R.formatBytes(event.total) : R.formatBytes(event.received)
+      });
+      else if (event.type === "retry") panel.setFile(event.index, {
+        state: "active", retryable: false,
+        status: "Retrying in " + R.formatSeconds(event.delayMs) + " (attempt " + (event.attempt + 1) + " of " + event.attempts + ")"
+      });
+      else if (event.type === "waiting") panel.setFile(event.index, { state: "active", retryable: false, status: "Waiting for internet" });
+      else if (event.type === "alternate") panel.setFile(event.index, { state: "active", retryable: false, status: "Alternate source…" });
+      else if (event.type === "file-done") panel.setFile(event.index, {
+        state: "done", retryable: false, status: "Done · " + R.formatBytes(event.state.blob?.size || 0)
+      });
+      else if (event.type === "file-failed") panel.setFile(event.index, {
+        state: "failed", retryable: true, status: event.error?.message || "Failed"
+      });
+    }
+    if (status && stage && event.type !== "bytes") status.textContent = stage;
+    else if (status && event.type === "bytes" && options.liveStatus) status.textContent = stage;
+    if (options.onStats) options.onStats(stats);
+    if (options.onEvent) options.onEvent(event, stats);
+    if (event.type === "file-done") {
+      complete++;
+      completedBytes += states[event.index].blob.size;
+      progress?.(complete, total, completedBytes);
+    }
+  };
+  let action = { type: "all" };
+  for (;;) {
+    let only = null;
+    if (action.type === "file") {
+      if (states[action.index].done) { action = await waitForPanelAction(actionState); continue; }
+      only = [action.index];
+    }
+    currentController = new AbortController();
+    const external = options.signal;
+    const forwardAbort = () => currentController.abort();
+    if (external) {
+      if (external.aborted) currentController.abort();
+      else external.addEventListener("abort", forwardAbort, { once: true });
+    }
+    if (panel) {
+      panel.showRetryAll(false);
+      panel.showCancel(true, "Cancel download");
+      panel.setTitle(options.title || "Downloading game files");
+    }
+    let failure = null;
+    try {
+      await R.downloadQueue(states, Object.assign({}, options, {
+        signal: currentController.signal,
+        only,
+        maxWorkers: options.maxWorkers ?? 4,
+        onEvent: updateUi
+      }));
+    } catch (error) {
+      failure = error;
+    }
+    external?.removeEventListener?.("abort", forwardAbort);
+    currentController = null;
+    if (external?.aborted) {
+      panel?.remove();
+      throw R.cancelledError();
+    }
+    if (!failure && states.every(state => state.done)) {
+      const blobs = await unityBlobs(files, states);
+      panel?.remove();
+      if (status && options.readyText !== false) status.textContent = options.readyText || "Starting game…";
+      return blobs;
+    }
+    const kept = states.filter(state => state.done).length;
+    const cancelled = failure?.code === "cancelled";
+    const message = cancelled ? "Download cancelled." : (failure?.message || "Some game files are still missing.");
+    if (panel) {
+      panel.showCancel(false);
+      panel.showRetryAll(true, kept ? "Retry failed files" : "Retry download");
+      panel.setStage(message + (kept
+        ? " " + kept + " of " + total + " files ready. Retry to download the rest."
+        : " Select Retry to try again."));
+      panel.setBytes(states.reduce((sum, state) => sum + (state.received || 0), 0), unityStats(states).bytesTotal);
+      states.forEach((state, index) => {
+        if (!state.done) panel.setFile(index, {
+          state: "failed", retryable: true,
+          status: state.error?.message || (cancelled ? "Cancelled" : "Waiting")
+        });
+      });
+    }
+    if (status) {
+      status.textContent = message + (kept ? " " + kept + " of " + total + " files ready." : "") +
+        " Use Restart game to try again.";
+    }
+    if (!panel) throw failure || R.cancelledError();
+    do { action = await waitForPanelAction(actionState); } while (action.type === "cancel");
+  }
+}
+
+async function downloadUnityBuild(files, status, controller, options = {}) {
+  const R = unityRecovery();
+  const canPanel = (() => {
+    if (typeof document === "undefined" || !document.body || !document.createElement) return false;
+    try { const probe = document.createElement("section"); return Boolean(probe && probe.style && probe.setAttribute); }
+    catch { return false; }
+  })();
+  if (canPanel) {
+    try {
+      const blobs = await loadGameFiles(files, {
+        status,
+        signal: controller ? controller.signal : options.signal,
+        title: options.title || "Downloading game files",
+        panelId: "turbo-unity-download",
+        liveStatus: true
+      });
+      return blobs.map(blob => URL.createObjectURL(blob));
+    } catch (error) {
+      if (error?.code === "cancelled") throw error;
+      status.textContent = (error?.message || "A game file couldn’t load.") + " Use Restart game to try again.";
+      throw error;
+    }
+  }
+  try {
+    const urls = await loadUnityParts(files, (complete, total, bytes) => {
+      status.textContent = "Loading " + complete + " of " + total + " files · " + (bytes / 1048576).toFixed(1) + " MB";
+    }, controller);
+    status.textContent = "Starting game…";
+    return urls;
+  } catch (error) {
+    status.textContent = "A game file couldn’t load. Use Restart game to try again.";
+    throw error;
+  }
 }
 
 // Keep the parser's normal fast path. If the engine script directly before
@@ -114,9 +325,28 @@ function readyGodotEngine(start) {
 // when the host only has numbered files. Finish downloading before startGame,
 // then serve only those two exact engine requests from the assembled blobs.
 async function startGodotBuild(engine, files, options) {
-  const blobs = await loadGameBlobs(files, (loaded, total) => {
-    options.onProgress?.(loaded, total + 1);
-  });
+  const R = unityRecovery();
+  const total = files.reduce((sum, file) => sum + (file.count ?? 1), 0);
+  const progress = options.progress || ((loaded, totalFiles) => options.onProgress?.(loaded, totalFiles + 1));
+  const canPanel = (() => {
+    if (typeof document === "undefined" || !document.body || !document.createElement) return false;
+    try { const probe = document.createElement("section"); return Boolean(probe && probe.style && probe.setAttribute); }
+    catch { return false; }
+  })();
+  let blobs;
+  if (canPanel) {
+    blobs = await loadGameFiles(files, {
+      title: "Downloading " + (options.title || "game") + " files",
+      panelId: "turbo-godot-download",
+      signal: options.signal,
+      progress,
+      onStats: stats => {
+        if (options.onProgress) options.onProgress(stats.done, total + 1);
+      }
+    });
+  } else {
+    blobs = await loadGameBlobs(files, progress, null, options);
+  }
   const assets = new Map(files.map((file, index) => [
     new URL(file.name || file.path, document.baseURI).href, blobs[index]
   ]));
@@ -129,7 +359,6 @@ async function startGodotBuild(engine, files, options) {
     }
     return Promise.resolve(new Response(blob, { headers: { "Content-Length": String(blob.size) } }));
   }
-  const total = files.reduce((sum, file) => sum + (file.count ?? 1), 0);
   window.fetch = fetchBuild;
   try {
     return await engine.startGame({
@@ -142,19 +371,6 @@ async function startGodotBuild(engine, files, options) {
   } finally {
     if (window.fetch === fetchBuild) window.fetch = original;
     assets.clear();
-  }
-}
-
-async function downloadUnityBuild(files, status, controller) {
-  try {
-    const urls = await loadUnityParts(files, (complete, total, bytes) => {
-      status.textContent = "Loading " + complete + " of " + total + " files · " + (bytes / 1048576).toFixed(1) + " MB";
-    }, controller);
-    status.textContent = "Starting game…";
-    return urls;
-  } catch (error) {
-    status.textContent = "A game file couldn’t load. Use Restart game to try again.";
-    throw error;
   }
 }
 
@@ -300,10 +516,12 @@ function supportLocalUnityPopupEvents() {
 // index.js places on Module. Keep the network requests parallel, then run
 // tickworker, index and the engine in the order specified by each export.
 async function startGameMakerBuild(files, scripts) {
+  unityRecovery();
   const loading = document.getElementById("loading-text");
   const status = loading || document.getElementById("status");
-  const progress = (loaded, total, bytes) => {
-    status.textContent = "Loading " + loaded + "/" + total + " · " + Math.ceil(bytes / 1048576) + " MB";
+  const total = files.reduce((n, file) => n + (file.count ?? 1), 0);
+  const progress = (loaded, totalFiles, bytes) => {
+    status.textContent = "Loading " + loaded + "/" + totalFiles + " · " + Math.ceil(bytes / 1048576) + " MB";
   };
   const load = src => new Promise((resolve, reject) => {
     const script = document.createElement("script");
@@ -318,9 +536,15 @@ async function startGameMakerBuild(files, scripts) {
       Object.assign(preload, { rel: "preload", as: "script", href: src });
       document.head.appendChild(preload);
     }
-    progress(0, files.reduce((n, file) => n + file.count, 0), 0);
-    const blobs = await loadUnityParts(files, progress);
-    const mounted = new Map(files.map((file, i) => [new URL(file.name || file.path, document.baseURI).href, blobs[i]]));
+    progress(0, total, 0);
+    const blobs = await loadGameFiles(files, {
+      status,
+      progress,
+      readyText: false,
+      title: "Downloading game files",
+      panelId: "turbo-gamemaker-download"
+    });
+    const mounted = new Map(files.map((file, i) => [new URL(file.name || file.path, document.baseURI).href, URL.createObjectURL(blobs[i])]));
     function lookup(input) {
       const source = input instanceof Request ? input.url : String(input);
       if (!/\.(unx|dat)([?#]|$)/.test(source)) return;
@@ -350,7 +574,7 @@ async function startGameMakerBuild(files, scripts) {
     }
     loading?.remove();
   } catch (error) {
-    status.textContent = "Couldn’t load a game file. Use Restart game to try again.";
+    if (status) status.textContent = "Couldn’t load a game file. Use Restart game to try again.";
     console.error(error);
   }
 }
@@ -362,4 +586,9 @@ function supportWindowedGameMaker() {
   if (exit) document.exitFullscreen = function () {
     return this.fullscreenElement ? exit.call(this) : Promise.resolve();
   };
+}
+
+async function fetchGameFile(url, options) {
+  const R = unityRecovery();
+  return R.fetchRecovered(url, options);
 }
