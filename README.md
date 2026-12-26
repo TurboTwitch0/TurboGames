@@ -289,6 +289,40 @@ Set `TURBO_CHECK_ALL=1` for the extended set or `TURBO_TEST_URL` for a
 deployed site. The test uses the real downloads and requires network access.
 A visible canvas alone does not verify every level or control.
 
+## Game health
+
+Open `health.html` for the Game Health dashboard. It loads only its own
+`health.css`, `health.js` and generated `game-health-data.js`; the homepage
+keeps just a footer link and Hub card and never loads health assets.
+
+Each tested title records its engine, last verified date, startup time,
+measurable download size, correct-game and gameplay checks, keyboard, mobile
+and controller compatibility, saves, fullscreen, known issues and evidence.
+Statuses are separate: working, partially working, slow loading, incompatible
+device, unavailable and untested. Working requires a correct game and an
+input-driven change or EmulatorJS start with frame progress; a canvas alone
+never counts. Untested catalog entries stay visible and are never counted as
+working.
+
+Rebuild the report and dashboard data from the raw checks:
+
+    node tools/build-health.cjs
+
+Run a manageable, sequential browser audit with a cooldown between games:
+
+    node tools/game-health-audit.cjs --ids pulsar-hockey,clbloons --timeout 20000 --cooldown 1200
+    node tools/game-health-audit.cjs --device mobile --limit 10 --timeout 16000
+    node tools/game-health-audit.cjs --list --engine "Unity WebGL"
+
+Use `--build` to regenerate reports after a batch and `--retest` to replace
+earlier runs. Raw evidence is saved to `reports/game-health-raw.json`; the
+generated files are `reports/game-health.json`, `reports/game-health.md` and
+`game-health-data.js`.
+
+Run `node --test tools/health-core.test.cjs` and
+`node tools/health-dashboard-check.cjs` (with the local site on port 8002 or
+`TURBO_TEST_URL`) to check the rules and the dashboard.
+
 ## Images and repaired sources
 
 Generic covers now use crisp, genre-themed vector artwork with larger, wrapped

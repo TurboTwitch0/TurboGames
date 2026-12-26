@@ -58,6 +58,7 @@
     trophy: "M8 4h8v5a4 4 0 0 1-8 0Zm-3 1h3v3a3 3 0 0 1-3-3Zm14 0h-3v3a3 3 0 0 0 3-3ZM12 13v4m-4 3h8m-7-3h6",
     palette: "M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2s-1-2 0-3 3 0 4-1a7 7 0 0 0-6-12ZM8 9h.01M12 7h.01M16 10h.01M8 14h.01",
     shield: "M12 3 5 6v6c0 4.2 2.9 7.4 7 9 4.1-1.6 7-4.8 7-9V6Zm-2.6 9 1.9 1.9 3.6-3.8",
+    health: "M3 12h4l2.5-7 4.5 14 2.5-7H21",
     clock: "M3 11a9 9 0 1 1 2.7 7M3 4v7h7M12 7v5l3 2",
     users: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 9a7 7 0 0 1 14 0m2-9a3 3 0 0 0 0-6m3 15a6 6 0 0 0-3-5",
     plus: "M12 5v14M5 12h14",
@@ -5767,6 +5768,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     const cards = [
       { icon: "star", title: "Ratings, notes & reports", note: `${s.rated} rated · ${s.noted} notes · ${reports.length} saved reports`, onClick: () => openNotes() },
       { icon: "fullscreen", title: "Big Screen Mode", note: "Play with a controller on a TV or large screen", onClick: () => { $("#tg-hub-dialog").close(); window.TurboBigScreen?.open?.(); } },
+      { icon: "health", title: "Game Health", note: "Browser-checked status, known issues & troubleshooting", onClick: () => { $("#tg-hub-dialog").close(); location.href = "health.html"; } },
       { icon: "party", title: "Party Cup", note: "2–8 players · one device · pass and play", onClick: () => { $("#tg-hub-dialog").close(); location.href = "party.html"; } },
       { icon: "challenge", title: "Challenge a Friend", note: "Score to beat · same seed · share a link", onClick: () => { $("#tg-hub-dialog").close(); location.href = "challenge.html"; } },
       { icon: "workshop", title: "Workshop", note: "Build Sokoban levels · playtest · share", onClick: () => { $("#tg-hub-dialog").close(); location.href = "workshop.html"; } },

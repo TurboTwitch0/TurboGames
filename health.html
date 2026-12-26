@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b1018" />
+  <meta name="description" content="TurboGames Game Health: measured browser checks for startup, gameplay input, saves, fullscreen and device compatibility across the catalog." />
+  <title>Game Health · TurboGames</title>
+  <link rel="icon" href="assets/brand/turbogames-mark.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="brand.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="health.css" />
+  <script>
+    // Match the saved TurboGames theme before first paint.
+    try {
+      const look = JSON.parse(localStorage.getItem("turbogames:theme") || "null");
+      if (look && typeof look === "object" && /^[a-z0-9-]{1,24}$/.test(look.theme || "")) document.documentElement.dataset.theme = look.theme;
+    } catch {}
+  </script>
+</head>
+<body class="health-page">
+  <a class="health-skip" href="#health-main">Skip to Game Health</a>
+  <header class="health-topbar">
+    <div class="health-shell health-topbar-inner">
+      <a class="brand" href="./" aria-label="TurboGames home">
+        <img class="brand-symbol" src="assets/brand/turbogames-mark.svg" width="38" height="38" alt="" />
+        <span>Turbo<span class="brand-accent">Games</span></span>
+      </a>
+      <nav class="health-nav" aria-label="Site links">
+        <a href="./">Play</a>
+        <a href="health.html" aria-current="page">Game Health</a>
+        <a href="#troubleshooting">Troubleshooting</a>
+      </nav>
+      <a class="health-library-link" href="./">Open library
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <main id="health-main" class="health-shell">
+    <section class="health-hero" aria-labelledby="health-title">
+      <div class="health-hero-copy">
+        <p class="eyebrow">CATALOG QUALITY</p>
+        <h1 id="health-title">Game <span>Health</span></h1>
+        <p class="health-lead">Real browser checks for startup, gameplay input, saves and device support across the TurboGames library. A canvas alone never counts as working.</p>
+        <div class="health-hero-meta">
+          <span id="health-updated">Loading measurements…</span>
+          <span id="health-coverage"></span>
+        </div>
+      </div>
+      <aside class="health-hero-note" aria-label="How checks work">
+        <span class="health-pulse" aria-hidden="true"></span>
+        <div>
+          <strong>Measured, not guessed</strong>
+          <p>Each tested entry runs in a fresh browser with real network requests. Entries without a check stay <b>untested</b>.</p>
+        </div>
+      </aside>
+    </section>
+
+    <section class="health-summary" aria-label="Health status summary" id="health-summary"></section>
+
+    <noscript>
+      <p class="health-noscript">Game Health needs JavaScript to filter the catalog. You can read the plain report in <a href="reports/game-health.md">reports/game-health.md</a>.</p>
+    </noscript>
+
+    <section class="health-panel health-controls" aria-labelledby="health-filter-title">
+      <h2 id="health-filter-title" class="visually-hidden">Filter games</h2>
+      <div class="health-controls-top">
+        <label class="health-search" for="health-query">
+          <span class="health-label">Search</span>
+          <span class="health-search-field">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            <input id="health-query" type="search" placeholder="Search game, ID, engine or known issue…" autocomplete="off" spellcheck="false" />
+          </span>
+        </label>
+        <div class="health-filter-field health-sort-field">
+          <label class="health-label" for="health-sort">Sort by</label>
+          <select id="health-sort">
+            <option value="status">Status priority</option>
+            <option value="name">Name A–Z</option>
+            <option value="verified">Recently verified</option>
+            <option value="startup">Fastest startup</option>
+            <option value="download">Largest download</option>
+            <option value="issues">Most known issues</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="health-filter-grid">
+        <div class="health-filter-field">
+          <label class="health-label" for="health-status">Status</label>
+          <select id="health-status"><option value="">All statuses</option></select>
+        </div>
+        <div class="health-filter-field">
+          <label class="health-label" for="health-engine">Engine</label>
+          <select id="health-engine"><option value="">All engines</option></select>
+        </div>
+        <div class="health-filter-field">
+          <label class="health-label" for="health-keyboard">Keyboard</label>
+          <select id="health-keyboard"></select>
+        </div>
+        <div class="health-filter-field">
+          <label class="health-label" for="health-mobile">Mobile</label>
+          <select id="health-mobile"></select>
+        </div>
+        <div class="health-filter-field">
+          <label class="health-label" for="health-controller">Controller</label>
+          <select id="health-controller"></select>
+        </div>
+        <div class="health-filter-field">
+          <label class="health-label" for="health-saves">Saves</label>
+          <select id="health-saves"></select>
+        </div>
+        <div class="health-filter-field">
+          <label class="health-label" for="health-fullscreen">Fullscreen</label>
+          <select id="health-fullscreen"></select>
+        </div>
+        <div class="health-filter-field health-check-field">
+          <span class="health-label">Known issues</span>
+          <label class="health-check" for="health-issues">
+            <input id="health-issues" type="checkbox" />
+            <span class="health-check-box" aria-hidden="true"></span>
+            <span>Only entries with known issues</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="health-controls-foot">
+        <div id="health-active-filters" class="health-active-filters"></div>
+        <button id="health-reset" class="health-reset" type="button">Reset filters</button>
+      </div>
+    </section>
+
+    <section class="health-results-section" aria-labelledby="health-results-title">
+      <div class="health-results-head">
+        <h2 id="health-results-title" class="visually-hidden">Game health entries</h2>
+        <p id="health-results-count" class="health-results-count" role="status" aria-live="polite">Loading entries…</p>
+        <span class="health-results-note">Green means input confirmed gameplay. Grey entries have not been checked.</span>
+      </div>
+      <div id="health-results" class="health-grid"></div>
+      <div id="health-empty" class="health-empty" hidden>
+        <span class="health-empty-icon" aria-hidden="true">⌕</span>
+        <h3>No entries match these filters</h3>
+        <p>Try a different status, engine or search term. Untested entries have no browser check yet.</p>
+        <button id="health-empty-reset" class="health-reset health-reset-strong" type="button">Reset filters</button>
+      </div>
+      <button id="health-more" class="health-more" type="button" hidden>Show more entries</button>
+    </section>
+
+    <section class="health-section" id="troubleshooting" aria-labelledby="troubleshoot-title">
+      <div class="health-section-head">
+        <p class="eyebrow">HELP CENTER</p>
+        <h2 id="troubleshoot-title">Known issues &amp; troubleshooting</h2>
+        <p>Most problems have a simple cause: the game waits for a click, the engine is still downloading, or the device is missing a browser feature. Open any game’s <b>Details &amp; troubleshooting</b> for steps that match its measured result.</p>
+      </div>
+      <div class="health-guide-grid">
+        <details class="health-guide" open>
+          <summary>Game opens, but input does nothing</summary>
+          <div class="health-guide-body">
+            <p>Click once inside the game frame first. Then press <kbd>Enter</kbd> or <kbd>Space</kbd>, or use the arrow keys or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>.</p>
+            <p>Many titles wait for a click on a visible <b>Start</b>, <b>Play</b> or <b>New Game</b> control. If the entry says <b>Gameplay not confirmed</b>, the short check did not see an input-driven change. Retry the game and allow a moment for the first screen to settle.</p>
+          </div>
+        </details>
+        <details class="health-guide">
+          <summary>Slow loading or stuck on “Opening game…”</summary>
+          <div class="health-guide-body">
+            <p>Engines such as Unity, Godot, GameMaker and EmulatorJS download large data files on the first open. Keep the tab open on a stable connection and avoid opening several games at once.</p>
+            <p>Use <b>Try again</b> in the player, or open the game in its own tab. Checks recorded as <b>Slow loading</b> took 20 seconds or more, or were still loading at the 30 second limit.</p>
+          </div>
+        </details>
+        <details class="health-guide">
+          <summary>Flash games</summary>
+          <div class="health-guide-body">
+            <p>Flash titles run through Ruffle. Click the movie once to give it focus, then use the mouse, arrow keys and <kbd>Space</kbd>.</p>
+            <p>Some older movies requested extra files from servers that no longer exist. Those requests appear as known issues and can break individual modes or menus even when the title screen opens.</p>
+          </div>
+        </details>
+        <details class="health-guide">
+          <summary>Emulator games (NES, SNES, GBA, DS, N64, arcade)</summary>
+          <div class="health-guide-body">
+            <p>Press the <b>Play</b> control first, then click or tap the emulator screen. The launch screen shows the key map. On a phone, use the on-screen virtual gamepad.</p>
+            <p>Inside a running emulator, use its menu for <b>Save State</b> and <b>Load State</b>. If Play does not start the emulator, check your connection and retry; some entries load the emulator from an external host.</p>
+          </div>
+        </details>
+        <details class="health-guide">
+          <summary>Mobile and touch screens</summary>
+          <div class="health-guide-body">
+            <p>Turn the phone sideways for wider games. A title marked <b>Limited</b> on mobile opened there but touch input did not confirm gameplay; <b>Not detected</b> means it did not open during the mobile check.</p>
+            <p><b>Untested</b> on mobile only means no phone check has been recorded yet. It does not mean the game is broken on your device. Keyboard-first titles may need a desktop or a paired keyboard.</p>
+          </div>
+        </details>
+        <details class="health-guide">
+          <summary>Controller support</summary>
+          <div class="health-guide-body">
+            <p><b>Supported</b> is shown only for titles in the existing Big Screen verified controller library: emulators and titles with native controller data, plus local arcade games with a tested key bridge.</p>
+            <p>Other entries stay <b>untested</b> for controllers. To use a controller, connect it, press a button so the browser detects it, then open Big Screen Mode from Turbo Hub.</p>
+          </div>
+        </details>
+        <details class="health-guide">
+          <summary>Saves and progress</summary>
+          <div class="health-guide-body">
+            <p><b>Supported</b> means the check observed a save write, the catalog declares managed save files, or EmulatorJS exposed save states after starting.</p>
+            <p><b>Not detected</b> means the short check saw no save write; many games save only at a checkpoint or when you press a Save button. Use the player’s Save control or Save Manager in Turbo Hub. Browser storage must stay enabled for saves to persist.</p>
+          </div>
+        </details>
+        <details class="health-guide">
+          <summary>Fullscreen, missing games and device limits</summary>
+          <div class="health-guide-body">
+            <p>Use the fullscreen button in the player bar. If the browser blocks fullscreen, open the game in its own tab or use the browser’s fullscreen command.</p>
+            <p><b>Unavailable</b> means the original files are missing; the player may offer an official page instead. <b>Incompatible device</b> means a required feature such as WebGPU, WebAssembly JSPI or desktop-only input was not available in the test browser. Try a current desktop Chrome, Edge or Firefox with hardware acceleration enabled.</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="health-definitions-head">
+        <h3>What each status means</h3>
+        <p>Six separate statuses keep a loading problem apart from a device limit and from a missing source.</p>
+      </div>
+      <div id="health-definitions" class="health-def-grid" aria-label="Status definitions"></div>
+    </section>
+
+    <section class="health-section health-method" aria-labelledby="method-title">
+      <div class="health-section-head">
+        <p class="eyebrow">OPEN METHOD</p>
+        <h2 id="method-title">How measurements are collected</h2>
+      </div>
+      <div id="health-method-grid" class="health-method-grid"></div>
+      <p class="health-method-links">Read the generated report: <a href="reports/game-health.md">reports/game-health.md</a> · <a href="reports/game-health.json">reports/game-health.json</a>. The homepage does not load health data; this page does.</p>
+    </section>
+  </main>
+
+  <footer class="footer health-footer">
+    <a class="brand footer-brand" href="./"><img class="brand-symbol" src="assets/brand/turbogames-mark.svg" width="36" height="36" alt="" /><span>Turbo<span class="brand-accent">Games</span></span></a>
+    <div class="footer-links">
+      <div class="health-footer-links">
+        <a href="./">Play library</a>
+        <a href="health.html">Game Health</a>
+        <a href="#troubleshooting">Troubleshooting</a>
+        <a href="google-sites.html">Add to Google Sites ↗</a>
+      </div>
+      <span>Health results come from real browser checks. Untested entries are not failures.<br />Your library and supported game saves stay in this browser.</span>
+    </div>
+  </footer>
+
+  <dialog id="health-dialog" class="health-dialog" aria-labelledby="health-dialog-title">
+    <div class="health-dialog-shell">
+      <header class="health-dialog-head">
+        <div>
+          <p class="eyebrow">GAME HEALTH DETAIL</p>
+          <h2 id="health-dialog-title">Game details</h2>
+        </div>
+        <button id="health-dialog-close" class="health-dialog-close" type="button" aria-label="Close details">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </header>
+      <div id="health-dialog-body" class="health-dialog-body"></div>
+    </div>
+  </dialog>
+
+  <script src="game-health-data.js" defer></script>
+  <script src="health.js" defer></script>
+</body>
+</html>

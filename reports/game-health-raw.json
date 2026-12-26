@@ -1,0 +1,2582 @@
+{
+  "schema": 1,
+  "runs": {
+    "orbit-breaker": {
+      "desktop": {
+        "id": "orbit-breaker",
+        "title": "Orbit Breaker",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-26T18:30:05.309Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 30000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Orbit Breaker",
+        "gameplayStarted": true,
+        "startupMs": 410,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "not_detected",
+        "saves": "not_detected",
+        "fullscreen": "supported",
+        "downloadBytes": 344814,
+        "downloadBytesComplete": true,
+        "downloadResponses": 18,
+        "downloadMissingLength": 0,
+        "knownIssues": [],
+        "environmentNotices": [],
+        "notes": [
+          "Clicked a visible Start/Play control.",
+          "Pointer hover changed the menu; clicked that position first.",
+          "No save write was observed during this short check."
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "Clicked the visible Start/Play control; the start screen changed. Pointer input changed a stable game canvas.",
+        "durationMs": 7333
+      },
+      "mobile": {
+        "id": "orbit-breaker",
+        "title": "Orbit Breaker",
+        "engine": "TurboGames original (HTML5)",
+        "device": "mobile",
+        "checkedAt": "2026-12-26T19:21:20.815Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 16000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Orbit Breaker",
+        "gameplayStarted": true,
+        "startupMs": 477,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "untested",
+        "saves": "not_detected",
+        "fullscreen": "untested",
+        "downloadBytes": 344814,
+        "downloadBytesComplete": true,
+        "downloadResponses": 18,
+        "downloadMissingLength": 0,
+        "knownIssues": [],
+        "environmentNotices": [],
+        "notes": [
+          "Clicked a visible Start/Play control.",
+          "No save write was observed during this short check."
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "Clicked the visible Start/Play control; the start screen changed. Touch changed the game UI or state.",
+        "durationMs": 3795
+      }
+    },
+    "library-source/emulated/arcade/clgalaga88.html": {
+      "desktop": {
+        "id": "library-source/emulated/arcade/clgalaga88.html",
+        "title": "Galaga 88",
+        "engine": "EmulatorJS (Arcade)",
+        "device": "desktop",
+        "checkedAt": "2026-12-26T18:58:10.109Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 25000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Galaga 88",
+        "gameplayStarted": true,
+        "startupMs": 591,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "supported",
+        "saves": "supported",
+        "fullscreen": "supported",
+        "downloadBytes": 45352574,
+        "downloadBytesComplete": true,
+        "downloadResponses": 28,
+        "downloadMissingLength": 0,
+        "knownIssues": [],
+        "environmentNotices": [],
+        "notes": [
+          "Pressed the emulator Play button.",
+          "EmulatorJS exposes save states after start."
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "EmulatorJS started and its frame count reached 186 after Play. Keyboard input changed a stable game canvas.",
+        "durationMs": 15655
+      }
+    },
+    "library-source/html5-games/clcrazychicken3D.html": {
+      "desktop": {
+        "id": "library-source/html5-games/clcrazychicken3D.html",
+        "title": "Crazy Chicken 3D",
+        "engine": "Godot",
+        "device": "desktop",
+        "checkedAt": "2026-12-26T19:27:24.579Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 20000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Crazy Chicken 3D",
+        "gameplayStarted": true,
+        "startupMs": 6021,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "not_detected",
+        "saves": "supported",
+        "fullscreen": "supported",
+        "downloadBytes": 38257552,
+        "downloadBytesComplete": true,
+        "downloadResponses": 26,
+        "downloadMissingLength": 0,
+        "knownIssues": [
+          "Page error: console: ERROR: Playback can only happen when a node is inside the scene tree"
+        ],
+        "environmentNotices": [],
+        "notes": [
+          "Pointer hover changed the menu; clicked that position first.",
+          "Catalog declares managed save files for this game."
+        ],
+        "pageErrors": [
+          "console: ERROR: Playback can only happen when a node is inside the scene tree"
+        ],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "Pointer input changed a stable game canvas.",
+        "durationMs": 15760
+      },
+      "mobile": {
+        "id": "library-source/html5-games/clcrazychicken3D.html",
+        "title": "Crazy Chicken 3D",
+        "engine": "Godot",
+        "device": "mobile",
+        "checkedAt": "2026-12-26T19:21:39.112Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 16000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Crazy Chicken 3D",
+        "gameplayStarted": true,
+        "startupMs": 5227,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "untested",
+        "saves": "supported",
+        "fullscreen": "untested",
+        "downloadBytes": 38257552,
+        "downloadBytesComplete": true,
+        "downloadResponses": 26,
+        "downloadMissingLength": 0,
+        "knownIssues": [
+          "Page error: console: ERROR: Playback can only happen when a node is inside the scene tree",
+          "Page error: console: ERROR: Condition \"!is_inside_tree()\" is true. Returning: false"
+        ],
+        "environmentNotices": [],
+        "notes": [
+          "Catalog declares managed save files for this game."
+        ],
+        "pageErrors": [
+          "console: ERROR: Playback can only happen when a node is inside the scene tree",
+          "console: ERROR: Condition \"!is_inside_tree()\" is true. Returning: false"
+        ],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "Pointer input changed a stable game canvas.",
+        "durationMs": 10237
+      }
+    },
+    "library-source/flash/clbloons.html": {
+      "desktop": {
+        "id": "library-source/flash/clbloons.html",
+        "title": "Bloons",
+        "engine": "Flash (Ruffle)",
+        "device": "desktop",
+        "checkedAt": "2026-12-26T18:39:45.704Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 30000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Bloons",
+        "gameplayStarted": true,
+        "startupMs": 982,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "not_detected",
+        "saves": "supported",
+        "fullscreen": "supported",
+        "downloadBytes": 14755290,
+        "downloadBytesComplete": true,
+        "downloadResponses": 20,
+        "downloadMissingLength": 0,
+        "knownIssues": [
+          "Page error: console: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+          "Request failed: core.swf?mv=7&fv=8&v=undefined&swfid=7d26fcdc&l=10301&f=_lev (net::ERR_CONNECTION_REFUSED)"
+        ],
+        "environmentNotices": [],
+        "notes": [
+          "Observed save storage write during the check."
+        ],
+        "pageErrors": [
+          "console: Failed to load resource: net::ERR_CONNECTION_REFUSED"
+        ],
+        "failedRequests": [
+          {
+            "url": "/my/core.swf?mv=7&fv=8&v=undefined&swfid=7d26fcdc&l=10301&f=_level-61440&sb=remote&t=1",
+            "error": "net::ERR_CONNECTION_REFUSED",
+            "type": "fetch"
+          }
+        ],
+        "badResponses": [],
+        "inputEvidence": "Pointer input changed a stable game canvas.",
+        "durationMs": 10983
+      },
+      "mobile": {
+        "id": "library-source/flash/clbloons.html",
+        "title": "Bloons",
+        "engine": "Flash (Ruffle)",
+        "device": "mobile",
+        "checkedAt": "2026-12-26T19:22:03.771Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 16000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Bloons",
+        "gameplayStarted": true,
+        "startupMs": 797,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "untested",
+        "saves": "not_detected",
+        "fullscreen": "untested",
+        "downloadBytes": 14755290,
+        "downloadBytesComplete": true,
+        "downloadResponses": 20,
+        "downloadMissingLength": 0,
+        "knownIssues": [],
+        "environmentNotices": [],
+        "notes": [
+          "No save write was observed during this short check."
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "Pointer input changed a stable game canvas.",
+        "durationMs": 3672
+      }
+    },
+    "library-source/emulated/nes/cltetris.html": {
+      "desktop": {
+        "id": "library-source/emulated/nes/cltetris.html",
+        "title": "Tetris",
+        "engine": "EmulatorJS (NES)",
+        "device": "desktop",
+        "checkedAt": "2026-12-26T18:37:45.134Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 30000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Tetris",
+        "gameplayStarted": true,
+        "startupMs": 491,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "supported",
+        "saves": "supported",
+        "fullscreen": "supported",
+        "downloadBytes": 6414408,
+        "downloadBytesComplete": true,
+        "downloadResponses": 27,
+        "downloadMissingLength": 0,
+        "knownIssues": [],
+        "environmentNotices": [],
+        "notes": [
+          "Pressed the emulator Play button.",
+          "Pointer hover changed the menu; clicked that position first.",
+          "EmulatorJS exposes save states after start."
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "EmulatorJS started and its frame count reached 124 after Play. Pointer input changed a stable game canvas. Keyboard input changed a stable game canvas.",
+        "durationMs": 10531
+      },
+      "mobile": {
+        "id": "library-source/emulated/nes/cltetris.html",
+        "title": "Tetris",
+        "engine": "EmulatorJS (NES)",
+        "device": "mobile",
+        "checkedAt": "2026-12-26T19:21:31.969Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 16000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Tetris",
+        "gameplayStarted": true,
+        "startupMs": 301,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "untested",
+        "saves": "supported",
+        "fullscreen": "untested",
+        "downloadBytes": 6414408,
+        "downloadBytesComplete": true,
+        "downloadResponses": 27,
+        "downloadMissingLength": 0,
+        "knownIssues": [],
+        "environmentNotices": [],
+        "notes": [
+          "Pressed the emulator Play button.",
+          "EmulatorJS exposes save states after start."
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "EmulatorJS started and its frame count reached 218 after Play. Pointer input changed a stable game canvas.",
+        "durationMs": 6142
+      }
+    },
+    "library-source/emulated/gba/cladvancewars.html": {
+      "desktop": {
+        "id": "library-source/emulated/gba/cladvancewars.html",
+        "title": "Advance Wars",
+        "engine": "EmulatorJS (Game Boy Advance)",
+        "device": "desktop",
+        "checkedAt": "2026-12-26T18:57:41.599Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 25000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Advance Wars",
+        "gameplayStarted": true,
+        "startupMs": 1090,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "supported",
+        "saves": "supported",
+        "fullscreen": "supported",
+        "downloadBytes": 8888021,
+        "downloadBytesComplete": true,
+        "downloadResponses": 27,
+        "downloadMissingLength": 0,
+        "knownIssues": [],
+        "environmentNotices": [],
+        "notes": [
+          "Pressed the emulator Play button.",
+          "EmulatorJS exposes save states after start."
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "EmulatorJS started and its frame count reached 88 after Play. Pointer input changed a stable game canvas. Keyboard input changed a stable game canvas.",
+        "durationMs": 14078
+      }
+    },
+    "library-source/emulated/nds/claceattorneymilesedgeworth.html": {
+      "desktop": {
+        "id": "library-source/emulated/nds/claceattorneymilesedgeworth.html",
+        "title": "Ace Attorney: Investigations -  Miles Edgeworth",
+        "engine": "EmulatorJS (Nintendo DS)",
+        "device": "desktop",
+        "checkedAt": "2026-12-26T18:51:59.385Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 25000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Ace Attorney: Investigations - Miles Edgeworth",
+        "gameplayStarted": true,
+        "startupMs": 1251,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "supported",
+        "saves": "supported",
+        "fullscreen": "supported",
+        "downloadBytes": 64872958,
+        "downloadBytesComplete": true,
+        "downloadResponses": 30,
+        "downloadMissingLength": 0,
+        "knownIssues": [],
+        "environmentNotices": [],
+        "notes": [
+          "EmulatorJS exposes save states after start."
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "EmulatorJS started and its frame count reached 51 after Play. Pointer input changed the game UI or state. Keyboard input changed a stable game canvas.",
+        "durationMs": 13923
+      }
+    },
+    "library-source/emulated/snes/claladdinsnes.html": {
+      "desktop": {
+        "id": "library-source/emulated/snes/claladdinsnes.html",
+        "title": "Aladdin",
+        "engine": "EmulatorJS (SNES)",
+        "device": "desktop",
+        "checkedAt": "2026-12-26T18:57:56.879Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 25000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Aladdin",
+        "gameplayStarted": true,
+        "startupMs": 982,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "supported",
+        "saves": "supported",
+        "fullscreen": "supported",
+        "downloadBytes": 9102839,
+        "downloadBytesComplete": true,
+        "downloadResponses": 27,
+        "downloadMissingLength": 0,
+        "knownIssues": [],
+        "environmentNotices": [],
+        "notes": [
+          "Pressed the emulator Play button.",
+          "Pointer hover changed the menu; clicked that position first.",
+          "EmulatorJS exposes save states after start."
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "EmulatorJS started and its frame count reached 104 after Play. Pointer input changed a stable game canvas. Keyboard input changed a stable game canvas.",
+        "durationMs": 12027
+      }
+    },
+    "library-source/emulated/n64/clfzerox.html": {
+      "desktop": {
+        "id": "library-source/emulated/n64/clfzerox.html",
+        "title": "F-zero X",
+        "engine": "EmulatorJS (Nintendo 64)",
+        "device": "desktop",
+        "checkedAt": "2026-12-26T19:28:48.492Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 20000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "F-zero X",
+        "gameplayStarted": true,
+        "startupMs": 1143,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "supported",
+        "saves": "supported",
+        "fullscreen": "supported",
+        "downloadBytes": 92645146,
+        "downloadBytesComplete": true,
+        "downloadResponses": 30,
+        "downloadMissingLength": 0,
+        "knownIssues": [],
+        "environmentNotices": [],
+        "notes": [
+          "EmulatorJS exposes save states after start."
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "EmulatorJS started and its frame count reached 177 after Play. Pointer input changed the game UI or state. Keyboard input changed a stable game canvas.",
+        "durationMs": 11108
+      }
+    },
+    "harbor-rescue": {
+      "desktop": {
+        "id": "harbor-rescue",
+        "title": "Harbor Rescue",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-26T18:58:39.640Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 25000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Harbor Rescue",
+        "gameplayStarted": true,
+        "startupMs": 527,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "supported",
+        "saves": "not_detected",
+        "fullscreen": "supported",
+        "downloadBytes": 413265,
+        "downloadBytesComplete": true,
+        "downloadResponses": 21,
+        "downloadMissingLength": 0,
+        "knownIssues": [],
+        "environmentNotices": [],
+        "notes": [
+          "No save write was observed during this short check."
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "Pointer input changed a stable game canvas. Keyboard input changed the game UI or state.",
+        "durationMs": 10369
+      },
+      "mobile": {
+        "id": "harbor-rescue",
+        "title": "Harbor Rescue",
+        "engine": "TurboGames original (HTML5)",
+        "device": "mobile",
+        "checkedAt": "2026-12-26T19:21:25.612Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 16000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Harbor Rescue",
+        "gameplayStarted": false,
+        "startupMs": 409,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "untested",
+        "saves": "not_detected",
+        "fullscreen": "untested",
+        "downloadBytes": 413265,
+        "downloadBytesComplete": true,
+        "downloadResponses": 21,
+        "downloadMissingLength": 0,
+        "knownIssues": [
+          "Gameplay not confirmed: The screen changed by itself, but pointer/touch and keyboard input did not confirm an input-driven change."
+        ],
+        "environmentNotices": [],
+        "notes": [
+          "No save write was observed during this short check."
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "The screen changed by itself, but pointer/touch and keyboard input did not confirm an input-driven change.",
+        "durationMs": 5355
+      }
+    },
+    "pulsar-hockey": {
+      "desktop": {
+        "id": "pulsar-hockey",
+        "title": "Pulsar Hockey",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-26T18:58:51.212Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 25000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Pulsar Hockey",
+        "gameplayStarted": true,
+        "startupMs": 607,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "supported",
+        "saves": "not_detected",
+        "fullscreen": "supported",
+        "downloadBytes": 370779,
+        "downloadBytesComplete": true,
+        "downloadResponses": 21,
+        "downloadMissingLength": 0,
+        "knownIssues": [],
+        "environmentNotices": [],
+        "notes": [
+          "No save write was observed during this short check."
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "Pointer input changed a stable game canvas. Keyboard input changed the game UI or state.",
+        "durationMs": 7690
+      },
+      "mobile": {
+        "id": "pulsar-hockey",
+        "title": "Pulsar Hockey",
+        "engine": "TurboGames original (HTML5)",
+        "device": "mobile",
+        "checkedAt": "2026-12-26T19:21:14.275Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 16000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Pulsar Hockey",
+        "gameplayStarted": false,
+        "startupMs": 496,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "untested",
+        "saves": "not_detected",
+        "fullscreen": "untested",
+        "downloadBytes": 370779,
+        "downloadBytesComplete": true,
+        "downloadResponses": 21,
+        "downloadMissingLength": 0,
+        "knownIssues": [
+          "Gameplay not confirmed: The screen changed by itself, but pointer/touch and keyboard input did not confirm an input-driven change."
+        ],
+        "environmentNotices": [],
+        "notes": [
+          "No save write was observed during this short check."
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "The screen changed by itself, but pointer/touch and keyboard input did not confirm an input-driven change.",
+        "durationMs": 5539
+      }
+    },
+    "skyline-sprint": {
+      "desktop": {
+        "id": "skyline-sprint",
+        "title": "Skyline Sprint",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-26T18:59:00.106Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 25000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Skyline Sprint",
+        "gameplayStarted": true,
+        "startupMs": 858,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "supported",
+        "saves": "not_detected",
+        "fullscreen": "supported",
+        "downloadBytes": 374269,
+        "downloadBytesComplete": true,
+        "downloadResponses": 21,
+        "downloadMissingLength": 0,
+        "knownIssues": [],
+        "environmentNotices": [],
+        "notes": [
+          "No save write was observed during this short check."
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "Pointer input changed a stable game canvas. Keyboard input changed the game UI or state.",
+        "durationMs": 8161
+      }
+    },
+    "glow-circuit": {
+      "desktop": {
+        "id": "glow-circuit",
+        "title": "Glow Circuit",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-26T18:59:09.474Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 25000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Glow Circuit",
+        "gameplayStarted": true,
+        "startupMs": 874,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "not_detected",
+        "saves": "supported",
+        "fullscreen": "supported",
+        "downloadBytes": 368530,
+        "downloadBytesComplete": true,
+        "downloadResponses": 21,
+        "downloadMissingLength": 0,
+        "knownIssues": [],
+        "environmentNotices": [],
+        "notes": [
+          "Observed save storage write during the check."
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "Pointer input changed the game UI or state.",
+        "durationMs": 10185
+      }
+    },
+    "pocket-putt": {
+      "desktop": {
+        "id": "pocket-putt",
+        "title": "Pocket Putt",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-26T18:59:20.861Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 25000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Pocket Putt",
+        "gameplayStarted": true,
+        "startupMs": 924,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "supported",
+        "saves": "supported",
+        "fullscreen": "supported",
+        "downloadBytes": 380093,
+        "downloadBytesComplete": true,
+        "downloadResponses": 21,
+        "downloadMissingLength": 0,
+        "knownIssues": [],
+        "environmentNotices": [],
+        "notes": [
+          "Observed save storage write during the check."
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "Pointer input changed a stable game canvas. Keyboard input changed the game UI or state.",
+        "durationMs": 9125
+      }
+    },
+    "stack-shift": {
+      "desktop": {
+        "id": "stack-shift",
+        "title": "Stack Shift",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-26T18:59:31.188Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 25000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Stack Shift",
+        "gameplayStarted": true,
+        "startupMs": 946,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "supported",
+        "saves": "not_detected",
+        "fullscreen": "supported",
+        "downloadBytes": 378677,
+        "downloadBytesComplete": true,
+        "downloadResponses": 21,
+        "downloadMissingLength": 0,
+        "knownIssues": [],
+        "environmentNotices": [],
+        "notes": [
+          "No save write was observed during this short check."
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "Pointer input changed a stable game canvas. Keyboard input changed the game UI or state.",
+        "durationMs": 8956
+      }
+    },
+    "beat-harbor": {
+      "desktop": {
+        "id": "beat-harbor",
+        "title": "Beat Harbor",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-26T18:59:41.346Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 25000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Beat Harbor",
+        "gameplayStarted": true,
+        "startupMs": 648,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "supported",
+        "saves": "not_detected",
+        "fullscreen": "supported",
+        "downloadBytes": 380332,
+        "downloadBytesComplete": true,
+        "downloadResponses": 21,
+        "downloadMissingLength": 0,
+        "knownIssues": [],
+        "environmentNotices": [],
+        "notes": [
+          "Pointer hover changed the menu; clicked that position first.",
+          "No save write was observed during this short check."
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "Pointer input changed a stable game canvas. Keyboard input changed the game UI or state.",
+        "durationMs": 10484
+      }
+    },
+    "luma-relay": {
+      "desktop": {
+        "id": "luma-relay",
+        "title": "Luma Relay",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-26T18:59:53.034Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 25000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Luma Relay",
+        "gameplayStarted": true,
+        "startupMs": 491,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "supported",
+        "saves": "supported",
+        "fullscreen": "supported",
+        "downloadBytes": 393516,
+        "downloadBytesComplete": true,
+        "downloadResponses": 21,
+        "downloadMissingLength": 0,
+        "knownIssues": [],
+        "environmentNotices": [],
+        "notes": [
+          "Observed save storage write during the check."
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "Pointer input changed a stable game canvas. Keyboard input changed the game UI or state.",
+        "durationMs": 8056
+      }
+    },
+    "gravity-garden": {
+      "desktop": {
+        "id": "gravity-garden",
+        "title": "Gravity Garden",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-26T19:00:02.292Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 25000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Gravity Garden",
+        "gameplayStarted": true,
+        "startupMs": 379,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "supported",
+        "saves": "not_detected",
+        "fullscreen": "supported",
+        "downloadBytes": 392580,
+        "downloadBytesComplete": true,
+        "downloadResponses": 21,
+        "downloadMissingLength": 0,
+        "knownIssues": [],
+        "environmentNotices": [],
+        "notes": [
+          "No save write was observed during this short check."
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "Pointer input changed a stable game canvas. Keyboard input changed the game UI or state.",
+        "durationMs": 8415
+      }
+    },
+    "coastline-rally": {
+      "desktop": {
+        "id": "coastline-rally",
+        "title": "Coastline Rally",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-26T19:00:11.910Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 25000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Coastline Rally",
+        "gameplayStarted": true,
+        "startupMs": 717,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "supported",
+        "saves": "not_detected",
+        "fullscreen": "supported",
+        "downloadBytes": 387148,
+        "downloadBytesComplete": true,
+        "downloadResponses": 21,
+        "downloadMissingLength": 0,
+        "knownIssues": [],
+        "environmentNotices": [],
+        "notes": [
+          "No save write was observed during this short check."
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "Pointer input changed the game UI or state. Keyboard input changed a stable game canvas.",
+        "durationMs": 8138
+      }
+    },
+    "lantern-depths": {
+      "desktop": {
+        "id": "lantern-depths",
+        "title": "Lantern Depths",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-26T19:00:21.250Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 25000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Lantern Depths",
+        "gameplayStarted": true,
+        "startupMs": 998,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "not_detected",
+        "saves": "supported",
+        "fullscreen": "supported",
+        "downloadBytes": 410746,
+        "downloadBytesComplete": true,
+        "downloadResponses": 21,
+        "downloadMissingLength": 0,
+        "knownIssues": [],
+        "environmentNotices": [],
+        "notes": [
+          "Pointer hover changed the menu; clicked that position first.",
+          "Observed save storage write during the check."
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "Pointer input changed the game UI or state.",
+        "durationMs": 12242
+      }
+    },
+    "switchyard-express": {
+      "desktop": {
+        "id": "switchyard-express",
+        "title": "Switchyard Express",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-26T19:00:34.694Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 25000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Switchyard Express",
+        "gameplayStarted": true,
+        "startupMs": 1238,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "supported",
+        "saves": "not_detected",
+        "fullscreen": "supported",
+        "downloadBytes": 410858,
+        "downloadBytesComplete": true,
+        "downloadResponses": 21,
+        "downloadMissingLength": 0,
+        "knownIssues": [],
+        "environmentNotices": [],
+        "notes": [
+          "Pointer hover changed the menu; clicked that position first.",
+          "No save write was observed during this short check."
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "Pointer input changed a stable game canvas. Keyboard input changed the game UI or state.",
+        "durationMs": 11015
+      }
+    },
+    "library-source/html5-games/cltownscraper.html": {
+      "desktop": {
+        "id": "library-source/html5-games/cltownscraper.html",
+        "title": "Townscraper",
+        "engine": "Unity WebGL",
+        "device": "desktop",
+        "checkedAt": "2026-12-26T19:00:57.726Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 30000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Townscraper",
+        "gameplayStarted": true,
+        "startupMs": 1480,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "not_detected",
+        "saves": "supported",
+        "fullscreen": "supported",
+        "downloadBytes": 84179741,
+        "downloadBytesComplete": false,
+        "downloadResponses": 29,
+        "downloadMissingLength": 1,
+        "knownIssues": [],
+        "environmentNotices": [
+          "Console environment notice: Permissions policy violation: accelerometer is not allowed in this document."
+        ],
+        "notes": [
+          "Observed save storage write during the check.",
+          "Some responses did not declare Content-Length, so the download size is a lower bound."
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "Pointer input changed the game UI or state.",
+        "durationMs": 42026
+      }
+    },
+    "library-source/html5-games/clkartbros.html": {
+      "desktop": {
+        "id": "library-source/html5-games/clkartbros.html",
+        "title": "Kart Bros",
+        "engine": "Unity WebGL",
+        "device": "desktop",
+        "checkedAt": "2026-12-26T19:01:41.255Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 30000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Kart Bros",
+        "gameplayStarted": false,
+        "startupMs": 758,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "not_detected",
+        "saves": "not_detected",
+        "fullscreen": "supported",
+        "downloadBytes": 86495495,
+        "downloadBytesComplete": true,
+        "downloadResponses": 37,
+        "downloadMissingLength": 0,
+        "knownIssues": [
+          "Gameplay not confirmed: No input-driven change was detected after pointer/touch and keyboard probes.",
+          "Page error: console: Invalid update type: Default ",
+          "Page error: console: Failed to load resource: net::ERR_CERT_COMMON_NAME_INVALID",
+          "Request failed: ping?t=3.099 (net::ERR_CERT_COMMON_NAME_INVALID)",
+          "Request failed: ping?t=3.1 (net::ERR_CERT_COMMON_NAME_INVALID)"
+        ],
+        "environmentNotices": [
+          "Page environment notice: Failed to load because no supported source was found."
+        ],
+        "notes": [
+          "No save write was observed during this short check."
+        ],
+        "pageErrors": [
+          "console: Invalid update type: Default ",
+          "console: Failed to load resource: net::ERR_CERT_COMMON_NAME_INVALID"
+        ],
+        "failedRequests": [
+          {
+            "url": "/ping?t=3.099",
+            "error": "net::ERR_CERT_COMMON_NAME_INVALID",
+            "type": "fetch"
+          },
+          {
+            "url": "/ping?t=3.1",
+            "error": "net::ERR_CERT_COMMON_NAME_INVALID",
+            "type": "fetch"
+          },
+          {
+            "url": "/ping?t=3.1",
+            "error": "net::ERR_CERT_COMMON_NAME_INVALID",
+            "type": "fetch"
+          }
+        ],
+        "badResponses": [],
+        "inputEvidence": "No input-driven change was detected after pointer/touch and keyboard probes.",
+        "durationMs": 104005
+      }
+    },
+    "library-source/html5-games/clcheesechompers3d.html": {
+      "desktop": {
+        "id": "library-source/html5-games/clcheesechompers3d.html",
+        "title": "Cheese Chompers 3D",
+        "engine": "Unity WebGL",
+        "device": "desktop",
+        "checkedAt": "2026-12-26T19:13:35.912Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 20000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Cheese Chompers 3D",
+        "gameplayStarted": false,
+        "startupMs": 4461,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "untested",
+        "saves": "untested",
+        "fullscreen": "untested",
+        "downloadBytes": 213665653,
+        "downloadBytesComplete": true,
+        "downloadResponses": 38,
+        "downloadMissingLength": 0,
+        "knownIssues": [
+          "Gameplay not confirmed: input did not confirm gameplay."
+        ],
+        "environmentNotices": [],
+        "notes": [
+          "The check hit its per-game time limit and was stopped.",
+          "Audit error: page.waitForTimeout: Target page, context or browser has been closed",
+          "Game surface stopped responding; the check stopped after 58 seconds."
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "",
+        "durationMs": 58179
+      }
+    },
+    "library-source/html5-games/cl20smallmazes.html": {
+      "desktop": {
+        "id": "library-source/html5-games/cl20smallmazes.html",
+        "title": "20 Small Mazes",
+        "engine": "Godot",
+        "device": "desktop",
+        "checkedAt": "2026-12-26T19:29:00.505Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 20000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "20 Small Mazes",
+        "gameplayStarted": false,
+        "startupMs": 8693,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "untested",
+        "saves": "untested",
+        "fullscreen": "untested",
+        "downloadBytes": 34095805,
+        "downloadBytesComplete": true,
+        "downloadResponses": 24,
+        "downloadMissingLength": 0,
+        "knownIssues": [
+          "Gameplay not confirmed: The check hit its time limit before gameplay input probes finished.",
+          "The browser check hit its time limit during later probes; some compatibility fields may be incomplete."
+        ],
+        "environmentNotices": [],
+        "notes": [
+          "The check hit its per-game time limit and was stopped.",
+          "Audit error: page.waitForTimeout: Target page, context or browser has been closed",
+          "Game surface stopped responding; the check stopped after 58 seconds."
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "The check hit its time limit before gameplay input probes finished.",
+        "durationMs": 58160
+      }
+    },
+    "library-source/html5-games/clcrazycattle3d.html": {
+      "desktop": {
+        "id": "library-source/html5-games/clcrazycattle3d.html",
+        "title": "Crazy Cattle 3D",
+        "engine": "Godot",
+        "device": "desktop",
+        "checkedAt": "2026-12-26T19:27:41.242Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 20000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Crazy Cattle 3D",
+        "gameplayStarted": true,
+        "startupMs": 4849,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "not_detected",
+        "saves": "supported",
+        "fullscreen": "supported",
+        "downloadBytes": 40338282,
+        "downloadBytesComplete": true,
+        "downloadResponses": 27,
+        "downloadMissingLength": 0,
+        "knownIssues": [
+          "Page error: console: ERROR: Cannot open file 'user://crazysavefile.tres'.",
+          "Page error: console: ERROR: Failed loading resource: user://crazysavefile.tres. Make sure resources have been imported by opening the project in the edi",
+          "Page error: console: ERROR: Error loading resource: 'user://crazysavefile.tres'.",
+          "Page error: console: ERROR: Playback can only happen when a node is inside the scene tree"
+        ],
+        "environmentNotices": [],
+        "notes": [
+          "Catalog declares managed save files for this game."
+        ],
+        "pageErrors": [
+          "console: ERROR: Cannot open file 'user://crazysavefile.tres'.",
+          "console: ERROR: Failed loading resource: user://crazysavefile.tres. Make sure resources have been imported by opening the project in the editor at least once.",
+          "console: ERROR: Error loading resource: 'user://crazysavefile.tres'.",
+          "console: ERROR: Playback can only happen when a node is inside the scene tree"
+        ],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "Pointer input changed a stable game canvas.",
+        "durationMs": 13152
+      }
+    },
+    "library-source/html5-games/clkirbysoftandwet.html": {
+      "desktop": {
+        "id": "library-source/html5-games/clkirbysoftandwet.html",
+        "title": "Kirby ~ Soft and Wet",
+        "engine": "GameMaker",
+        "device": "desktop",
+        "checkedAt": "2026-12-26T19:31:23.103Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 20000,
+        "opened": false,
+        "correctGame": false,
+        "titleShown": "Kirby ~ Soft and Wet",
+        "gameplayStarted": false,
+        "startupMs": null,
+        "startupTimedOut": true,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "untested",
+        "saves": "untested",
+        "fullscreen": "untested",
+        "downloadBytes": 293983561,
+        "downloadBytesComplete": true,
+        "downloadResponses": 33,
+        "downloadMissingLength": 0,
+        "knownIssues": [
+          "The game was still loading after 20 seconds."
+        ],
+        "environmentNotices": [
+          "Console environment notice: Permissions policy violation: accelerometer is not allowed in this document.",
+          "Console environment notice: warning: FS.syncfs operations in flight at once, probably just doing extra work"
+        ],
+        "notes": [],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "",
+        "durationMs": 20449
+      }
+    },
+    "library-source/html5-games/clfnfcrunchin.html": {
+      "desktop": {
+        "id": "library-source/html5-games/clfnfcrunchin.html",
+        "title": "Friday Night Crunchin'",
+        "engine": "OpenFL",
+        "device": "desktop",
+        "checkedAt": "2026-12-26T19:17:41.437Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 20000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Friday Night Crunchin'",
+        "gameplayStarted": true,
+        "startupMs": 1335,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "not_detected",
+        "saves": "supported",
+        "fullscreen": "supported",
+        "downloadBytes": 81333184,
+        "downloadBytesComplete": true,
+        "downloadResponses": 491,
+        "downloadMissingLength": 0,
+        "knownIssues": [],
+        "environmentNotices": [
+          "Console environment notice: Permissions policy violation: accelerometer is not allowed in this document."
+        ],
+        "notes": [
+          "Observed save storage write during the check."
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "Pointer input changed a stable game canvas.",
+        "durationMs": 9118
+      },
+      "mobile": {
+        "id": "library-source/html5-games/clfnfcrunchin.html",
+        "title": "Friday Night Crunchin'",
+        "engine": "OpenFL",
+        "device": "mobile",
+        "checkedAt": "2026-12-26T19:21:50.356Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 16000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Friday Night Crunchin'",
+        "gameplayStarted": true,
+        "startupMs": 1166,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "untested",
+        "saves": "supported",
+        "fullscreen": "untested",
+        "downloadBytes": 81378658,
+        "downloadBytesComplete": true,
+        "downloadResponses": 495,
+        "downloadMissingLength": 0,
+        "knownIssues": [],
+        "environmentNotices": [
+          "Console environment notice: Permissions policy violation: accelerometer is not allowed in this document."
+        ],
+        "notes": [
+          "Observed save storage write during the check."
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "Pointer input changed a stable game canvas.",
+        "durationMs": 5863
+      }
+    },
+    "library-source/html5-games/cldunkshot.html": {
+      "desktop": {
+        "id": "library-source/html5-games/cldunkshot.html",
+        "title": "Dunk Shot",
+        "engine": "Construct",
+        "device": "desktop",
+        "checkedAt": "2026-12-26T19:17:51.561Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 20000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Dunk Shot",
+        "gameplayStarted": true,
+        "startupMs": 562,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "not_detected",
+        "saves": "not_detected",
+        "fullscreen": "supported",
+        "downloadBytes": 1244184,
+        "downloadBytesComplete": false,
+        "downloadResponses": 93,
+        "downloadMissingLength": 1,
+        "knownIssues": [],
+        "environmentNotices": [
+          "Console environment notice: Permissions policy violation: accelerometer is not allowed in this document."
+        ],
+        "notes": [
+          "No save write was observed during this short check.",
+          "Some responses did not declare Content-Length, so the download size is a lower bound."
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "Pointer input changed a stable game canvas.",
+        "durationMs": 7289
+      }
+    },
+    "library-source/html5-games/clgettingoverit.html": {
+      "desktop": {
+        "id": "library-source/html5-games/clgettingoverit.html",
+        "title": "Getting Over It (Scratch)",
+        "engine": "Scratch",
+        "device": "desktop",
+        "checkedAt": "2026-12-26T19:17:59.851Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 20000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Getting Over It (Scratch)",
+        "gameplayStarted": true,
+        "startupMs": 4617,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "not_detected",
+        "saves": "not_detected",
+        "fullscreen": "supported",
+        "downloadBytes": 12468748,
+        "downloadBytesComplete": true,
+        "downloadResponses": 310,
+        "downloadMissingLength": 0,
+        "knownIssues": [],
+        "environmentNotices": [],
+        "notes": [
+          "No save write was observed during this short check."
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "Pointer input changed a stable game canvas.",
+        "durationMs": 14198
+      },
+      "mobile": {
+        "id": "library-source/html5-games/clgettingoverit.html",
+        "title": "Getting Over It (Scratch)",
+        "engine": "Scratch",
+        "device": "mobile",
+        "checkedAt": "2026-12-26T19:21:57.221Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 16000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Getting Over It (Scratch)",
+        "gameplayStarted": true,
+        "startupMs": 2699,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "untested",
+        "saves": "not_detected",
+        "fullscreen": "untested",
+        "downloadBytes": 12468748,
+        "downloadBytesComplete": true,
+        "downloadResponses": 310,
+        "downloadMissingLength": 0,
+        "knownIssues": [],
+        "environmentNotices": [],
+        "notes": [
+          "No save write was observed during this short check."
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "Pointer input changed a stable game canvas.",
+        "durationMs": 5547
+      }
+    },
+    "library-source/html5-games/clFNAF4.html": {
+      "desktop": {
+        "id": "library-source/html5-games/clFNAF4.html",
+        "title": "FNAF 4",
+        "engine": "Clickteam",
+        "device": "desktop",
+        "checkedAt": "2026-12-26T19:27:16.052Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 20000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "FNAF 4",
+        "gameplayStarted": true,
+        "startupMs": 691,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "supported",
+        "saves": "supported",
+        "fullscreen": "supported",
+        "downloadBytes": 77666299,
+        "downloadBytesComplete": true,
+        "downloadResponses": 115,
+        "downloadMissingLength": 0,
+        "knownIssues": [
+          "HTTP 404: /gh/bubblfan/fnaf@latest/4/null"
+        ],
+        "environmentNotices": [],
+        "notes": [
+          "Observed save storage write during the check."
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [
+          {
+            "status": 404,
+            "url": "/gh/bubblfan/fnaf@latest/4/null"
+          }
+        ],
+        "inputEvidence": "Pointer input changed a stable game canvas. Keyboard input changed a stable game canvas.",
+        "durationMs": 7625
+      }
+    },
+    "library-source/html5-games/clebclient.html": {
+      "desktop": {
+        "id": "library-source/html5-games/clebclient.html",
+        "title": "EB Client",
+        "engine": "HTML5",
+        "device": "desktop",
+        "checkedAt": "2026-12-26T19:28:29.225Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 20000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "EB Client",
+        "gameplayStarted": false,
+        "startupMs": 4122,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "not_detected",
+        "saves": "supported",
+        "fullscreen": "supported",
+        "downloadBytes": 38237780,
+        "downloadBytesComplete": true,
+        "downloadResponses": 1440,
+        "downloadMissingLength": 0,
+        "knownIssues": [
+          "Gameplay not confirmed: A launcher countdown was skipped and one later screen change was seen, but gameplay was not confirmed."
+        ],
+        "environmentNotices": [
+          "Console environment notice: Blocked autofocusing on a <button> element in a cross-origin subframe."
+        ],
+        "notes": [
+          "Dismissed a launcher countdown screen before probing.",
+          "Observed save storage write during the check."
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "A launcher countdown was skipped and one later screen change was seen, but gameplay was not confirmed.",
+        "durationMs": 18363
+      }
+    },
+    "library-source/html5-games/clGeometryDashWave.html": {
+      "desktop": {
+        "id": "library-source/html5-games/clGeometryDashWave.html",
+        "title": "Also Geometry Dash Wave",
+        "engine": "Unity WebGL",
+        "device": "desktop",
+        "checkedAt": "2026-12-26T19:19:24.897Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 20000,
+        "opened": false,
+        "correctGame": false,
+        "titleShown": "Also Geometry Dash Wave",
+        "gameplayStarted": false,
+        "startupMs": null,
+        "startupTimedOut": false,
+        "recoveryVisible": true,
+        "recoveryText": "This title needs a new source — The original game files were removed from public hosting. No working copy of this version was found.",
+        "unavailable": true,
+        "incompatible": false,
+        "keyboard": "untested",
+        "saves": "untested",
+        "fullscreen": "untested",
+        "downloadBytes": 197131,
+        "downloadBytesComplete": true,
+        "downloadResponses": 14,
+        "downloadMissingLength": 0,
+        "knownIssues": [
+          "Game source unavailable: This title needs a new source — The original game files were removed from public hosting. No working copy of this version was found."
+        ],
+        "environmentNotices": [],
+        "notes": [],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "",
+        "durationMs": 492
+      }
+    },
+    "library-source/html5-games/clslenderman.html": {
+      "desktop": {
+        "id": "library-source/html5-games/clslenderman.html",
+        "title": "Slenderman: The 8 Pages",
+        "engine": "Unity WebGL",
+        "device": "desktop",
+        "checkedAt": "2026-12-26T19:19:26.397Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 20000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Slenderman: The 8 Pages",
+        "gameplayStarted": true,
+        "startupMs": 13955,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "not_detected",
+        "saves": "not_detected",
+        "fullscreen": "supported",
+        "downloadBytes": 105096308,
+        "downloadBytesComplete": true,
+        "downloadResponses": 28,
+        "downloadMissingLength": 0,
+        "knownIssues": [],
+        "environmentNotices": [
+          "Console environment notice: Permissions policy violation: accelerometer is not allowed in this document."
+        ],
+        "notes": [
+          "No save write was observed during this short check."
+        ],
+        "pageErrors": [],
+        "failedRequests": [],
+        "badResponses": [],
+        "inputEvidence": "Pointer input changed the game UI or state.",
+        "durationMs": 29696
+      }
+    },
+    "library-source/html5-games/clsubwaysurfersneworeleans.html": {
+      "desktop": {
+        "id": "library-source/html5-games/clsubwaysurfersneworeleans.html",
+        "title": "Subway Surfers: New orleans",
+        "engine": "HTML5",
+        "device": "desktop",
+        "checkedAt": "2026-12-26T19:19:57.152Z",
+        "site": "http://127.0.0.1:8002",
+        "timeoutMs": 20000,
+        "opened": true,
+        "correctGame": true,
+        "titleShown": "Subway Surfers: New orleans",
+        "gameplayStarted": false,
+        "startupMs": 4829,
+        "startupTimedOut": false,
+        "recoveryVisible": false,
+        "recoveryText": "",
+        "unavailable": false,
+        "incompatible": false,
+        "keyboard": "not_detected",
+        "saves": "not_detected",
+        "fullscreen": "not_detected",
+        "downloadBytes": 83039123,
+        "downloadBytesComplete": true,
+        "downloadResponses": 31,
+        "downloadMissingLength": 0,
+        "knownIssues": [
+          "Gameplay not confirmed: No input-driven change was detected after pointer/touch and keyboard probes.",
+          "The browser check hit its time limit during later probes; some compatibility fields may be incomplete.",
+          "Page error: Event",
+          "HTTP 404: torus-bold-webfont.woff2",
+          "Request failed: 1-small.jpg (net::ERR_BLOCKED_BY_ORB)",
+          "Request failed: 1-small.png (net::ERR_BLOCKED_BY_ORB)",
+          "Request failed: 1.jpg (net::ERR_BLOCKED_BY_ORB)"
+        ],
+        "environmentNotices": [
+          "Console environment notice: Permissions policy violation: accelerometer is not allowed in this document."
+        ],
+        "notes": [
+          "The check hit its per-game time limit and was stopped.",
+          "No save write was observed during this short check.",
+          "Game surface stopped responding; the check stopped after 58 seconds."
+        ],
+        "pageErrors": [
+          "Event"
+        ],
+        "failedRequests": [
+          {
+            "url": "/gh/bubbls/subwaysurfersmerge/screenshots/1-small.jpg",
+            "error": "net::ERR_BLOCKED_BY_ORB",
+            "type": "image"
+          },
+          {
+            "url": "/gh/bubbls/subwaysurfersmerge/screenshots/1-small.png",
+            "error": "net::ERR_BLOCKED_BY_ORB",
+            "type": "image"
+          },
+          {
+            "url": "/gh/bubbls/subwaysurfersmerge/screenshots/1.jpg",
+            "error": "net::ERR_BLOCKED_BY_ORB",
+            "type": "image"
+          },
+          {
+            "url": "/gh/bubbls/subwaysurfersmerge/screenshots/1.png",
+            "error": "net::ERR_BLOCKED_BY_ORB",
+            "type": "image"
+          }
+        ],
+        "badResponses": [
+          {
+            "status": 404,
+            "url": "/gh/bubbls/subwaysurfersmerge/fonts/torus-bold-webfont.woff2"
+          }
+        ],
+        "inputEvidence": "No input-driven change was detected after pointer/touch and keyboard probes.",
+        "durationMs": 58112
+      }
+    }
+  },
+  "batches": [
+    {
+      "startedAt": "2026-12-26T18:19:13.795Z",
+      "device": "desktop",
+      "site": "http://127.0.0.1:8002",
+      "timeout": 30000,
+      "ids": [
+        "orbit-breaker",
+        "library-source/emulated/arcade/clgalaga88.html",
+        "library-source/html5-games/clcrazychicken3D.html",
+        "library-source/flash/clbloons.html"
+      ],
+      "results": [
+        {
+          "id": "orbit-breaker",
+          "opened": true,
+          "gameplayStarted": false,
+          "issues": 1,
+          "durationMs": 7114
+        },
+        {
+          "id": "library-source/emulated/arcade/clgalaga88.html",
+          "opened": true,
+          "gameplayStarted": false,
+          "issues": 3,
+          "durationMs": 42348
+        },
+        {
+          "id": "library-source/html5-games/clcrazychicken3D.html",
+          "opened": true,
+          "gameplayStarted": false,
+          "issues": 1,
+          "durationMs": 12131
+        },
+        {
+          "id": "library-source/flash/clbloons.html",
+          "opened": false,
+          "gameplayStarted": false,
+          "issues": 3,
+          "durationMs": 30527
+        }
+      ],
+      "finishedAt": "2026-12-26T18:20:48.997Z"
+    },
+    {
+      "startedAt": "2026-12-26T18:27:41.480Z",
+      "device": "desktop",
+      "site": "http://127.0.0.1:8002",
+      "timeout": 30000,
+      "ids": [
+        "orbit-breaker",
+        "library-source/emulated/arcade/clgalaga88.html",
+        "library-source/html5-games/clcrazychicken3D.html",
+        "library-source/flash/clbloons.html"
+      ],
+      "results": [
+        {
+          "id": "orbit-breaker",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0,
+          "durationMs": 9196
+        },
+        {
+          "id": "library-source/emulated/arcade/clgalaga88.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0,
+          "durationMs": 17253
+        },
+        {
+          "id": "library-source/html5-games/clcrazychicken3D.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 2,
+          "durationMs": 15339
+        },
+        {
+          "id": "library-source/flash/clbloons.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 2,
+          "durationMs": 10034
+        }
+      ],
+      "finishedAt": "2026-12-26T18:28:35.791Z"
+    },
+    {
+      "startedAt": "2026-12-26T18:29:31.245Z",
+      "device": "desktop",
+      "site": "http://127.0.0.1:8002",
+      "timeout": 25000,
+      "ids": [
+        "orbit-breaker"
+      ],
+      "results": [
+        {
+          "id": "orbit-breaker",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0,
+          "durationMs": 7847
+        }
+      ],
+      "finishedAt": "2026-12-26T18:29:39.190Z"
+    },
+    {
+      "startedAt": "2026-12-26T18:30:05.307Z",
+      "device": "desktop",
+      "site": "http://127.0.0.1:8002",
+      "timeout": 30000,
+      "ids": [
+        "orbit-breaker",
+        "library-source/emulated/arcade/clgalaga88.html",
+        "library-source/html5-games/clcrazychicken3D.html",
+        "library-source/flash/clbloons.html"
+      ],
+      "results": [
+        {
+          "id": "orbit-breaker",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0,
+          "durationMs": 7333
+        },
+        {
+          "id": "library-source/emulated/arcade/clgalaga88.html",
+          "opened": true,
+          "gameplayStarted": false,
+          "issues": 3,
+          "durationMs": 61133
+        },
+        {
+          "id": "library-source/html5-games/clcrazychicken3D.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 2,
+          "durationMs": 12521
+        },
+        {
+          "id": "library-source/flash/clbloons.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 2,
+          "durationMs": 8507
+        }
+      ],
+      "finishedAt": "2026-12-26T18:31:37.277Z"
+    },
+    {
+      "startedAt": "2026-12-26T18:32:30.392Z",
+      "device": "desktop",
+      "site": "http://127.0.0.1:8002",
+      "timeout": 30000,
+      "ids": [
+        "library-source/emulated/nes/cltetris.html",
+        "library-source/emulated/gba/cladvancewars.html"
+      ],
+      "results": [
+        {
+          "id": "library-source/emulated/nes/cltetris.html",
+          "opened": true,
+          "gameplayStarted": false,
+          "issues": 2,
+          "durationMs": 61100
+        },
+        {
+          "id": "library-source/emulated/gba/cladvancewars.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0,
+          "durationMs": 10253
+        }
+      ],
+      "finishedAt": "2026-12-26T18:33:42.598Z"
+    },
+    {
+      "startedAt": "2026-12-26T18:35:08.050Z",
+      "device": "desktop",
+      "site": "http://127.0.0.1:8002",
+      "timeout": 30000,
+      "ids": [
+        "library-source/emulated/nes/cltetris.html",
+        "library-source/emulated/arcade/clgalaga88.html",
+        "library-source/emulated/gba/cladvancewars.html",
+        "library-source/flash/clbloons.html"
+      ],
+      "results": [
+        {
+          "id": "library-source/emulated/nes/cltetris.html",
+          "opened": true,
+          "gameplayStarted": false,
+          "issues": 1,
+          "durationMs": 18944
+        },
+        {
+          "id": "library-source/emulated/arcade/clgalaga88.html",
+          "opened": true,
+          "gameplayStarted": false,
+          "issues": 3,
+          "durationMs": 53309
+        },
+        {
+          "id": "library-source/emulated/gba/cladvancewars.html",
+          "opened": true,
+          "gameplayStarted": false,
+          "issues": 2,
+          "durationMs": 53701
+        },
+        {
+          "id": "library-source/flash/clbloons.html",
+          "opened": true,
+          "gameplayStarted": false,
+          "issues": 3,
+          "durationMs": 11823
+        }
+      ],
+      "finishedAt": "2026-12-26T18:37:28.612Z"
+    },
+    {
+      "startedAt": "2026-12-26T18:37:45.133Z",
+      "device": "desktop",
+      "site": "http://127.0.0.1:8002",
+      "timeout": 30000,
+      "ids": [
+        "library-source/emulated/nes/cltetris.html",
+        "library-source/emulated/arcade/clgalaga88.html",
+        "library-source/emulated/gba/cladvancewars.html",
+        "library-source/flash/clbloons.html"
+      ],
+      "results": [
+        {
+          "id": "library-source/emulated/nes/cltetris.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0,
+          "durationMs": 10531
+        },
+        {
+          "id": "library-source/emulated/arcade/clgalaga88.html",
+          "opened": true,
+          "gameplayStarted": false,
+          "issues": 3,
+          "durationMs": 53872
+        },
+        {
+          "id": "library-source/emulated/gba/cladvancewars.html",
+          "opened": true,
+          "gameplayStarted": false,
+          "issues": 2,
+          "durationMs": 53463
+        },
+        {
+          "id": "library-source/flash/clbloons.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 2,
+          "durationMs": 10983
+        }
+      ],
+      "finishedAt": "2026-12-26T18:39:56.745Z"
+    },
+    {
+      "startedAt": "2026-12-26T18:50:57.190Z",
+      "device": "desktop",
+      "site": "http://127.0.0.1:8002",
+      "timeout": 25000,
+      "ids": [
+        "library-source/emulated/gba/cladvancewars.html",
+        "library-source/emulated/nds/claceattorneymilesedgeworth.html",
+        "library-source/emulated/snes/claladdinsnes.html",
+        "library-source/emulated/n64/clfzerox.html"
+      ],
+      "results": [
+        {
+          "id": "library-source/emulated/gba/cladvancewars.html",
+          "opened": true,
+          "gameplayStarted": false,
+          "issues": 2,
+          "durationMs": 60667
+        },
+        {
+          "id": "library-source/emulated/nds/claceattorneymilesedgeworth.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0,
+          "durationMs": 13923
+        },
+        {
+          "id": "library-source/emulated/snes/claladdinsnes.html",
+          "opened": true,
+          "gameplayStarted": false,
+          "issues": 2,
+          "durationMs": 58554
+        },
+        {
+          "id": "library-source/emulated/n64/clfzerox.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 1,
+          "durationMs": 12746
+        }
+      ],
+      "finishedAt": "2026-12-26T18:53:28.309Z"
+    },
+    {
+      "startedAt": "2026-12-26T18:54:33.128Z",
+      "device": "desktop",
+      "site": "http://127.0.0.1:8002",
+      "timeout": 25000,
+      "ids": [
+        "library-source/emulated/gba/cladvancewars.html"
+      ],
+      "results": [
+        {
+          "id": "library-source/emulated/gba/cladvancewars.html",
+          "opened": true,
+          "gameplayStarted": false,
+          "issues": 2,
+          "durationMs": 57781
+        }
+      ],
+      "finishedAt": "2026-12-26T18:55:31.022Z"
+    },
+    {
+      "startedAt": "2026-12-26T18:55:51.084Z",
+      "device": "desktop",
+      "site": "http://127.0.0.1:8002",
+      "timeout": 16000,
+      "ids": [
+        "library-source/emulated/gba/cladvancewars.html"
+      ],
+      "results": [
+        {
+          "id": "library-source/emulated/gba/cladvancewars.html",
+          "opened": true,
+          "gameplayStarted": false,
+          "issues": 2,
+          "durationMs": 57628
+        }
+      ],
+      "finishedAt": "2026-12-26T18:56:48.859Z"
+    },
+    {
+      "startedAt": "2026-12-26T18:57:41.592Z",
+      "device": "desktop",
+      "site": "http://127.0.0.1:8002",
+      "timeout": 25000,
+      "ids": [
+        "library-source/emulated/gba/cladvancewars.html",
+        "library-source/emulated/snes/claladdinsnes.html",
+        "library-source/emulated/arcade/clgalaga88.html"
+      ],
+      "results": [
+        {
+          "id": "library-source/emulated/gba/cladvancewars.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0,
+          "durationMs": 14078
+        },
+        {
+          "id": "library-source/emulated/snes/claladdinsnes.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0,
+          "durationMs": 12027
+        },
+        {
+          "id": "library-source/emulated/arcade/clgalaga88.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0,
+          "durationMs": 15655
+        }
+      ],
+      "finishedAt": "2026-12-26T18:58:25.821Z"
+    },
+    {
+      "startedAt": "2026-12-26T18:58:39.639Z",
+      "device": "desktop",
+      "site": "http://127.0.0.1:8002",
+      "timeout": 25000,
+      "ids": [
+        "harbor-rescue",
+        "pulsar-hockey",
+        "skyline-sprint",
+        "glow-circuit",
+        "pocket-putt",
+        "stack-shift",
+        "beat-harbor",
+        "luma-relay",
+        "gravity-garden",
+        "coastline-rally",
+        "lantern-depths",
+        "switchyard-express"
+      ],
+      "results": [
+        {
+          "id": "harbor-rescue",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0,
+          "durationMs": 10369
+        },
+        {
+          "id": "pulsar-hockey",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0,
+          "durationMs": 7690
+        },
+        {
+          "id": "skyline-sprint",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0,
+          "durationMs": 8161
+        },
+        {
+          "id": "glow-circuit",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0,
+          "durationMs": 10185
+        },
+        {
+          "id": "pocket-putt",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0,
+          "durationMs": 9125
+        },
+        {
+          "id": "stack-shift",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0,
+          "durationMs": 8956
+        },
+        {
+          "id": "beat-harbor",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0,
+          "durationMs": 10484
+        },
+        {
+          "id": "luma-relay",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0,
+          "durationMs": 8056
+        },
+        {
+          "id": "gravity-garden",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0,
+          "durationMs": 8415
+        },
+        {
+          "id": "coastline-rally",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0,
+          "durationMs": 8138
+        },
+        {
+          "id": "lantern-depths",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0,
+          "durationMs": 12242
+        },
+        {
+          "id": "switchyard-express",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0,
+          "durationMs": 11015
+        }
+      ],
+      "finishedAt": "2026-12-26T19:00:45.865Z"
+    },
+    {
+      "startedAt": "2026-12-26T19:10:48.307Z",
+      "device": "desktop",
+      "site": "http://127.0.0.1:8002",
+      "timeout": 30000,
+      "ids": [
+        "library-source/html5-games/clcheesechompers3d.html"
+      ],
+      "results": [
+        {
+          "id": "library-source/html5-games/clcheesechompers3d.html",
+          "opened": true,
+          "gameplayStarted": false,
+          "issues": 1,
+          "durationMs": 123931
+        }
+      ],
+      "finishedAt": "2026-12-26T19:12:52.240Z"
+    },
+    {
+      "startedAt": "2026-12-26T19:13:35.905Z",
+      "device": "desktop",
+      "site": "http://127.0.0.1:8002",
+      "timeout": 20000,
+      "ids": [
+        "library-source/html5-games/clcheesechompers3d.html",
+        "library-source/html5-games/cl20smallmazes.html",
+        "library-source/html5-games/clcrazycattle3d.html"
+      ],
+      "results": [
+        {
+          "id": "library-source/html5-games/clcheesechompers3d.html",
+          "opened": true,
+          "gameplayStarted": false,
+          "issues": 1,
+          "durationMs": 58179
+        },
+        {
+          "id": "library-source/html5-games/cl20smallmazes.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0,
+          "durationMs": 58225
+        },
+        {
+          "id": "library-source/html5-games/clcrazycattle3d.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 8,
+          "durationMs": 14045
+        }
+      ],
+      "finishedAt": "2026-12-26T19:15:48.829Z"
+    },
+    {
+      "startedAt": "2026-12-26T19:17:19.761Z",
+      "device": "desktop",
+      "site": "http://127.0.0.1:8002",
+      "timeout": 20000,
+      "ids": [
+        "library-source/html5-games/clkirbysoftandwet.html",
+        "library-source/html5-games/clfnfcrunchin.html",
+        "library-source/html5-games/cldunkshot.html",
+        "library-source/html5-games/clgettingoverit.html"
+      ],
+      "results": [
+        {
+          "id": "library-source/html5-games/clkirbysoftandwet.html",
+          "opened": false,
+          "gameplayStarted": false,
+          "issues": 2,
+          "durationMs": 20673
+        },
+        {
+          "id": "library-source/html5-games/clfnfcrunchin.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0,
+          "durationMs": 9118
+        },
+        {
+          "id": "library-source/html5-games/cldunkshot.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0,
+          "durationMs": 7289
+        },
+        {
+          "id": "library-source/html5-games/clgettingoverit.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0,
+          "durationMs": 14198
+        }
+      ],
+      "finishedAt": "2026-12-26T19:18:14.205Z"
+    },
+    {
+      "startedAt": "2026-12-26T19:19:01.353Z",
+      "device": "desktop",
+      "site": "http://127.0.0.1:8002",
+      "timeout": 20000,
+      "ids": [
+        "library-source/html5-games/clFNAF4.html",
+        "library-source/html5-games/clebclient.html",
+        "library-source/html5-games/clGeometryDashWave.html",
+        "library-source/html5-games/clslenderman.html",
+        "library-source/html5-games/clsubwaysurfersneworeleans.html"
+      ],
+      "results": [
+        {
+          "id": "library-source/html5-games/clFNAF4.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 1,
+          "durationMs": 7692
+        },
+        {
+          "id": "library-source/html5-games/clebclient.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 1,
+          "durationMs": 13847
+        },
+        {
+          "id": "library-source/html5-games/clGeometryDashWave.html",
+          "opened": false,
+          "gameplayStarted": false,
+          "issues": 1,
+          "durationMs": 492
+        },
+        {
+          "id": "library-source/html5-games/clslenderman.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0,
+          "durationMs": 29696
+        },
+        {
+          "id": "library-source/html5-games/clsubwaysurfersneworeleans.html",
+          "opened": true,
+          "gameplayStarted": false,
+          "issues": 7,
+          "durationMs": 58112
+        }
+      ],
+      "finishedAt": "2026-12-26T19:20:55.361Z"
+    },
+    {
+      "startedAt": "2026-12-26T19:21:14.272Z",
+      "device": "mobile",
+      "site": "http://127.0.0.1:8002",
+      "timeout": 16000,
+      "ids": [
+        "pulsar-hockey",
+        "orbit-breaker",
+        "harbor-rescue",
+        "library-source/emulated/nes/cltetris.html",
+        "library-source/html5-games/clcrazychicken3D.html",
+        "library-source/html5-games/clfnfcrunchin.html",
+        "library-source/html5-games/clgettingoverit.html",
+        "library-source/flash/clbloons.html"
+      ],
+      "results": [
+        {
+          "id": "pulsar-hockey",
+          "opened": true,
+          "gameplayStarted": false,
+          "issues": 1,
+          "durationMs": 5539
+        },
+        {
+          "id": "orbit-breaker",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0,
+          "durationMs": 3795
+        },
+        {
+          "id": "harbor-rescue",
+          "opened": true,
+          "gameplayStarted": false,
+          "issues": 1,
+          "durationMs": 5355
+        },
+        {
+          "id": "library-source/emulated/nes/cltetris.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0,
+          "durationMs": 6142
+        },
+        {
+          "id": "library-source/html5-games/clcrazychicken3D.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 2,
+          "durationMs": 10237
+        },
+        {
+          "id": "library-source/html5-games/clfnfcrunchin.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0,
+          "durationMs": 5863
+        },
+        {
+          "id": "library-source/html5-games/clgettingoverit.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0,
+          "durationMs": 5547
+        },
+        {
+          "id": "library-source/flash/clbloons.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0,
+          "durationMs": 3672
+        }
+      ],
+      "finishedAt": "2026-12-26T19:22:07.506Z"
+    },
+    {
+      "startedAt": "2026-12-26T19:27:00.303Z",
+      "device": "desktop",
+      "site": "http://127.0.0.1:8002",
+      "timeout": 20000,
+      "ids": [
+        "library-source/html5-games/clebclient.html",
+        "library-source/html5-games/clFNAF4.html",
+        "library-source/html5-games/clcrazychicken3D.html",
+        "library-source/html5-games/clcrazycattle3d.html"
+      ],
+      "results": [
+        {
+          "id": "library-source/html5-games/clebclient.html",
+          "opened": true,
+          "gameplayStarted": false,
+          "issues": 1,
+          "durationMs": 14843
+        },
+        {
+          "id": "library-source/html5-games/clFNAF4.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 1,
+          "durationMs": 7625
+        },
+        {
+          "id": "library-source/html5-games/clcrazychicken3D.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 1,
+          "durationMs": 15760
+        },
+        {
+          "id": "library-source/html5-games/clcrazycattle3d.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 4,
+          "durationMs": 13152
+        }
+      ],
+      "finishedAt": "2026-12-26T19:27:54.458Z"
+    },
+    {
+      "startedAt": "2026-12-26T19:28:29.223Z",
+      "device": "desktop",
+      "site": "http://127.0.0.1:8002",
+      "timeout": 20000,
+      "ids": [
+        "library-source/html5-games/clebclient.html",
+        "library-source/emulated/n64/clfzerox.html",
+        "library-source/html5-games/cl20smallmazes.html"
+      ],
+      "results": [
+        {
+          "id": "library-source/html5-games/clebclient.html",
+          "opened": true,
+          "gameplayStarted": false,
+          "issues": 1,
+          "durationMs": 18363
+        },
+        {
+          "id": "library-source/emulated/n64/clfzerox.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0,
+          "durationMs": 11108
+        },
+        {
+          "id": "library-source/html5-games/cl20smallmazes.html",
+          "opened": true,
+          "gameplayStarted": false,
+          "issues": 2,
+          "durationMs": 58160
+        }
+      ],
+      "finishedAt": "2026-12-26T19:29:59.001Z"
+    },
+    {
+      "startedAt": "2026-12-26T19:31:23.100Z",
+      "device": "desktop",
+      "site": "http://127.0.0.1:8002",
+      "timeout": 20000,
+      "ids": [
+        "library-source/html5-games/clkirbysoftandwet.html"
+      ],
+      "results": [
+        {
+          "id": "library-source/html5-games/clkirbysoftandwet.html",
+          "opened": false,
+          "gameplayStarted": false,
+          "issues": 1,
+          "durationMs": 20449
+        }
+      ],
+      "finishedAt": "2026-12-26T19:31:43.674Z"
+    }
+  ],
+  "updatedAt": "2026-12-26T19:31:43.674Z"
+}

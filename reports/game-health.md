@@ -1,131 +1,102 @@
-# TurboGames game health report
+# TurboGames Game Health
 
-Generated: 2026-12-21T04:01:02.514Z
+Generated: 2026-12-26T19:32:00.734Z
 
 ## Scope
 
-Real-browser evidence for the 77 entries listed here, including 57 restored emulator titles, 12 sampled FNF mods, 8 named priority/verified titles and Basketball Stars. This is not a full playthrough of all 3,166 catalog entries.
+This report covers all 3169 catalog entries. 35 entries have a recorded browser check in this report. The other 3133 entries stay **untested** until a real check records evidence.
 
-## Summary
+1 entries are marked unavailable from the existing catalog source record without a new browser check. All other status values come from measured browser checks.
 
-- Catalog entries: 3166
-- Tested entries in this report: 77
-- Restored emulators passing: 57/57
-- Priority/named titles tested: 8
-- FNF mods sampled: 12
-- Local audit: 0 catalog problems, 0 syntax failures, 0 missing local source files, 0 missing images, 2,960 catalog cover files present.
+A game is **working** only when the correct game opened and input confirmed gameplay started. A canvas alone is not enough.
 
-Real-browser tests. Headless SwiftShader is slow and jsDelivr may rate-limit parallel pages; isolated retests separate real faults from load noise. Opening a menu is not counted as full gameplay. Logs/screenshots were session evidence and are not stored in this repository.
+## Status summary
 
-## Priority, named and verified games
+| Status | Entries |
+| --- | ---: |
+| Working | 28 |
+| Partially working | 5 |
+| Slow loading | 1 |
+| Incompatible device | 0 |
+| Unavailable | 2 |
+| Untested | 3133 |
 
-| Game | Loading | Actual gameplay status | Errors | Repair status |
-|---|---|---|---|---|
-| Friday Night Funkin: Aethos | PASS | PASS - options, freeplay, track select and song audio playback | Only Permissions Policy accelerometer console notice; 0 page errors; 0 failed files | No new repair; existing asset-recovery/track fix still passes aethos-check |
-| Dead Plate | PASS - splash, title and Scene_Map map 2 | Title -> New Game -> Scene_Map reached. Headless WebGL ran ~7 fps, so the 100-frame black intro filter and intro screens need a long wait; full playthrough not completed. | Before repair: SyntaxError "Invalid or unexpected token" from upstream js/plugins/volume%20setting.js, and false loading-error banner. After repair: 0 errors, 0 failed requests, 0 bad responses. | FIXED in launcher: removed the invalid "volume setting" plugin entry (a Ruby RGSS3 script in an RPG Maker MV JS plugin slot). Remaining 31 plugins load. Volume-control settings from that plugin are absent because it never ran as JavaScript. |
-| Cold Front | PASS - Scene_Title and Scene_Map map 4 | Title -> New Game -> WARNING screen -> CONTROLS screen. Actual movement after the scripted intro was not reached before the timed test ended. | 0 page errors; 0 failed requests; 0 bad responses | None needed |
-| Human Expenditure Program | PASS - logo -> title -> Scene_Map map 1 | Reached map 1 with the opening dialogue visible and advancing on Enter; manual-save notice shown because saves are temporary. | 0 page errors; 0 failed requests; 0 bad responses | None needed |
-| Saihate Station | PASS - language select -> title map 95 -> load screen | English language option clicked successfully; title map and file screen open. New Game play was not reached because the default menu selection was Load. | 0 page errors; 0 failed requests; 0 bad responses | None needed |
-| Eaglercraft 26.2 | PASS after repair - EPK assets (24,292 resources) -> Starting Minecraft | PASS loading to Edit Profile screen; profile screen and render start confirmed. Full world play not completed. | Before repair: CORS block/ERR_FAILED on eagler-inline-payload://assets.epk, then AggregateError from WebAssembly type conversion while reading the in-memory IndexedDB shim. After repair: only empty menu-music soundEvent warning; 0 failed requests. | FIXED: added XMLHttpRequest bridge for embedded inline payload URLs in the launcher, and gave only this self-contained local launcher native IndexedDB (same-origin sandbox) plus matching nonce-authenticated message handling in app.js. |
-| Eaglercraft Lite | PASS - slow first boot (~80 s in headless Chromium) | Loading reached modpack startup and Edit Profile screen; Forge mod registered warnings and missing textures are non-fatal. | Initial asset predicate warnings, Forge item migration warnings, missing texture/config messages; no failed requests | None needed |
-| Basketball Stars | PASS | PASS - full two-player match, results screen and running rematch | None in final run | No new repair |
+Tested entries: 35 (1.1% of the catalog). Tested entries with known issues: 13.
 
-## FNF mod sample
+## Method
 
-| Game | Loading | Gameplay | Errors |
-|---|---|---|---|
-| Friday Night Funkin | PASS | Reached title/menu screen; full song not completed in this sample | Only accelerometer console notice |
-| Friday Night Funkin’ VS A.G.O.T.I | PASS | Isolated retest reached warning screen; parallel run was slow/black while loading | Missing upstream font files 404; fallback fonts loaded; isolated retest had 0 page errors |
-| Friday Night Funkin- Below The Depths | PASS | Isolated retest reached warning screen (PsychEngine loaded) | Transient 404/ORB under parallel load; isolated retest loaded PsychEngine and warning screen; only /cdn-cgi/rum? 405 from jsDelivr |
-| Friday Night Funkin B-Sides | PASS | Reached title/menu screen; full song not completed in this sample | Only accelerometer console notice |
-| Friday Night Funkin' - V.S Chara | PASS | Isolated retest reached flashing-lights warning screen | Unpinned @latest source can rate-limit; transient 403 dropdown_mark.png and minified page error in parallel run; isolated retest 0 page errors |
-| FNF: Late Night City Tales | PASS | HaxeFlixel loading screen shown | Fonts 404/403 and gf.json 403 in parallel run; fallback fonts loaded |
-| Friday Night Funkin VS Impostor: Desolation | PASS | Reached title/menu screen; full song not completed in this sample | Only accelerometer console notice |
-| Friday Night Funkin': Vs. Sonic.Exe 3.0/4.0 | PASS | Reached title/menu screen; full song not completed in this sample | Only accelerometer console notice |
-| Friday Night Funkin vs. Tricky | PASS | Ad screen has working Skip ad; after click reached Madness title screen | Font file 404s; fallback fonts loaded |
-| Friday Night Funkin vs. Whitty | PASS | Reached title/menu screen; full song not completed in this sample | Only accelerometer console notice |
-| Friday Night Funkin vs. Zardy | PASS | Reached title/menu screen; full song not completed in this sample | Only accelerometer console notice |
-| Friday Night Funkin; Godot Web-Port | PASS | Reached Options / Gameplay menu | ffmpeg GDExtension not available for web.wasm32 (non-fatal for menu) |
+| Topic | Rule |
+| --- | --- |
+| browser | Playwright Chromium in a fresh context. No game requests are mocked. |
+| startup | Milliseconds from opening the game link until the player page and the game surface are ready. |
+| download | Sum of Content-Length for successful responses during the check. Incomplete when some responses did not declare a length. |
+| gameplay | Working requires the correct game in the player and an input-driven change or a started emulator game surface. A canvas alone is not enough. |
+| controller | Supported only for titles in the existing Big Screen verified controller library (native controller data or tested key bridge). Others stay untested. |
+| batches | Checks run one game at a time with a cooldown between games and bounded timeouts. |
 
-## Restored emulators (57/57 passing)
+## Tested games
 
-All listed emulators passed real browser startup: frames advanced, the screen changed from black, inputs changed state, save state saved and loaded, and no recovery screen appeared.
+| Game | ID | Engine | Status | Last verified | Startup | Download | Correct game | Gameplay | Keyboard | Mobile | Controller | Saves | Fullscreen | Known issues |
+| --- | --- | --- | --- | --- | ---: | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
+| Ace Attorney: Investigations -  Miles Edgeworth | `library-source/emulated/nds/claceattorneymilesedgeworth.html` | EmulatorJS (Nintendo DS) | Working | 2026-12-26 | 1251 ms | 61.9 MB | Yes | Yes | Supported | Untested | Supported | Supported | Supported | None recorded |
+| Advance Wars | `library-source/emulated/gba/cladvancewars.html` | EmulatorJS (Game Boy Advance) | Working | 2026-12-26 | 1090 ms | 8.5 MB | Yes | Yes | Supported | Untested | Supported | Supported | Supported | None recorded |
+| Aladdin | `library-source/emulated/snes/claladdinsnes.html` | EmulatorJS (SNES) | Working | 2026-12-26 | 982 ms | 8.7 MB | Yes | Yes | Supported | Untested | Supported | Supported | Supported | None recorded |
+| Beat Harbor | `beat-harbor` | TurboGames original (HTML5) | Working | 2026-12-26 | 648 ms | 371 KB | Yes | Yes | Supported | Untested | Supported | Not detected | Supported | None recorded |
+| Bloons | `library-source/flash/clbloons.html` | Flash (Ruffle) | Working | 2026-12-26 | 982 ms | 14.1 MB | Yes | Yes | Not detected | Supported | Untested | Supported | Supported | Page error: console: Failed to load resource: net::ERR_CONNECTION_REFUSED; Request failed: core.swf?mv=7&fv=8&v=undefined&swfid=7d26fcdc&l=10301&f=_lev (net::ERR_CONNECTION_REFUSED) |
+| Coastline Rally | `coastline-rally` | TurboGames original (HTML5) | Working | 2026-12-26 | 717 ms | 378 KB | Yes | Yes | Supported | Untested | Supported | Not detected | Supported | None recorded |
+| Crazy Cattle 3D | `library-source/html5-games/clcrazycattle3d.html` | Godot | Working | 2026-12-26 | 4849 ms | 38.5 MB | Yes | Yes | Not detected | Untested | Untested | Supported | Supported | Page error: console: ERROR: Cannot open file 'user://crazysavefile.tres'.; Page error: console: ERROR: Failed loading resource: user://crazysavefile.tres. Make sure resources have been imported by opening the project in the edi; Page error: console: ERROR: Error loading resource: 'user://crazysavefile.tres'.; Page error: console: ERROR: Playback can only happen when a node is inside the scene tree |
+| Crazy Chicken 3D | `library-source/html5-games/clcrazychicken3D.html` | Godot | Working | 2026-12-26 | 6021 ms | 36.5 MB | Yes | Yes | Not detected | Supported | Untested | Supported | Supported | Mobile check: Page error: console: ERROR: Playback can only happen when a node is inside the scene tree; Mobile check: Page error: console: ERROR: Condition "!is_inside_tree()" is true. Returning: false |
+| Dunk Shot | `library-source/html5-games/cldunkshot.html` | Construct | Working | 2026-12-26 | 562 ms | At least 1.2 MB | Yes | Yes | Not detected | Untested | Untested | Not detected | Supported | None recorded |
+| F-zero X | `library-source/emulated/n64/clfzerox.html` | EmulatorJS (Nintendo 64) | Working | 2026-12-26 | 1143 ms | 88.4 MB | Yes | Yes | Supported | Untested | Supported | Supported | Supported | None recorded |
+| FNAF 4 | `library-source/html5-games/clFNAF4.html` | Clickteam | Working | 2026-12-26 | 691 ms | 74.1 MB | Yes | Yes | Supported | Untested | Untested | Supported | Supported | HTTP 404: /gh/bubblfan/fnaf@latest/4/null |
+| Friday Night Crunchin' | `library-source/html5-games/clfnfcrunchin.html` | OpenFL | Working | 2026-12-26 | 1335 ms | 77.6 MB | Yes | Yes | Not detected | Supported | Untested | Supported | Supported | None recorded |
+| Galaga 88 | `library-source/emulated/arcade/clgalaga88.html` | EmulatorJS (Arcade) | Working | 2026-12-26 | 591 ms | 43.3 MB | Yes | Yes | Supported | Untested | Supported | Supported | Supported | None recorded |
+| Getting Over It (Scratch) | `library-source/html5-games/clgettingoverit.html` | Scratch | Working | 2026-12-26 | 4617 ms | 11.9 MB | Yes | Yes | Not detected | Supported | Untested | Not detected | Supported | None recorded |
+| Glow Circuit | `glow-circuit` | TurboGames original (HTML5) | Working | 2026-12-26 | 874 ms | 360 KB | Yes | Yes | Not detected | Untested | Supported | Supported | Supported | None recorded |
+| Gravity Garden | `gravity-garden` | TurboGames original (HTML5) | Working | 2026-12-26 | 379 ms | 383 KB | Yes | Yes | Supported | Untested | Supported | Not detected | Supported | None recorded |
+| Harbor Rescue | `harbor-rescue` | TurboGames original (HTML5) | Working | 2026-12-26 | 527 ms | 404 KB | Yes | Yes | Supported | Limited | Untested | Not detected | Supported | Mobile check: Gameplay not confirmed: The screen changed by itself, but pointer/touch and keyboard input did not confirm an input-driven change. |
+| Lantern Depths | `lantern-depths` | TurboGames original (HTML5) | Working | 2026-12-26 | 998 ms | 401 KB | Yes | Yes | Not detected | Untested | Untested | Supported | Supported | None recorded |
+| Luma Relay | `luma-relay` | TurboGames original (HTML5) | Working | 2026-12-26 | 491 ms | 384 KB | Yes | Yes | Supported | Untested | Supported | Supported | Supported | None recorded |
+| Orbit Breaker | `orbit-breaker` | TurboGames original (HTML5) | Working | 2026-12-26 | 410 ms | 337 KB | Yes | Yes | Not detected | Supported | Untested | Not detected | Supported | None recorded |
+| Pocket Putt | `pocket-putt` | TurboGames original (HTML5) | Working | 2026-12-26 | 924 ms | 371 KB | Yes | Yes | Supported | Untested | Supported | Supported | Supported | None recorded |
+| Pulsar Hockey | `pulsar-hockey` | TurboGames original (HTML5) | Working | 2026-12-26 | 607 ms | 362 KB | Yes | Yes | Supported | Limited | Supported | Not detected | Supported | Mobile check: Gameplay not confirmed: The screen changed by itself, but pointer/touch and keyboard input did not confirm an input-driven change. |
+| Skyline Sprint | `skyline-sprint` | TurboGames original (HTML5) | Working | 2026-12-26 | 858 ms | 365 KB | Yes | Yes | Supported | Untested | Supported | Not detected | Supported | None recorded |
+| Slenderman: The 8 Pages | `library-source/html5-games/clslenderman.html` | Unity WebGL | Working | 2026-12-26 | 13955 ms | 100.2 MB | Yes | Yes | Not detected | Untested | Untested | Not detected | Supported | None recorded |
+| Stack Shift | `stack-shift` | TurboGames original (HTML5) | Working | 2026-12-26 | 946 ms | 370 KB | Yes | Yes | Supported | Untested | Supported | Not detected | Supported | None recorded |
+| Switchyard Express | `switchyard-express` | TurboGames original (HTML5) | Working | 2026-12-26 | 1238 ms | 401 KB | Yes | Yes | Supported | Untested | Untested | Not detected | Supported | None recorded |
+| Tetris | `library-source/emulated/nes/cltetris.html` | EmulatorJS (NES) | Working | 2026-12-26 | 491 ms | 6.1 MB | Yes | Yes | Supported | Supported | Supported | Supported | Supported | None recorded |
+| Townscraper | `library-source/html5-games/cltownscraper.html` | Unity WebGL | Working | 2026-12-26 | 1480 ms | At least 80.3 MB | Yes | Yes | Not detected | Untested | Untested | Supported | Supported | None recorded |
+| 20 Small Mazes | `library-source/html5-games/cl20smallmazes.html` | Godot | Partially working | 2026-12-26 | 8693 ms | 32.5 MB | Yes | No | Untested | Untested | Untested | Untested | Untested | Gameplay not confirmed: The check hit its time limit before gameplay input probes finished.; The browser check hit its time limit during later probes; some compatibility fields may be incomplete. |
+| Cheese Chompers 3D | `library-source/html5-games/clcheesechompers3d.html` | Unity WebGL | Partially working | 2026-12-26 | 4461 ms | 203.8 MB | Yes | No | Untested | Untested | Untested | Untested | Untested | Gameplay not confirmed: input did not confirm gameplay.; The browser check hit its time limit during later probes; some compatibility fields may be incomplete. |
+| EB Client | `library-source/html5-games/clebclient.html` | HTML5 | Partially working | 2026-12-26 | 4122 ms | 36.5 MB | Yes | No | Not detected | Untested | Untested | Supported | Supported | Gameplay not confirmed: A launcher countdown was skipped and one later screen change was seen, but gameplay was not confirmed. |
+| Kart Bros | `library-source/html5-games/clkartbros.html` | Unity WebGL | Partially working | 2026-12-26 | 758 ms | 82.5 MB | Yes | No | Not detected | Untested | Untested | Not detected | Supported | Gameplay not confirmed: No input-driven change was detected after pointer/touch and keyboard probes.; Page error: console: Invalid update type: Default; Page error: console: Failed to load resource: net::ERR_CERT_COMMON_NAME_INVALID; Request failed: ping?t=3.099 (net::ERR_CERT_COMMON_NAME_INVALID); Request failed: ping?t=3.1 (net::ERR_CERT_COMMON_NAME_INVALID) |
+| Subway Surfers: New orleans | `library-source/html5-games/clsubwaysurfersneworeleans.html` | HTML5 | Partially working | 2026-12-26 | 4829 ms | 79.2 MB | Yes | No | Not detected | Untested | Untested | Not detected | Not detected | Gameplay not confirmed: No input-driven change was detected after pointer/touch and keyboard probes.; The browser check hit its time limit during later probes; some compatibility fields may be incomplete.; Page error: Event; HTTP 404: torus-bold-webfont.woff2; Request failed: 1-small.jpg (net::ERR_BLOCKED_BY_ORB); Request failed: 1-small.png (net::ERR_BLOCKED_BY_ORB); Request failed: 1.jpg (net::ERR_BLOCKED_BY_ORB) |
+| Kirby ~ Soft and Wet | `library-source/html5-games/clkirbysoftandwet.html` | GameMaker | Slow loading | 2026-12-26 | Not measured | 280.4 MB | No | No | Untested | Untested | Untested | Untested | Untested | The game was still loading after 20 seconds. |
+| Also Geometry Dash Wave | `library-source/html5-games/clGeometryDashWave.html` | Unity WebGL | Unavailable | 2026-12-26 | Not measured | 193 KB | No | No | Untested | Untested | Untested | Untested | Untested | Game source unavailable: This title needs a new source — The original game files were removed from public hosting. No working copy of this version was found. |
 
-| Game | Core | Result |
-|---|---|---|
-| Mega Man - Battle Chip Challenge | gba | PASS |
-| Megamanbn5tc | gba | PASS |
-| Megamanbn6cf | gba | PASS |
-| Megamanbn5tp | gba | PASS |
-| Mmbn3b | gba | PASS |
-| Megamanbn6cg | gba | PASS |
-| Mega Man Battle Network 4 - Blue Moon | gba | PASS |
-| Mega Man Battle Network 3 - White Version | gba | PASS |
-| Mega Man Battle Network 4 - Red Sun | gba | PASS |
-| Mega Man Star Force 2 - Zerker x Ninja | nds | PASS |
-| Mega Man Star Force 2 - Zerker x Saurian | nds | PASS |
-| Mega Man Star Force 3 - Black Ace | nds | PASS |
-| Mega Man Star Force - Dragon | nds | PASS |
-| Mega Man Star Force 3 - Red Joker | nds | PASS |
-| Mmsfl | nds | PASS |
-| Astynax | nes | PASS |
-| BurgerTime | nes | PASS |
-| Mega Man Star Force - Pegasus | nds | PASS |
-| Demon Blade | nes | PASS |
-| High Speed | nes | PASS |
-| James Bond Jr | nes | PASS |
-| Popeye | nes | PASS |
-| Skate or Die | nes | PASS |
-| Solstice | nes | PASS |
-| Spy Hunter | nes | PASS |
-| The Lone Ranger | nes | PASS |
-| Snow Bros - Nick and Tom | segaMD | PASS |
-| Outrun | segaMD | PASS |
-| The Jungle Book | snes | PASS |
-| Astyanax | nes | PASS |
-| Maui Mallard in Cold Shadow | snes | PASS |
-| Mega Man Battle Network 5 - Team Colonel | gba | PASS |
-| Mega Man Battle Network 5 - Team Protoman | gba | PASS |
-| Mega Man Battle Network 6 - Cybeast Falzar | gba | PASS |
-| Mega Man Battle Network 6 - Cybeast Gregar | gba | PASS |
-| Pokemon A Walk In The Forest Version | mgba | PASS |
-| Pokemon Acko’s Mach Bike Challenge | other | PASS |
-| Pokemon Inkwell Version | other | PASS |
-| Pokémon Lime | other | PASS |
-| Pokemon: Moemon Emerald Vanilla+ (v1.1.0) | mgba | PASS |
-| Pokémon Peach | other | PASS |
-| Pokemon Trade & Stache (v1.1) | other | PASS |
-| Pokémon Snowy White | other | PASS |
-| Pokemon TWO (v1.1) | other | PASS |
-| Theimmortalnes | nes | PASS |
-| The Immortal | nes | PASS |
-| Simpsons Arcade | arcade | PASS |
-| Inkwell (v1.04) | pokemon | PASS |
-| Acko's mach bike challenge (v1.0) | pokemon | PASS |
-| A walk in the forest (v1.0) | mgba | PASS |
-| Pokémon two (v1.1) | pokemon | PASS |
-| Moemon emerald vanilla+ (v1.1.0) | mgba | PASS |
-| Pokémon trade&'stache (v1.1) | pokemon | PASS |
-| Lime | pokemon | PASS |
-| Peach | pokemon | PASS |
-| Pokémon Rose Gold | pokemon | PASS |
-| Snowwhite | pokemon | PASS |
+## Known issues and next steps
 
-## Automated checks used for these repairs
+- **Bloons** (Working): Page error: console: Failed to load resource: net::ERR_CONNECTION_REFUSED; Request failed: core.swf?mv=7&fv=8&v=undefined&swfid=7d26fcdc&l=10301&f=_lev (net::ERR_CONNECTION_REFUSED)
+- **20 Small Mazes** (Partially working): Gameplay not confirmed: The check hit its time limit before gameplay input probes finished.; The browser check hit its time limit during later probes; some compatibility fields may be incomplete.
+- **Cheese Chompers 3D** (Partially working): Gameplay not confirmed: input did not confirm gameplay.; The browser check hit its time limit during later probes; some compatibility fields may be incomplete.
+- **Crazy Cattle 3D** (Working): Page error: console: ERROR: Cannot open file 'user://crazysavefile.tres'.; Page error: console: ERROR: Failed loading resource: user://crazysavefile.tres. Make sure resources have been imported by opening the project in the edi; Page error: console: ERROR: Error loading resource: 'user://crazysavefile.tres'.; Page error: console: ERROR: Playback can only happen when a node is inside the scene tree
+- **Crazy Chicken 3D** (Working): Mobile check: Page error: console: ERROR: Playback can only happen when a node is inside the scene tree; Mobile check: Page error: console: ERROR: Condition "!is_inside_tree()" is true. Returning: false
+- **FNAF 4** (Working): HTTP 404: /gh/bubblfan/fnaf@latest/4/null
+- **Also Geometry Dash Wave** (Unavailable): Game source unavailable: This title needs a new source — The original game files were removed from public hosting. No working copy of this version was found.
+- **Kart Bros** (Partially working): Gameplay not confirmed: No input-driven change was detected after pointer/touch and keyboard probes.; Page error: console: Invalid update type: Default; Page error: console: Failed to load resource: net::ERR_CERT_COMMON_NAME_INVALID; Request failed: ping?t=3.099 (net::ERR_CERT_COMMON_NAME_INVALID); Request failed: ping?t=3.1 (net::ERR_CERT_COMMON_NAME_INVALID)
+- **Kirby ~ Soft and Wet** (Slow loading): The game was still loading after 20 seconds.
+- **Subway Surfers: New orleans** (Partially working): Gameplay not confirmed: No input-driven change was detected after pointer/touch and keyboard probes.; The browser check hit its time limit during later probes; some compatibility fields may be incomplete.; Page error: Event; HTTP 404: torus-bold-webfont.woff2; Request failed: 1-small.jpg (net::ERR_BLOCKED_BY_ORB); Request failed: 1-small.png (net::ERR_BLOCKED_BY_ORB); Request failed: 1.jpg (net::ERR_BLOCKED_BY_ORB)
+- **EB Client** (Partially working): Gameplay not confirmed: A launcher countdown was skipped and one later screen change was seen, but gameplay was not confirmed.
+- **Pulsar Hockey** (Working): Mobile check: Gameplay not confirmed: The screen changed by itself, but pointer/touch and keyboard input did not confirm an input-driven change.
+- **Harbor Rescue** (Working): Mobile check: Gameplay not confirmed: The screen changed by itself, but pointer/touch and keyboard input did not confirm an input-driven change.
 
-- `tools/repair-regressions-check.cjs` asserts Dead Plate reaches Scene_Map with zero script errors and no false banner, and Eaglercraft 26.2 loads its embedded EPK assets and reaches its game screen.
-- `tools/aethos-check.cjs` asserts the FNF Aethos options, freeplay, track audio and stage image.
-- `tools/basketball-stars-check.cjs` asserts a full two-player match, results and rematch.
-- Restored emulator batch verified all 57 entries with frames, screen changes, inputs and save state.
+## Run more checks
 
-## Known remaining issues
+Start the local server on port 8002, then run a small batch:
 
-- 2 catalog entries remain unavailable because their original sources are gone: clGeometryDashWave.html and clsolarsandbox.html. No unrelated game was substituted.
-- clslitherio.html: external offlineClient.js and c2runtime.js on preview.editmysite.com fail with net::ERR_BLOCKED_BY_ORB; runtime stops with cr_createRuntime is not defined.
-- Eaglercraft/WASM clients clmodernclient.html and clebclient.html report "JSPI is not enabled!" in Chromium; clmodernclientv2.html is incomplete (from earlier audit, not changed here).
-- Online title Crazy Crash Landing (cldubstep) stops at external "Are you not a robot?" CAPTCHA.
-- Daily remote audit (2026-12-20): 3,258 reachable of 3,358 checked URL groups; 92 HTTP errors and 8 connection errors remain (100 issue groups) listed in reports/daily-status.json.
-- FNF Godot web port logs a missing FFmpeg GDExtension warning; sample reached its Options menu only.
-- showcase-check is a baseline failure at 390px because upgrade.css hides .hero-showcase at max-width 760; not changed.
-- Several long-running engine checks failed only under heavy parallel load or need an external fixture (Godot clkillover, engine clgolfbattle, Construct2 clchickenwar/clfireblob, Playables clparkingrush, Scratch clbloonsTD6scratch, archive rabbit-hole, file-player-check old unavailable expectation, check-unity-compat fixture server). Treat them as open follow-ups, not confirmed app faults.
-- Headless SwiftShader runs some WebGL/RPG Maker scenes very slowly (Dead Plate intro ~7 fps), so timed tests can stop before the end of long scripted intros.
+```sh
+node tools/game-health-audit.cjs --limit 8 --device desktop --cooldown 1500 --build
+node tools/game-health-audit.cjs --limit 5 --device mobile --cooldown 1500 --build
+```
+
+Use `--ids id1,id2` for named entries. The audit saves each result after every game and keeps every catalog entry.
