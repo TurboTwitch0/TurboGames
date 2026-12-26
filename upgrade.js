@@ -3331,7 +3331,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     const paused = document.querySelector("#tg-proxy-paused");
     if (paused) {
       paused.hidden = !routing.paused;
-      paused.textContent = routing.paused ? `${routing.label}. ${routing.detail} ${ui.nextText}.` : "";
+      paused.textContent = routing.paused ? `${routing.label}. ${routing.detail}${routing.state === "unavailable" ? "" : ` ${ui.nextText}.`}` : "";
     }
     const recheck = document.querySelector("#tg-proxy-recheck");
     if (recheck) {
@@ -3461,7 +3461,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
         el("span", { class: "tg-switch-copy" },
           el("strong", {}, "Route approved game files through the proxy"),
           el("span", {}, "Classic scripts, styles, images, fonts, media and game data from the approved hosts. A failed proxied script loads its direct address at the same point in the page. Deferred, module and async scripts, local games, saves and accounts stay direct. Saved on this device."))),
-      el("p", { class: "tg-proxy-warning", id: "tg-proxy-paused", hidden: !routing.paused }, routing.paused ? `${routing.label}. ${routing.detail} ${ui.nextText}.` : "")));
+      el("p", { class: "tg-proxy-warning", id: "tg-proxy-paused", hidden: !routing.paused }, routing.paused ? `${routing.label}. ${routing.detail}${routing.state === "unavailable" ? "" : ` ${ui.nextText}.`}` : "")));
 
     const totals = CORE.summarizeDestinations(proxyData, proxyList, now);
     const listHead = el("div", { class: "tg-proxy-list-head" },
