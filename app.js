@@ -134,6 +134,22 @@
   const playAlternate = document.querySelector("#play-alternate");
   const playLocalFile = document.querySelector("#play-local-file");
   const loading = document.querySelector("#player-loading");
+  const launchProgressLabel = document.querySelector("#launch-progress-label");
+  const setLaunchProgress = (value, label) => {
+    const progress = document.querySelector("#launch-progress");
+    if (!progress) return;
+    progress.max = 100;
+    if (Number.isFinite(value)) {
+      progress.value = Math.max(0, Math.min(100, value));
+      if (launchProgressLabel) launchProgressLabel.textContent = `${Math.round(progress.value)}%`;
+      progress.setAttribute("aria-valuetext", `${Math.round(progress.value)} percent loaded`);
+    } else {
+      progress.removeAttribute("value");
+      if (launchProgressLabel) launchProgressLabel.textContent = "Loading…";
+      progress.setAttribute("aria-valuetext", "Loading");
+    }
+    if (label) progress.setAttribute("aria-label", label);
+  };
   const feedback = document.querySelector("#action-feedback");
   const pickButton = document.querySelector("#pick-game");
   const quickPick = document.querySelector("#quick-pick");
@@ -1635,6 +1651,13 @@
       local: localCopy ? {} : readSave(item), session: localCopy ? {} : sessionSaves.get(item.id) || {} };
     // Set srcdoc before insertion: a fresh iframe replaces its initial blank
     // document instead of adding child navigations to the browser Back stack.
+    // Clear the old frame first so its large game document is released before
+    // the next one is created (important when switching games in one session).
+    frame.removeEventListener("load", onFrameLoad);
+    frame.removeAttribute("srcdoc");
+    frame.removeAttribute("src");
+    frame.removeAttribute("name");
+    delete frame.dataset.nativeLaunch;
     const nextFrame = frame.cloneNode(false);
     nextFrame.removeAttribute("srcdoc");
     nextFrame.removeAttribute("src");
@@ -1658,10 +1681,10 @@
     document.querySelector("#slow-loading").hidden = true;
     document.querySelector("#loading-new-tab").href = openTab.href;
     const downloadStatus = document.querySelector("#download-status");
-    const progress = document.querySelector("#launch-progress");
-    progress.removeAttribute("value");
-    progress.max = 100;
-    downloadStatus.textContent = item.sourceBytes > 2 * 1024 * 1024 ? `Game page: ${(item.sourceBytes / 1048576).toFixed(1)} MB uncompressed. More files may load.` : "Loading the game page. Some games download more files after opening.";
+    const loadingProxyStatus = document.querySelector("#loading-proxy-status");
+    if (loadingProxyStatus) { loadingProxyStatus.hidden = true; loadingProxyStatus.textContent = ""; }
+    setLaunchProgress(null, "Game page loading");
+    downloadStatus.textContent = item.sourceBytes > 2 * 1024 * 1024 ? `Game page: ${(item.sourceBytes / 1048576).toFixed(1)} MB uncompressed. Preparing the game and support files…` : "Preparing the game page and support files. Some games download more files after opening.";
 
     launchTimer = setTimeout(() => { if (activeNonce === nonce && !loading.hidden) document.querySelector("#slow-loading").hidden = false; }, 12000);
     if (item.sourceStatus === "unavailable" && !localCopy) {
@@ -1707,7 +1730,7 @@
         rememberPage(item.id, Promise.resolve(cachedPage), cachedPage.length);
         support = await preparePlayerAssets(item, signal);
         if (activeNonce !== nonce) return;
-        progress.value = 100;
+        setLaunchProgress(100);
         downloadStatus.textContent = "Opening the downloaded game page.";
       } else {
         [response, support] = await Promise.all([
@@ -1729,7 +1752,7 @@
           if (done) break;
           chunks.push(decoder.decode(value, { stream: true }));
           received += value.byteLength;
-          if (contentLength > 0) progress.value = Math.min(99, Math.max(4, Math.round((received / contentLength) * 92) + 4));
+          if (contentLength > 0) setLaunchProgress(Math.min(99, Math.max(4, Math.round((received / contentLength) * 92) + 4)));
           if (activeNonce === nonce && performance.now() - lastUpdate > 200) {
             const amount = received < 1048576 ? `${Math.ceil(received / 1024)} KB` : `${(received / 1048576).toFixed(1)} MB`;
             const percent = contentLength > 0 ? ` (${Math.min(99, Math.round((received / contentLength) * 100))}%)` : "";
@@ -1739,7 +1762,7 @@
         }
         chunks.push(decoder.decode());
         html = chunks.join("");
-        if (contentLength > 0) progress.value = 100;
+        setLaunchProgress(100);
       } else html = await response.text();
       if (activeNonce !== nonce) return;
       if (!localCopy) rememberPage(item.id, Promise.resolve(html), html.length);
@@ -1845,6 +1868,17 @@
       const bootstrap = `<base href="${escapeAttribute(base)}">${flashHead}<script id="gamedistribution-jssdk"></script><script>window.__TURBOGAMES_CONFIG__=${serialized};window.RufflePlayer=window.RufflePlayer||{};window.RufflePlayer.config={...(window.RufflePlayer.config||{}),${flashConfig}publicPath:${rufflePath}};<\/script>${support.bootstrap}`;
       const doctype = html.match(/^\uFEFF?\s*<!doctype[^>]*>/i);
       html = doctype ? html.slice(0, doctype[0].length) + bootstrap + html.slice(doctype[0].length) : bootstrap + html;
+      // Before rewriting, make sure the gateway result is current. A stale or
+      // unchecked gateway is refreshed once here, with a short wait limit, so
+      // routing never stops silently after a long session. If the check is
+      // slow or fails, the game loads directly and routing can recover later.
+      if (!localCopy && window.TurboProxy?.ensureReady) {
+        const plan = window.TurboProxy.nextCheck?.();
+        if (plan?.due) downloadStatus.textContent = "Checking the proxy gateway before start…";
+        await window.TurboProxy.ensureReady();
+        if (activeNonce !== nonce) return;
+        downloadStatus.textContent = "Starting the game…";
+      }
       // Never proxy-rewrite a page that runs with same-origin storage access.
       if (window.TurboProxy?.rewriteHtml && !nativeStorageGames.has(item?.source)) html = window.TurboProxy.rewriteHtml(html);
       frame.srcdoc = html;
@@ -1950,11 +1984,19 @@
   function releasePlayerFrame() {
     if (!frame) return;
     // Detaching an iframe destroys its document, timers, workers and audio.
-    // Clear source attributes too so the detached node keeps no page content.
-    frame.remove();
+    // Clear source attributes before removal so the node releases its page
+    // markup right away and holds no game content after the player closes.
+    frame.removeEventListener("load", onFrameLoad);
     frame.removeAttribute("srcdoc");
     frame.removeAttribute("src");
-    playerSurface.querySelectorAll("iframe").forEach(node => node.remove());
+    frame.removeAttribute("name");
+    delete frame.dataset.nativeLaunch;
+    frame.remove();
+    playerSurface.querySelectorAll("iframe").forEach(node => {
+      node.removeAttribute("srcdoc");
+      node.removeAttribute("src");
+      node.remove();
+    });
     playerSurface.querySelectorAll("audio,video").forEach(node => {
       try { node.pause(); } catch {}
       node.removeAttribute("src");
@@ -1999,8 +2041,7 @@
   function finishLoading() {
     clearTimeout(launchTimer);
     clearTimeout(nativeStartupTimer);
-    const progress = document.querySelector("#launch-progress");
-    if (progress) { progress.max = 100; progress.value = 100; }
+    setLaunchProgress(100, "Game ready");
     loading.hidden = true;
     playerStatus.textContent = runtimeIssue;
     window.dispatchEvent(new CustomEvent("turbo:ready", { detail: { item: activeItem } }));

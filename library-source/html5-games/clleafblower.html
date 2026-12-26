@@ -16,7 +16,11 @@
   <script data-turbo-local src="unity-parts.js"></script>
   <script>
     supportWindowedGameMaker();
-    var CDN = 'https://cdn.jsdelivr.net/gh/eazy-man/shHH@main/leaf/';
+    var SHA = '83ad015d330009ba801f662bce541bae5edb9e34';
+    var CDN = 'https://cdn.jsdelivr.net/gh/eazy-man/shHH@' + SHA + '/leaf/';
+    // The large game.unx parts fail in Chromium through jsDelivr's compressed
+    // response. GitHub Raw serves the same pinned files with exact lengths.
+    var PARTS_CDN = 'https://raw.githubusercontent.com/eazy-man/shHH/' + SHA + '/leaf/';
 
     (function() {
       var SUPPRESS = 'uninitialised yyal';
@@ -30,11 +34,43 @@
     })();
 
     var _fileCache = {};
+    // Download the large game data parts one at a time. Parallel large raw
+    // downloads can be dropped by the network, and response.blob() can fail in
+    // a sandboxed frame, so read each part as an ArrayBuffer and then assemble.
+    function _loadGameData() {
+      var parts = [];
+      function part(number, attempt) {
+        return fetch(PARTS_CDN + 'game.unx.part' + number).then(function(response) {
+          if (!response.ok) throw new Error('Could not download game data part ' + number + ' (HTTP ' + response.status + ').');
+          return response.arrayBuffer();
+        }).then(function(buffer) {
+          if (!buffer.byteLength) throw new Error('Game data part ' + number + ' was empty.');
+          return new Uint8Array(buffer);
+        }).catch(function(error) {
+          if (attempt >= 2) throw error;
+          return new Promise(function(resolve) { setTimeout(resolve, 700 * (attempt + 1)); })
+            .then(function() { return part(number, attempt + 1); });
+        });
+      }
+      function next(number) {
+        if (number > 3) {
+          var done = document.getElementById('loading-status');
+          if (done) done.textContent = 'Starting game…';
+          return Promise.resolve(new Blob(parts, { type: 'application/octet-stream' }));
+        }
+        var status = document.getElementById('loading-status');
+        if (status) status.textContent = 'Loading game data: part ' + number + ' of 3…';
+        return part(number, 0).then(function(bytes) {
+          parts.push(bytes);
+          return next(number + 1);
+        });
+      }
+      return next(1);
+    }
     function _fetchFile(name) {
       if (_fileCache[name]) return _fileCache[name];
       if (name === 'game.unx') {
-        _fileCache[name] = loadGameBlobs([{ path: CDN + name, count: 3 }])
-          .then(function(parts) { return parts[0]; });
+        _fileCache[name] = _loadGameData();
         return _fileCache[name];
       }
       _fileCache[name] = fetch(CDN + name).then(function(r) {
@@ -168,6 +204,6 @@
     window.g_pWadLoadCallback = null;
     window.g_stackEXTEnv = [];
   </script>
-  <script src="https://cdn.jsdelivr.net/gh/eazy-man/shHH@main/leaf/runner.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/eazy-man/shHH@83ad015d330009ba801f662bce541bae5edb9e34/leaf/runner.js"></script>
 </body>
 </html>

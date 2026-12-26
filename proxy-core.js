@@ -16,6 +16,8 @@
   const TEST_COOLDOWN_MS = 60 * 1000; // after a failed test
   const FALLBACK_COOLDOWN_MS = 2 * 60 * 1000; // after a real file fell back to its direct address
   const GATEWAY_COOLDOWN_MS = 30 * 1000; // after the gateway itself failed
+  const GATEWAY_BACKOFF_MAX_MS = 2 * 60 * 1000; // cap for automatic retries during an outage
+  const RESOURCE_TYPES = Object.freeze(["script", "style", "image", "audio", "video", "font", "other"]);
   const ACTIVE_EXTENSIONS = new Set(["html", "htm", "xhtml", "xml", "xsl", "xslt", "svg", "swf", "pdf", "jsx", "tsx", "php", "asp", "aspx", "jsp", "cgi", "pl", "py", "sh", "exe", "dll", "bat", "cmd", "ps1", "msi", "jar", "hta"]);
   const MAX_RECENT_EVENTS = 12;
   const HOST_PATTERN = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/i;
@@ -88,6 +90,30 @@
     return `${Math.max(0, Math.ceil(ms / 1000))} s`;
   }
 
+  function emptyResourceCounts() {
+    return { script: 0, style: 0, image: 0, audio: 0, video: 0, font: 0, other: 0 };
+  }
+
+  function normalizeResourceType(value) {
+    const key = typeof value === "string" ? value.trim().toLowerCase() : "";
+    return RESOURCE_TYPES.includes(key) ? key : "other";
+  }
+
+  function formatResourceCounts(rawCounts) {
+    const source = rawCounts && typeof rawCounts === "object" ? rawCounts : {};
+    const names = {
+      script: ["script", "scripts"], style: ["stylesheet", "stylesheets"], image: ["image", "images"],
+      audio: ["audio file", "audio files"], video: ["video", "videos"], font: ["font", "fonts"],
+      other: ["other file", "other files"]
+    };
+    const parts = [];
+    for (const type of RESOURCE_TYPES) {
+      const count = Math.round(finiteNumber(source[type], 0, 1e7));
+      if (count > 0) parts.push(`${count} ${names[type][count === 1 ? 0 : 1]}`);
+    }
+    return parts.join(", ");
+  }
+
   function formatReportTime(timestamp) {
     if (!Number.isFinite(timestamp) || timestamp <= 0) return "never";
     try { return new Date(timestamp).toISOString(); } catch { return "unknown"; }
@@ -138,7 +164,7 @@
       lastSuccess: {},
       lastGatewayOkAt: 0,
       lastGatewayMs: 0,
-      runtime: { proxyOk: 0, fallbacks: 0, lastOk: null, lastFallback: null, recent: [] }
+      runtime: { proxyOk: 0, fallbacks: 0, byType: emptyResourceCounts(), lastOk: null, lastFallback: null, recent: [] }
     };
   }
 
@@ -213,6 +239,10 @@
     const runtime = raw.runtime && typeof raw.runtime === "object" && !Array.isArray(raw.runtime) ? raw.runtime : {};
     state.runtime.proxyOk = finiteNumber(runtime.proxyOk, 0, 1e7);
     state.runtime.fallbacks = finiteNumber(runtime.fallbacks, 0, 1e7);
+    state.runtime.byType = emptyResourceCounts();
+    if (runtime.byType && typeof runtime.byType === "object" && !Array.isArray(runtime.byType)) {
+      for (const type of RESOURCE_TYPES) state.runtime.byType[type] = finiteNumber(runtime.byType[type], 0, 1e7);
+    }
     for (const key of ["lastOk", "lastFallback"]) {
       const entry = runtime[key];
       if (entry && typeof entry === "object") {
@@ -227,7 +257,10 @@
         const host = normalizeHost(entry.host);
         const at = finiteNumber(entry.at, 0, 1e15);
         const event = entry.event === "fallback" ? "fallback" : "proxy-ok";
-        return host && at ? { event, host, at } : null;
+        if (!host || !at) return null;
+        const item = { event, host, at };
+        if (event === "proxy-ok") item.resource = normalizeResourceType(entry.resource);
+        return item;
       }).filter(Boolean);
     }
     return state;
@@ -270,7 +303,9 @@
       state.lastSuccess.gateway = now;
       delete state.cooldowns.gateway;
     } else if (result?.checked) {
-      state.cooldowns.gateway = { until: now + GATEWAY_COOLDOWN_MS, reason: result.error || "network_error" };
+      const retry = Number(result.retryAfterSeconds);
+      const ms = result.error === "rate_limited" && Number.isFinite(retry) && retry > 0 ? Math.min(retry, 600) * 1000 : GATEWAY_COOLDOWN_MS;
+      state.cooldowns.gateway = { until: now + ms, reason: result.error || "network_error" };
     }
     return state;
   }
@@ -283,22 +318,26 @@
     const kind = event.event === "fallback" ? "fallback" : event.event === "proxy-ok" ? "proxy-ok" : "";
     if (!kind) return state;
     if (kind === "proxy-ok") {
+      const resource = normalizeResourceType(event.resource);
       state.runtime.proxyOk += 1;
+      state.runtime.byType[resource] += 1;
       state.runtime.lastOk = { host, at: now };
       state.lastSuccess[host] = now;
       delete state.cooldowns[host];
+      state.runtime.recent.push({ event: kind, host, at: now, resource });
     } else {
       state.runtime.fallbacks += 1;
       state.runtime.lastFallback = { host, at: now };
       state.cooldowns[host] = { until: now + FALLBACK_COOLDOWN_MS, reason: "fallback" };
+      state.runtime.recent.push({ event: kind, host, at: now });
     }
-    state.runtime.recent.push({ event: kind, host, at: now });
     if (state.runtime.recent.length > MAX_RECENT_EVENTS) state.runtime.recent = state.runtime.recent.slice(-MAX_RECENT_EVENTS);
     return state;
   }
 
   /* Decide if the page should rewrite a host through the gateway right now. */
   function canRouteHost(state, gateway, host, now = Date.now()) {
+    if (gateway?.online === false) return false;
     if (!gateway?.ok || !gateway?.checked) return false;
     const at = Number(gateway.at);
     if (!Number.isFinite(at) || at <= 0 || now - at > ROUTING_STALE_MS) return false;
@@ -306,6 +345,63 @@
     const clean = normalizeHost(host);
     if (!clean) return false;
     return cooldownRemaining(state, clean, now) === 0;
+  }
+
+  /* Explain the current routing mode in one place. Routing is paused rather
+     than silent when the gateway is unchecked, stale, offline or cooling down. */
+  function routingStatus(rawState, gateway, preference, now = Date.now()) {
+    const state = normalizeState(rawState);
+    const info = gateway && typeof gateway === "object" ? gateway : {};
+    const checked = info.checked === true;
+    const ok = checked && info.ok === true;
+    const at = finiteNumber(info.at, 0, 1e15);
+    const ageMs = at > 0 ? Math.max(0, now - at) : 0;
+    const stale = ok && ageMs > ROUTING_STALE_MS;
+    const cooldownMs = cooldownRemaining(state, "gateway", now);
+    const base = { active: false, paused: false, state: "off", label: "Routing off", detail: "Games load directly from their original sources.", ageMs, cooldownMs, retryAt: 0, code: null };
+    if (preference !== true) return base;
+    if (info.online === false) {
+      return { ...base, paused: true, state: "offline", label: "Routing paused · offline", detail: "This device is offline, so games load directly. Routing resumes automatically when the connection returns.", code: "network_error" };
+    }
+    if (ok && !stale && cooldownMs === 0) {
+      return { ...base, active: true, state: "active", label: "Routing active", detail: `Gateway checked ${formatRelative(at, now)}. Approved game files load through the gateway with direct fallback ready.` };
+    }
+    if (info.checking === true) {
+      return { ...base, paused: true, state: "checking", label: "Checking gateway…", detail: "Proxy routing is paused while the gateway is checked. Games load directly until the check finishes. The check runs automatically." };
+    }
+    if (ok && stale) {
+      return { ...base, paused: true, state: "stale", label: "Routing paused · gateway check due", detail: "The last gateway check is more than 10 minutes old. Routing pauses so games never wait on an old result. A fresh check starts automatically, and routing resumes when it passes." };
+    }
+    if (!checked) {
+      return { ...base, paused: true, state: "unchecked", label: "Routing paused · gateway not checked", detail: "The gateway has not been checked yet. The first check starts automatically. Games load directly until it passes." };
+    }
+    const rawCode = typeof info.error === "string" ? info.error : "";
+    const reason = state.cooldowns.gateway?.reason || "";
+    const code = ERRORS[rawCode] ? rawCode : ERRORS[reason] ? reason : "gateway_unavailable";
+    const explanation = explainError(code);
+    const waitText = cooldownMs > 0 ? ` Next automatic check in ${formatSeconds(cooldownMs)}.` : " The gateway is rechecked automatically.";
+    return { ...base, paused: true, state: "unavailable", label: "Routing paused · gateway unavailable", detail: `${explanation.title}. ${explanation.meaning} Games load directly meanwhile.${waitText}`, code, retryAt: cooldownMs > 0 ? now + cooldownMs : 0 };
+  }
+
+  /* Decide when the client should check the gateway metadata again. Healthy
+     routing refreshes before it goes stale; failures wait for the cooldown. */
+  function gatewayCheckDue(rawState, gateway, preference, now = Date.now()) {
+    const state = normalizeState(rawState);
+    const info = gateway && typeof gateway === "object" ? gateway : {};
+    if (preference !== true) return { due: false, reason: "off", waitMs: 0 };
+    if (info.online === false) return { due: false, reason: "offline", waitMs: 0 };
+    if (info.checking === true) return { due: false, reason: "checking", waitMs: 0 };
+    if (info.checked !== true) return { due: true, reason: "initial", waitMs: 0 };
+    const at = finiteNumber(info.at, 0, 1e15);
+    const age = at > 0 ? Math.max(0, now - at) : Infinity;
+    if (info.ok === true) {
+      if (age >= GATEWAY_TTL_MS) return { due: true, reason: age > ROUTING_STALE_MS ? "stale" : "refresh", waitMs: 0 };
+      return { due: false, reason: "fresh", waitMs: Math.max(0, GATEWAY_TTL_MS - age) };
+    }
+    const left = cooldownRemaining(state, "gateway", now);
+    if (left > 0) return { due: false, reason: "cooldown", waitMs: left };
+    if (age >= GATEWAY_COOLDOWN_MS) return { due: true, reason: "retry", waitMs: 0 };
+    return { due: false, reason: "cooldown", waitMs: Math.max(0, GATEWAY_COOLDOWN_MS - age) };
   }
 
   function destinationView(state, destination, now = Date.now()) {
@@ -376,6 +472,12 @@
     lines.push(`- Gateway response: ${gateway?.ms ? formatMs(gateway.ms) : "—"}`);
     lines.push(`- Gateway last checked: ${gateway?.at ? formatReportTime(gateway.at) : "never"}`);
     lines.push(`- Last gateway success: ${normalized.lastGatewayOkAt ? formatReportTime(normalized.lastGatewayOkAt) : "never"}`);
+    const routing = routingStatus(normalized, gateway, gateway?.preference === true, now);
+    lines.push(`- Routing state: ${routing.label}${routing.detail ? ` — ${routing.detail}` : ""}`);
+    if (gateway?.preference === true) {
+      const plan = gatewayCheckDue(normalized, gateway, true, now);
+      lines.push(`- Automatic gateway check: ${plan.due ? "due now" : plan.waitMs > 0 ? `in ${formatSeconds(plan.waitMs)}` : plan.reason}`);
+    }
     if (gateway?.error) lines.push(`- Gateway error: ${explainError(gateway.error).text}`);
     if (gateway?.policy) {
       const policy = gateway.policy;
@@ -383,6 +485,8 @@
       lines.push(`- Allowed methods: ${Array.isArray(policy.methods) ? policy.methods.join(", ") : "GET, HEAD"}`);
     }
     lines.push("- Proxied game files that loaded: " + normalized.runtime.proxyOk);
+    const breakdown = formatResourceCounts(normalized.runtime.byType);
+    if (breakdown) lines.push("- Proxied load breakdown: " + breakdown);
     lines.push("- Direct fallbacks after a proxy failure: " + normalized.runtime.fallbacks);
     if (normalized.runtime.lastOk) lines.push(`- Last proxied file loaded: ${normalized.runtime.lastOk.host} at ${formatReportTime(normalized.runtime.lastOk.at)}`);
     if (normalized.runtime.lastFallback) lines.push(`- Last direct fallback: ${normalized.runtime.lastFallback.host} at ${formatReportTime(normalized.runtime.lastFallback.at)}`);
@@ -408,7 +512,8 @@
     lines.push("Recent recovery events (newest last)");
     if (!normalized.runtime.recent.length) lines.push("- None in this browser");
     for (const entry of normalized.runtime.recent) {
-      lines.push(`- ${formatReportTime(entry.at)} ${entry.event === "fallback" ? "direct fallback used for " : "proxied file loaded for "}${entry.host}`);
+      const kind = entry.event === "fallback" ? "direct fallback used for " : `proxied ${entry.resource && entry.resource !== "other" ? `${entry.resource} ` : "file "}loaded for `;
+      lines.push(`- ${formatReportTime(entry.at)} ${kind}${entry.host}`);
     }
     lines.push("");
     lines.push("Notes");
@@ -419,9 +524,10 @@
   }
 
   return Object.freeze({
-    VERSION, STATE_VERSION, PROBE_TTL_MS, GATEWAY_TTL_MS, ROUTING_STALE_MS, TEST_COOLDOWN_MS, FALLBACK_COOLDOWN_MS, GATEWAY_COOLDOWN_MS,
-    ERRORS, explainError, formatMs, formatBytes, formatRelative, formatSeconds, formatReportTime,
+    VERSION, STATE_VERSION, PROBE_TTL_MS, GATEWAY_TTL_MS, ROUTING_STALE_MS, TEST_COOLDOWN_MS, FALLBACK_COOLDOWN_MS, GATEWAY_COOLDOWN_MS, GATEWAY_BACKOFF_MAX_MS, RESOURCE_TYPES,
+    ERRORS, explainError, formatMs, formatBytes, formatRelative, formatSeconds, formatReportTime, formatResourceCounts,
+    emptyResourceCounts, normalizeResourceType,
     checkUrl, emptyState, normalizeState, normalizeHost, cooldownRemaining, recordProbe, recordGatewayCheck,
-    noteRuntimeEvent, canRouteHost, destinationView, summarizeDestinations, buildDiagnostics
+    noteRuntimeEvent, canRouteHost, routingStatus, gatewayCheckDue, destinationView, summarizeDestinations, buildDiagnostics
   });
 });

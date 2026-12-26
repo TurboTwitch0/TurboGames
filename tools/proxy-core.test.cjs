@@ -237,3 +237,83 @@ test("diagnostic report is copyable, accurate and free of private data", () => {
   assert.match(report2, /Gateway status: unavailable/);
   assert.match(report2, /Network: offline/);
 });
+
+test("resource type counters include every supported load and reject duplicates only once per event", () => {
+  const now = 900_000;
+  let state = core.emptyState();
+  for (const [resource, host] of [["script", "cdn.jsdelivr.net"], ["script", "cdn.jsdelivr.net"], ["style", "cdn.jsdelivr.net"], ["image", "cdn.jsdelivr.net"], ["audio", "cdn.jsdelivr.net"], ["video", "cdn.jsdelivr.net"], ["font", "cdn.jsdelivr.net"], ["unknown-kind", "cdn.jsdelivr.net"]]) {
+    state = core.noteRuntimeEvent(state, { event: "proxy-ok", host, resource }, now);
+  }
+  assert.equal(state.runtime.proxyOk, 8);
+  assert.deepEqual(state.runtime.byType, { script: 2, style: 1, image: 1, audio: 1, video: 1, font: 1, other: 1 });
+  assert.equal(core.formatResourceCounts(state.runtime.byType), "2 scripts, 1 stylesheet, 1 image, 1 audio file, 1 video, 1 font, 1 other file");
+  assert.equal(state.runtime.recent.at(-1).resource, "other");
+  // A fallback changes only the fallback counter, never the load breakdown.
+  state = core.noteRuntimeEvent(state, { event: "fallback", host: "cdn.jsdelivr.net", resource: "style" }, now + 1000);
+  assert.equal(state.runtime.fallbacks, 1);
+  assert.equal(state.runtime.byType.style, 1);
+  // Old saved state without a breakdown still loads safely.
+  const legacy = core.normalizeState({ runtime: { proxyOk: 3, fallbacks: 1, recent: [{ event: "proxy-ok", host: "cdn.jsdelivr.net", at: now }] } });
+  assert.equal(legacy.runtime.proxyOk, 3);
+  assert.deepEqual(legacy.runtime.byType, { script: 0, style: 0, image: 0, audio: 0, video: 0, font: 0, other: 0 });
+  assert.equal(legacy.runtime.recent[0].resource, "other");
+});
+
+test("routing status is explicit and automatic revalidation starts before state goes stale", () => {
+  const now = 2_000_000;
+  const state = core.emptyState();
+  const host = "cdn.jsdelivr.net";
+  const active = core.routingStatus(state, { checked: true, ok: true, at: now - 1000, online: true }, true, now);
+  assert.equal(active.active, true);
+  assert.equal(active.paused, false);
+  assert.equal(active.label, "Routing active");
+  assert.equal(core.canRouteHost(state, { checked: true, ok: true, at: now - 1000, online: true }, host, now), true);
+
+  const stale = core.routingStatus(state, { checked: true, ok: true, at: now - core.ROUTING_STALE_MS - 1, online: true }, true, now);
+  assert.equal(stale.active, false);
+  assert.equal(stale.paused, true);
+  assert.equal(stale.state, "stale");
+  assert.match(stale.detail, /automatically/);
+  assert.equal(core.canRouteHost(state, { checked: true, ok: true, at: now - core.ROUTING_STALE_MS - 1, online: true }, host, now), false);
+
+  const offline = core.routingStatus(state, { checked: true, ok: true, at: now - 1000, online: false }, true, now);
+  assert.equal(offline.state, "offline");
+  assert.equal(offline.paused, true);
+  assert.match(offline.detail, /connection returns/);
+  assert.equal(core.canRouteHost(state, { checked: true, ok: true, at: now - 1000, online: false }, host, now), false);
+
+  const unchecked = core.routingStatus(state, { checked: false, online: true }, true, now);
+  assert.equal(unchecked.state, "unchecked");
+  assert.equal(unchecked.paused, true);
+  const checking = core.routingStatus(state, { checked: false, checking: true, online: true }, true, now);
+  assert.equal(checking.state, "checking");
+  assert.equal(core.routingStatus(state, { checked: true, ok: true, at: now }, false, now).state, "off");
+
+  // Failed gateway state reports a retry countdown and honors Retry-After.
+  const failed = core.recordGatewayCheck(state, { ok: false, checked: true, error: "rate_limited", retryAfterSeconds: 45 }, now);
+  const unavailable = core.routingStatus(failed, { checked: true, ok: false, at: now, error: "rate_limited", online: true }, true, now + 5000);
+  assert.equal(unavailable.state, "unavailable");
+  assert.equal(unavailable.paused, true);
+  assert.equal(unavailable.code, "rate_limited");
+  assert.match(unavailable.detail, /40 s/);
+
+  // Healthy metadata refreshes every 5 minutes, before the 10-minute stale limit.
+  assert.equal(core.gatewayCheckDue(state, { checked: false, online: true }, true, now).due, true);
+  assert.equal(core.gatewayCheckDue(state, { checked: true, ok: true, at: now - 1000, online: true }, true, now).due, false);
+  const dueRefresh = core.gatewayCheckDue(state, { checked: true, ok: true, at: now - core.GATEWAY_TTL_MS, online: true }, true, now);
+  assert.equal(dueRefresh.due, true);
+  assert.equal(dueRefresh.reason, "refresh");
+  const dueStale = core.gatewayCheckDue(state, { checked: true, ok: true, at: now - core.ROUTING_STALE_MS - 1, online: true }, true, now);
+  assert.equal(dueStale.due, true);
+  assert.equal(dueStale.reason, "stale");
+  assert.equal(core.gatewayCheckDue(failed, { checked: true, ok: false, at: now, error: "rate_limited", online: true }, true, now + 1000).due, false);
+  assert.equal(core.gatewayCheckDue(failed, { checked: true, ok: false, at: now, error: "rate_limited", online: true }, true, now + 45_000).due, true);
+  assert.equal(core.gatewayCheckDue(state, { checked: false, online: false }, true, now).reason, "offline");
+  assert.equal(core.gatewayCheckDue(state, { checked: false, online: true }, false, now).reason, "off");
+
+  const report = core.buildDiagnostics({
+    state, destinations, gateway: { checked: true, ok: true, at: now - 1000, ms: 74, preference: true, online: true }, now, online: true
+  });
+  assert.match(report, /- Routing state: Routing active/);
+  assert.match(report, /- Automatic gateway check: in /);
+});
