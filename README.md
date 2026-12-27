@@ -242,6 +242,8 @@ Player chrome uses a compact portrait toolbar or a single row in short landscape
 
 Party Cup, Challenge, Workshop, Workshop play and Game Health use 44px controls and 16px fields across phone, landscape and tablet widths. Existing catalog entries, artwork and saves are preserved.
 
+All 22 first-party arcade menus keep their action buttons visible with 44px targets at 320x568, 568x320 and 844x390. Run `node tools/arcade-menu-check.cjs` to check every arcade menu at those sizes. Run `node tools/responsive-regression-check.cjs` for the desktop header from 1101 to 1600px, phone first-load layout shift, phone featured controls and scoped search suggestions, and `node tools/showcase-check.cjs` for the featured stage, swipe and reduced-motion journeys. Keep check reports out of the repository with `TURBO_REPORT_PATH=out/<name>.json` when needed.
+
 Run `node tools/mobile-upgrade-check.cjs` for menu and sheet gestures, tool sheets, loading, controller setup, fullscreen fallback, and layout sweeps at 320x568, 360x800, 390x844, 430x932, 560x320, 667x375, 844x390, 768x1024 and 1024x768. Set `TURBO_BROWSER=firefox` to run the same checks in Firefox. Tests use emulated mobile viewports and touch input in a headless browser, not physical devices. `node tools/mobile-player-check.cjs` covers real touch gameplay with browser-emulated multi-touch, saved touch layouts, fullscreen controls and native-touch games.
 
 Run `node tools/return-navigation-check.cjs` for player-close/Back/Forward focus, later catalog pages, empty Saved recovery, featured and quick-pick return controls, modified links, and phone layouts.

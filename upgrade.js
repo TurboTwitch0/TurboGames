@@ -7916,8 +7916,9 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     const profiles = TP?.list?.() || [{ ...active }];
     const point = TP?.recovery?.() || null;
     const recoveryPoint = store.get("plus:recovery", null);
+    // Keep the notice across an automatic re-render (for example when the
+    // offline registry finishes loading). Opening the dashboard clears it.
     const noticeText = arcadeNotice;
-    arcadeNotice = "";
     const hero = el("section", { class: "tg-arcade-hero", "aria-labelledby": "tg-arcade-hero-name" });
 
     const nameInput = el("input", { type: "text", maxLength: 30, value: profile.name, "aria-label": "My Arcade profile name", autocomplete: "off" });
@@ -8450,7 +8451,8 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     shell?.classList.remove("tg-sheet-small");
     shell?.classList.add("tg-arcade-shell");
     if (!dialog.classList.contains("tg-arcade")) dialog.classList.add("tg-arcade");
-    arcadeNotice = TP?.takeFlash?.() || arcadeNotice;
+    arcadeNotice = TP?.takeFlash?.() || "";
+    arcadeNoticeTone = "good";
     arcadeDeleteArmed = "";
     renderMyArcade();
     openSheet(dialog);

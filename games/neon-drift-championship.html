@@ -39,10 +39,11 @@
     #tools button.held { filter: brightness(1.28); box-shadow: inset 0 4px #ffffff55, 0 0 18px #ff5bd877; }
     @media (max-height: 400px) {
       #panel { padding: 8px 14px; }
-      #actions { margin-top: 6px; gap: 5px; }
-      #actions .course { padding: 5px 10px; min-height: 34px; }
+      #actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 6px; gap: 5px; }
+      #actions .course, #actions .upgrade, #actions .wide { padding: 4px 8px; min-height: 44px; font-size: 11.5px; text-align: left; }
+      #actions .course, #actions .upgrade { flex-basis: auto; }
       #panel:has(.course) #kicker { display: none; }
-      #panel:has(.course) #info { font-size: 12px; margin-block: 6px; line-height: 1.25; }
+      #panel:has(.course) #info { display: none; }
       #tools { height: 54px; padding-block: 4px 5px; }
     }
     @media (max-height: 304px) {

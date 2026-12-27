@@ -326,6 +326,12 @@ async function waitBackupReady(page) {
     await page.waitForTimeout(150);
     await page.locator('[data-arcade-hide="notes"]').click();
     await page.waitForTimeout(150);
+    const focusAfterHide = await page.evaluate(() => ({
+      hide: document.activeElement?.dataset?.arcadeHide || "",
+      label: document.activeElement?.getAttribute("aria-label") || "",
+      pressed: document.activeElement?.getAttribute("aria-pressed") || ""
+    }));
+    check("Hiding a dashboard section keeps keyboard focus on its Show control", focusAfterHide.hide === "notes" && /^Show /.test(focusAfterHide.label) && focusAfterHide.pressed === "false", focusAfterHide);
     await page.locator('[aria-label="Move Continue playing down"]').click();
     await page.waitForTimeout(200);
     const layoutAfter = await readJson(page, "turbogames:plus:arcade:layout");

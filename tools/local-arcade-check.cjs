@@ -29,6 +29,13 @@ site.searchParams.set("view","new");
     const close = async () => {
       await page.locator("#close-dialog").tap();
       await page.locator("#game-dialog").waitFor({state:"hidden"});
+      // A real session can earn a level-up card. Close it like a player would.
+      const levelUp = page.locator("#tg-levelup");
+      await page.waitForTimeout(80);
+      if (await levelUp.count()) {
+        await page.locator("#tg-levelup-close").tap();
+        await levelUp.waitFor({state:"detached"});
+      }
       assert.equal(new URL(page.url()).searchParams.get("view"), "new");
     };
     const start = async (title,button) => {

@@ -103,11 +103,19 @@ const ORIGINAL_IDS = ["snake-arena","pong-duel","brick-breaker-blitz","star-defe
       const shelves = [...document.querySelectorAll('.tg-shelves .tg-shelf')];
       const text = shelves.map(node => node.textContent || '').join('\n');
       const headings = shelves.map(node => node.querySelector('h2,h3,.tg-shelf-title')?.textContent?.trim() || '');
-      return { headings, recentHasNew: shelves.some(node => /Recently added/i.test(node.textContent || '') && /Neon Drift Championship|Sky Courier|Turbo Arena|Tower Fortress/i.test(node.textContent || '')), updatedHasRepaired: shelves.some(node => /Recently updated/i.test(node.textContent || '') && /Neon Drift Championship|Sky Courier|Turbo Arena|Tower Fortress/i.test(node.textContent || '')), hasChallenges: /Daily|Weekly/i.test(text), shelfCount: shelves.length };
+      const updatedShelf = shelves.find(node => /Recently repaired/i.test(node.textContent || ''));
+      const updatedText = updatedShelf ? updatedShelf.textContent || '' : '';
+      return {
+        headings,
+        recentHasNew: shelves.some(node => /Recently added/i.test(node.textContent || '') && /Neon Drift Championship|Sky Courier|Turbo Arena|Tower Fortress/i.test(node.textContent || '')),
+        updatedHasRepaired: Boolean(updatedShelf) && /Angry Birds Online|Doge Miner|Doodle Jump/i.test(updatedText) && !/Neon Drift Championship|Sky Courier|Tower Fortress/i.test(updatedText),
+        updatedTitle: updatedShelf?.querySelector('h2,h3,.tg-shelf-title')?.textContent?.trim() || '',
+        hasChallenges: /Daily|Weekly/i.test(text), shelfCount: shelves.length
+      };
     });
     await page.locator('#tg-theme-dialog .tg-close').click();
     assert.ok(shelfInfo.hasChallenges && shelfInfo.recentHasNew && shelfInfo.updatedHasRepaired, 'New shelves render: ' + JSON.stringify(shelfInfo).slice(0, 400));
-    report.checks.push('Homepage shows daily/weekly challenges, recently added original games and recently updated catalog games, plus existing recommendation shelves');
+    report.checks.push('Homepage shows daily/weekly challenges, recently added original games and distinct recently repaired catalog games, plus existing recommendation shelves');
 
     // Profile, stats and challenges.
     await page.click('#hero-stats');

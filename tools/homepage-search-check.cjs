@@ -322,6 +322,13 @@ const waitShelves = async page => {
       look.homeLayout = "discover";
       look.motion = "off";
       localStorage.setItem("turbogames:theme", JSON.stringify(look));
+      // The Themes motion choice syncs to Performance Center animations.
+      const perf = JSON.parse(localStorage.getItem("turbogames:performance") || "null");
+      if (perf?.settings) {
+        perf.preset = "custom";
+        perf.settings.animations = "off";
+        localStorage.setItem("turbogames:performance", JSON.stringify(perf));
+      }
     });
     await page.reload({ waitUntil: "domcontentloaded" });
     await waitHome(page);
@@ -331,6 +338,12 @@ const waitShelves = async page => {
       const look = JSON.parse(localStorage.getItem("turbogames:theme"));
       look.motion = "on";
       localStorage.setItem("turbogames:theme", JSON.stringify(look));
+      const perf = JSON.parse(localStorage.getItem("turbogames:performance") || "null");
+      if (perf?.settings) {
+        perf.preset = "custom";
+        perf.settings.animations = "full";
+        localStorage.setItem("turbogames:performance", JSON.stringify(perf));
+      }
     });
     await page.reload({ waitUntil: "domcontentloaded" });
     await waitHome(page);
