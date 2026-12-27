@@ -19,6 +19,27 @@
       // Apply the saved look before first paint so the page never flashes.
       window.__tgInitialSearch = location.search;
       if (new URLSearchParams(location.search).get("bigscreen") === "1") document.documentElement.dataset.bigscreen = "on";
+      // Hold the browse section and showcase controls out of the first paint until
+      // the shelves exist, so slow devices do not see them jump down the page.
+      (function () {
+        try {
+          const keys = [...new URLSearchParams(location.search).keys()];
+          if (keys.some(key => ["embed", "play", "view", "q", "panel", "list", "bigscreen"].includes(key))) return;
+          const saved = JSON.parse(localStorage.getItem("turbogames:theme") || "null");
+          if (saved && saved.homeLayout === "library") return;
+        } catch (error) { /* Private mode can block storage; still guard the first paint. */ }
+        document.documentElement.dataset.homePending = "1";
+        const release = () => {
+          delete document.documentElement.dataset.homePending;
+          window.removeEventListener("error", onFailure, true);
+        };
+        const onFailure = event => {
+          const target = event.target;
+          if (target === window || (target && (target.tagName === "SCRIPT" || target.tagName === "LINK"))) release();
+        };
+        window.addEventListener("error", onFailure, true);
+        setTimeout(release, 20000);
+      })();
       try {
         const look = JSON.parse(localStorage.getItem("turbogames:theme") || "null");
         if (look && typeof look === "object") {

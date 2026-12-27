@@ -1880,6 +1880,7 @@
             el("button", { type: "button", class: "text-button", onclick: openThemes }, "Edit homepage", el("span", { "aria-hidden": "true" }, " →"))))));
     }
     shelvesRendered = true;
+    delete root.dataset.homePending;
     // Refresh the daily card when the local day changes.
     dailyCountdownTimer = setInterval(() => {
       if (document.hidden || !shelvesRoot.isConnected) return;

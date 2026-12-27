@@ -109,6 +109,43 @@ const ready = page => page.waitForFunction(() => window.TurboApp && window.Turbo
     await mobileContext.close();
     console.log(`PASS phone first load CLS ${phone.cls.toFixed(3)} with visible 44px featured controls and search`);
 
+    // Delay the upgrade script so the browser paints the bare page before the
+    // shelves exist, like a slow phone or cold CDN. The browse section and
+    // showcase controls must stay hidden until the shelves are ready.
+    const slowContext = await browser.newContext({
+      viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: "block",
+      userAgent: devices["Pixel 7"].userAgent
+    });
+    const slow = await slowContext.newPage();
+    await slow.addInitScript(() => {
+      window.__tgCls = 0;
+      try {
+        new PerformanceObserver(list => {
+          for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.__tgCls += entry.value;
+        }).observe({ type: "layout-shift", buffered: true });
+      } catch {}
+    });
+    await slow.route(/\/upgrade\.js(?:[?#]|$)/, async route => {
+      const response = await route.fetch();
+      await new Promise(resolve => setTimeout(resolve, 700));
+      await route.fulfill({ response });
+    });
+    await slow.goto(site, { waitUntil: "domcontentloaded" });
+    await ready(slow);
+    await slow.waitForTimeout(600);
+    const slowLoad = await slow.evaluate(() => ({
+      cls: window.__tgCls,
+      pending: document.documentElement.dataset.homePending || null,
+      shelves: document.querySelectorAll("#tg-shelves .tg-shelf").length,
+      catalogVisible: getComputedStyle(document.querySelector("#catalog")).visibility === "visible",
+      cards: document.querySelectorAll("#game-grid .game-card").length
+    }));
+    assert.ok(slowLoad.cls < 0.01, "Slow first load should not move the browse section or showcase controls: " + JSON.stringify(slowLoad));
+    assert.equal(slowLoad.pending, null, "The first-paint guard must clear after shelves render");
+    assert.ok(slowLoad.shelves > 0 && slowLoad.catalogVisible && slowLoad.cards > 0, "Slow first load must finish with shelves and the catalog visible: " + JSON.stringify(slowLoad));
+    await slowContext.close();
+    console.log(`PASS slow first load CLS ${slowLoad.cls.toFixed(3)} with the browse section held until shelves render`);
+
     assert.deepEqual(errors, [], "No page errors during responsive checks");
     console.log("PASS responsive regression checks");
   } finally {
