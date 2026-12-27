@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Gravity Switch — original TurboGames cover</title>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1">
+      <stop stop-color="#070a20"/><stop offset=".46" stop-color="#16295a"/><stop offset="1" stop-color="#09142e"/>
+    </linearGradient>
+    <radialGradient id="tealGlow" cx=".34" cy=".4" r=".55">
+      <stop stop-color="#5ff3ff" stop-opacity=".42"/><stop offset="1" stop-color="#5ff3ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orangeGlow" cx=".75" cy=".52" r=".5">
+      <stop stop-color="#ff9d55" stop-opacity=".34"/><stop offset="1" stop-color="#ff9d55" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="steel" x2="0" y2="1">
+      <stop stop-color="#86a4c9"/><stop offset=".3" stop-color="#365175"/><stop offset="1" stop-color="#15243f"/>
+    </linearGradient>
+    <linearGradient id="floor" x2="0" y2="1">
+      <stop stop-color="#12213d"/><stop offset=".65" stop-color="#243b60"/><stop offset="1" stop-color="#45658e"/>
+    </linearGradient>
+    <linearGradient id="shell" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffffff"/><stop offset=".45" stop-color="#b9edfb"/><stop offset="1" stop-color="#4f88bb"/>
+    </linearGradient>
+    <linearGradient id="visor" x2="1" y2="1">
+      <stop stop-color="#132a4c"/><stop offset="1" stop-color="#07101f"/>
+    </linearGradient>
+    <linearGradient id="portal" x2="1" y2="1">
+      <stop stop-color="#e8fff9"/><stop offset=".42" stop-color="#44e1d9"/><stop offset="1" stop-color="#5869ff"/>
+    </linearGradient>
+    <linearGradient id="shard" x2="1" y2="1">
+      <stop stop-color="#fffbd9"/><stop offset=".5" stop-color="#ffd35d"/><stop offset="1" stop-color="#f5863f"/>
+    </linearGradient>
+    <linearGradient id="titleFade" x2="0" y2="1">
+      <stop stop-color="#061021" stop-opacity="0"/><stop offset=".35" stop-color="#061021" stop-opacity=".93"/><stop offset="1" stop-color="#040b18"/>
+    </linearGradient>
+    <filter id="blurGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+    <g id="spike">
+      <path d="M0 30 L14 2 L28 30Z" fill="#ff8b57"/>
+      <path d="M14 2 L20 30 L28 30Z" fill="#ffc46e" opacity=".8"/>
+      <path d="M0 30 L14 2 L28 30Z" fill="none" stroke="#ffd8a1" stroke-width="1.4"/>
+    </g>
+    <g id="star">
+      <circle r="2.4" fill="#d6e9ff"/>
+    </g>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <rect width="512" height="512" fill="url(#tealGlow)"/>
+  <rect width="512" height="512" fill="url(#orangeGlow)"/>
+  <!-- Deep-space station window and stars -->
+  <g opacity=".9">
+    <use href="#star" x="48" y="84"/><use href="#star" x="122" y="62"/><use href="#star" x="210" y="100"/>
+    <use href="#star" x="330" y="74"/><use href="#star" x="424" y="64"/><use href="#star" x="470" y="128"/>
+    <use href="#star" x="68" y="150"/><use href="#star" x="390" y="158"/><use href="#star" x="462" y="212"/>
+    <circle cx="86" cy="118" r="1.6" fill="#ffe8b2"/><circle cx="366" cy="112" r="1.6" fill="#ffe8b2"/>
+    <circle cx="440" cy="92" r="1.4" fill="#b9dcff"/><circle cx="144" cy="128" r="1.4" fill="#b9dcff"/>
+  </g>
+  <!-- Ceiling and floor panels -->
+  <rect x="0" y="0" width="512" height="40" fill="url(#steel)"/>
+  <rect x="0" y="37" width="512" height="4" fill="#ffad63" opacity=".75"/>
+  <g fill="#0b1730">
+    <rect x="34" y="10" width="4" height="18" rx="2"/><rect x="130" y="10" width="4" height="18" rx="2"/>
+    <rect x="236" y="10" width="4" height="18" rx="2"/><rect x="342" y="10" width="4" height="18" rx="2"/>
+    <rect x="448" y="10" width="4" height="18" rx="2"/>
+  </g>
+  <rect x="0" y="448" width="512" height="64" fill="url(#floor)"/>
+  <rect x="0" y="448" width="512" height="4" fill="#8cf3ff" opacity=".8"/>
+  <!-- Floating platforms -->
+  <g>
+    <rect x="44" y="176" width="150" height="22" rx="7" fill="#10213e" opacity=".6" transform="translate(4 7)"/>
+    <rect x="44" y="176" width="150" height="22" rx="7" fill="url(#steel)" stroke="#8cf3ff" stroke-opacity=".55" stroke-width="2"/>
+    <rect x="54" y="178" width="130" height="3" rx="1.5" fill="#9bf6ff"/>
+    <rect x="54" y="193" width="130" height="3" rx="1.5" fill="#ffae66"/>
+    <circle cx="66" cy="187" r="2.2" fill="#0a1830"/><circle cx="118" cy="187" r="2.2" fill="#0a1830"/><circle cx="170" cy="187" r="2.2" fill="#0a1830"/>
+  </g>
+  <g>
+    <rect x="312" y="126" width="156" height="22" rx="7" fill="#10213e" opacity=".6" transform="translate(4 7)"/>
+    <rect x="312" y="126" width="156" height="22" rx="7" fill="url(#steel)" stroke="#8cf3ff" stroke-opacity=".55" stroke-width="2"/>
+    <rect x="322" y="128" width="136" height="3" rx="1.5" fill="#9bf6ff"/>
+    <rect x="322" y="143" width="136" height="3" rx="1.5" fill="#ffae66"/>
+    <circle cx="334" cy="137" r="2.2" fill="#0a1830"/><circle cx="390" cy="137" r="2.2" fill="#0a1830"/><circle cx="446" cy="137" r="2.2" fill="#0a1830"/>
+  </g>
+  <!-- Big gravity arrows -->
+  <g opacity=".95">
+    <path d="M62 388 C16 320 24 236 78 186" fill="none" stroke="#75edff" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 14"/>
+    <path d="M78 186 L66 208 L96 206Z" fill="#75edff"/>
+    <path d="M452 194 C492 266 478 340 426 386" fill="none" stroke="#ffae63" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 14"/>
+    <path d="M426 386 L438 364 L408 366Z" fill="#ffae63"/>
+  </g>
+  <!-- Exit portal -->
+  <g transform="translate(432 372)">
+    <circle r="72" fill="#62f1e6" opacity=".13" filter="url(#blurGlow)"/>
+    <circle r="49" fill="none" stroke="#1b6c78" stroke-width="10"/>
+    <circle r="49" fill="none" stroke="url(#portal)" stroke-width="7"/>
+    <circle r="35" fill="none" stroke="#d8fff7" stroke-width="3" stroke-dasharray="8 8" opacity=".9"/>
+    <circle r="28" fill="url(#portal)"/>
+    <path d="M-13 0 L0 -12 L13 0 M-13 10 L0 22 L13 10" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <!-- Energy shards -->
+  <g transform="translate(108 310) rotate(-12)">
+    <circle r="34" fill="#ffe37e" opacity=".17"/>
+    <path d="M0 -22 L15 0 L0 22 L-15 0Z" fill="url(#shard)" stroke="#fff7c7" stroke-width="2"/>
+    <path d="M0 -16 V16 M-9 0 H9" stroke="#fff7d7" stroke-width="1.5" opacity=".7"/>
+  </g>
+  <g transform="translate(176 116) rotate(14) scale(.82)">
+    <circle r="34" fill="#ffe37e" opacity=".15"/>
+    <path d="M0 -22 L15 0 L0 22 L-15 0Z" fill="url(#shard)" stroke="#fff7c7" stroke-width="2"/>
+    <path d="M0 -16 V16 M-9 0 H9" stroke="#fff7d7" stroke-width="1.5" opacity=".7"/>
+  </g>
+  <!-- Spikes on the lower lane -->
+  <g transform="translate(292 410)">
+    <use href="#spike" x="0"/><use href="#spike" x="28"/><use href="#spike" x="56"/><use href="#spike" x="84"/>
+  </g>
+  <!-- Upside-down robot hanging from the top platform -->
+  <g transform="translate(256 176)">
+    <!-- foot clamps on the platform underside -->
+    <rect x="-38" y="-4" width="74" height="15" rx="7" fill="#ff9f5c" stroke="#ffe0b4" stroke-width="2.5"/>
+    <rect x="-18" y="10" width="36" height="18" rx="7" fill="#ffb36d" stroke="#ffe1bb" stroke-width="2.5"/>
+    <!-- antenna pointing down -->
+    <path d="M10 120 Q16 140 22 154" fill="none" stroke="#c2f8ff" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="23" cy="158" r="7" fill="#ffe26a" stroke="#fff5bd" stroke-width="2"/>
+    <!-- body, upside-down -->
+    <rect x="-54" y="24" width="108" height="104" rx="28" fill="#2a587f" opacity=".6" transform="translate(6 8)"/>
+    <rect x="-54" y="24" width="108" height="104" rx="28" fill="url(#shell)" stroke="#1e416c" stroke-width="5"/>
+    <!-- ear panels -->
+    <rect x="-65" y="45" width="15" height="34" rx="7" fill="#4d99c7" stroke="#183a5d" stroke-width="3"/>
+    <rect x="50" y="45" width="15" height="34" rx="7" fill="#4d99c7" stroke="#183a5d" stroke-width="3"/>
+    <!-- chest vents and core -->
+    <rect x="-30" y="38" width="64" height="24" rx="9" fill="#376f9e" opacity=".55"/>
+    <circle cx="-8" cy="102" r="13" fill="#ff9e57" stroke="#ffe3b9" stroke-width="3"/>
+    <path d="M4 92 H28 M4 102 H24 M4 112 H19" stroke="#3a6d95" stroke-width="4" stroke-linecap="round"/>
+    <!-- visor near the bottom of the upside-down head -->
+    <rect x="-38" y="78" width="76" height="34" rx="13" fill="url(#visor)" stroke="#fff3c8" stroke-opacity=".3" stroke-width="3"/>
+    <circle cx="-14" cy="95" r="9" fill="#ffd15c"/><circle cx="-11" cy="92" r="3.2" fill="#fff8d8"/>
+    <circle cx="8" cy="95" r="9" fill="#ffd15c"/><circle cx="11" cy="92" r="3.2" fill="#fff8d8"/>
+    <!-- gravity chip arrow points up toward the attached feet -->
+    <path d="M0 52 L-11 68 L-4 68 L-4 78 L4 78 L4 68 L11 68Z" fill="#2c5b83"/>
+  </g>
+  <!-- Upright ghost afterimage below, showing the flip direction -->
+  <g transform="translate(256 322) scale(1 .92)" opacity=".26">
+    <rect x="-38" y="-52" width="76" height="80" rx="22" fill="#ffc57b"/>
+    <rect x="-27" y="-22" width="54" height="24" rx="10" fill="#2a1c12"/>
+  </g>
+  <!-- Motion streaks and particles -->
+  <g opacity=".72">
+    <path d="M182 248 C160 265 160 300 180 322" fill="none" stroke="#8df5ff" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 13"/>
+    <path d="M330 230 C356 250 354 290 330 314" fill="none" stroke="#ffb26d" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 13"/>
+    <circle cx="140" cy="360" r="4" fill="#8df5ff"/><circle cx="368" cy="332" r="5" fill="#ffbd76"/>
+    <circle cx="112" cy="236" r="3.4" fill="#ffe17e"/><circle cx="402" cy="232" r="3.4" fill="#8df5ff"/>
+  </g>
+  <!-- Title band -->
+  <rect x="0" y="393" width="512" height="119" fill="url(#titleFade)"/>
+  <g font-family="Arial Black, Arial, sans-serif" font-weight="900">
+    <text x="34" y="440" font-size="43" letter-spacing="1.5" fill="#07101e" opacity=".7">GRAVITY</text>
+    <text x="32" y="437" font-size="43" letter-spacing="1.5" fill="#f4fbff">GRAVITY</text>
+    <text x="34" y="486" font-size="43" letter-spacing="1.5" fill="#ffb267">SWITCH</text>
+    <text x="34" y="486" font-size="43" letter-spacing="1.5" fill="none" stroke="#ffe2bd" stroke-width="1.2">SWITCH</text>
+  </g>
+  <g transform="translate(340 421)">
+    <rect x="0" y="0" width="140" height="25" rx="12.5" fill="#7ff3ff" opacity=".16" stroke="#7ff3ff" stroke-opacity=".6"/>
+    <text x="70" y="17" text-anchor="middle" font-family="Arial, sans-serif" font-size="10.5" font-weight="800" letter-spacing="1.3" fill="#c6fcff">FLIP THE STATION</text>
+  </g>
+  <text x="340" y="470" font-family="Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1.6" fill="#b8d5e8">12 STATION LEVELS</text>
+  <rect x="340" y="478" width="38" height="4" rx="2" fill="#ffad63"/>
+  <text x="386" y="483" font-family="Arial, sans-serif" font-size="9.5" font-weight="800" letter-spacing="1.5" fill="#7fabc7">TURBOGAMES</text>
+</svg>

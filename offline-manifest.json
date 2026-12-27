@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "shell": "2026-12-26.3",
+  "shell": "2026-12-27.1",
   "games": [
     {
       "id": "pulsar-hockey",
@@ -132,6 +132,116 @@
         "/games/harbor-rescue.html",
         "/games/arcade/harbor-rescue.js",
         "/assets/covers/arcade/harbor-rescue.svg"
+      ]
+    },
+    {
+      "id": "neon-drift-championship",
+      "title": "Neon Drift Championship",
+      "version": "f209815deac89",
+      "bytes": 46788,
+      "files": [
+        "/games/neon-drift-championship.html",
+        "/games/arcade/neon-drift-championship.js",
+        "/assets/covers/arcade/neon-drift-championship.svg"
+      ]
+    },
+    {
+      "id": "sky-courier",
+      "title": "Sky Courier",
+      "version": "f49e3cf9f79ef",
+      "bytes": 58282,
+      "files": [
+        "/games/sky-courier.html",
+        "/games/arcade/sky-courier.js",
+        "/assets/covers/arcade/sky-courier.svg"
+      ]
+    },
+    {
+      "id": "tower-fortress",
+      "title": "Tower Fortress",
+      "version": "f10e91322b967",
+      "bytes": 47758,
+      "files": [
+        "/games/tower-fortress.html",
+        "/games/arcade/tower-fortress.js",
+        "/assets/covers/arcade/tower-fortress.svg"
+      ]
+    },
+    {
+      "id": "island-architect",
+      "title": "Island Architect",
+      "version": "f231e80da8bca",
+      "bytes": 43987,
+      "files": [
+        "/games/island-architect.html",
+        "/games/arcade/island-architect.js",
+        "/assets/covers/arcade/island-architect.svg"
+      ]
+    },
+    {
+      "id": "gravity-switch",
+      "title": "Gravity Switch",
+      "version": "fe21a570d00a2",
+      "bytes": 48198,
+      "files": [
+        "/games/gravity-switch.html",
+        "/games/arcade/gravity-switch.js",
+        "/assets/covers/arcade/gravity-switch.svg"
+      ]
+    },
+    {
+      "id": "circuit-builder",
+      "title": "Circuit Builder",
+      "version": "f7e89c1233359",
+      "bytes": 51665,
+      "files": [
+        "/games/circuit-builder.html",
+        "/games/arcade/circuit-builder.js",
+        "/assets/covers/arcade/circuit-builder.svg"
+      ]
+    },
+    {
+      "id": "turbo-table-tennis",
+      "title": "Turbo Table Tennis",
+      "version": "f176ca4a28043",
+      "bytes": 37547,
+      "files": [
+        "/games/turbo-table-tennis.html",
+        "/games/arcade/turbo-table-tennis.js",
+        "/assets/covers/arcade/turbo-table-tennis.svg"
+      ]
+    },
+    {
+      "id": "space-salvage",
+      "title": "Space Salvage",
+      "version": "ffaab469c0a16",
+      "bytes": 54349,
+      "files": [
+        "/games/space-salvage.html",
+        "/games/arcade/space-salvage.js",
+        "/assets/covers/arcade/space-salvage.svg"
+      ]
+    },
+    {
+      "id": "dungeon-forge",
+      "title": "Dungeon Forge",
+      "version": "f4abb007591eb",
+      "bytes": 52040,
+      "files": [
+        "/games/dungeon-forge.html",
+        "/games/arcade/dungeon-forge.js",
+        "/assets/covers/arcade/dungeon-forge.svg"
+      ]
+    },
+    {
+      "id": "turbo-arena",
+      "title": "Turbo Arena",
+      "version": "fa6bd23af6e70",
+      "bytes": 58970,
+      "files": [
+        "/games/turbo-arena.html",
+        "/games/arcade/turbo-arena.js",
+        "/assets/covers/arcade/turbo-arena.svg"
       ]
     },
     {

@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Space Salvage</title>
+  <defs>
+    <linearGradient id="space" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#070a24"/><stop offset=".46" stop-color="#10244b"/><stop offset="1" stop-color="#210c3e"/>
+    </linearGradient>
+    <radialGradient id="nebulaA" cx=".5" cy=".5" r=".5">
+      <stop stop-color="#37e0ff" stop-opacity=".42"/><stop offset=".55" stop-color="#37e0ff" stop-opacity=".12"/><stop offset="1" stop-color="#37e0ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="nebulaB" cx=".5" cy=".5" r=".5">
+      <stop stop-color="#ffb454" stop-opacity=".38"/><stop offset=".6" stop-color="#ff7a9d" stop-opacity=".12"/><stop offset="1" stop-color="#ff7a9d" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="planet" cx=".32" cy=".28" r=".8">
+      <stop stop-color="#8cf2ff"/><stop offset=".35" stop-color="#3283bc"/><stop offset=".75" stop-color="#183a78"/><stop offset="1" stop-color="#071026"/>
+    </radialGradient>
+    <radialGradient id="crystal" cx=".35" cy=".25" r=".85">
+      <stop stop-color="#ffffff"/><stop offset=".32" stop-color="#86f5ff"/><stop offset=".75" stop-color="#2b91e0"/><stop offset="1" stop-color="#17317d"/>
+    </radialGradient>
+    <radialGradient id="gold" cx=".35" cy=".28" r=".85">
+      <stop stop-color="#fff9d6"/><stop offset=".4" stop-color="#ffd06b"/><stop offset=".8" stop-color="#c47623"/><stop offset="1" stop-color="#703713"/>
+    </radialGradient>
+    <linearGradient id="shipHull" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffffff"/><stop offset=".32" stop-color="#b9edff"/><stop offset=".68" stop-color="#4d8eb8"/><stop offset="1" stop-color="#19426b"/>
+    </linearGradient>
+    <linearGradient id="wing" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffcf6b"/><stop offset=".45" stop-color="#ff864d"/><stop offset="1" stop-color="#8c2d3e"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#89f3ff" stop-opacity=".62"/><stop offset="1" stop-color="#89f3ff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="rock" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#939cb4"/><stop offset=".5" stop-color="#505a76"/><stop offset="1" stop-color="#242a45"/>
+    </linearGradient>
+    <radialGradient id="glowCyan">
+      <stop stop-color="#7ff1ff" stop-opacity=".75"/><stop offset="1" stop-color="#7ff1ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="banner" x2="0" y2="1">
+      <stop stop-color="#050b1e" stop-opacity=".1"/><stop offset=".36" stop-color="#050b1e" stop-opacity=".92"/><stop offset="1" stop-color="#030616"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#space)"/>
+  <circle cx="120" cy="150" r="220" fill="url(#nebulaA)"/>
+  <circle cx="430" cy="300" r="220" fill="url(#nebulaB)"/>
+  <!-- stars -->
+  <g fill="#eaf8ff">
+    <circle cx="22" cy="34" r="1.6"/><circle cx="68" cy="18" r="1"/><circle cx="110" cy="66" r="2"/><circle cx="154" cy="28" r="1.2"/>
+    <circle cx="196" cy="52" r="1.7"/><circle cx="246" cy="22" r="1"/><circle cx="292" cy="48" r="2.2"/><circle cx="346" cy="26" r="1.2"/>
+    <circle cx="390" cy="64" r="1.6"/><circle cx="446" cy="38" r="1.2"/><circle cx="486" cy="82" r="1.8"/><circle cx="40" cy="118" r="1.1"/>
+    <circle cx="208" cy="108" r="1.2"/><circle cx="256" cy="146" r="1"/><circle cx="470" cy="150" r="1.5"/><circle cx="66" cy="244" r="1.3"/>
+    <circle cx="30" cy="340" r="1.8"/><circle cx="488" cy="250" r="1.2"/><circle cx="418" cy="226" r="1"/>
+  </g>
+  <g fill="#8ff2ff" opacity=".85">
+    <path d="M96 88l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z"/>
+    <path d="M360 92l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5Z"/>
+    <path d="M436 198l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
+  </g>
+  <!-- ringed planet -->
+  <g transform="translate(104 132)">
+    <circle r="62" fill="url(#planet)"/>
+    <path d="M-60-12q34 22 68 0M-52 18q40 24 78 4" fill="none" stroke="#ffffff" stroke-opacity=".16" stroke-width="6"/>
+    <ellipse rx="96" ry="20" transform="rotate(-24)" fill="none" stroke="#8fdcff" stroke-opacity=".55" stroke-width="6"/>
+    <ellipse rx="108" ry="26" transform="rotate(-24)" fill="none" stroke="#ffd37a" stroke-opacity=".38" stroke-width="2"/>
+    <circle cx="-24" cy="-26" r="13" fill="#d9fbff" opacity=".3"/>
+  </g>
+  <!-- distant mothership -->
+  <g transform="translate(424 148) rotate(12) scale(.72)" opacity=".7">
+    <rect x="-60" y="-22" width="120" height="44" rx="16" fill="#172c4c" stroke="#8fe5ff" stroke-width="3"/>
+    <rect x="-48" y="-13" width="64" height="14" rx="7" fill="#d3edf8"/>
+    <circle cx="-32" cy="12" r="4" fill="#ffd37a"/><circle cx="-12" cy="12" r="4" fill="#8ff2ff"/><circle cx="8" cy="12" r="4" fill="#8ff2ff"/>
+    <path d="M0-34l-10-18h20Z" fill="#8ff2ff" opacity=".7"/>
+  </g>
+  <!-- tractor beam -->
+  <path d="M262 250 366 150 454 190Z" fill="url(#beam)" opacity=".7"/>
+  <path d="M270 254 386 188M280 262 424 204" stroke="#b8f8ff" stroke-opacity=".5" stroke-width="2" stroke-dasharray="4 8"/>
+  <!-- asteroids -->
+  <g>
+    <g transform="translate(426 322) rotate(18)">
+      <path d="M-46-8-28-38 10-40 36-14 40 20 12 42-26 32-42 12Z" fill="url(#rock)" stroke="#d1ddff" stroke-opacity=".35" stroke-width="3"/>
+      <ellipse cx="-12" cy="-8" rx="13" ry="10" fill="#1a2038" opacity=".5"/>
+      <ellipse cx="16" cy="16" rx="8" ry="6" fill="#1a2038" opacity=".45"/>
+      <path d="M-28-30-17-38-7-34" fill="none" stroke="#eef8ff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(72 372) rotate(-22) scale(.62)">
+      <path d="M-46-8-28-38 10-40 36-14 40 20 12 42-26 32-42 12Z" fill="url(#rock)" stroke="#d1ddff" stroke-opacity=".32" stroke-width="3"/>
+      <ellipse cx="-8" cy="2" rx="11" ry="9" fill="#1a2038" opacity=".5"/>
+    </g>
+    <g transform="translate(468 432) rotate(34) scale(.44)">
+      <path d="M-46-8-28-38 10-40 36-14 40 20 12 42-26 32-42 12Z" fill="url(#rock)" stroke="#d1ddff" stroke-opacity=".32" stroke-width="3"/>
+    </g>
+  </g>
+  <!-- danger mine -->
+  <g transform="translate(64 244)">
+    <circle r="24" fill="#ff6a4d" opacity=".2"/>
+    <g stroke="#ffb26e" stroke-width="4" stroke-linecap="round">
+      <path d="M0-14V-26M0 14V26M-14 0H-26M14 0H26M-10-10-18-18M10 10 18 18M10-10 18-18M-10 10-18 18"/>
+    </g>
+    <circle r="13" fill="#2a3552" stroke="#d8e7ff" stroke-width="3"/>
+    <circle r="5.5" fill="#ff5e49"/>
+  </g>
+  <!-- floating salvage -->
+  <circle cx="396" cy="176" r="34" fill="url(#glowCyan)"/>
+  <g transform="translate(396 176) rotate(18)">
+    <path d="M0-25 16-6 9 21-8 24-17-3Z" fill="url(#crystal)" stroke="#f2ffff" stroke-width="2.5"/>
+    <path d="M0-25-1 24M-17-3 0 0 16-6" fill="none" stroke="#ffffff" stroke-opacity=".65" stroke-width="2"/>
+  </g>
+  <g transform="translate(310 146) rotate(-16)">
+    <path d="M-20 0-9-17 10-17 20 0 10 17-10 17Z" fill="url(#gold)" stroke="#fff6d8" stroke-width="2.5"/>
+    <rect x="-9" y="-4" width="18" height="8" rx="3" fill="#8a4d16" opacity=".65"/>
+  </g>
+  <g transform="translate(246 208) rotate(22)">
+    <rect x="-15" y="-15" width="30" height="30" rx="7" fill="#d6e8f7" stroke="#ffffff" stroke-width="2.5"/>
+    <circle r="7" fill="#17314e" stroke="#bde4ff" stroke-width="2"/>
+    <rect x="-20" y="-3" width="6" height="6" rx="2" fill="#90b3ce"/><rect x="14" y="-3" width="6" height="6" rx="2" fill="#90b3ce"/>
+  </g>
+  <!-- salvage hauler -->
+  <g transform="translate(222 278) rotate(-34)">
+    <!-- engine flame -->
+    <path d="M-58 0-94-11-82 0-94 11Z" fill="#ffd37a" opacity=".85"/>
+    <path d="M-58 0-80-6-73 0-80 6Z" fill="#fff8d9"/>
+    <!-- wings -->
+    <path d="M-24-18-48-58-8-34Z" fill="url(#wing)" stroke="#ffe3ad" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M-24 18-48 58-8 34Z" fill="url(#wing)" stroke="#ffe3ad" stroke-width="2.5" stroke-linejoin="round"/>
+    <!-- cargo pods -->
+    <rect x="-34" y="-52" width="20" height="15" rx="4" fill="#70e8ff" stroke="#e9fdff" stroke-width="2"/>
+    <rect x="-34" y="37" width="20" height="15" rx="4" fill="#ffd06b" stroke="#fff5d8" stroke-width="2"/>
+    <!-- hull -->
+    <path d="M62 0 30-24-42-25-58-12-58 12-42 25 30 24Z" fill="url(#shipHull)" stroke="#f1fdff" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M24-13 48 0 24 13 14 0Z" fill="#0f3154"/>
+    <path d="M26-9 40 0 26 9 20 0Z" fill="#76ecff"/>
+    <rect x="-30" y="-6" width="30" height="12" rx="4" fill="#ffb454"/>
+    <rect x="-14" y="-3" width="14" height="6" rx="2" fill="#14304e"/>
+    <path d="M-6 0h10M-36-13v26M-46-8v16" stroke="#ffffff" stroke-opacity=".45" stroke-width="2"/>
+    <circle cx="56" cy="0" r="5" fill="#fff5cb"/>
+  </g>
+  <!-- sparks -->
+  <g fill="#ffe08a">
+    <circle cx="344" cy="234" r="4"/><circle cx="362" cy="214" r="2.5"/><circle cx="276" cy="194" r="3"/><circle cx="316" cy="112" r="2.5"/>
+    <circle cx="430" cy="128" r="2"/><circle cx="202" cy="224" r="2.5"/>
+  </g>
+  <!-- title -->
+  <rect x="0" y="356" width="512" height="156" fill="url(#banner)"/>
+  <path d="M28 390h22" stroke="#78ecff" stroke-width="5"/>
+  <text x="58" y="396" font-family="Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="4" fill="#78ecff">TURBOGAMES ARCADE</text>
+  <text x="27" y="438" font-family="Arial,sans-serif" font-size="47" font-weight="900" letter-spacing="-.5" fill="#f6fcff">SPACE</text>
+  <text x="27" y="478" font-family="Arial,sans-serif" font-size="42" font-weight="900" letter-spacing="1.4" fill="#ffd37a">SALVAGE</text>
+  <g transform="translate(430 434)">
+    <circle r="31" fill="#78ecff" opacity=".13"/>
+    <circle r="20" fill="none" stroke="#78ecff" stroke-width="3" stroke-dasharray="10 7"/>
+    <path d="M0-14 11 0 4 13-8 10-10-4Z" fill="#ffd37a" stroke="#fff8df" stroke-width="2"/>
+  </g>
+</svg>

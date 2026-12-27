@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Neon Drift Championship · TurboGames</title>
+  <link rel="stylesheet" href="arcade/arcade.css">
+  <style>
+    :root { --accent: #ff5bd8; --accent-alt: #54f7ff; --sky: #070a22; --bar: #111235; }
+    #panel {
+      background: linear-gradient(145deg, #291650f5, #0a1235fc 78%);
+      border-color: #ff7be566;
+      max-width: 470px;
+    }
+    #headline { font-style: italic; letter-spacing: -.05em; font-size: clamp(29px, 6.5vmin, 47px); text-shadow: 0 0 22px #ff4fd355; }
+    #actions .course { flex: 1 0 100%; text-align: left; border-left: 5px solid #ff5bd8; }
+    #actions .course:nth-child(2) { border-left-color: #ffb44a; }
+    #actions .course:nth-child(3) { border-left-color: #54f7ff; }
+    #actions .upgrade { flex: 1 0 100%; text-align: left; border-left: 4px solid #54f7ff; }
+    #tools {
+      position: absolute; inset: auto 0 0; transform: none; touch-action: none;
+      flex-direction: row; align-items: stretch; width: 100%; gap: 8px;
+      height: clamp(58px, 12vh, 84px); padding: 5px max(10px, 3vw) calc(8px + env(safe-area-inset-bottom));
+      background: linear-gradient(#121438f2, #080b25f8); border-top: 1px solid #ff5bd833;
+    }
+    #tools button {
+      flex: 1 1 0; padding: 0; border-radius: 15px; color: #f7f2ff;
+      font-size: clamp(12px, 2.6vmin, 16px); font-weight: 900; letter-spacing: .04em;
+      border: 2px solid #5e4b92; min-height: 44px; background: linear-gradient(#30245f, #1a1742);
+      box-shadow: inset 0 -4px #05071f66; touch-action: none;
+    }
+    #tools .steer::before {
+      content: ""; display: block; margin: auto; width: 27px; height: 23px; background: currentColor;
+      clip-path: polygon(0 50%, 44% 0, 44% 33%, 100% 33%, 100% 67%, 44% 67%, 44% 100%);
+    }
+    #tools .right::before { transform: rotate(180deg); }
+    #tools .gas { color: #19092f; background: linear-gradient(#ff9be8, #ff44c5); border-color: #ffd4f6; font-style: italic; }
+    #tools .drift { color: #061e2b; background: linear-gradient(#93fbff, #2fe0f0); border-color: #d1ffff; font-style: italic; }
+    #tools button.held { filter: brightness(1.28); box-shadow: inset 0 4px #ffffff55, 0 0 18px #ff5bd877; }
+    @media (max-height: 400px) {
+      #panel { padding: 8px 14px; }
+      #actions { margin-top: 6px; gap: 5px; }
+      #actions .course { padding: 5px 10px; min-height: 34px; }
+      #panel:has(.course) #kicker { display: none; }
+      #panel:has(.course) #info { font-size: 12px; margin-block: 6px; line-height: 1.25; }
+      #tools { height: 54px; padding-block: 4px 5px; }
+    }
+    @media (max-height: 304px) {
+      #panel:has(.course) #info { display: none; }
+      #headline { font-size: 22px; }
+    }
+
+    @media (max-height: 304px) {
+      #panel { padding: 8px 12px; } #kicker { display: none; }
+      #headline { font-size: 21px; }
+      #actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin-top: 6px; }
+      #actions .course, #actions .wide { flex-basis: auto; min-height: 42px; padding: 4px 7px; font-size: 11.5px; text-align: left; }
+      #actions button { min-height: 42px; }
+    }
+  </style>
+  <script defer src="arcade/arcade.js"></script>
+  <script defer src="arcade/neon-drift-championship.js"></script>
+</head>
+<body><noscript>Turn on JavaScript to play Neon Drift Championship.</noscript></body>
+</html>

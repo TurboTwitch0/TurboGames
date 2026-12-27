@@ -292,7 +292,7 @@ const SCENARIOS = {
       await waitOnlineReady(page);
       await openDialog(page);
       const downloadAllText = await page.locator("#tg-offline-download-all").innerText();
-      assert.match(downloadAllText, /62/, "Download all lists all 62 compatible games");
+      assert.match(downloadAllText, /72/, "Download all lists all 72 compatible games");
       assert.match(downloadAllText, /KB|MB/, "Download all shows a size estimate");
       assert.match(await page.locator("#tg-offline-download-estimate").innerText(), /Estimated total .* free/);
       const glow = offlineCore.gameById(GLOW);
@@ -372,7 +372,7 @@ const SCENARIOS = {
       assert.equal((await installedIds(page)).length, 2);
       await closeDialog(page);
       assert.deepEqual(bucket.pages.flatMap(entry => entry.pageErrors), [], "no uncaught page errors in queue scenario");
-      return { passed: true, checks: ["download all estimate lists 62 games", "queue shows one running and one waiting job", "pause keeps two staged files and skips the missing file on resume", "failed download leaves nothing installed and retry recovers", "remove download deletes only game caches"] };
+      return { passed: true, checks: ["download all estimate lists 72 games", "queue shows one running and one waiting job", "pause keeps two staged files and skips the missing file on resume", "failed download leaves nothing installed and retry recovers", "remove download deletes only game caches"] };
     } finally { await context.close(); }
   },
 

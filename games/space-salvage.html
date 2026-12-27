@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Space Salvage · TurboGames</title>
+  <link rel="stylesheet" href="arcade/arcade.css">
+  <style>
+    :root { --accent: #78ecff; --accent-alt: #ffd37a; --sky: #040a17; --bar: #081629; }
+    #panel { background: linear-gradient(145deg, #0f2c4af5, #06101ffa 78%); border-color: #78ecff52; max-width: 500px; }
+    #headline { letter-spacing: -.045em; }
+    #tools {
+      bottom: 0; left: 50%; right: auto; width: 100%; max-width: none; flex-direction: row;
+      padding: 3px 14px 3px; background: linear-gradient(#0a182eee, #040b17f4);
+      border-top: 1px solid #78ecff2e; height: 52px; align-items: center; transform: translateX(-50%);
+    }
+    #tools button {
+      max-width: 220px; min-height: 44px; padding: 5px 14px; border-radius: 14px; color: #052033;
+      background: linear-gradient(#b9f6ff, #66dff3); border-color: #e3fcff;
+      font-weight: 900; letter-spacing: .04em; box-shadow: inset 0 -3px #1b6d8a55;
+    }
+    @media (max-height: 380px) {
+      #panel { padding: 11px 16px; }
+      #actions { margin-top: 9px; gap: 6px; }
+      #actions button { min-height: 36px; padding-block: 5px; }
+      #info { margin-top: 6px; font-size: 12px; }
+    }
+    @media (max-height: 300px) {
+      #overlay:has(#actions) { padding: 6px; }
+      #panel:has(#actions) { padding: 10px 14px; }
+      #panel:has(#actions) #info { display: none; }
+      #headline { font-size: 23px; }
+    }
+
+    @media (max-height: 400px) {
+      #panel { padding: 9px 13px; } #kicker { margin-bottom: 2px; }
+      h1 { font-size: clamp(23px, 7vmin, 34px); }
+      #panel #info { font-size: 11px; line-height: 1.2; margin-top: 5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+      #actions { margin-top: 7px; gap: 5px; }
+      #actions button { min-height: 40px; padding: 4px 8px; font-size: 12.5px; }
+      #actions button:first-child { flex-basis: 100%; }
+    }
+    @media (max-height: 304px) {
+      #panel #info, #panel #kicker { display: none; }
+      h1 { font-size: 21px; }
+      #actions button { min-height: 36px; }
+    }
+  </style>
+  <script defer src="arcade/arcade.js"></script>
+  <script defer src="arcade/space-salvage.js"></script>
+</head>
+<body><noscript>Turn on JavaScript to play Space Salvage.</noscript></body>
+</html>

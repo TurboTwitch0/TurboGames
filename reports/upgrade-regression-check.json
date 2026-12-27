@@ -2,10 +2,10 @@
   "passed": true,
   "site": "http://127.0.0.1:8002/",
   "checks": [
-    "All 3,118 original catalog entries, covers and existing favorite/recent data remain; 48 original games and repaired timestamps are present",
+    "All 3,179 catalog entries, covers and existing favorite/recent data remain; 48 original games and repaired timestamps are present",
     "Doge Miner, Mini Flips and Stickman Hook keep their launcher guards; optional audio and ad-directory errors stay nonblocking",
     "Eight themes, custom accent, low-performance mode, touch preference, homepage reorder and section hiding all persist after reload",
-    "Homepage shows daily/weekly challenges, recently added original games and recently updated repaired games, plus existing recommendation shelves",
+    "Homepage shows daily/weekly challenges, recently added original games and recently updated catalog games, plus existing recommendation shelves",
     "Gaming profile name/avatar editor and live daily/weekly challenge cards work",
     "Player guide, five-star ratings, private notes, saved issue reports, focus mode (Escape leaves focus, Close works from focus mode) and touch-key bridge work on a real game",
     "Darts 3000 accepts twelve real pointer throws, scores 600 for bullseyes and ends the round",

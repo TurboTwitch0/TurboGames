@@ -277,14 +277,30 @@ function createArcade(id, title) {
     }
     previous = undefined;
   });
-  el("pause").addEventListener("click", pause);
-  el("audio").addEventListener("click", () => {
-    sound = !sound;
+  function setSound(on) {
+    sound = Boolean(on);
     save("sound", sound);
     soundLabel();
-    if (sound) { unlock(); tone(600, .12); }
-    if (view === "playing") canvas.focus({ preventScroll: true });
+    if (sound) unlock();
     game.soundChanged?.(sound);
+    return sound;
+  }
+  function toggleSound() {
+    const on = setSound(!sound);
+    if (on) tone(600, .12);
+    return on;
+  }
+  function postAchievement(id) {
+    try {
+      if (typeof window !== "undefined" && window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "turbogames:achievement", id }, "*");
+      }
+    } catch { /* The game still works outside the TurboGames player. */ }
+  }
+  el("pause").addEventListener("click", pause);
+  el("audio").addEventListener("click", () => {
+    toggleSound();
+    if (view === "playing") canvas.focus({ preventScroll: true });
   });
   soundLabel();
 
@@ -322,7 +338,7 @@ function createArcade(id, title) {
     });
   }
   const api = { canvas, ctx: context, keys, read, save, stats, controls, show, play, pause,
-    announce, tone, run, w: 1, h: 1,
+    announce, tone, run, setSound, toggleSound, postAchievement, w: 1, h: 1,
     get reduceMotion() { return reduceMotion; },
     get perf() { return perf; },
     get particleRate() { return perf.particleRate; },

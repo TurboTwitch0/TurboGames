@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Sky Courier · TurboGames</title>
+  <link rel="stylesheet" href="arcade/arcade.css">
+  <style>
+    :root { --accent: #ffd45e; --accent-alt: #8cf3ff; --sky: #10243f; --bar: #132b48; }
+    #panel {
+      background: linear-gradient(145deg, #1d3e63f5, #0d203afc 78%);
+      border-color: #8fdcff66;
+      max-width: 468px;
+    }
+    #headline { letter-spacing: -.035em; font-size: clamp(31px, 7vmin, 50px); }
+    #actions .route { flex: 1 0 29%; padding: 8px 9px; font-size: clamp(12px, 2.2vmin, 15px); }
+    #actions .route:nth-child(4n+4) { flex-basis: 100%; }
+    #actions .route:disabled { opacity: .42; }
+    #tools {
+      position: absolute; inset: auto 0 0; transform: none; touch-action: none;
+      flex-direction: row; align-items: stretch; width: 100%; gap: 12px;
+      height: clamp(58px, 12vh, 80px); padding: 6px max(14px, 5vw) calc(8px + env(safe-area-inset-bottom));
+      background: linear-gradient(#142d4bf2, #0b1c31f8); border-top: 1px solid #8fdcff3a;
+    }
+    #tools button {
+      flex: 1 1 0; padding: 0; border-radius: 16px; color: #f7fcff;
+      font-size: clamp(14px, 3vmin, 19px); font-weight: 900; letter-spacing: .06em;
+      border: 2px solid #41688c; min-height: 44px; background: linear-gradient(#315b82, #1b3a5a);
+      box-shadow: inset 0 -4px #06142566; touch-action: none;
+    }
+    #tools .climb { color: #14263c; background: linear-gradient(#b8f5ff, #55d9f0); border-color: #e3fdff; }
+    #tools .dive { color: #2b1d1e; background: linear-gradient(#ffe9a6, #ffc24d); border-color: #fff5ca; }
+    #tools button.held { filter: brightness(1.25); box-shadow: inset 0 4px #ffffff55, 0 0 18px #ffd45e77; transform: translateY(1px); }
+    #tools .climb::before { content: "CLIMB  ↑"; }
+    #tools .dive::before { content: "DIVE  ↓"; }
+    #tools .climb, #tools .dive { font-size: 0; }
+    @media (max-height: 400px) {
+      #panel { padding: 11px 16px; }
+      #actions { margin-top: 9px; gap: 6px; }
+      #actions button { min-height: 38px; padding-block: 5px; }
+      #panel:has(.route) #kicker { display: none; }
+      #panel:has(.route) #info { font-size: 12px; margin-block: 6px; line-height: 1.25; }
+      #tools { height: 54px; padding-block: 4px 5px; }
+    }
+    @media (max-height: 304px) {
+      #panel:has(.route) #info { display: none; }
+      #headline { font-size: 22px; }
+    }
+
+    @media (max-height: 400px) {
+      #panel { padding: 9px 13px; } #kicker { margin-bottom: 2px; }
+      #headline { font-size: clamp(23px, 7vmin, 34px); }
+      #panel:not(:has(.route)) #info { font-size: 11.5px; line-height: 1.22; margin-top: 5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+      #actions { margin-top: 7px; gap: 5px; }
+      #actions button { min-height: 40px; padding: 5px 9px; font-size: 12.5px; }
+      #actions button:first-child { flex-basis: 100%; }
+    }
+    @media (max-height: 304px) {
+      #panel { padding: 8px 12px; }
+      #panel #info, #panel #kicker { display: none; }
+      #headline { font-size: 21px; }
+      #actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin-top: 6px; }
+      #actions .island-choice { grid-column: 1 / -1; }
+      #actions button, #actions button:first-child { flex-basis: auto; min-height: 42px; padding: 4px 7px; font-size: 11.5px; }
+    }
+  </style>
+  <script defer src="arcade/arcade.js"></script>
+  <script defer src="arcade/sky-courier.js"></script>
+</head>
+<body><noscript>Turn on JavaScript to play Sky Courier.</noscript></body>
+</html>

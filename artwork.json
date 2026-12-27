@@ -21249,5 +21249,75 @@
     "type": "arcade-illustration",
     "source": "games/harbor-rescue.html",
     "attribution": "Original TurboGames artwork for Harbor Rescue."
+  },
+  "neon-drift-championship": {
+    "image": "assets/covers/arcade/neon-drift-championship.svg",
+    "type": "arcade-illustration",
+    "source": "games/neon-drift-championship.html",
+    "attribution": "Original TurboGames artwork for Neon Drift Championship.",
+    "captureType": "illustration"
+  },
+  "sky-courier": {
+    "image": "assets/covers/arcade/sky-courier.svg",
+    "type": "arcade-illustration",
+    "source": "games/sky-courier.html",
+    "attribution": "Original TurboGames artwork for Sky Courier.",
+    "captureType": "illustration"
+  },
+  "tower-fortress": {
+    "image": "assets/covers/arcade/tower-fortress.svg",
+    "type": "arcade-illustration",
+    "source": "games/tower-fortress.html",
+    "attribution": "Original TurboGames artwork for Tower Fortress.",
+    "captureType": "illustration"
+  },
+  "island-architect": {
+    "image": "assets/covers/arcade/island-architect.svg",
+    "type": "arcade-illustration",
+    "source": "games/island-architect.html",
+    "attribution": "Original TurboGames artwork for Island Architect.",
+    "captureType": "illustration"
+  },
+  "gravity-switch": {
+    "image": "assets/covers/arcade/gravity-switch.svg",
+    "type": "arcade-illustration",
+    "source": "games/gravity-switch.html",
+    "attribution": "Original TurboGames artwork for Gravity Switch.",
+    "captureType": "illustration"
+  },
+  "circuit-builder": {
+    "image": "assets/covers/arcade/circuit-builder.svg",
+    "type": "arcade-illustration",
+    "source": "games/circuit-builder.html",
+    "attribution": "Original TurboGames artwork for Circuit Builder.",
+    "captureType": "illustration"
+  },
+  "turbo-table-tennis": {
+    "image": "assets/covers/arcade/turbo-table-tennis.svg",
+    "type": "arcade-illustration",
+    "source": "games/turbo-table-tennis.html",
+    "attribution": "Original TurboGames artwork for Turbo Table Tennis.",
+    "captureType": "illustration"
+  },
+  "space-salvage": {
+    "image": "assets/covers/arcade/space-salvage.svg",
+    "type": "arcade-illustration",
+    "source": "games/space-salvage.html",
+    "attribution": "Original TurboGames artwork for Space Salvage.",
+    "captureType": "illustration"
+  },
+  "dungeon-forge": {
+    "image": "assets/covers/arcade/dungeon-forge.svg",
+    "type": "arcade-illustration",
+    "source": "games/dungeon-forge.html",
+    "attribution": "Original TurboGames artwork for Dungeon Forge.",
+    "captureType": "illustration"
+  },
+  "turbo-arena": {
+    "image": "assets/covers/arcade/turbo-arena.svg",
+    "type": "arcade-illustration",
+    "source": "games/turbo-arena.html",
+    "attribution": "Original TurboGames artwork for Turbo Arena.",
+    "captureType": "illustration"
   }
 }

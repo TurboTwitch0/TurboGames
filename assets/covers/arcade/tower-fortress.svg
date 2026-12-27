@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Tower Fortress</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#0a1d3d"/><stop offset=".45" stop-color="#245a78"/><stop offset=".72" stop-color="#f08d62"/><stop offset="1" stop-color="#ffd98b"/>
+    </linearGradient>
+    <linearGradient id="land" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#2d6b5c"/><stop offset="1" stop-color="#112f3a"/>
+    </linearGradient>
+    <linearGradient id="stone" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#d5e6e7"/><stop offset="1" stop-color="#718b9a"/>
+    </linearGradient>
+    <linearGradient id="towerA" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#7fd8ff"/><stop offset="1" stop-color="#286589"/>
+    </linearGradient>
+    <linearGradient id="towerB" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ddfff9"/><stop offset="1" stop-color="#35a9ad"/>
+    </linearGradient>
+    <linearGradient id="towerC" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffd98a"/><stop offset="1" stop-color="#b4692d"/>
+    </linearGradient>
+    <radialGradient id="moon"><stop stop-color="#fff9d6"/><stop offset="1" stop-color="#ffd98b" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#sky)"/>
+  <circle cx="392" cy="105" r="86" fill="url(#moon)"/>
+  <circle cx="392" cy="105" r="34" fill="#fff4c4"/>
+  <g fill="#ffffff" opacity=".7">
+    <circle cx="62" cy="72" r="2"/><circle cx="119" cy="44" r="1.6"/><circle cx="201" cy="85" r="2.2"/><circle cx="294" cy="49" r="1.5"/><circle cx="460" cy="178" r="1.8"/><circle cx="168" cy="132" r="1.2"/>
+  </g>
+  <path d="M0 208L82 168L148 194L222 150L310 201L388 162L512 210V512H0Z" fill="#163b50"/>
+  <path d="M0 240L118 204L238 242L350 199L512 247V512H0Z" fill="#235a61"/>
+  <path d="M0 312Q122 264 254 300T512 292V512H0Z" fill="url(#land)"/>
+  <path d="M0 344Q180 318 334 352T512 330V396Q336 421 176 391T0 408Z" fill="#c79458"/>
+  <path d="M0 360Q180 335 334 368T512 346V373Q338 397 174 366T0 384Z" fill="#e8bb7a" opacity=".72"/>
+  <path d="M24 365Q160 341 332 376T492 352" fill="none" stroke="#fff0c6" stroke-width="4" stroke-dasharray="12 16" opacity=".55"/>
+  <!-- fortress wall -->
+  <g>
+    <path d="M126 314h260v70H126z" fill="#375665"/>
+    <path d="M126 314h260v14H126z" fill="#5f8390"/>
+    <g fill="#4a6f7d">
+      <path d="M126 300h20v18h-20zM162 300h20v18h-20zM198 300h20v18h-20zM234 300h20v18h-20zM270 300h20v18h-20zM306 300h20v18h-20zM342 300h20v18h-20zM372 300h14v18h-14z"/>
+    </g>
+    <path d="M242 344c0-19 8-32 14-32s14 13 14 32v40h-28z" fill="#132b36"/>
+    <path d="M244 344c0-15 6-26 12-26s12 11 12 26v40h-24z" fill="#0b1c26"/>
+    <g fill="#a6c2c8" opacity=".85"><rect x="148" y="338" width="17" height="8" rx="3"/><rect x="334" y="338" width="17" height="8" rx="3"/></g>
+  </g>
+  <!-- bolt tower -->
+  <g transform="translate(165 246)">
+    <path d="M-20 66h40l-6-72h-28z" fill="url(#towerA)"/>
+    <path d="M-26-6h52l-8-28h-36z" fill="#1b4863"/>
+    <path d="M-30-10h60l-6-14h-48z" fill="#93e4ff"/>
+    <path d="M-12-44l12-16 12 16z" fill="#ffd166"/>
+    <path d="M0-60v-32" stroke="#f5f9ff" stroke-width="4"/>
+    <path d="M0-92l24 8-24 9z" fill="#ff8c66"/>
+    <circle cx="0" cy="8" r="8" fill="#0b2434"/>
+    <path d="M-18 44h36" stroke="#0b2434" stroke-width="4" opacity=".5"/>
+  </g>
+  <!-- frost tower -->
+  <g transform="translate(256 239)">
+    <path d="M-24 76h48l-9-84h-30z" fill="url(#towerB)"/>
+    <path d="M-5-48L12-72 30-48 22 2H-20Z" fill="#8ff7f0"/>
+    <path d="M-5-48L12-72 6-4H-20Z" fill="#d6fffb" opacity=".8"/>
+    <path d="M-20 28l38-34M-18 0l40 26" stroke="#ffffff" stroke-width="4" opacity=".72"/>
+    <circle cx="2" cy="-20" r="14" fill="#23a5a9" opacity=".55"/>
+    <path d="M-28 76h56l-4 9h-48z" fill="#163740"/>
+  </g>
+  <!-- cannon tower -->
+  <g transform="translate(347 252)">
+    <path d="M-24 66h48l-7-64h-34z" fill="url(#towerC)"/>
+    <ellipse cx="0" cy="2" rx="34" ry="14" fill="#6f4a2c"/>
+    <ellipse cx="0" cy="-2" rx="28" ry="11" fill="#f3c26f"/>
+    <rect x="-12" y="-30" width="50" height="22" rx="10" fill="#323d49"/>
+    <rect x="26" y="-27" width="24" height="16" rx="6" fill="#526271"/>
+    <circle cx="-12" cy="-19" r="8" fill="#ffd166"/>
+    <path d="M-10 34h24" stroke="#6a4528" stroke-width="4"/>
+  </g>
+  <!-- enemies on the road -->
+  <g>
+    <ellipse cx="74" cy="362" rx="15" ry="11" fill="#6c3f97"/>
+    <circle cx="68" cy="354" r="7" fill="#a879d4"/>
+    <circle cx="64" cy="352" r="2" fill="#fff"/>
+    <ellipse cx="112" cy="378" rx="12" ry="9" fill="#4355a0"/>
+    <circle cx="108" cy="372" r="5" fill="#93a2e8"/>
+    <ellipse cx="444" cy="364" rx="18" ry="13" fill="#5f2d6e"/>
+    <path d="M430 352l-6-13 13 7M452 348l9-11-3 15" fill="#ffd166"/>
+    <circle cx="438" cy="358" r="2.6" fill="#ffe9a8"/><circle cx="450" cy="358" r="2.6" fill="#ffe9a8"/>
+  </g>
+  <!-- projectiles -->
+  <g>
+    <path d="M201 240L250 214" stroke="#78e9ff" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 12"/>
+    <circle cx="198" cy="242" r="6" fill="#d9fbff"/>
+    <path d="M380 235L422 196" stroke="#ffd166" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 10"/>
+    <circle cx="378" cy="238" r="8" fill="#fff1b8"/>
+  </g>
+  <!-- title -->
+  <g>
+    <rect x="0" y="428" width="512" height="84" fill="#07141ee8"/>
+    <path d="M0 428h512" stroke="#ffd166" stroke-width="3"/>
+    <text x="30" y="470" fill="#ffd166" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" letter-spacing="4">TURBOGAMES ORIGINAL</text>
+    <text x="28" y="500" fill="#f6fbff" font-family="Arial,Helvetica,sans-serif" font-size="35" font-weight="900" letter-spacing="1">TOWER FORTRESS</text>
+    <g transform="translate(462 470)" fill="none" stroke="#6ee7ff" stroke-width="3">
+      <path d="M-16 12h32l-4-24h-24z"/><path d="M-20-12h40l-6-12h-28z"/><path d="M0-24v-14"/><circle cx="0" cy="-38" r="4" fill="#ffd166" stroke="none"/>
+    </g>
+  </g>
+</svg>

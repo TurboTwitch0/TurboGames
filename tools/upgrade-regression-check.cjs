@@ -44,7 +44,7 @@ const ORIGINAL_IDS = ["snake-arena","pong-duel","brick-breaker-blitz","star-defe
         repaired: ['clangrybirdsonline','clclassof09','clcoldfront','cldeadplate','cldogeminer','clhumanexpenditureprogram','cljellymario','clminicrossword','clminiflips','clmonstertracks','clmotox3m2','cloddbotout','clsaihatestation','clmotox3mpoolparty','cldriftboss','cldoodlejumpgoober','clstickmanhook'].every(slug => TurboApp.findItem(`library-source/html5-games/${slug}.html`)?.updatedAt === '2026-12-18')
       };
     }, ORIGINAL_IDS);
-    assert.equal(catalog.count, 3169, 'Current catalog entries including 48 original TurboGames Arcade games');
+    assert.equal(catalog.count, 3179, 'Current catalog entries including 48 original TurboGames Arcade games and 10 new arcade originals');
     assert.ok(catalog.present, 'All 48 original games must be in the catalog');
     assert.equal(catalog.videos, 48);
     assert.deepEqual(catalog.favorites, ['library-source/html5-games/cl2048.html'], 'Existing favorite must survive');
@@ -58,7 +58,7 @@ const ORIGINAL_IDS = ["snake-arena","pong-duel","brick-breaker-blitz","star-defe
     const compatSource = fs.readFileSync(path.join(__dirname, '../player-compat.js'), 'utf8');
     assert.ok(stickHookLauncher.indexOf('data-turbogames-direct=\"1\"') > -1 && stickHookLauncher.indexOf('data-turbogames-direct=\"1\"') < stickHookLauncher.indexOf('<base'), 'Stickman Hook installs the save bridge before its asset base for native launch');
     assert.ok(compatSource.includes('/unable to decode audio data/i') && compatSource.includes('blocked a frame .*cross-origin frame/i') && compatSource.includes('url.pathname.endsWith(\"/\")'), 'Player ignores optional decode, cross-origin and directory-script errors without hiding real script failures');
-    report.checks.push('All 3,118 original catalog entries, covers and existing favorite/recent data remain; 48 original games and repaired timestamps are present');
+    report.checks.push('All 3,179 catalog entries, covers and existing favorite/recent data remain; 48 original games and repaired timestamps are present');
     report.checks.push('Doge Miner, Mini Flips and Stickman Hook keep their launcher guards; optional audio and ad-directory errors stay nonblocking');
 
     // Themes, custom accent, low-performance mode, touch preference, and homepage sections persist across reload.
@@ -103,11 +103,11 @@ const ORIGINAL_IDS = ["snake-arena","pong-duel","brick-breaker-blitz","star-defe
       const shelves = [...document.querySelectorAll('.tg-shelves .tg-shelf')];
       const text = shelves.map(node => node.textContent || '').join('\n');
       const headings = shelves.map(node => node.querySelector('h2,h3,.tg-shelf-title')?.textContent?.trim() || '');
-      return { headings, recentHasNew: shelves.some(node => /Recently added/i.test(node.textContent || '') && /Snake Arena|Darts 3000|Memory Match/i.test(node.textContent || '')), updatedHasRepaired: shelves.some(node => /Recently updated/i.test(node.textContent || '') && /Jelly Mario|Cold Front|Angry Birds Online/i.test(node.textContent || '')), hasChallenges: /Daily|Weekly/i.test(text), shelfCount: shelves.length };
+      return { headings, recentHasNew: shelves.some(node => /Recently added/i.test(node.textContent || '') && /Neon Drift Championship|Sky Courier|Turbo Arena|Tower Fortress/i.test(node.textContent || '')), updatedHasRepaired: shelves.some(node => /Recently updated/i.test(node.textContent || '') && /Neon Drift Championship|Sky Courier|Turbo Arena|Tower Fortress/i.test(node.textContent || '')), hasChallenges: /Daily|Weekly/i.test(text), shelfCount: shelves.length };
     });
     await page.locator('#tg-theme-dialog .tg-close').click();
     assert.ok(shelfInfo.hasChallenges && shelfInfo.recentHasNew && shelfInfo.updatedHasRepaired, 'New shelves render: ' + JSON.stringify(shelfInfo).slice(0, 400));
-    report.checks.push('Homepage shows daily/weekly challenges, recently added original games and recently updated repaired games, plus existing recommendation shelves');
+    report.checks.push('Homepage shows daily/weekly challenges, recently added original games and recently updated catalog games, plus existing recommendation shelves');
 
     // Profile, stats and challenges.
     await page.click('#hero-stats');

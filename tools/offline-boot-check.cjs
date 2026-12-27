@@ -118,7 +118,7 @@ async function auditCaches(page, origin) {
 }
 
 (async () => {
-  assert.equal(expectedGames.length, 62, "manifest should list all compatible first-party originals");
+  assert.equal(expectedGames.length, 72, "manifest should list all compatible first-party originals");
   if (!site) {
     testServer = createOfflineTestServer();
     const info = await testServer.started;
@@ -146,12 +146,12 @@ async function auditCaches(page, origin) {
     downloadAll: document.querySelector("#tg-offline-download-all")?.textContent,
     manifest: Boolean(document.querySelector("#tg-offline-download-all")?.disabled === false)
   }));
-  assert.match(before.downloadAll || "", /62/, "Download all should offer all 62 games");
+  assert.match(before.downloadAll || "", /72/, "Download all should offer all 72 games");
   const downloadStart = Date.now();
   await page.locator("#tg-offline-download-all").click();
   await page.waitForFunction(() => {
     const count = document.querySelector("#tg-offline-installed-count")?.textContent;
-    return count === "62" && !document.querySelector("#tg-offline-queue-section");
+    return count === "72" && !document.querySelector("#tg-offline-queue-section");
   }, null, { timeout: 180000 });
   report.downloadMs = Date.now() - downloadStart;
   report.installedCount = Number(await page.locator("#tg-offline-installed-count").textContent());
@@ -168,8 +168,8 @@ async function auditCaches(page, origin) {
       updates: document.querySelector("#tg-offline-updates-count")?.textContent
     };
   });
-  assert.equal(onlineState.registryGames, 62, "all 62 games must be registered");
-  assert.equal(onlineState.everInstalled, 62, "all 62 games counted in offline metrics");
+  assert.equal(onlineState.registryGames, 72, "all 72 games must be registered");
+  assert.equal(onlineState.everInstalled, 72, "all 72 games counted in offline metrics");
   assert.equal(onlineState.updates, "0");
   report.cacheAudit = await auditCaches(page, site.origin);
   assert.deepEqual(report.cacheAudit.issues, [], `cache allowlist issues: ${report.cacheAudit.issues.join("; ")}`);
@@ -183,7 +183,7 @@ async function auditCaches(page, origin) {
   track(page, "offline");
   await page.goto(site.href, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => document.querySelector("#tg-net-status")?.dataset.state === "offline", null, { timeout: 15000 });
-  await page.waitForFunction(() => !document.querySelector("#tg-offline-home")?.hidden && document.querySelectorAll("[data-offline-home-game]").length === 62, null, { timeout: 15000 });
+  await page.waitForFunction(() => !document.querySelector("#tg-offline-home")?.hidden && document.querySelectorAll("[data-offline-home-game]").length === 72, null, { timeout: 15000 });
   report.offlineHome = await page.evaluate(() => ({
     label: document.querySelector("#tg-net-label")?.textContent,
     meta: document.querySelector("#tg-offline-home-meta")?.textContent,
@@ -193,7 +193,7 @@ async function auditCaches(page, origin) {
     note: document.querySelector("#tg-offline-home-note")?.textContent
   }));
   assert.equal(report.offlineHome.controller, true, "service worker must control the reopened offline page");
-  assert.equal(report.offlineHome.cards, 62);
+  assert.equal(report.offlineHome.cards, 72);
   assert.equal(report.offlineHome.label, "Offline");
 
   // Offline library search: one matching title, no matches and clear.
@@ -203,14 +203,14 @@ async function auditCaches(page, origin) {
   const snakeMatches = await page.locator("[data-offline-home-game]").evaluateAll(nodes => nodes.map(node => node.dataset.offlineHomeGame));
   assert.ok(snakeMatches.length >= 1 && snakeMatches.every(id => /snake/i.test(id)), `snake search matches ${snakeMatches.join(",")}`);
   await page.locator("#tg-offline-home-clear").click();
-  assert.equal(await page.locator("[data-offline-home-game]").count(), 62, "clearing offline search restores the library");
+  assert.equal(await page.locator("[data-offline-home-game]").count(), 72, "clearing offline search restores the library");
   await homeSearch.fill("zzzz-no-such-game");
   await page.waitForTimeout(150);
   assert.equal(await page.locator("[data-offline-home-game]").count(), 0);
   assert.match(await page.locator("#tg-offline-home").innerText(), /No downloaded games match this search/);
   await homeSearch.fill("");
   await page.waitForTimeout(150);
-  assert.equal(await page.locator("[data-offline-home-game]").count(), 62);
+  assert.equal(await page.locator("[data-offline-home-game]").count(), 72);
 
   // Play the first arcade original from the dedicated offline home, then boot every game via offline deep links.
   await page.locator('[data-offline-home-game="glow-circuit"] .tg-offline-play').click();

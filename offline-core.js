@@ -8,7 +8,7 @@
   "use strict";
 
   /* Bump SHELL_VERSION when a shell file or the service worker changes. */
-  const SHELL_VERSION = "2026-12-26.3";
+  const SHELL_VERSION = "2026-12-27.1";
   const REGISTRY_CACHE = "tg-offline-registry";
   const REGISTRY_KEYS = Object.freeze({ shell: "/__tg_offline__/shell", games: "/__tg_offline__/games" });
   const GAME_CACHE_PREFIX = "tg-offline-game-";
@@ -86,6 +86,16 @@
     {"id":"switchyard-express","title":"Switchyard Express","kind":"arcade","version":"f4429a742c220","files":["/games/switchyard-express.html","/games/arcade/switchyard-express.js","/assets/covers/arcade/switchyard-express.svg"],"bytes":61969},
     {"id":"lantern-depths","title":"Lantern Depths","kind":"arcade","version":"f0bbe77f468d9","files":["/games/lantern-depths.html","/games/arcade/lantern-depths.js","/assets/covers/arcade/lantern-depths.svg"],"bytes":62656},
     {"id":"harbor-rescue","title":"Harbor Rescue","kind":"arcade","version":"fada2ba32497d","files":["/games/harbor-rescue.html","/games/arcade/harbor-rescue.js","/assets/covers/arcade/harbor-rescue.svg"],"bytes":66556},
+    {"id":"neon-drift-championship","title":"Neon Drift Championship","kind":"arcade","version":"f209815deac89","files":["/games/neon-drift-championship.html","/games/arcade/neon-drift-championship.js","/assets/covers/arcade/neon-drift-championship.svg"],"bytes":46788},
+    {"id":"sky-courier","title":"Sky Courier","kind":"arcade","version":"f49e3cf9f79ef","files":["/games/sky-courier.html","/games/arcade/sky-courier.js","/assets/covers/arcade/sky-courier.svg"],"bytes":58282},
+    {"id":"tower-fortress","title":"Tower Fortress","kind":"arcade","version":"f10e91322b967","files":["/games/tower-fortress.html","/games/arcade/tower-fortress.js","/assets/covers/arcade/tower-fortress.svg"],"bytes":47758},
+    {"id":"island-architect","title":"Island Architect","kind":"arcade","version":"f231e80da8bca","files":["/games/island-architect.html","/games/arcade/island-architect.js","/assets/covers/arcade/island-architect.svg"],"bytes":43987},
+    {"id":"gravity-switch","title":"Gravity Switch","kind":"arcade","version":"fe21a570d00a2","files":["/games/gravity-switch.html","/games/arcade/gravity-switch.js","/assets/covers/arcade/gravity-switch.svg"],"bytes":48198},
+    {"id":"circuit-builder","title":"Circuit Builder","kind":"arcade","version":"f7e89c1233359","files":["/games/circuit-builder.html","/games/arcade/circuit-builder.js","/assets/covers/arcade/circuit-builder.svg"],"bytes":51665},
+    {"id":"turbo-table-tennis","title":"Turbo Table Tennis","kind":"arcade","version":"f176ca4a28043","files":["/games/turbo-table-tennis.html","/games/arcade/turbo-table-tennis.js","/assets/covers/arcade/turbo-table-tennis.svg"],"bytes":37547},
+    {"id":"space-salvage","title":"Space Salvage","kind":"arcade","version":"ffaab469c0a16","files":["/games/space-salvage.html","/games/arcade/space-salvage.js","/assets/covers/arcade/space-salvage.svg"],"bytes":54349},
+    {"id":"dungeon-forge","title":"Dungeon Forge","kind":"arcade","version":"f4abb007591eb","files":["/games/dungeon-forge.html","/games/arcade/dungeon-forge.js","/assets/covers/arcade/dungeon-forge.svg"],"bytes":52040},
+    {"id":"turbo-arena","title":"Turbo Arena","kind":"arcade","version":"fa6bd23af6e70","files":["/games/turbo-arena.html","/games/arcade/turbo-arena.js","/assets/covers/arcade/turbo-arena.svg"],"bytes":58970},
     {"id":"little-match","title":"Little Match","kind":"original","version":"fbe903625bc51","files":["/games/little-match.html","/assets/covers/thumbs/99fd0e540ea68b93da58ccbb.webp"],"bytes":12315},
     {"id":"orbit-breaker","title":"Orbit Breaker","kind":"original","version":"f900898d8b6d9","files":["/games/orbit-breaker.html","/assets/covers/thumbs/93518c08bde7d15005ce7147.webp"],"bytes":13905},
     {"id":"library-source/html5-games/tgo-snake-arena.html","title":"Snake Arena","kind":"original","version":"f34b3ddd7b2e3","files":["/library-source/html5-games/tgo-snake-arena.html","/assets/covers/arcade/tgo-snake-arena.svg"],"bytes":2345},

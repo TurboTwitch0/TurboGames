@@ -134,9 +134,9 @@ test("storage summary adds game files and shared shell files without double coun
 
 test("offline list covers every compatible first-party original game and no third-party wrapper", () => {
   const games = core.listGames();
-  assert.equal(games.length, 62, "all 62 compatible first-party originals are supported");
+  assert.equal(games.length, 72, "all 72 compatible first-party originals are supported");
   const ids = new Set(games.map(game => game.id));
-  for (const id of ["pulsar-hockey","skyline-sprint","glow-circuit","pocket-putt","stack-shift","beat-harbor","luma-relay","gravity-garden","coastline-rally","switchyard-express","lantern-depths","harbor-rescue","little-match","orbit-breaker"]) {
+  for (const id of ["pulsar-hockey","skyline-sprint","glow-circuit","pocket-putt","stack-shift","beat-harbor","luma-relay","gravity-garden","coastline-rally","switchyard-express","lantern-depths","harbor-rescue","neon-drift-championship","sky-courier","tower-fortress","island-architect","gravity-switch","circuit-builder","turbo-table-tennis","space-salvage","dungeon-forge","turbo-arena","little-match","orbit-breaker"]) {
     assert.equal(ids.has(id), true, `arcade/local original ${id} is supported`);
   }
   const tgoFiles = fs.readdirSync(path.join(root, "library-source/html5-games")).filter(name => /^tgo-.*\.html$/.test(name));
@@ -148,7 +148,7 @@ test("offline list covers every compatible first-party original game and no thir
   for (const excluded of ["slope", "sandspiel", "orb-farm", "realmz-io", "bonk-io", "skribbl-io", "gartic-io"]) {
     assert.equal(ids.has(excluded), false, `${excluded} is an outside or link-only wrapper and must not be cached`);
   }
-  assert.equal(games.filter(game => game.kind === "arcade").length, 12);
+  assert.equal(games.filter(game => game.kind === "arcade").length, 22);
 });
 
 test("content fingerprints and the release manifest match disk files", () => {

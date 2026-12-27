@@ -82,7 +82,7 @@
   ]);
   const CATEGORY_IDS = new Set(CATEGORIES.map(category => category.id));
 
-  /* ---------- Achievements (30 existing + 31 new + 6 offline = 67) ---------- */
+  /* ---------- Achievements (30 existing + 31 new + 6 offline + 10 arcade = 77) ---------- */
   const A = (id, name, desc, icon, category, goal, xp, progress) => Object.freeze({ id, name, desc, icon, category, goal, xp, progress });
   const ACHIEVEMENTS = Object.freeze([
     /* Existing TurboGames achievements. Same ids, names, descriptions, icons and goals. */
@@ -116,6 +116,16 @@
     A("lantern-hidden-treasure", "Deep Glint", "Find a hidden treasure in Lantern Depths", "💎", "originals", 1, 40, m => m.gameAch["lantern-hidden-treasure"] ? 1 : 0),
     A("harbor-first-rescue", "Safe Harbor", "Complete a Harbor Rescue mission", "⛵", "originals", 1, 40, m => m.gameAch["harbor-first-rescue"] ? 1 : 0),
     A("harbor-three-star", "Storm Rider", "Earn three stars in Harbor Rescue", "🌊", "originals", 1, 40, m => m.gameAch["harbor-three-star"] ? 1 : 0),
+    A("neon-drift-finish", "Drift Champion", "Complete a lap in Neon Drift Championship", "🏁", "originals", 1, 40, m => m.gameAch["neon-drift-finish"] ? 1 : 0),
+    A("sky-courier-land", "Sky Courier", "Complete a delivery contract in Sky Courier", "🛩️", "originals", 1, 40, m => m.gameAch["sky-courier-land"] ? 1 : 0),
+    A("tower-fortress-clear", "Fortress Keeper", "Clear a map in Tower Fortress", "🏰", "originals", 1, 40, m => m.gameAch["tower-fortress-clear"] ? 1 : 0),
+    A("island-architect-grow", "Island Builder", "Build five structures on one island in Island Architect", "🏝️", "originals", 1, 40, m => m.gameAch["island-architect-grow"] ? 1 : 0),
+    A("gravity-switch-flip", "Upside Down", "Complete a level in Gravity Switch", "🔄", "originals", 1, 40, m => m.gameAch["gravity-switch-flip"] ? 1 : 0),
+    A("circuit-builder-bright", "Circuit Spark", "Power every bulb in a Circuit Builder level", "🔌", "originals", 1, 40, m => m.gameAch["circuit-builder-bright"] ? 1 : 0),
+    A("table-tennis-win", "Table Champion", "Win a match in Turbo Table Tennis", "🏓", "originals", 1, 40, m => m.gameAch["table-tennis-win"] ? 1 : 0),
+    A("space-salvage-bank", "Salvage Run", "Bank cargo at the station in Space Salvage", "🚀", "originals", 1, 40, m => m.gameAch["space-salvage-bank"] ? 1 : 0),
+    A("dungeon-forge-boss", "Forge Breaker", "Defeat a boss in Dungeon Forge", "⚒️", "originals", 1, 40, m => m.gameAch["dungeon-forge-boss"] ? 1 : 0),
+    A("turbo-arena-win", "Arena Champion", "Win a match in Turbo Arena", "🥊", "originals", 1, 40, m => m.gameAch["turbo-arena-win"] ? 1 : 0),
 
     /* New Arcade Passport achievements. */
     A("puzzle-first-win", "First Solution", "Win any puzzle original game", "🧩", "puzzle", 1, 40, m => m.puzzleWins),

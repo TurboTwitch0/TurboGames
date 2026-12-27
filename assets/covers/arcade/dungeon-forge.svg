@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Dungeon Forge</title>
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="72%">
+      <stop stop-color="#5a2747"/><stop offset=".55" stop-color="#2a142f"/><stop offset="1" stop-color="#0d0714"/>
+    </radialGradient>
+    <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#3a1d3c"/><stop offset="1" stop-color="#170d20"/></linearGradient>
+    <linearGradient id="blade" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fff3bd"/><stop offset=".5" stop-color="#ffb347"/><stop offset="1" stop-color="#ff5d3c"/></linearGradient>
+    <radialGradient id="fire" cx="50%" cy="62%" r="62%"><stop stop-color="#fff4bc"/><stop offset=".35" stop-color="#ffb347"/><stop offset=".72" stop-color="#e64b2d"/><stop offset="1" stop-color="#5b1b2b"/></radialGradient>
+    <radialGradient id="ember"><stop stop-color="#fff3c4"/><stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/></radialGradient>
+    <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#7686ad"/><stop offset=".5" stop-color="#44506f"/><stop offset="1" stop-color="#242b44"/></linearGradient>
+    <g id="torch"><rect x="-4" y="0" width="8" height="24" rx="3" fill="#3e2a31"/><path d="M0 0Q-12-16 0-34Q12-16 0 0Z" fill="#ffb347"/><path d="M0-3Q-6-13 0-23Q6-13 0-3Z" fill="#fff0ae"/></g>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <path d="M0 318L512 276V512H0Z" fill="url(#floor)"/>
+  <g opacity=".45" stroke="#7d4f6d" stroke-width="2" fill="none">
+    <path d="M0 356L512 318M0 404L512 360M0 462L512 412"/>
+    <path d="M86 322L64 512M186 310L172 512M290 298L288 512M396 290L412 512"/>
+  </g>
+  <!-- forge arch and fire -->
+  <path d="M126 268V156Q126 66 256 56Q386 66 386 156V268H348V166Q348 104 256 94Q164 104 164 166V268Z" fill="#21132c" stroke="#8f5878" stroke-width="6"/>
+  <path d="M180 248V174Q180 126 256 118Q332 126 332 174V248Z" fill="url(#fire)"/>
+  <path d="M206 248Q184 208 222 188Q222 218 250 224Q242 190 272 170Q274 204 300 212Q302 190 320 180Q340 220 306 248Z" fill="#ffce6a" opacity=".83"/>
+  <ellipse cx="256" cy="252" rx="112" ry="20" fill="#130a1c" opacity=".8"/>
+  <!-- forge golem looming behind arch -->
+  <g transform="translate(256 176)">
+    <path d="M-72-54L-98-88L-48-68ZM72-54L98-88L48-68Z" fill="#a270a3" stroke="#e0b4d6" stroke-width="3"/>
+    <rect x="-72" y="-62" width="144" height="112" rx="26" fill="#342b48" stroke="#b37aa8" stroke-width="5"/>
+    <rect x="-52" y="-48" width="104" height="32" rx="10" fill="#241d35"/>
+    <circle cx="-28" cy="-32" r="9" fill="#ffb347"/><circle cx="28" cy="-32" r="9" fill="#ff8d4d"/>
+    <circle cx="0" cy="8" r="26" fill="#ff9a45" opacity=".35"/>
+    <circle cx="0" cy="8" r="15" fill="#ffd071"/><circle cx="0" cy="8" r="6" fill="#4b1b2c"/>
+    <path d="M-42 50H42" stroke="#b37aa8" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <!-- floor edge braziers -->
+  <use href="#torch" transform="translate(96 300) scale(1.4)"/>
+  <use href="#torch" transform="translate(424 286) scale(1.4)"/>
+  <!-- sparks -->
+  <g fill="#ffd47c">
+    <circle cx="132" cy="188" r="4"/><circle cx="380" cy="166" r="5"/><circle cx="410" cy="212" r="3"/><circle cx="98" cy="232" r="3"/><circle cx="330" cy="118" r="3"/><circle cx="190" cy="106" r="2.5"/>
+  </g>
+  <circle cx="86" cy="176" r="34" fill="url(#ember)"/><circle cx="436" cy="130" r="28" fill="url(#ember)"/>
+  <!-- anvil and smith foreground -->
+  <ellipse cx="252" cy="456" rx="150" ry="24" fill="#07040c" opacity=".72"/>
+  <g transform="translate(252 406)">
+    <path d="M-92-18Q-126-24 -132-8Q-122 10 -84 8H84Q122 8 124-8Q112-24 84-18Z" fill="#5e6688" stroke="#aeb9dc" stroke-width="4"/>
+    <path d="M-52 8H52L68 42H-68Z" fill="#3c4563" stroke="#8f9dc1" stroke-width="3"/>
+    <rect x="-72" y="42" width="144" height="18" rx="7" fill="#2b324c" stroke="#7e8aad" stroke-width="3"/>
+    <path d="M-58-14Q0-28 68-14" stroke="#d8e3ff" stroke-width="3" fill="none" opacity=".55"/>
+  </g>
+  <!-- hero blacksmith -->
+  <g transform="translate(178 350)">
+    <path d="M-34 74Q-62 36 -34 6Q-12 28 14 74Z" fill="#7f2c42" stroke="#c0556e" stroke-width="3"/>
+    <rect x="-28" y="-8" width="62" height="76" rx="22" fill="url(#steel)" stroke="#aeb9dc" stroke-width="4"/>
+    <circle cx="4" cy="-34" r="32" fill="#ffcf73" stroke="#b9793e" stroke-width="4"/>
+    <path d="M-14-40Q4-70 22-40L24-22H-16Z" fill="#30364f"/>
+    <rect x="-10" y="-38" width="30" height="13" rx="5" fill="#1e2438"/>
+    <rect x="-5" y="-34" width="9" height="4" rx="2" fill="#8ff5ff"/><rect x="8" y="-34" width="9" height="4" rx="2" fill="#8ff5ff"/>
+    <path d="M30 2Q58 30 66 62" stroke="url(#steel)" stroke-width="16" stroke-linecap="round" fill="none"/>
+    <path d="M62 52L178-30L196-16L82 76Z" fill="url(#blade)" stroke="#fff1b8" stroke-width="3"/>
+    <path d="M72 62L184-18" stroke="#fff8d8" stroke-width="4" opacity=".8"/>
+    <circle cx="62" cy="56" r="18" fill="#ffb347" opacity=".35"/>
+  </g>
+  <!-- title ribbon -->
+  <rect x="0" y="428" width="512" height="84" fill="#0b0611" opacity=".82"/>
+  <path d="M0 428H512" stroke="#ffb347" stroke-width="3"/>
+  <text x="256" y="468" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="43" font-weight="900" letter-spacing="1" fill="#ffe8bd">DUNGEON FORGE</text>
+  <text x="256" y="494" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" letter-spacing="4" fill="#ff9f5c">FORGE A LEGEND</text>
+</svg>

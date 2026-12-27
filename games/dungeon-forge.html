@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Dungeon Forge · TurboGames</title>
+  <link rel="stylesheet" href="arcade/arcade.css">
+  <style>
+    :root { --accent: #ffb347; --accent-alt: #ff6b5c; --sky: #120b16; --bar: #1b1021; }
+    #panel { background: linear-gradient(145deg, #3a2033f7, #170d20fa 78%); border-color: #ffc87959; }
+    #headline { letter-spacing: -.035em; }
+    #actions .wide { flex-basis: 100%; text-align: left; white-space: pre-wrap; }
+    #actions .boon { border-left: 4px solid #ffb347; background: #ffffff12; }
+    #tools button { background: #3b1f32; border-color: #ffba6959; color: #ffe9c7; }
+    @media (max-height: 400px) {
+      #panel { padding: 12px 16px; }
+      #actions { margin-top: 10px; gap: 6px; }
+      #panel:has(.boon) #kicker { display: none; }
+      #actions .wide { flex-basis: 31%; font-size: 12px; padding: 6px 8px; }
+    }
+    @media (max-width: 360px) {
+      #actions .wide { padding-inline: 10px; font-size: 13px; }
+    }
+
+    @media (max-height: 400px) {
+      #panel { padding: 9px 13px; } #kicker { display: none; }
+      h1 { font-size: clamp(22px, 6.8vmin, 32px); }
+      #panel #info { font-size: 11px; line-height: 1.2; margin-top: 5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+      #actions { margin-top: 7px; gap: 5px; }
+      #actions button { min-height: 40px; padding: 4px 8px; font-size: 12.5px; }
+    }
+    @media (max-height: 304px) {
+      #panel #info { display: none; }
+      h1 { font-size: 21px; }
+      #actions button { min-height: 36px; }
+    }
+  </style>
+  <script defer src="arcade/arcade.js"></script>
+  <script defer src="arcade/dungeon-forge.js"></script>
+</head>
+<body><noscript>Turn on JavaScript to play Dungeon Forge.</noscript></body>
+</html>

@@ -614,7 +614,10 @@
   const ACHIEVEMENTS = P.ACHIEVEMENTS;
   const GAME_ACHIEVEMENT_IDS = new Set([
     "switchyard-three-star", "switchyard-endless-10", "lantern-first-escape",
-    "lantern-hidden-treasure", "harbor-first-rescue", "harbor-three-star"
+    "lantern-hidden-treasure", "harbor-first-rescue", "harbor-three-star",
+    "neon-drift-finish", "sky-courier-land", "tower-fortress-clear", "island-architect-grow",
+    "gravity-switch-flip", "circuit-builder-bright", "table-tennis-win", "space-salvage-bank",
+    "dungeon-forge-boss", "turbo-arena-win"
   ]);
   const GENRE_TAGS = new Set(["action", "adventure", "arcade", "puzzle", "racing", "sports", "multiplayer", "strategy", "horror", "rhythm", "memory"]);
   function readLocalJson(key, fallback) {

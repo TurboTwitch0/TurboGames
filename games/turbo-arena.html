@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Turbo Arena · TurboGames</title>
+  <link rel="stylesheet" href="arcade/arcade.css">
+  <style>
+    :root { --accent: #6ff7ff; --accent-alt: #ffd166; --sky: #071426; --bar: #0b1d36; }
+    #panel { background: linear-gradient(145deg, #15345af7, #09162dfa 80%); border-color: #79f4ff66; }
+    #headline { letter-spacing: -.035em; font-style: italic; }
+    #actions .wide { flex-basis: 100%; }
+    #actions .level-choice { flex: 1 0 22%; padding: 8px 5px; font-size: 13px; }
+    #actions .selected { color: #09172b; background: var(--accent); box-shadow: none; }
+    #tools { gap: 10px; }
+    #tools button { min-height: 48px; background: #15395e; border-color: #78f2ff73; color: #e9fcff; font-weight: 850; }
+    #tools button:first-child { border-bottom: 3px solid var(--accent-alt); }
+    #tools button:last-child { border-bottom: 3px solid var(--accent); }
+    @media (max-height: 400px) {
+      #panel { padding: 11px 16px; }
+      #actions { margin-top: 9px; gap: 6px; }
+      #actions button { min-height: 36px; padding: 5px 9px; font-size: 13px; }
+      #panel:has(.level-choice) #info { display: none; }
+      #tools button { min-height: 42px; }
+    }
+    @media (max-width: 360px) {
+      #actions .wide { font-size: 14px; padding-inline: 10px; }
+      #tools { width: 96%; gap: 7px; }
+    }
+    #actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    #actions .wide { grid-column: 1 / -1; }
+    #actions .level-choice { flex-basis: auto; }
+    #actions button { min-width: 0; }
+    @media (min-width: 520px) { #actions { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-height: 440px) {
+      #panel { padding: 10px 14px; max-width: 600px; } #kicker { margin-bottom: 2px; }
+      h1 { font-size: clamp(23px, 7vmin, 36px); }
+      #panel #info { font-size: 11.5px; line-height: 1.25; margin-top: 5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      #actions { margin-top: 7px; gap: 5px; }
+      #actions button { min-height: 42px; padding: 4px 7px; font-size: 12.5px; }
+    }
+    @media (max-height: 260px) { #panel #info { display: none; } }
+    @media (max-height: 260px) {
+      #panel { padding: 6px 12px; }
+      #panel #kicker { display: none; }
+      #headline { font-size: 21px; }
+      #actions { margin-top: 5px; gap: 4px; }
+      #actions button { min-height: 36px; padding: 3px 7px; font-size: 12px; }
+    }
+  </style>
+  <script defer src="arcade/arcade.js"></script>
+  <script defer src="arcade/turbo-arena.js"></script>
+</head>
+<body><noscript>Turn on JavaScript to play Turbo Arena.</noscript></body>
+</html>
