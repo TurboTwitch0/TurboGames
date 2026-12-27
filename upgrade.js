@@ -1211,12 +1211,62 @@
   }
   // Polished level-up card. Calm and low-power modes keep it still.
   let levelUpTimer = 0;
-  function closeLevelUp() {
+  let levelUpReturnFocus = null;
+  let pendingLevelUp = null;
+  function focusableIn(container) {
+    return [...container.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+      .filter(node => node.getClientRects().length > 0 && getComputedStyle(node).visibility !== "hidden" && !node.closest("[hidden], [inert]"));
+  }
+  function wrapFocus(container, event) {
+    const items = focusableIn(container);
+    if (!items.length) { event.preventDefault(); return; }
+    const first = items[0], last = items[items.length - 1];
+    const active = document.activeElement;
+    if (!container.contains(active)) { event.preventDefault(); (event.shiftKey ? last : first).focus({ preventScroll: true }); return; }
+    if (event.shiftKey && active === first) { event.preventDefault(); last.focus({ preventScroll: true }); }
+    else if (!event.shiftKey && active === last) { event.preventDefault(); first.focus({ preventScroll: true }); }
+  }
+  function closeLevelUp(restoreFocus = true) {
     clearTimeout(levelUpTimer);
-    document.getElementById("tg-levelup")?.remove();
+    const overlay = document.getElementById("tg-levelup");
+    if (!overlay) return;
+    overlay.remove();
+    const target = levelUpReturnFocus;
+    levelUpReturnFocus = null;
+    if (restoreFocus) {
+      if (target && target.isConnected && target.getClientRects().length) target.focus({ preventScroll: true });
+      window.dispatchEvent(new CustomEvent("turbo:levelup-close"));
+    }
+  }
+  function armLevelUpTimer(card) {
+    clearTimeout(levelUpTimer);
+    // A focused or hovered dialog stays open so readers can finish it.
+    levelUpTimer = setTimeout(() => {
+      if (!card.isConnected) return;
+      if (card.matches(":hover") || card.contains(document.activeElement)) { armLevelUpTimer(card); return; }
+      closeLevelUp();
+    }, 6500);
   }
   function showLevelUp(result) {
-    closeLevelUp();
+    const openDialog = document.querySelector("dialog[open]");
+    if (openDialog) {
+      // Native modal dialogs own the top layer and focus. Wait for the dialog
+      // to close instead of showing an inert card behind it.
+      pendingLevelUp = result;
+      if (openDialog.dataset.tgLevelUpWait !== "1") {
+        openDialog.dataset.tgLevelUpWait = "1";
+        openDialog.addEventListener("close", () => {
+          delete openDialog.dataset.tgLevelUpWait;
+          const pending = pendingLevelUp;
+          pendingLevelUp = null;
+          if (pending) setTimeout(() => { if (!document.querySelector("dialog[open]")) showLevelUp(pending); }, 30);
+        }, { once: true });
+      }
+      return;
+    }
+    closeLevelUp(false);
+    const active = document.activeElement;
+    levelUpReturnFocus = active instanceof HTMLElement && active !== document.body ? active : null;
     const info = P.levelInfo(result.xpAfter);
     const rewards = [...(result.newRewards || [])];
     const card = el("div", { id: "tg-levelup", class: "tg-levelup", role: "dialog", "aria-modal": "true", "aria-labelledby": "tg-levelup-title", "aria-describedby": "tg-levelup-desc" },
@@ -1233,7 +1283,7 @@
     card.addEventListener("click", event => { if (event.target === card) closeLevelUp(); });
     document.body.append(card);
     document.getElementById("tg-levelup-close")?.focus({ preventScroll: true });
-    levelUpTimer = setTimeout(closeLevelUp, 6500);
+    armLevelUpTimer(card);
   }
 
   function dialogIsOpen(id) {
@@ -1251,6 +1301,7 @@
         cls: typeof active.className === "string" ? active.className.split(/\s+/).filter(Boolean)[0] || "" : "",
         group: active.closest?.("[role='group']")?.getAttribute("aria-label") || "",
         aria: active.getAttribute("aria-label") || "",
+        key: active.getAttribute("data-sheet-focus") || "",
         text: (active.textContent || "").trim().replace(/\s+/g, " ").slice(0, 80)
       };
     }
@@ -1262,7 +1313,10 @@
     if (scroller) scroller.scrollTop = view.top;
     const f = view.focus;
     if (!f) return;
-    let target = f.id ? dialog.querySelector(`#${f.id}`) : null;
+    let target = f.key
+      ? [...dialog.querySelectorAll("[data-sheet-focus]")].find(node => !node.disabled && node.getAttribute("data-sheet-focus") === f.key && node.offsetParent !== null) || null
+      : null;
+    if (!target && f.id) target = dialog.querySelector(`#${f.id}`);
     if (!target && f.cls) {
       target = [...dialog.querySelectorAll(`.${f.cls}`)]
         .filter(node => !node.disabled && node.offsetParent !== null)
@@ -1624,7 +1678,8 @@
       .slice().sort((a, b) => String(b.addedAt || "").localeCompare(String(a.addedAt || ""))).slice(0, limit);
   }
   function recentlyUpdatedItems(limit = 10) {
-    return items.filter(item => item.updatedAt && isAvailable(item)).slice().sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))).slice(0, limit);
+    return items.filter(item => item.updatedAt && !item.isNew && item.addedAt !== item.updatedAt && isAvailable(item))
+      .slice().sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))).slice(0, limit);
   }
   function challengeCard() {
     recordChallengeCompletions();
@@ -1729,7 +1784,7 @@
         if (!list.length) return null;
         return shelfSection({
           id: "trending", eyebrow: "Hot on TurboGames", title: "Trending now",
-          subtitle: "Featured favorites, new releases and games players open most on this device.",
+          subtitle: "Featured picks, new releases and the games you play most on this device.",
           items: list,
           actions: el("button", { type: "button", class: "text-button", onclick: () => { shuffleSeed = Math.floor(Math.random() * 1e9); renderShelves(); toast("Trending shelf refreshed."); } }, "Refresh", el("span", { "aria-hidden": "true" }, " ↻"))
         });
@@ -1914,7 +1969,7 @@
         if (item) {
           searchInput.value = item.title;
           hideSuggestions();
-          T.setSearchQuery(item.title);
+          T.setSearchQuery(item.title, { all: true });
           rememberSearch(item.title);
         }
       }
@@ -5249,7 +5304,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
   async function handleLibraryImportFile(file) {
     try {
       if (!file) return;
-      if (file.size > S.MAX_IMPORT_BYTES) { smStatus("That file is too large to be a TurboGames backup.", "bad"); return; }
+      if (file.size > S.MAX_BACKUP_BYTES) { smStatus("That file is too large to be a TurboGames backup (over 32 MB).", "bad"); return; }
       let data;
       try { data = JSON.parse(await file.text()); }
       catch { smStatus("That file is not valid JSON.", "bad"); return; }
@@ -7987,12 +8042,18 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       const file = importInput.files?.[0];
       if (!file) return;
       try {
-        if (file.size > 8 * 1024 * 1024) throw new Error("That profile file is larger than 8 MB.");
+        const maxBytes = TP?.MAX_IMPORT_FILE_BYTES || 32 * 1024 * 1024;
+        if (file.size > maxBytes) throw new Error("That profile file is larger than 32 MB.");
         const parsed = JSON.parse(await file.text());
         const result = parsed?.kind === "turbogames-profiles" ? TP?.importArchive?.(parsed) : TP?.importProfile?.(parsed);
         if (!result?.ok) throw new Error(result?.error || "That file is not a TurboGames profile export.");
         const names = (result.imported || (result.profile ? [result.profile] : [])).map(entry => entry.name).join(", ");
-        TP.setFlash(`Imported ${names || "profile"} as a separate local profile. The current profile was not changed.`);
+        const skippedProfiles = result.skippedProfiles || 0;
+        const skippedItems = result.skipped || 0;
+        let message = `Imported ${names || "profile"} as a separate local profile. The current profile was not changed.`;
+        if (skippedProfiles) message += ` ${skippedProfiles} profile${skippedProfiles === 1 ? " was" : "s were"} skipped: ${result.errors?.[0] || "invalid data"}`;
+        if (skippedItems) message += ` ${skippedItems} oversized data item${skippedItems === 1 ? " was" : "s were"} left out.`;
+        TP.setFlash(message.slice(0, 180));
         arcadeReload();
       } catch (error) {
         arcadeNotice = error?.message || "That profile file could not be imported.";
@@ -8048,8 +8109,13 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     if (!payload) { toast("The profile could not be exported.", { icon: "🛡️" }); return; }
     const slug = String(profile.name || "profile").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 30) || "profile";
     const filename = all ? `turbogames-profiles-${dayKey()}.json` : `turbogames-profile-${slug}-${dayKey()}.json`;
-    if (downloadTextFile(filename, JSON.stringify(payload, null, 2))) toast(all ? "All profiles exported. Keep the file private." : "Profile exported. Keep the file private.", { icon: "🛡️" });
-    else toast("The browser blocked the download. Try a different browser.", { icon: "🛡️" });
+    const omitted = payload.omitted?.length || payload.profiles?.reduce((count, entry) => count + (entry?.omitted?.length || 0), 0) || 0;
+    if (downloadTextFile(filename, JSON.stringify(payload, null, 2))) {
+      const message = omitted
+        ? `${all ? "Profiles exported" : "Profile exported"}, but ${omitted} oversized data item${omitted === 1 ? " was" : "s were"} left out. Keep the file private.`
+        : `${all ? "All profiles exported" : "Profile exported"}. Keep the file private.`;
+      toast(message, { icon: "🛡️" });
+    } else toast("The browser blocked the download. Try a different browser.", { icon: "🛡️" });
   }
   function switchArcadeProfile(id) {
     if (!TP || !id || id === TP.activeId()) return;
@@ -8098,7 +8164,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
         el("div", { class: "tg-section-edit-actions" },
           el("button", { type: "button", class: "tg-icon-ghost", disabled: index === 0, "aria-label": `Move ${meta.label} up`, title: "Move up", onclick: () => move(-1) }, "↑"),
           el("button", { type: "button", class: "tg-icon-ghost", disabled: index === arcadeLayout.order.length - 1, "aria-label": `Move ${meta.label} down`, title: "Move down", onclick: () => move(1) }, "↓"),
-          el("button", { type: "button", class: "tg-small-ghost", "aria-pressed": String(!hidden), "aria-label": `${hidden ? "Show" : "Hide"} ${meta.label}`, dataset: { arcadeHide: id }, onclick: () => {
+          el("button", { type: "button", class: "tg-small-ghost", "aria-pressed": String(!hidden), "aria-label": `${hidden ? "Show" : "Hide"} ${meta.label}`, dataset: { arcadeHide: id, sheetFocus: `arcade-hide-${id}` }, onclick: () => {
             const set = new Set(arcadeLayout.hidden);
             if (set.has(id)) set.delete(id); else set.add(id);
             arcadeLayout = { ...arcadeLayout, hidden: [...set] };
@@ -8543,8 +8609,9 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
         const target = {};
         const savedAtMap = {};
         for (const [id, item] of Object.entries(parsed.items)) {
-          if (item.status !== "ok") continue;
-          target[id] = JSON.stringify(item.data);
+          if (item.status === "ok") target[id] = JSON.stringify(item.data);
+          else if (typeof item.raw === "string") target[id] = item.raw;
+          else continue;
           if (Number.isFinite(item.savedAt) && item.savedAt > 0) savedAtMap[id] = item.savedAt;
         }
         const res = applySavesWithUndo(target, "Before restoring previous library data", { slots: parsed.slots, checkpoints: parsed.checkpoints }, savedAtMap);
@@ -8729,11 +8796,14 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
         const target = stats.games[id] || (stats.games[id] = { plays: 0, ms: 0, last: 0, first: 0 });
         const plays = clampInt(game.plays, 0, 1000000);
         const ms = clampInt(game.ms, 0, 1000 * 60 * 60 * 10000);
-        if (plays > target.plays) target.plays = plays;
-        if (ms > target.ms) target.ms = ms;
-        target.first = target.first ? Math.min(target.first, clampInt(game.first, 0, 9e15) || target.first) : clampInt(game.first, 0, 9e15);
-        target.last = Math.max(target.last, clampInt(game.last, 0, 9e15));
-        changes += 1;
+        const first = clampInt(game.first, 0, 9e15);
+        const last = clampInt(game.last, 0, 9e15);
+        let improved = false;
+        if (plays > target.plays) { target.plays = plays; improved = true; }
+        if (ms > target.ms) { target.ms = ms; improved = true; }
+        if (first && (!target.first || first < target.first)) { target.first = first; improved = true; }
+        if (last > target.last) { target.last = last; improved = true; }
+        if (improved) changes += 1;
       }
       for (const [day, ms] of Object.entries(data.stats.days || {}).slice(-400)) {
         if (/^\d{4}-\d{2}-\d{2}$/.test(day)) stats.days[day] = Math.max(stats.days[day] || 0, clampInt(ms, 0, 86400000));
@@ -8817,7 +8887,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     return { ok: true, changes };
   }
   async function importBackup(file, status) {
-    if (file.size > S.MAX_IMPORT_BYTES) { status.className = "tg-backup-status is-bad"; status.textContent = "That file is too large to be a TurboGames backup."; return; }
+    if (file.size > S.MAX_BACKUP_BYTES) { status.className = "tg-backup-status is-bad"; status.textContent = "That file is too large to be a TurboGames backup (over 32 MB)."; return; }
     let data;
     try { data = JSON.parse(await file.text()); }
     catch { status.className = "tg-backup-status is-bad"; status.textContent = "That file is not valid JSON."; return; }
@@ -8862,6 +8932,20 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     window.addEventListener("resize", updateViewport, { passive: true });
     window.addEventListener("orientationchange", updateViewport, { passive: true });
     $$("dialog").forEach(enableSheetSwipe);
+    document.addEventListener("keydown", event => {
+      const overlay = document.getElementById("tg-levelup");
+      if (overlay) {
+        if (event.key === "Escape") { event.preventDefault(); closeLevelUp(); return; }
+        if (event.key === "Tab") wrapFocus(overlay, event);
+        return;
+      }
+      if (event.key !== "Tab" || event.defaultPrevented) return;
+      const openDialogs = [...document.querySelectorAll("dialog[open]")].filter(dialog => dialog.getClientRects().length > 0);
+      if (!openDialogs.length) return;
+      const active = document.activeElement;
+      const dialog = openDialogs.find(item => item.contains(active)) || openDialogs[openDialogs.length - 1];
+      wrapFocus(dialog, event);
+    });
 
     const keepFieldVisible = target => {
       if (!target || !["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;

@@ -28,7 +28,7 @@
       const tap = pendingTap;
       pendingTap = undefined;
       const touch = event.changedTouches[0];
-      if (!tap || event.touches.length || !event.cancelable || !staysOnTap(touch, tap)) return;
+      if (!tap || event.defaultPrevented || event.touches.length || !event.cancelable || !staysOnTap(touch, tap)) return;
       const button = tap.button;
       if (button.disabled || !button.contains(document.elementFromPoint(touch.clientX, touch.clientY))) return;
 

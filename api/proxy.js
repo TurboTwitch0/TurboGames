@@ -264,14 +264,9 @@ function createHandler(options = {}) {
   // arrive as cross-site with no foreign Origin or Referer. Block navigation
   // and any request that names another site as its origin or referrer.
   function crossSiteBlocked(req) {
-    const site = headerValue(req, "sec-fetch-site").toLowerCase();
-    if (!site || site === "same-origin" || site === "none") return false;
-    const mode = headerValue(req, "sec-fetch-mode").toLowerCase();
-    const dest = headerValue(req, "sec-fetch-dest").toLowerCase();
-    if (mode === "navigate" || DOCUMENT_DESTINATIONS.has(dest)) return true;
-    if (mode && !CROSS_SITE_MODES.has(mode)) return true;
-    if (!CROSS_SITE_DESTINATIONS.has(dest)) return true;
     const own = ownHostname(req);
+    // Older browsers and non-browser clients may omit Fetch Metadata. Always
+    // reject a request that names a different site as its origin or referrer.
     const origin = headerValue(req, "origin").trim();
     if (origin && origin.toLowerCase() !== "null") {
       try { if (new URL(origin).hostname.toLowerCase() !== own) return true; } catch { return true; }
@@ -280,6 +275,13 @@ function createHandler(options = {}) {
     if (referer) {
       try { if (new URL(referer).hostname.toLowerCase() !== own) return true; } catch { return true; }
     }
+    const site = headerValue(req, "sec-fetch-site").toLowerCase();
+    if (!site || site === "same-origin" || site === "none") return false;
+    const mode = headerValue(req, "sec-fetch-mode").toLowerCase();
+    const dest = headerValue(req, "sec-fetch-dest").toLowerCase();
+    if (mode === "navigate" || DOCUMENT_DESTINATIONS.has(dest)) return true;
+    if (mode && !CROSS_SITE_MODES.has(mode)) return true;
+    if (!CROSS_SITE_DESTINATIONS.has(dest)) return true;
     return false;
   }
 

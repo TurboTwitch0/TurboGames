@@ -41,6 +41,9 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=4096
         run: python3 tools/daily_refresh.py --remote-budget 600
 
+      - name: Rebuild game health dashboard
+        run: node tools/build-health.cjs
+
       - name: Publish run summary
         if: always()
         run: |
@@ -65,10 +68,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add catalog.js reports/catalog-build.json reports/daily-status.json reports/daily-status.md
+          git add catalog.js reports/catalog-build.json reports/daily-status.json reports/daily-status.md game-health-data.js reports/game-health.json reports/game-health.md
           if git diff --cached --quiet; then
             echo "Catalog and reports are already current."
           else
-            git commit -m "Refresh existing catalog and daily source health"
+            git commit -m "Refresh existing catalog, source health and game health dashboard"
             git push origin HEAD:main
           fi

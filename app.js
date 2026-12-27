@@ -694,22 +694,33 @@
       if (event.target !== stage) featuredCards[featuredIndex].focus({ preventScroll: true });
     });
     let touchOrigin;
-    let suppressClickUntil = 0;
-    stage.addEventListener("pointerdown", event => {
-      if (event.pointerType === "touch" || event.pointerType === "pen") touchOrigin = { x: event.clientX, y: event.clientY };
+    let swipeClick = null;
+    const swipeSurface = document.querySelector(".welcome") || stage;
+    swipeSurface.addEventListener("pointerdown", event => {
+      swipeClick = null;
+      if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
+      const control = event.target.closest?.("button, a, input, select, textarea, label, [role='button']");
+      if (control && !control.closest("#featured-stage")) return;
+      touchOrigin = { x: event.clientX, y: event.clientY };
     });
-    stage.addEventListener("pointercancel", () => { touchOrigin = undefined; });
-    stage.addEventListener("pointerup", event => {
+    swipeSurface.addEventListener("pointercancel", () => { touchOrigin = undefined; });
+    swipeSurface.addEventListener("pointerup", event => {
       if (!touchOrigin) return;
       const dx = event.clientX - touchOrigin.x;
       const dy = event.clientY - touchOrigin.y;
       touchOrigin = undefined;
       if (Math.abs(dx) < 44 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
-      suppressClickUntil = Date.now() + 400;
+      // Cancel only the click synthesized at the end of this swipe. A new tap
+      // on a control clears it on pointerdown, so controls stay responsive.
+      swipeClick = { until: Date.now() + 400, x: event.clientX, y: event.clientY };
       selectFeatured(featuredIndex + (dx < 0 ? 1 : -1));
     });
-    stage.addEventListener("click", event => {
-      if (Date.now() < suppressClickUntil) { event.preventDefault(); event.stopImmediatePropagation(); }
+    swipeSurface.addEventListener("click", event => {
+      if (swipeClick && Date.now() < swipeClick.until
+          && Math.hypot(event.clientX - swipeClick.x, event.clientY - swipeClick.y) <= 24) {
+        event.preventDefault(); event.stopImmediatePropagation();
+      }
+      swipeClick = null;
     }, true);
     selectFeatured(0);
   }
@@ -2590,7 +2601,13 @@
       renderRecentShelf();
       render();
     } else if (category === "recent") render({ preserveGrid: true });
-    restorePlayerFocus();
+    if (document.getElementById("tg-levelup")) {
+      // Keep the return target pending; the level-up dialog restores it when closed.
+      document.getElementById("tg-levelup-close")?.focus({ preventScroll: true });
+    } else restorePlayerFocus();
+  });
+  window.addEventListener("turbo:levelup-close", () => {
+    if (!dialog.open && !document.getElementById("tg-levelup")) restorePlayerFocus();
   });
   dialog.addEventListener("cancel", event => {
     event.preventDefault();
@@ -2698,10 +2715,11 @@
     findItem: id => byId.get(id),
     toggleFavorite,
     searchTitles,
-    setSearchQuery(value) {
+    setSearchQuery(value, options = {}) {
       clearTimeout(searchTimer);
       search.value = value;
-      if (category === "popular" && value.trim()) category = "all";
+      if (options?.all) { category = "all"; genre = "all"; }
+      else if (category === "popular" && value.trim()) category = "all";
       updateTabs();
       writeFilters();
       render();

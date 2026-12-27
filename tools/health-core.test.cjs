@@ -224,6 +224,39 @@ test("build-health writes report, markdown and dashboard data while preserving e
   }
 });
 
+test("a health rebuild without new data keeps its timestamp and files stable", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-health-stable-"));
+  try {
+    const rawFile = path.join(dir, "raw.json");
+    fs.writeFileSync(rawFile, JSON.stringify({ runs: {} }));
+    const { build } = require("./build-health.cjs");
+    const paths = { root: ROOT, raw: rawFile, out: path.join(dir, "health.json"), md: path.join(dir, "health.md"), js: path.join(dir, "data.js") };
+    const first = build({ ...paths, generatedAt: "2026-12-27T10:00:00.000Z" });
+    const before = [fs.readFileSync(first.outPath, "utf8"), fs.readFileSync(first.mdPath, "utf8"), fs.readFileSync(first.jsPath, "utf8")];
+    const second = build(paths);
+    const after = [fs.readFileSync(second.outPath, "utf8"), fs.readFileSync(second.mdPath, "utf8"), fs.readFileSync(second.jsPath, "utf8")];
+    assert.equal(second.report.generatedAt, "2026-12-27T10:00:00.000Z");
+    assert.deepEqual(after, before);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("committed game health dashboard and report cover every current catalog entry", () => {
+  const items = core.loadCatalog(ROOT);
+  const ids = new Set(items.map(item => item.id));
+  const js = fs.readFileSync(path.join(ROOT, "game-health-data.js"), "utf8");
+  const dash = JSON.parse(js.replace(/^window\.TURBO_GAME_HEALTH = /, "").replace(/;\s*$/, ""));
+  assert.equal(dash.entries.length, items.length, "run node tools/build-health.cjs after a catalog change");
+  assert.equal(new Set(dash.entries.map(entry => entry.id)).size, items.length);
+  assert.ok(dash.entries.every(entry => ids.has(entry.id)));
+  assert.equal(dash.summary.entries, items.length);
+  const report = JSON.parse(fs.readFileSync(path.join(ROOT, "reports/game-health.json"), "utf8"));
+  assert.equal(report.summary.entries, items.length);
+  assert.equal(report.catalog.entries, items.length);
+  assert.equal(report.generatedAt, dash.generatedAt);
+});
+
 test("current raw audit results never claim working without input-confirmed gameplay", () => {
   const rawFile = path.join(ROOT, "reports/game-health-raw.json");
   if (!fs.existsSync(rawFile)) return;

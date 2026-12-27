@@ -15,8 +15,11 @@
   const NAME_MAX = 30;
   const AVATARS = Object.freeze(["🕹️", "👾", "🎮", "🐉", "🦊", "🐙", "🚀", "⚡", "🌟", "🎯", "🧩", "🤖"]);
   const COLORS = Object.freeze(["#d6ff64", "#a9adff", "#ffb86b", "#6ee7f2", "#ff8fb3", "#8cf2b0"]);
-  const MAX_DATA_ENTRY = 2 * 1024 * 1024;
-  const MAX_DATA_TOTAL = 6 * 1024 * 1024;
+  // Match the 8 MB save bridge limit and leave room for JSON escaping and
+  // other profile data. Import files may be larger than the raw data total.
+  const MAX_DATA_ENTRY = 9 * 1024 * 1024;
+  const MAX_DATA_TOTAL = 24 * 1024 * 1024;
+  const MAX_IMPORT_FILE_BYTES = 32 * 1024 * 1024;
 
   /* Profile data keys. Device settings (theme, performance, proxy, offline
      downloads, touch layout) stay global and are not listed here. */
@@ -258,15 +261,24 @@
     const profile = registry.profiles.find(entry => entry.id === (id || registry.activeId));
     if (!profile) return null;
     const data = {};
+    const omitted = [];
+    let total = 0;
     for (const entry of keysForProfile(profile.id)) {
-      if (typeof entry.raw !== "string" || entry.raw.length > MAX_DATA_ENTRY) continue;
+      if (typeof entry.raw !== "string") continue;
+      if (entry.raw.length > MAX_DATA_ENTRY || total + entry.raw.length > MAX_DATA_TOTAL) {
+        omitted.push(entry.logical);
+        continue;
+      }
+      total += entry.raw.length;
       data[entry.logical] = entry.raw;
     }
-    return {
+    const pkg = {
       app: "TurboGames", version: 1, kind: "turbogames-profile", exportedAt: new Date().toISOString(),
       profile: { name: profile.name, avatar: profile.avatar, color: profile.color, createdAt: profile.createdAt },
       data
     };
+    if (omitted.length) pkg.omitted = omitted;
+    return pkg;
   }
   function exportAll() {
     return {
@@ -274,13 +286,15 @@
       profiles: list().map(profile => exportProfile(profile.id))
     };
   }
-  function sanitizeData(data) {
+  function sanitizeData(data, report) {
     const out = {};
     if (!data || typeof data !== "object" || Array.isArray(data)) return out;
     let total = 0;
-    for (const [logical, raw] of Object.entries(data).slice(0, 500)) {
+    const entries = Object.entries(data);
+    if (report && entries.length > 500) report.skipped += entries.length - 500;
+    for (const [logical, raw] of entries.slice(0, 500)) {
       if (!isProfileLogicalKey(logical) || typeof raw !== "string") continue;
-      if (raw.length > MAX_DATA_ENTRY || total + raw.length > MAX_DATA_TOTAL) continue;
+      if (raw.length > MAX_DATA_ENTRY || total + raw.length > MAX_DATA_TOTAL) { if (report) report.skipped += 1; continue; }
       total += raw.length;
       out[logical] = raw;
     }
@@ -292,10 +306,12 @@
       return { ok: false, error: "That file is not a TurboGames profile export." };
     }
     const meta = pkg.profile && typeof pkg.profile === "object" ? pkg.profile : {};
+    const report = { skipped: 0 };
+    const data = sanitizeData(pkg.data, report);
     return {
       ok: true,
       profile: { name: sanitizeName(meta.name, "Imported Player"), avatar: sanitizeAvatar(meta.avatar), color: sanitizeColor(meta.color), createdAt: Number(meta.createdAt) || Date.now() },
-      data: sanitizeData(pkg.data)
+      data, skipped: report.skipped
     };
   }
   function writeImported(parsed) {
@@ -355,7 +371,7 @@
     const result = writeImported(parsed);
     if (!result.ok) return result;
     setRecovery(before, [result.profile.id], "profile");
-    return { ok: true, profile: result.profile, imported: [result.profile], activeId: result.profile.id };
+    return { ok: true, profile: result.profile, imported: [result.profile], activeId: result.profile.id, skipped: parsed.skipped || 0 };
   }
   function importArchive(pkg) {
     if (!pkg || typeof pkg !== "object" || pkg.kind !== "turbogames-profiles" || !Array.isArray(pkg.profiles)) {
@@ -363,18 +379,26 @@
     }
     const before = activeId();
     const imported = [];
-    let firstError = "";
-    for (const entry of pkg.profiles.slice(0, 12)) {
+    const errors = [];
+    let skippedData = 0;
+    const entries = pkg.profiles.slice(0, 12);
+    if (pkg.profiles.length > entries.length) errors.push(`${pkg.profiles.length - entries.length} extra profiles were not imported (12 per archive limit).`);
+    for (let index = 0; index < entries.length; index += 1) {
+      const entry = entries[index];
       const parsed = parsePackage(entry);
-      if (!parsed.ok) { firstError = firstError || parsed.error; continue; }
+      if (!parsed.ok) { errors.push(`Profile ${index + 1}: ${parsed.error}`); continue; }
       const result = writeImported(parsed);
-      if (!result.ok) { firstError = firstError || result.error; break; }
+      if (!result.ok) { errors.push(`Profile ${index + 1} (${parsed.profile.name}): ${result.error}`); break; }
+      skippedData += parsed.skipped || 0;
       imported.push(result.profile);
     }
-    if (!imported.length) return { ok: false, error: firstError || "No profiles could be imported from that file." };
+    if (!imported.length) return { ok: false, error: errors[0] || "No profiles could be imported from that file." };
     switchTo(imported[0].id);
     setRecovery(before, imported.map(profile => profile.id), "archive");
-    return { ok: true, imported, activeId: imported[0].id };
+    return {
+      ok: true, imported, activeId: imported[0].id, skippedProfiles: errors.length, errors,
+      skipped: skippedData
+    };
   }
   function undoImport() {
     const point = recovery();
@@ -412,7 +436,7 @@
   } catch {}
 
   return Object.freeze({
-    REGISTRY_KEY, RECOVERY_KEY, DEFAULT_ID, ROOT_PREFIX, PROFILE_PREFIX, NAME_MAX, AVATARS, COLORS,
+    REGISTRY_KEY, RECOVERY_KEY, DEFAULT_ID, ROOT_PREFIX, PROFILE_PREFIX, NAME_MAX, AVATARS, COLORS, MAX_IMPORT_FILE_BYTES,
     key, keyFor, prefixFor, isProfileLogicalKey, activeId, active, list, create, update, syncActive, switchTo, remove,
     exportProfile, exportAll, importProfile, importArchive, undoImport, recovery, clearRecovery, setFlash, takeFlash
   });

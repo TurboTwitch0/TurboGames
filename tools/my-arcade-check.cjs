@@ -8,6 +8,7 @@ const path = require("node:path");
 const { chromium } = require("playwright");
 
 const site = process.env.TURBO_TEST_URL || "http://127.0.0.1:8002/";
+const expectedChallengeUrl = new URL("challenge.html?c=c1.arcadecheck", site).href;
 const root = path.join(__dirname, "..");
 const reportPath = process.env.TURBO_REPORT_PATH || path.join(root, "out", "my-arcade-check.json");
 const tmpDir = path.join(root, "out", "my-arcade-check");
@@ -99,6 +100,31 @@ async function toggleFavorite(page, id) {
   await page.waitForTimeout(300);
   return ok;
 }
+let levelUpChecked = false;
+async function dismissLevelUp(page) {
+  await page.waitForTimeout(150);
+  const overlay = page.locator("#tg-levelup");
+  if (!(await overlay.count())) return;
+  if (!levelUpChecked) {
+    levelUpChecked = true;
+    const dialogStart = await page.evaluate(() => ({
+      role: document.getElementById("tg-levelup")?.getAttribute("role"),
+      modal: document.getElementById("tg-levelup")?.getAttribute("aria-modal"),
+      focus: document.activeElement?.id || ""
+    }));
+    await page.keyboard.press("Tab");
+    const afterTab = await page.evaluate(() => Boolean(document.activeElement?.closest("#tg-levelup")));
+    await page.keyboard.press("Shift+Tab");
+    const afterShiftTab = await page.evaluate(() => Boolean(document.activeElement?.closest("#tg-levelup")));
+    await page.keyboard.press("Escape");
+    await overlay.waitFor({ state: "detached", timeout: 3000 });
+    check("The level-up dialog is a modal, keeps Tab focus inside, and closes with Escape", dialogStart.role === "dialog" && dialogStart.modal === "true" && dialogStart.focus === "tg-levelup-close" && afterTab && afterShiftTab, { ...dialogStart, afterTab, afterShiftTab });
+    return;
+  }
+  await page.keyboard.press("Escape");
+  await overlay.waitFor({ state: "detached", timeout: 3000 });
+}
+
 async function playGame(page, id, ms) {
   await page.evaluate(id => { const T = window.TurboApp; T.openItem(T.byId.get(id)); }, id);
   await page.waitForSelector("#game-dialog[open]", { timeout: 15000 });
@@ -179,6 +205,8 @@ async function waitBackupReady(page) {
     }));
     check("Opening and closing a real game records a session, playtime and recent entry", afterFirstPlay.recent.includes("glow-circuit") && (afterFirstPlay.stats?.games?.["glow-circuit"]?.ms || 0) > 0 && (afterFirstPlay.stats?.games?.["glow-circuit"]?.plays || 0) >= 1, afterFirstPlay.stats?.games?.["glow-circuit"]);
 
+    await dismissLevelUp(page);
+
     // Add a private rating and note through the real game guide.
     await page.evaluate(() => { const T = window.TurboApp; T.openItem(T.byId.get("glow-circuit")); });
     await page.waitForSelector("#game-dialog[open]", { timeout: 15000 });
@@ -196,6 +224,7 @@ async function waitBackupReady(page) {
     await page.waitForTimeout(500);
     const rating = await readJson(page, "turbogames:plus:ratings");
     check("A star rating and private note save for the game", rating?.["glow-circuit"]?.stars === 4 && /combo lanes/.test(rating?.["glow-circuit"]?.note || ""), rating?.["glow-circuit"]);
+    await dismissLevelUp(page);
 
     await page.evaluate(() => window.TurboGameSaves.write("glow-circuit", {
       "turbo-original-best:glow-circuit": "4200",
@@ -205,6 +234,7 @@ async function waitBackupReady(page) {
     await page.waitForFunction(() => (localStorage.getItem("turbogames:save:glow-circuit") || "").includes("turbo-original-best:glow-circuit"), null, { timeout: 10000 });
 
     // Create a collection and add Glow Circuit through the existing card + picker.
+    await dismissLevelUp(page);
     await page.locator("#tg-hub-button").click();
     await page.waitForSelector("#tg-hub-dialog[open]");
     await page.locator("#tg-hub-dialog .tg-hub-card").filter({ hasText: "Collections" }).first().click();
@@ -289,7 +319,7 @@ async function waitBackupReady(page) {
     await page.waitForTimeout(250);
     const links = await readJson(page, "turbogames:plus:challengeLinks");
     const linkSection = await sectionText(page, "challengeLinks");
-    check("A saved challenge link is stored for the profile with a safe absolute URL", Array.isArray(links) && links.length === 1 && links[0].label === "Friday duel" && /^http:\/\/127\.0\.0\.1:8002\/challenge\.html\?c=c1\.arcadecheck$/.test(links[0].url) && /Friday duel/.test(linkSection) && /Open/.test(linkSection), links);
+    check("A saved challenge link is stored for the profile with a safe absolute URL", Array.isArray(links) && links.length === 1 && links[0].label === "Friday duel" && links[0].url === expectedChallengeUrl && /Friday duel/.test(linkSection) && /Open/.test(linkSection), links);
 
     // ------------------------------------------------------------------ 4. Customize layout: hide, reorder, persist
     await page.locator("#tg-arcade-customize-toggle").click();

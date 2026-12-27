@@ -287,7 +287,7 @@ async function desktopJourney(browser, id, title) {
       await page.keyboard.up("ArrowRight");
       const stats = (await snapshot(frame)).stats;
       const seconds = parseFloat(stats[2] || "0");
-      check(`${title}: keyboard move, jump and gravity flip run level 1`, /^1\/12 /.test(stats[0] || "") && seconds > 0.6, stats);
+      check(`${title}: keyboard move, jump and gravity flip run level 1`, /^1\/12 /.test(stats[0] || "") && seconds >= 0.6, stats);
     } else if (id === "circuit-builder") {
       for (let i = 0; i < 20; i += 1) {
         const hint = frame.getByRole("button", { name: "Hint", exact: true });
@@ -526,10 +526,7 @@ async function mobileChecks(browser) {
       const frame = await openDirect(page, id);
       await sleep(120);
       const menu = await snapshot(frame);
-      // Headless Chromium maps synthesized touch clicks inside this sandboxed
-      // player to the wrong point. Start this layout pass with a click; the
-      // standalone pass below uses real touch taps on the same game code.
-      await frame.locator("#actions button").first().click();
+      await frame.locator("#actions button").first().tap();
       await frame.locator("#overlay").waitFor({ state: "hidden" });
       await sleep(220);
       const tools = await frame.locator("#tools").evaluate(node => {

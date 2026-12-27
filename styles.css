@@ -87,6 +87,7 @@ button{cursor:pointer}button:disabled{cursor:wait}button:focus-visible,a:focus-v
   border: 1px solid #344359;
   border-radius: 18px;
   background: #111a29;
+  touch-action: pan-y;
 }
 .welcome::before {
   content: "";

@@ -1,10 +1,10 @@
 # TurboGames Game Health
 
-Generated: 2026-12-26T19:32:00.734Z
+Generated: 2026-12-27T20:33:33.250Z
 
 ## Scope
 
-This report covers all 3169 catalog entries. 35 entries have a recorded browser check in this report. The other 3133 entries stay **untested** until a real check records evidence.
+This report covers all 3179 catalog entries. 35 entries have a recorded browser check in this report. The other 3143 entries stay **untested** until a real check records evidence.
 
 1 entries are marked unavailable from the existing catalog source record without a new browser check. All other status values come from measured browser checks.
 
@@ -19,7 +19,7 @@ A game is **working** only when the correct game opened and input confirmed game
 | Slow loading | 1 |
 | Incompatible device | 0 |
 | Unavailable | 2 |
-| Untested | 3133 |
+| Untested | 3143 |
 
 Tested entries: 35 (1.1% of the catalog). Tested entries with known issues: 13.
 

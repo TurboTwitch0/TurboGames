@@ -834,6 +834,50 @@
   window.addEventListener("pagehide", releaseTouchKeys);
   document.addEventListener("visibilitychange", () => { if (document.hidden) releaseTouchKeys(); });
 
+  // Chromium can send compatibility mouse clicks at an offset inside a
+  // sandboxed game frame. Handle clean single-finger taps on normal HTML
+  // controls at the real touch point and cancel the displaced native click.
+  try {
+    const tapControlSelector = 'button, a[href], input[type="button"], input[type="submit"], input[type="reset"], input[type="checkbox"], input[type="radio"], summary, label, [role="button"], [role="link"], [role="checkbox"], [role="switch"], [role="tab"], [role="menuitem"], [onclick]';
+    let pendingTap;
+    const tapControlAt = (x, y) => {
+      const element = document.elementFromPoint(x, y);
+      const control = element?.closest?.(tapControlSelector);
+      return control && control.contains(element) ? control : null;
+    };
+    const tapControlDisabled = control => Boolean(
+      control.disabled || control.getAttribute?.("aria-disabled") === "true" || control.closest?.("[inert]")
+    );
+    window.addEventListener("touchstart", event => {
+      if (event.touches.length !== 1) { pendingTap = undefined; return; }
+      const touch = event.touches[0];
+      const control = tapControlAt(touch.clientX, touch.clientY);
+      pendingTap = control && !tapControlDisabled(control)
+        ? { identifier: touch.identifier, x: touch.clientX, y: touch.clientY, control }
+        : undefined;
+    }, { capture: true, passive: true });
+    window.addEventListener("touchmove", event => {
+      if (!pendingTap) return;
+      const touch = [...event.touches].find(item => item.identifier === pendingTap.identifier);
+      if (!touch || event.touches.length !== 1 || Math.hypot(touch.clientX - pendingTap.x, touch.clientY - pendingTap.y) > 10) {
+        pendingTap = undefined;
+      }
+    }, { capture: true, passive: true });
+    window.addEventListener("touchcancel", () => { pendingTap = undefined; }, { capture: true, passive: true });
+    window.addEventListener("touchend", event => {
+      const tap = pendingTap;
+      pendingTap = undefined;
+      if (!tap || event.defaultPrevented || event.touches.length || !event.cancelable) return;
+      const touch = [...event.changedTouches].find(item => item.identifier === tap.identifier);
+      if (!touch || Math.hypot(touch.clientX - tap.x, touch.clientY - tap.y) > 10) return;
+      const control = tapControlAt(touch.clientX, touch.clientY);
+      if (!control || control !== tap.control || tapControlDisabled(control)) return;
+      event.preventDefault();
+      try { control.focus({ preventScroll: true }); } catch {}
+      try { control.click(); } catch {}
+    }, { passive: false });
+  } catch { /* Native touches keep working if this helper cannot load. */ }
+
   if (nativeLaunch) {
     // The parent cannot inspect a sandboxed native document. This confirms
     // that the prepared game document parsed, independently of later assets.

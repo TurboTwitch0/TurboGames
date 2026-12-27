@@ -430,7 +430,9 @@ test("sandboxed game frame subresources are allowed while other sites and naviga
       ["foreign referer", { "sec-fetch-site": "cross-site", "sec-fetch-mode": "no-cors", "sec-fetch-dest": "script", referer: "https://evil.test/page" }],
       ["top-level navigation", { "sec-fetch-site": "cross-site", "sec-fetch-mode": "navigate", "sec-fetch-dest": "document" }],
       ["iframe document", { "sec-fetch-site": "cross-site", "sec-fetch-mode": "navigate", "sec-fetch-dest": "iframe" }],
-      ["foreign image", { "sec-fetch-site": "cross-site", "sec-fetch-mode": "no-cors", "sec-fetch-dest": "image", referer: "https://evil.test/" }]
+      ["foreign image", { "sec-fetch-site": "cross-site", "sec-fetch-mode": "no-cors", "sec-fetch-dest": "image", referer: "https://evil.test/" }],
+      ["foreign origin without fetch metadata", { origin: "https://evil.test" }],
+      ["foreign referer without fetch metadata", { referer: "https://evil.test/page" }]
     ]) {
       const res = await request(port, path, { headers });
       assert.equal(res.status, 403, name);

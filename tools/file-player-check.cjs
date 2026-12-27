@@ -30,9 +30,29 @@ const id = "library-source/emulated/nes/clburgertime.html";
 
 async function check(browser, touch) {
   const label = touch ? "touch" : "keys";
-  const page = await browser.newPage(touch ? {
-    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, userAgent: devices["Pixel 7"].userAgent
-  } : { viewport: { width: 1140, height: 814 } });
+  const context = await browser.newContext({
+    ...(touch ? {
+      viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, userAgent: devices["Pixel 7"].userAgent
+    } : { viewport: { width: 1140, height: 814 } })
+  });
+  const page = await context.newPage();
+  // BurgerTime now has a working source. Use a local fixture entry so the
+  // Play your copy path stays covered without changing the real catalog.
+  await page.route("**/catalog.js*", async route => {
+    const response = await route.fetch();
+    const text = await response.text();
+    const prefix = "window.TURBO_CATALOG = ";
+    assert.ok(text.trimStart().startsWith(prefix), "catalog.js should assign window.TURBO_CATALOG");
+    const source = text.trim();
+    const end = source.lastIndexOf(";");
+    const catalog = JSON.parse(source.slice(prefix.length, end > 0 ? end : undefined));
+    const fixture = catalog.find(item => item.id === id);
+    assert.ok(fixture, "BurgerTime must exist in the catalog fixture");
+    fixture.sourceStatus = "unavailable";
+    fixture.fileCore = "nes";
+    fixture.sourceIssue = "Test fixture: no source file";
+    await route.fulfill({ response, body: prefix + JSON.stringify(catalog) + ";\n", headers: { ...response.headers(), "content-type": "application/javascript; charset=utf-8" } });
+  });
   const save = tag => artifacts && page.screenshot({ path: path.join(artifacts, "file-" + label + "-" + tag + ".png") });
   const errors = [], requests = [];
   page.on("pageerror", e => errors.push(e.message));
@@ -109,6 +129,8 @@ async function check(browser, touch) {
       const href = request.url();
       assert.equal(request.method(), "GET");
       assert.equal(request.postData(), null);
+      // Cover artwork can arrive while the game starts. It is not user data.
+      if (href.startsWith(site.origin + "/assets/")) continue;
       assert.doesNotMatch(href, /private-sample|[?]/i);
       assert.match(href, /^(blob:null\/|https:\/\/cdn\.emulatorjs\.org\/4\.2\.3\/data\/)/);
     }
@@ -123,7 +145,7 @@ async function check(browser, touch) {
     assert.deepEqual(errors, []);
     console.log("PASS", site.host, label, "local file, controller colors, no upload, reload, saves and Recent");
   } catch (e) { await save("fail"); console.error(label, errors.slice(0, 3)); throw e; }
-  finally { await page.close(); }
+  finally { await page.close(); await context.close(); }
 }
 (async () => {
   const browser = await chromium.launch({

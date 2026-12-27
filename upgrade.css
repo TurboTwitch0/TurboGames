@@ -466,13 +466,24 @@ body:has(dialog.tg-sheet[open]) { overflow: hidden; }
   .tg-arcade-open, .tg-arcade-game-row > .tg-small-ghost { margin-left: auto; }
 }
 
-/* My Arcade header shortcut stays compact so every top-bar control fits. */
+/* Desktop header keeps every control visible and protects the search width. */
 @media (min-width: 1101px) {
+  .topbar { gap: 18px; }
+  .searchbox { flex: 1 1 260px; width: auto; min-width: 200px; max-width: 540px; }
   .library-shortcuts { gap: 5px; }
   .library-shortcut { gap: 7px; padding-left: 9px; padding-right: 9px; }
-  .tg-my-arcade-button { width: 44px; padding: 0; }
-  .tg-my-arcade-button .shortcut-label { display: none; }
+  .library-shortcuts > :not(#header-saved):not(#header-recent) { width: 44px; padding: 0; gap: 0; }
+  .library-shortcuts > :not(#header-saved):not(#header-recent) .shortcut-label { display: none; }
 }
+
+/* Keep common header and footer controls at a 44px touch target. */
+.topbar > .brand { min-width: 44px; min-height: 44px; justify-content: center; }
+.tg-net-status { min-height: 44px; }
+.tg-footer-tools button, .tg-footer-tools a { min-height: 44px; display: inline-flex; align-items: center; }
+.footer-links { gap: 0; }
+.footer-links a { display: inline-flex; align-items: center; justify-content: flex-end; min-height: 44px; }
+@media (max-width: 520px) { .footer-links a { justify-content: flex-start; } }
+.tg-arcade-switch-row select { min-height: 44px; }
 
 /* Hub */
 .tg-hub-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -833,7 +844,10 @@ body:has(dialog.tg-sheet[open]) { overflow: hidden; }
   .tg-mini-meta { display: none; }
   .tg-mini-add { top: 4px; right: 4px; width: 30px; height: 30px; }
   .tg-mini-play { width: 36px; height: 36px; }
-  .hero-showcase { display: none; }
+  .hero-showcase { display: block; width: 100%; min-width: 0; }
+  .featured-stage, .featured-help { display: none; }
+  .featured-footer { justify-content: center; }
+  .featured-status { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
   .welcome { padding-bottom: 12px; }
   .feature-ribbon { gap: 6px; }
   .ribbon-action { min-height: 62px; padding: 9px 8px; gap: 7px; border-radius: 14px; }
@@ -1220,7 +1234,7 @@ html[data-home="library"] .browse-controls { margin-top: 4px; }
   html[data-home="library"] .catalog-section { padding-top: 14px; scroll-margin-top: 130px; }
 }
 
-.featured-support { display: flex; flex-wrap: wrap; gap: 6px; margin: -8px 0 16px; }
+.featured-support { display: flex; flex-wrap: wrap; gap: 6px; min-height: 24px; margin: -8px 0 16px; }
 .featured-chip {
   display: inline-flex; align-items: center; min-height: 24px; padding: 4px 9px;
   border: 1px solid var(--line); border-radius: 999px; background: var(--panel-raised);
@@ -1634,7 +1648,7 @@ body:has(dialog[open]) { overflow: hidden; }
   .topbar > .brand { flex: 0 0 auto; gap: 8px; margin-right: 0; font-size: 21px; }
   .topbar > .brand .brand-symbol { width: 34px; height: 34px; }
   .topbar .searchbox {
-    order: 0; flex: 1 1 160px; width: auto; min-width: 0; max-width: none; height: 44px; margin: 0;
+    order: 0; flex: 1 1 160px; width: auto; min-width: 0; max-width: none; height: 46px; margin: 0;
   }
   .topbar .searchbox kbd { display: none; }
   .topbar .searchbox input { align-self: stretch; height: 100%; min-height: 38px; font-size: 16px; }
@@ -1748,7 +1762,7 @@ body.tg-keyboard-open .tg-sheet-head, body.tg-keyboard-open .mobile-filter-heade
 @media (max-height: 520px) and (orientation: landscape) {
   .topbar { min-height: 56px; padding: 6px 0; flex-wrap: nowrap; gap: 10px; }
   .topbar > .brand > span { display: none; }
-  .topbar .searchbox { order: 0; flex: 1 1 auto; width: auto; max-width: none; min-width: 0; height: 44px; }
+  .topbar .searchbox { order: 0; flex: 1 1 auto; width: auto; max-width: none; min-width: 0; height: 46px; }
   .topbar .searchbox kbd { display: none; }
   .tg-suggestions { top: 60px; }
   .catalog-section, .game-card :is(.card-launch, .save-game), #clear-search, .mobile-filter-toggle { scroll-margin-top: 68px; }

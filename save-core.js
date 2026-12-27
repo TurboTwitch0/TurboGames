@@ -13,6 +13,7 @@
   const MAX_SAVE_BYTES = 8 * 1024 * 1024;
   const MAX_KEYS = 10000;
   const MAX_IMPORT_BYTES = 6 * 1024 * 1024;
+  const MAX_BACKUP_BYTES = 32 * 1024 * 1024;
   const MAX_GAME_ID = 400;
   const MAX_SLOTS = 3;
   const MAX_CHECKPOINTS_PER_GAME = 8;
@@ -596,7 +597,8 @@
           }
           items[id] = { status: "ok", gameId: id, title, engine, savedAt, bytes: valid.bytes, keys: valid.keys, data: valid.data };
         } else if (entry.status === "corrupt") {
-          items[id] = { status: "damaged", gameId: id, title, engine, savedAt, bytes: clampInt(entry.size, 0, MAX_SAVE_BYTES), reason: typeof entry.reason === "string" ? entry.reason.slice(0, 200) : "The backup holds a damaged save." };
+          const raw = typeof entry.raw === "string" ? entry.raw.slice(0, MAX_SAVE_BYTES + 1024) : "";
+          items[id] = { status: "damaged", gameId: id, title, engine, savedAt, bytes: clampInt(entry.size ?? utf8Bytes(raw), 0, MAX_SAVE_BYTES), reason: typeof entry.reason === "string" ? entry.reason.slice(0, 200) : "The backup holds a damaged save.", ...(raw ? { raw } : {}) };
           skipped += 1;
         } else { skipped += 1; }
       }
@@ -655,7 +657,7 @@
   }
 
   return Object.freeze({
-    SAVE_PREFIX, BACKUP_VERSION, SAVE_FORMAT, SAVE_FORMAT_VERSION, MAX_SAVE_BYTES, MAX_KEYS, MAX_IMPORT_BYTES,
+    SAVE_PREFIX, BACKUP_VERSION, SAVE_FORMAT, SAVE_FORMAT_VERSION, MAX_SAVE_BYTES, MAX_KEYS, MAX_IMPORT_BYTES, MAX_BACKUP_BYTES,
     MAX_GAME_ID, MAX_SLOTS, MAX_CHECKPOINTS_PER_GAME, MAX_CHECKPOINTS_TOTAL_BYTES, MAX_RECOVERY_POINTS,
     MAX_QUARANTINE, TYPICAL_STORAGE_LIMIT, NATIVE_IDB_SOURCES, ENGINES, FEATURE,
     isPlainObject, clampInt, utf8Bytes, formatBytes, checksum, isValidGameId,

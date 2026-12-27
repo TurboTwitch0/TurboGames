@@ -26,6 +26,16 @@ async function run() {
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, hasTouch: true });
     page.setDefaultTimeout(15000);
+    // Observe each real source request. With preload on, focusing Play can
+    // fetch and cache a small game page before the request is held below.
+    await page.addInitScript(() => {
+      if (self !== top) return;
+      try {
+        localStorage.setItem("turbogames:performance", JSON.stringify({
+          version: 1, preset: "custom", settings: { gamePreloading: "off", memoryCaching: "off" }, overlay: false
+        }));
+      } catch {}
+    });
     if (!['127.0.0.1', 'localhost'].includes(new URL(site).hostname)) {
       // Retain the same trusted proxy and certificate validation as the other
       // production browser checks; Chromium itself cannot use the session proxy.
@@ -51,7 +61,11 @@ async function run() {
     const home = async parameters => {
       await page.goto(siteURL(parameters), { waitUntil: 'domcontentloaded' });
       await page.locator('.card-launch').first().waitFor({ state: 'visible' });
-      if (!parameters?.embed) await stage.waitFor({ state: 'visible' });
+      if (parameters?.embed) return;
+      await page.locator('.welcome').waitFor({ state: 'visible' });
+      const width = page.viewportSize()?.width || 1440;
+      if (width > 620) await stage.waitFor({ state: 'visible' });
+      else await page.locator('#featured-next').waitFor({ state: 'visible' });
     };
     const noOverflow = async label => {
       const sizes = await page.evaluate(() => ({
@@ -237,34 +251,36 @@ async function run() {
     };
     await page.setViewportSize({ width: 390, height: 844 });
     await home();
-    await stage.scrollIntoViewIfNeeded();
-    let bounds = await page.locator('.featured-card[data-position="current"]').boundingBox();
+    assert.equal(await stage.isVisible(), false, 'Phone layout hides the large card stage');
+    assert.equal(await page.locator('.featured-footer').isVisible(), true, 'Phone layout keeps featured controls visible');
+    await page.locator('.welcome').scrollIntoViewIfNeeded();
+    let bounds = await page.locator('#featured-title').boundingBox();
     assert.ok(bounds);
-    await swipe(bounds.x + bounds.width * .75, bounds.y + bounds.height * .4, -Math.min(130, bounds.width * .5), 3);
+    await swipe(bounds.x + bounds.width * .75, bounds.y + bounds.height * .5, -110, 3);
     await selected(1);
     await page.waitForFunction(() => [...document.querySelectorAll('.featured-card')]
       .every(node => node.getAnimations().every(animation => animation.playState !== 'running')));
-    bounds = await page.locator('.featured-card[data-position="current"]').boundingBox();
-    await swipe(bounds.x + bounds.width * .25, bounds.y + bounds.height * .4, Math.min(130, bounds.width * .5), 3);
+    bounds = await page.locator('#featured-title').boundingBox();
+    await swipe(bounds.x + bounds.width * .25, bounds.y + bounds.height * .5, 110, 3);
     await selected(0);
-    await page.locator('.welcome-copy').scrollIntoViewIfNeeded();
-    const copy = await page.locator('.welcome-copy').boundingBox();
-    await swipe(copy.x + copy.width * .75, Math.max(140, copy.y + 30), -100, 2);
+    await page.locator('#featured-next').click();
+    await selected(1);
+    await page.locator('#featured-prev').click();
     await selected(0);
-    await stage.scrollIntoViewIfNeeded();
-    bounds = await page.locator('.featured-card[data-position="current"]').boundingBox();
+    await page.locator('.welcome').scrollIntoViewIfNeeded();
+    bounds = await page.locator('#featured-title').boundingBox();
     const beforeScroll = await page.evaluate(() => scrollY);
-    await swipe(bounds.x + bounds.width * .5, Math.min(740, bounds.y + bounds.height * .65), 4, -130);
+    await swipe(bounds.x + bounds.width * .5, bounds.y + bounds.height * .5, 4, -140);
     await page.waitForFunction(before => scrollY > before + 20, beforeScroll);
     await selected(0);
     await touch.detach();
-    report.checks.push('Touch swipes inside the stage select one adjacent game; outside gestures do not select; vertical gestures retain native page scrolling');
+    report.checks.push('Touch swipes on the welcome surface select one adjacent game on phones; next and previous buttons work; vertical gestures retain native page scrolling');
 
     for (const width of [1440, 390, 320]) {
       await page.setViewportSize({ width, height: width === 1440 ? 1000 : 844 });
       await home();
       await noOverflow(width + 'px home');
-      await stage.scrollIntoViewIfNeeded();
+      await (width > 620 ? stage : page.locator('.welcome')).scrollIntoViewIfNeeded();
       const targets = await page.locator('#featured-prev, #featured-next, #featured-dots button, #hero-play, #hero-save, #featured-browse').evaluateAll(nodes => nodes.map(node => {
         const bounds = node.getBoundingClientRect();
         return { id: node.id || node.getAttribute('aria-label'), x: bounds.x, width: bounds.width, height: bounds.height };

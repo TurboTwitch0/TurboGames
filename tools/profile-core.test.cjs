@@ -188,6 +188,47 @@ test("undo removes an imported profile and restores the previous active profile"
   assert.equal(TP.undoImport().ok, false);
 });
 
+test("profile export keeps large saves and reports data that exceeds import limits", () => {
+  const { TP, localStorage } = boot();
+  const largeSave = JSON.stringify({ blob: "x".repeat(2500000) });
+  localStorage.setItem("turbogames:save:big-game", largeSave);
+  const exported = TP.exportProfile();
+  assert.equal(exported.data["save:big-game"], largeSave, "a valid 2.5 MB save stays in the export");
+  assert.equal(exported.omitted, undefined);
+  const imported = TP.importProfile(JSON.parse(JSON.stringify(exported)));
+  assert.equal(imported.ok, true);
+  assert.equal(imported.skipped, 0);
+  assert.equal(localStorage.getItem(`turbogames:p:${imported.profile.id}:save:big-game`), largeSave);
+
+  const huge = "y".repeat(9 * 1024 * 1024 + 1);
+  const oversizedPkg = {
+    app: "TurboGames", kind: "turbogames-profile",
+    profile: { name: "Oversized" },
+    data: { "save:huge": huge, favorites: '["glow-circuit"]' }
+  };
+  const before = TP.list().length;
+  const partial = TP.importProfile(oversizedPkg);
+  assert.equal(partial.ok, true);
+  assert.equal(partial.skipped, 1, "an oversized data item is reported instead of silently reported as complete");
+  assert.equal(TP.list().length, before + 1);
+});
+
+test("archive import reports profiles it cannot import instead of claiming full success", () => {
+  const { TP } = boot();
+  const archive = {
+    app: "TurboGames", kind: "turbogames-profiles",
+    profiles: [
+      { app: "TurboGames", kind: "turbogames-profile", profile: { name: "Valid One" }, data: { favorites: '["glow-circuit"]' } },
+      { bad: true }
+    ]
+  };
+  const imported = TP.importArchive(archive);
+  assert.equal(imported.ok, true);
+  assert.equal(imported.imported.length, 1);
+  assert.equal(imported.skippedProfiles, 1);
+  assert.match(imported.errors[0], /Profile 2/);
+});
+
 test("archive import adds every valid profile with unique names and undo removes them all", () => {
   const { TP } = boot();
   const a = TP.create({ name: "Nova" });

@@ -278,7 +278,9 @@ test("library save sections export, validate and preview new, changed and damage
   assert.equal(roundTrip.ok, true);
   assert.equal(roundTrip.items["glow-circuit"].status, "ok");
   assert.equal(roundTrip.items.damaged.status, "damaged");
+  assert.equal(roundTrip.items.damaged.raw, "{broken", "damaged backup entries keep their raw bytes for restore");
   assert.equal(roundTrip.slots["glow-circuit"]["1"].keys, 2);
+  assert.equal(core.MAX_BACKUP_BYTES, 32 * 1024 * 1024);
 
   const tampered = JSON.parse(JSON.stringify(saves));
   tampered.items["glow-circuit"].checksum = "00000000";

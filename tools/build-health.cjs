@@ -19,7 +19,13 @@ function build(options = {}) {
   const raw = readJson(rawPath, { schema: 1, runs: {} });
   const engines = core.buildEngineMap(root, items);
   const bridgeIds = core.readBridgeIds(root);
-  const report = core.mergeHealth({ items, raw, engines, bridgeIds, generatedAt: options.generatedAt || new Date().toISOString() });
+  const previous = readJson(outPath, null);
+  let report = core.mergeHealth({ items, raw, engines, bridgeIds, generatedAt: options.generatedAt || new Date().toISOString() });
+  // Keep the previous timestamp when every measured value is unchanged, so a
+  // daily refresh does not create a commit only for a new clock time.
+  if (previous && previous.generatedAt && JSON.stringify({ ...previous, generatedAt: report.generatedAt }) === JSON.stringify(report)) {
+    report = { ...report, generatedAt: previous.generatedAt };
+  }
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   fs.writeFileSync(outPath, JSON.stringify(report, null, 2) + "\n");
   fs.writeFileSync(mdPath, core.markdownReport(report));
