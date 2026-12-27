@@ -13,18 +13,27 @@
   const root = document.documentElement;
   const $ = (selector, scope = document) => scope.querySelector(selector);
   const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
-  const store = {
-    get(key, fallback) {
-      try {
-        const raw = localStorage.getItem("turbogames:" + key);
-        return raw === null ? fallback : JSON.parse(raw);
-      } catch { return fallback; }
-    },
-    set(key, value) {
-      try { localStorage.setItem("turbogames:" + key, JSON.stringify(value)); return true; }
-      catch { return false; }
-    }
-  };
+  const TP = window.TurboProfiles || null;
+  const profileKey = logical => TP && typeof TP.key === "function" ? TP.key(logical) : "turbogames:" + String(logical).replace(/^turbogames:/, "");
+  const deviceKey = logical => "turbogames:" + String(logical).replace(/^turbogames:/, "");
+  const saveStorageKey = id => profileKey("save:" + id);
+  function makeStore(keyFor) {
+    return {
+      get(key, fallback) {
+        try {
+          const raw = localStorage.getItem(keyFor(key));
+          return raw === null ? fallback : JSON.parse(raw);
+        } catch { return fallback; }
+      },
+      set(key, value) {
+        try { localStorage.setItem(keyFor(key), JSON.stringify(value)); return true; }
+        catch { return false; }
+      }
+    };
+  }
+  /* Player data uses the active profile namespace. Device settings share one key. */
+  const store = makeStore(profileKey);
+  const deviceStore = makeStore(deviceKey);
   const clampInt = (value, min, max) => Math.max(min, Math.min(max, Number.isFinite(value) ? Math.floor(value) : 0));
 
   // ---------------------------------------------------------------------------
@@ -191,7 +200,7 @@
     sections: [...HOME_KEYS], hiddenSections: []
   };
   function loadPrefs() {
-    const raw = store.get("theme", null);
+    const raw = deviceStore.get("theme", null);
     const prefs = { ...defaultPrefs };
     if (raw && typeof raw === "object" && !Array.isArray(raw)) {
       if (THEMES.some(theme => theme.id === raw.theme)) prefs.theme = raw.theme;
@@ -214,7 +223,7 @@
     return prefs;
   }
   const prefs = loadPrefs();
-  function savePrefs() { store.set("theme", prefs); }
+  function savePrefs() { deviceStore.set("theme", prefs); }
   function applyTheme(animate = false) {
     if (animate && prefs.motion !== "off") {
       root.classList.add("tg-theme-shift");
@@ -365,13 +374,21 @@
       if (typeof raw.name === "string" && raw.name.trim()) profile.name = raw.name.trim().slice(0, 30);
       if (typeof raw.avatar === "string" && AVATARS.includes(raw.avatar)) profile.avatar = raw.avatar;
       if (typeof raw.color === "string" && /^#[0-9a-f]{6}$/i.test(raw.color)) profile.color = raw.color.toLowerCase();
+    } else {
+      const meta = TP?.active?.();
+      if (meta) {
+        if (meta.name) profile.name = String(meta.name).trim().slice(0, 30) || defaultProfile.name;
+        if (AVATARS.includes(meta.avatar)) profile.avatar = meta.avatar;
+        if (/^#[0-9a-f]{6}$/i.test(meta.color || "")) profile.color = meta.color.toLowerCase();
+      }
     }
+    try { TP?.syncActive?.(profile); } catch {}
     return profile;
   }
   let profile = loadProfile();
   let profileSavedNotice = "";
   let profileRenderTimer = 0;
-  function saveProfile() { store.set("plus:profile", profile); }
+  function saveProfile() { store.set("plus:profile", profile); TP?.syncActive?.(profile); }
 
   // Arcade Passport: XP, levels, missions, rewards and cosmetics. All local.
   let passportWriteWarned = false;
@@ -655,19 +672,43 @@
     const wonGames = new Set(), playedGames = new Set(), racingWon = new Set(), racingScored = new Set();
     const puzzleWon = new Set(), multiplayerWon = new Set(), tabsWon = new Set();
     let statsKeys = [];
-    try { for (let i = 0; i < localStorage.length; i += 1) { const key = localStorage.key(i); if (key && key.startsWith("turbo-original-stats:")) statsKeys.push(key); } } catch { statsKeys = []; }
-    for (const key of statsKeys.slice(0, 400)) {
-      const gameId = key.slice("turbo-original-stats:".length);
+    /* Legacy top-level original stats belong to the default profile. In-app play
+       writes each game's stats into that profile's save record instead. */
+    if (!TP || TP.activeId() === "default") {
+      try { for (let i = 0; i < localStorage.length; i += 1) { const key = localStorage.key(i); if (key && key.startsWith("turbo-original-stats:")) statsKeys.push({ key, prefix: "turbo-original-stats:" }); } } catch { statsKeys = []; }
+    }
+    try {
+      for (const entry of saveEntriesRaw()) {
+        const parsed = S.parseSaveRecord(entry.raw);
+        if (parsed.status !== "ok") continue;
+        for (const rawKey of Object.keys(parsed.data)) {
+          if (typeof rawKey === "string" && rawKey.startsWith("turbo-original-stats:")) statsKeys.push({ key: parsed.data[rawKey] ? rawKey : "", raw: parsed.data[rawKey] });
+        }
+      }
+    } catch {}
+    for (const statEntry of statsKeys.slice(0, 800)) {
+      const key = statEntry.key || "";
+      const gameId = key.startsWith("turbo-original-stats:") ? key.slice("turbo-original-stats:".length) : "";
       if (!/^[a-z0-9-]{2,40}$/.test(gameId)) continue;
       const catalogId = `library-source/html5-games/tgo-${gameId}.html`;
       const item = itemsById.get(catalogId);
       if (!item) continue;
-      const raw = readLocalJson(key, null);
+      let raw = null;
+      try { raw = statEntry.raw !== undefined ? JSON.parse(statEntry.raw) : readLocalJson(key, null); } catch { raw = null; }
       if (!raw || typeof raw !== "object" || Array.isArray(raw)) continue;
       const plays = clampInt(Number(raw.plays), 0, 1000000);
       const wins = clampInt(Number(raw.wins), 0, 1000000);
       let best = clampInt(Number(raw.bestScore), 0, 1e9);
-      const legacyBest = readLocalJson(`turbo-original-best:${gameId}`, 0);
+      let legacyBest = null;
+      if (!TP || TP.activeId() === "default") legacyBest = readLocalJson(`turbo-original-best:${gameId}`, 0);
+      else {
+        for (const entry of saveEntriesRaw()) {
+          const parsed = S.parseSaveRecord(entry.raw);
+          if (parsed.status !== "ok") continue;
+          const value = parsed.data[`turbo-original-best:${gameId}`];
+          if (value !== undefined) { legacyBest = Number(value) || 0; break; }
+        }
+      }
       best = Math.max(best, clampInt(Number(legacyBest), 0, 1e9));
       const runs = wins + plays;
       const puzzle = itemHasGenre(item, "puzzle");
@@ -702,19 +743,19 @@
     m.racingGamesScored = racingScored.size;
     m.multiplayerGamesWon = multiplayerWon.size;
     m.originalTabsWon = tabsWon.size;
-    const history = readLocalJson("turbogames:party:history", []);
+    const history = readLocalJson(profileKey("party:history"), []);
     m.partyCups = Array.isArray(history) ? history.filter(entry => entry && Array.isArray(entry.champions) && entry.champions.length > 0).slice(0, 500).length : 0;
-    const duelHistory = readLocalJson("turbogames:challenge:history", []);
+    const duelHistory = readLocalJson(profileKey("challenge:history"), []);
     m.challengeWins = Array.isArray(duelHistory) ? duelHistory.filter(entry => entry && entry.valid === true && entry.outcome === "win").slice(0, 500).length : 0;
-    const levels = readLocalJson("turbogames:workshop:levels", []);
+    const levels = readLocalJson(profileKey("workshop:levels"), []);
     if (Array.isArray(levels)) {
       const tested = levels.filter(entry => entry && entry.playtested === true && Number(entry.bestMoves) >= 1);
       m.workshopLevels = Math.min(1000, tested.length);
       m.workshopHardLevels = tested.filter(entry => entry.difficulty === "hard" || entry.difficulty === "expert").length;
     }
-    const shopPrefs = readLocalJson("turbogames:workshop:prefs", null);
+    const shopPrefs = readLocalJson(profileKey("workshop:prefs"), null);
     m.workshopTutorial = shopPrefs && shopPrefs.tutorialDone === true ? 1 : 0;
-    const offlineMetrics = O ? O.normalizeOfflineMetrics(readLocalJson("turbogames:offline:metrics", null)) : null;
+    const offlineMetrics = O ? O.normalizeOfflineMetrics(readLocalJson(profileKey("offline:metrics"), null)) : null;
     if (offlineMetrics) {
       m.offlineInstalled = Object.keys(offlineMetrics.everInstalled).length;
       m.offlinePlays = offlineMetrics.offlinePlays;
@@ -1421,7 +1462,7 @@
   function recommendedItems(limit = 10) {
     const genreWeight = new Map();
     const tagWeight = new Map();
-    const recentIds = (() => { try { return JSON.parse(localStorage.getItem("turbogames:recent") || "[]"); } catch { return []; } })();
+    const recentIds = (() => { try { return JSON.parse(localStorage.getItem(profileKey("recent")) || "[]"); } catch { return []; } })();
     const addWeights = (item, weight) => {
       if (!item) return;
       for (const genreId of genresById.get(item.id) || []) genreWeight.set(genreId, (genreWeight.get(genreId) || 0) + weight);
@@ -1553,7 +1594,7 @@
   }
   function recentPlayedIds() {
     try {
-      const raw = JSON.parse(localStorage.getItem("turbogames:recent") || "[]");
+      const raw = JSON.parse(localStorage.getItem(profileKey("recent")) || "[]");
       return Array.isArray(raw) ? raw.filter(id => typeof id === "string" && itemsById.has(id)) : [];
     } catch { return []; }
   }
@@ -2963,7 +3004,7 @@
   const proxyList = proxyCatalog?.destinations || [];
   const PROXY_STATE_KEY = "plus:proxy-state";
   const proxyGateway = { checked: false, ok: false, at: 0, ms: 0, checking: false, error: "", policy: null, limits: new Map(), autoFailures: 0, nextAutoAt: 0 };
-  let proxyData = CORE ? CORE.normalizeState(store.get(PROXY_STATE_KEY, null)) : null;
+  let proxyData = CORE ? CORE.normalizeState(deviceStore.get(PROXY_STATE_KEY, null)) : null;
   let proxyBusy = false;
   let proxyTesting = new Set();
   let proxyUrlDraft = "";
@@ -2984,7 +3025,7 @@
   function saveProxyState(next) {
     if (!CORE) return;
     proxyData = CORE.normalizeState(next);
-    store.set(PROXY_STATE_KEY, proxyData);
+    deviceStore.set(PROXY_STATE_KEY, proxyData);
   }
   function proxyDestination(id) {
     return proxyList.find(entry => entry.id === id) || null;
@@ -4127,14 +4168,14 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     return layout;
   }
   function loadTouchLayout(gameId) {
-    return sanitizeTouchLayout(store.get(TOUCH_STORE_PREFIX + gameId, null));
+    return sanitizeTouchLayout(deviceStore.get(TOUCH_STORE_PREFIX + gameId, null));
   }
   function saveTouchLayout() {
-    if (touchItem && touchLayout) store.set(TOUCH_STORE_PREFIX + touchItem.id, touchLayout);
+    if (touchItem && touchLayout) deviceStore.set(TOUCH_STORE_PREFIX + touchItem.id, touchLayout);
   }
   function resetTouchLayout() {
     if (!touchItem) return;
-    try { localStorage.removeItem("turbogames:" + TOUCH_STORE_PREFIX + touchItem.id); } catch {}
+    try { localStorage.removeItem(deviceKey(TOUCH_STORE_PREFIX + touchItem.id)); } catch {}
     touchLayout = touchDefaultLayout();
     setTouchEditing(false);
     layoutTouchControls();
@@ -5423,7 +5464,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     const manager = loadSaveManager();
     const entries = saveEntriesRaw();
     const rows = saveRows(manager.meta, manager);
-    const managerRawKeys = [SM_STORE.meta, SM_STORE.slots, SM_STORE.checkpoints, SM_STORE.recovery, SM_STORE.quarantine].map(key => { try { return localStorage.getItem("turbogames:" + key) || ""; } catch { return ""; } }).filter(Boolean);
+    const managerRawKeys = [SM_STORE.meta, SM_STORE.slots, SM_STORE.checkpoints, SM_STORE.recovery, SM_STORE.quarantine].map(key => { try { return localStorage.getItem(profileKey(key)) || ""; } catch { return ""; } }).filter(Boolean);
     const storage = S.summarizeStorage({ gameEntries: entries, managerKeys: managerRawKeys, totalChars: localChars(), available: storageEnabled });
     const lastSavedLatest = rows.reduce((max, row) => Math.max(max, row.meta?.lastSaved || 0), 0);
     body.replaceChildren();
@@ -5497,9 +5538,12 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
   window.addEventListener("turbo:save-removed", event => { if (event.detail?.id && !dialogIsOpen("tg-save-preview-dialog")) noteSaveWritten(event.detail.id); });
   window.addEventListener("storage", event => {
     const key = event.key;
-    if (key === null || (typeof key === "string" && (key.startsWith(S.SAVE_PREFIX) || key.startsWith("turbogames:savemgr:")))) {
+    const savePrefix = (TP?.prefixFor ? TP.prefixFor(TP.activeId()) : "turbogames:") + "save:";
+    const managerPrefix = profileKey("savemgr:");
+    if (key === null || (typeof key === "string" && (key.startsWith(savePrefix) || key.startsWith(managerPrefix)))) {
       if (key === SM_LOCK_KEY) return;
       if (dialogIsOpen("tg-save-dialog")) { syncSaveMeta(); renderSaveManager(); }
+      if (dialogIsOpen("tg-arcade-dialog")) renderMyArcade();
     }
   });
   // ---------------------------------------------------------------------------
@@ -5526,11 +5570,13 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
   };
   const OFFLINE_KIND_ORDER = ["arcade", "original"];
 
+  const OFFLINE_PROFILE_KEYS = new Set([OFFLINE_SCORES_KEY, OFFLINE_METRICS_KEY, OFFLINE_JOURNAL_KEY]);
+  function offlineStorageKey(key) { return OFFLINE_PROFILE_KEYS.has(key) ? profileKey(key) : key; }
   function offlineReadLocal(key, fallback) {
-    try { const raw = localStorage.getItem(key); return raw === null ? fallback : JSON.parse(raw); }
+    try { const raw = localStorage.getItem(offlineStorageKey(key)); return raw === null ? fallback : JSON.parse(raw); }
     catch { return fallback; }
   }
-  function offlineWriteLocal(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } }
+  function offlineWriteLocal(key, value) { try { localStorage.setItem(offlineStorageKey(key), JSON.stringify(value)); return true; } catch { return false; } }
   function offlinePath(path) { return new URL(path, location.origin).href; }
   function offlineEntry(id) { return OFFLINE.games[id] || null; }
   function offlineAuditInfo(id) { return OFFLINE.audit[id] || null; }
@@ -6412,7 +6458,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       if (!game) continue;
       if (!OFFLINE.metrics.everInstalled[id]) { OFFLINE.metrics.everInstalled[id] = true; changed = true; }
       let raw = null;
-      try { raw = localStorage.getItem(`turbogames:save:${id}`); } catch {}
+      try { raw = localStorage.getItem(saveStorageKey(id)); } catch {}
       if (raw === null) continue;
       const found = O.extractGameScore(id, raw);
       if (!found) continue;
@@ -6443,7 +6489,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     if (!OFFLINE.loaded) { try { await offlineReadRegistry(); } catch {} }
     if (!offlineEntry(id)) return;
     let raw = null;
-    try { raw = localStorage.getItem(`turbogames:save:${id}`); } catch {}
+    try { raw = localStorage.getItem(saveStorageKey(id)); } catch {}
     const found = raw === null ? null : O.extractGameScore(id, raw);
     const offlineNow = !OFFLINE.online;
     let changed = false;
@@ -6470,7 +6516,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     const pendingPlay = OFFLINE.journal.pendingPlay === true;
     if (!pendingIds.length && !pendingPlay) return false;
     let saves = 0;
-    for (const id of pendingIds) { try { if (localStorage.getItem(`turbogames:save:${id}`) !== null) saves += 1; } catch {} }
+    for (const id of pendingIds) { try { if (localStorage.getItem(saveStorageKey(id)) !== null) saves += 1; } catch {} }
     await offlineRefreshScoresFromSaves();
     try { syncSaveMeta(); } catch {}
     try { refreshSaveManagerUI(); } catch {}
@@ -6969,9 +7015,9 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
   };
   const performanceReducedOS = () => Boolean(perfMedia?.matches);
   function performanceRuntime() { return PF.runtime(PERF.state, { prefersReducedMotion: performanceReducedOS() }); }
-  function savePerformance() { store.set(PERF_KEY, PERF.state); }
+  function savePerformance() { deviceStore.set(PERF_KEY, PERF.state); }
   function loadPerformanceState() {
-    const raw = store.get(PERF_KEY, null);
+    const raw = deviceStore.get(PERF_KEY, null);
     if (raw && typeof raw === "object" && !Array.isArray(raw)) {
       PERF.state = PF.normalize(raw);
       return true;
@@ -7444,6 +7490,920 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     debug: () => ({ preset: PERF.state.preset, settings: PF.clone(PERF.state.settings), overlay: PERF.state.overlay, overlayRunning: PERF.overlay.running, overlayInDom: Boolean(document.getElementById("tg-perf-overlay")), overlayRaf: PERF.overlay.raf, benchmarkRunning: PERF.benchRunning })
   };
   // ---------------------------------------------------------------------------
+  // My Arcade: personal dashboard, local profiles and layout customisation.
+  // All numbers come from real local records. Empty records show empty states.
+  // ---------------------------------------------------------------------------
+  const ARCADE_SECTIONS = Object.freeze([
+    { id: "continue", label: "Continue playing", icon: "🎮" },
+    { id: "recent", label: "Recently played", icon: "🕹️" },
+    { id: "favorites", label: "Favorite games", icon: "♡" },
+    { id: "collections", label: "Personal collections", icon: "📁" },
+    { id: "progress", label: "XP & level", icon: "⭐" },
+    { id: "achievements", label: "Recently unlocked achievements", icon: "🏅" },
+    { id: "challenges", label: "Daily & weekly challenges", icon: "📅" },
+    { id: "highScores", label: "Personal high scores", icon: "🎯" },
+    { id: "mostPlayed", label: "Most-played games", icon: "🏆" },
+    { id: "categories", label: "Favorite game categories", icon: "🧭" },
+    { id: "playtime", label: "Playtime statistics", icon: "⏱️" },
+    { id: "activity", label: "Seven-day & monthly activity", icon: "📊" },
+    { id: "completed", label: "Completed games", icon: "🏁" },
+    { id: "unfinished", label: "Unfinished games with progress", icon: "🎒" },
+    { id: "recommended", label: "Recommended for you", icon: "✨" },
+    { id: "offline", label: "Offline games", icon: "📥" },
+    { id: "challengeLinks", label: "Saved challenge links", icon: "🔗" },
+    { id: "notes", label: "Game notes & ratings", icon: "📝" }
+  ]);
+  const ARCADE_SECTION_IDS = ARCADE_SECTIONS.map(section => section.id);
+  const ARCADE_COMPLETION_GAMES = Object.freeze([
+    { id: "neon-drift-championship", achievements: ["neon-drift-finish"] },
+    { id: "sky-courier", achievements: ["sky-courier-land"] },
+    { id: "tower-fortress", achievements: ["tower-fortress-clear"] },
+    { id: "island-architect", achievements: ["island-architect-grow"] },
+    { id: "gravity-switch", achievements: ["gravity-switch-flip"] },
+    { id: "circuit-builder", achievements: ["circuit-builder-bright"] },
+    { id: "turbo-table-tennis", achievements: ["table-tennis-win"] },
+    { id: "space-salvage", achievements: ["space-salvage-bank"] },
+    { id: "dungeon-forge", achievements: ["dungeon-forge-boss"] },
+    { id: "turbo-arena", achievements: ["turbo-arena-win"] },
+    { id: "switchyard-express", achievements: ["switchyard-three-star", "switchyard-endless-10"] },
+    { id: "lantern-depths", achievements: ["lantern-first-escape"] },
+    { id: "harbor-rescue", achievements: ["harbor-first-rescue", "harbor-three-star"] }
+  ]);
+
+  function defaultArcadeLayout() { return { order: [...ARCADE_SECTION_IDS], hidden: [] }; }
+  function sanitizeArcadeLayout(raw) {
+    const layout = defaultArcadeLayout();
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return layout;
+    if (Array.isArray(raw.order)) {
+      const seen = new Set();
+      layout.order = [];
+      for (const id of raw.order) {
+        if (typeof id === "string" && ARCADE_SECTION_IDS.includes(id) && !seen.has(id)) { seen.add(id); layout.order.push(id); }
+      }
+      for (const id of ARCADE_SECTION_IDS) if (!seen.has(id)) layout.order.push(id);
+    }
+    if (Array.isArray(raw.hidden)) layout.hidden = [...new Set(raw.hidden.filter(id => typeof id === "string" && ARCADE_SECTION_IDS.includes(id)))];
+    return layout;
+  }
+  let arcadeLayout = sanitizeArcadeLayout(store.get("plus:arcade:layout", null));
+  function saveArcadeLayout() {
+    if (!store.set("plus:arcade:layout", arcadeLayout)) toast("Browser storage is full. Dashboard layout will last for this tab only.");
+  }
+  function sanitizeArcadeShowcase(raw) {
+    if (!Array.isArray(raw)) return [];
+    const seen = new Set();
+    const out = [];
+    for (const id of raw) {
+      if (typeof id !== "string" || seen.has(id)) continue;
+      if (!ACHIEVEMENTS.some(achievement => achievement.id === id && stats.unlocked[id])) continue;
+      seen.add(id);
+      out.push(id);
+      if (out.length >= 3) break;
+    }
+    return out;
+  }
+  const savedArcadeShowcase = store.get("plus:arcade:showcase", null);
+  let arcadeShowcase = savedArcadeShowcase === null
+    ? ACHIEVEMENTS.filter(achievement => stats.unlocked[achievement.id])
+        .sort((a, b) => (stats.unlocked[b.id] || 0) - (stats.unlocked[a.id] || 0)).slice(0, 3).map(achievement => achievement.id)
+    : sanitizeArcadeShowcase(savedArcadeShowcase);
+  function saveArcadeShowcase() {
+    if (!store.set("plus:arcade:showcase", arcadeShowcase)) toast("Browser storage is full. The showcase will last for this tab only.");
+  }
+  function normalizeChallengeUrl(value) {
+    const text = typeof value === "string" ? value.trim() : "";
+    if (!text || text.length > 2000) return "";
+    try {
+      const url = new URL(text, location.origin);
+      if (url.protocol !== "http:" && url.protocol !== "https:") return "";
+      if (url.href.length > 2000) return "";
+      return url.href;
+    } catch { return ""; }
+  }
+  function sanitizeChallengeLinks(raw) {
+    if (!Array.isArray(raw)) return [];
+    const seen = new Set();
+    const out = [];
+    for (const entry of raw.slice(0, 80)) {
+      if (!entry || typeof entry !== "object") continue;
+      const url = normalizeChallengeUrl(entry.url);
+      if (!url || seen.has(url)) continue;
+      seen.add(url);
+      out.push({
+        id: typeof entry.id === "string" && /^[a-z0-9-]{3,60}$/i.test(entry.id) ? entry.id : makeId("link"),
+        url,
+        label: typeof entry.label === "string" && entry.label.trim() ? entry.label.trim().slice(0, 60) : "Challenge link",
+        savedAt: clampInt(entry.savedAt, 0, 9e15) || Date.now()
+      });
+      if (out.length >= 40) break;
+    }
+    return out;
+  }
+  let challengeLinks = sanitizeChallengeLinks(store.get("plus:challengeLinks", []));
+  function saveChallengeLinks() {
+    if (!store.set("plus:challengeLinks", challengeLinks.slice(0, 40))) toast("Browser storage is full. Saved links will last for this tab only.");
+  }
+  let arcadeCustomize = false;
+  let arcadeEditOpen = false;
+  let arcadeNewOpen = false;
+  let arcadeDeleteArmed = "";
+  let arcadeNotice = "";
+  let arcadeNoticeTone = "good";
+  let arcadeOfflineLoading = false;
+
+  function arcadeReload() {
+    try {
+      const url = new URL(location.href);
+      url.searchParams.set("panel", "arcade");
+      history.replaceState(null, "", url);
+    } catch {}
+    location.reload();
+  }
+  function openArcadeGame(item) {
+    const dialog = $("#tg-arcade-dialog");
+    if (dialog?.open) dialog.close();
+    T.openItem(item);
+  }
+  function arcadeItemForTitle(title) {
+    const wanted = normalize(String(title || ""));
+    if (!wanted) return null;
+    return items.find(item => normalize(item.title || "") === wanted) || null;
+  }
+  function arcadeEmpty(message, actionLabel, action) {
+    return el("div", { class: "tg-arcade-empty" },
+      el("p", {}, message),
+      action ? el("button", { type: "button", class: "tg-small-ghost", onclick: action }, actionLabel) : null);
+  }
+  function arcadeGameRow(item, meta, actionLabel = "Play") {
+    return el("div", { class: "tg-arcade-game-row" },
+      coverImage(item, 52, false),
+      el("div", { class: "tg-arcade-game-copy" }, el("strong", {}, item.title), meta ? el("span", {}, meta) : null),
+      el("button", { type: "button", class: "tg-small-primary tg-arcade-open", "aria-label": `${actionLabel} ${item.title}`, onclick: () => openArcadeGame(item) }, actionLabel));
+  }
+  function arcadeGameCard(item, meta) {
+    return el("button", { type: "button", class: "tg-arcade-card", "aria-label": `Play ${item.title}`, onclick: () => openArcadeGame(item) },
+      el("span", { class: "tg-arcade-card-art" }, coverImage(item, 180, false)),
+      el("span", { class: "tg-arcade-card-copy" }, el("strong", {}, item.title), meta ? el("span", {}, meta) : null));
+  }
+  function arcadeRecentIds() {
+    const ids = [];
+    const seen = new Set();
+    for (const id of readRawLibrary("recent")) { if (!seen.has(id)) { seen.add(id); ids.push(id); } }
+    const played = Object.entries(stats.games).filter(([id, game]) => itemsById.has(id) && game && game.plays > 0)
+      .sort((a, b) => (b[1].last || 0) - (a[1].last || 0));
+    for (const [id] of played) { if (!seen.has(id)) { seen.add(id); ids.push(id); } }
+    return ids;
+  }
+  function arcadeSaveRows() {
+    const manager = loadSaveManager();
+    return saveRows(manager.meta, manager).filter(row => row.item && !row.corrupt && row.parsed.status === "ok");
+  }
+  function arcadeCompletedEntries() {
+    const out = [];
+    for (const entry of ARCADE_COMPLETION_GAMES) {
+      const item = itemsById.get(entry.id);
+      if (!item) continue;
+      const achievements = entry.achievements.map(id => ACHIEVEMENTS.find(achievement => achievement.id === id))
+        .filter(achievement => achievement && stats.unlocked[achievement.id]);
+      if (!achievements.length) continue;
+      out.push({ item, achievements, at: Math.max(...achievements.map(achievement => Number(stats.unlocked[achievement.id]) || 0)) });
+    }
+    return out.sort((a, b) => b.at - a.at);
+  }
+  function arcadeParseValue(value) {
+    if (typeof value !== "string") return value;
+    const trimmed = value.trim();
+    if (!trimmed || trimmed.length > 2000000) return value;
+    if (/^[\[{"]/.test(trimmed) || /^-?\d+(?:\.\d+)?$/.test(trimmed) || trimmed === "true" || trimmed === "false" || trimmed === "null") {
+      try { return JSON.parse(trimmed); } catch { return value; }
+    }
+    return value;
+  }
+  function arcadeScoreNumber(value) {
+    if (typeof value === "number" && Number.isFinite(value) && value > 0 && value <= 1e12) return Math.floor(value);
+    if (typeof value === "string" && /^\s*\d+(?:\.\d+)?\s*$/.test(value)) {
+      const number = Number(value);
+      if (Number.isFinite(number) && number > 0 && number <= 1e12) return Math.floor(number);
+    }
+    return 0;
+  }
+  function arcadeScoreFromValue(value, allowScoreField) {
+    if (Array.isArray(value)) return value.reduce((best, entry) => Math.max(best, arcadeScoreNumber(entry)), 0);
+    if (value && typeof value === "object") {
+      let best = 0;
+      for (const field of ["bestScore", "highScore", "highscore", "best", "topScore", "recordScore"]) {
+        if (Object.prototype.hasOwnProperty.call(value, field)) best = Math.max(best, arcadeScoreFromValue(value[field], false));
+      }
+      if (allowScoreField) best = Math.max(best, arcadeScoreNumber(value.score), arcadeScoreNumber(value.points));
+      return best;
+    }
+    return arcadeScoreNumber(value);
+  }
+  /* Read only explicit best or high score records from a save map. */
+  function arcadeBestFromSave(gameId, raw) {
+    let save;
+    try { save = typeof raw === "string" ? JSON.parse(raw) : raw; } catch { return 0; }
+    if (!save || typeof save !== "object" || Array.isArray(save)) return 0;
+    const prefix = gameId + ":";
+    let best = 0;
+    for (const [key, rawValue] of Object.entries(save).slice(0, 2000)) {
+      if (typeof key !== "string") continue;
+      const value = arcadeParseValue(rawValue);
+      if (key.startsWith("turbo-original-best:")) {
+        best = Math.max(best, arcadeScoreNumber(value));
+        continue;
+      }
+      if (key.startsWith("turbo-original-stats:")) {
+        best = Math.max(best, arcadeScoreFromValue(value, false));
+        continue;
+      }
+      const shortKey = key.startsWith(prefix) ? key.slice(prefix.length) : key;
+      if (!shortKey || shortKey.length > 120) continue;
+      if (/^(?:best(?:score)?s?|personal[-_]?best|high[-_]?scores?|hiscore|top[-_]?scores?|record[-_]?score)(?:$|[-_:])/i.test(shortKey)) {
+        best = Math.max(best, arcadeScoreFromValue(value, true));
+      } else if (value && typeof value === "object" && !Array.isArray(value) && Object.prototype.hasOwnProperty.call(value, "bestScore")) {
+        best = Math.max(best, arcadeScoreFromValue(value.bestScore, false));
+      }
+    }
+    return best;
+  }
+  function arcadeHighScores() {
+    const scores = new Map();
+    const offer = (key, entry) => {
+      if (!key || !entry || !(entry.score > 0)) return;
+      const previous = scores.get(key);
+      if (!previous) { scores.set(key, entry); return; }
+      if (entry.score > previous.score) scores.set(key, { ...previous, ...entry, at: entry.at || previous.at, offline: entry.offline || previous.offline });
+      else if (entry.score === previous.score && !previous.at && entry.at) previous.at = entry.at;
+    };
+    for (const row of arcadeSaveRows()) {
+      const best = arcadeBestFromSave(row.id, row.raw);
+      if (best > 0) offer(row.id, { key: row.id, title: row.title, item: row.item, score: best, label: "Best score", at: row.meta?.lastSaved || row.lastPlayed || 0, offline: false });
+    }
+    const active = TP ? TP.activeId() : "default";
+    const directPrefixes = active === "default"
+      ? ["turbo-original-stats:", "turbo-original-best:"]
+      : [(TP?.prefixFor ? TP.prefixFor(active) : "") + "turbo-original-stats:", (TP?.prefixFor ? TP.prefixFor(active) : "") + "turbo-original-best:"];
+    try {
+      for (let i = 0; i < localStorage.length; i += 1) {
+        const key = localStorage.key(i);
+        if (!key) continue;
+        const statPrefix = directPrefixes.find(prefix => key.startsWith(prefix) && prefix.endsWith("turbo-original-stats:"));
+        const bestPrefix = directPrefixes.find(prefix => key.startsWith(prefix) && prefix.endsWith("turbo-original-best:"));
+        if (!statPrefix && !bestPrefix) continue;
+        let gameId = statPrefix ? key.slice(statPrefix.length) : key.slice(bestPrefix.length);
+        if (bestPrefix) gameId = gameId.split(":")[0];
+        if (!/^[a-z0-9-]{2,60}$/i.test(gameId)) continue;
+        const value = arcadeParseValue(localStorage.getItem(key));
+        const score = statPrefix ? arcadeScoreFromValue(value, false) : arcadeScoreNumber(value);
+        if (!(score > 0)) continue;
+        const item = itemsById.get(`library-source/html5-games/tgo-${gameId}.html`) || itemsById.get(gameId) || arcadeItemForTitle(gameId.replace(/-/g, " "));
+        const title = item?.title || gameId.replace(/-/g, " ").replace(/\b\w/g, letter => letter.toUpperCase());
+        offer(gameId, { key: gameId, title, item, score, label: "Best score", at: 0, offline: false });
+      }
+    } catch {}
+    for (const [id, record] of Object.entries(OFFLINE.scores || {})) {
+      if (!record || !(record.score > 0)) continue;
+      const item = itemsById.get(id) || arcadeItemForTitle(O?.gameById?.(id)?.title);
+      const title = item?.title || O?.gameById?.(id)?.title || id;
+      offer(id, { key: id, title, item, score: record.score, label: record.label || "Best score", at: record.at || 0, offline: record.offline === true });
+    }
+    return [...scores.values()].sort((a, b) => b.score - a.score || a.title.localeCompare(b.title));
+  }
+  function arcadeGenreBreakdown() {
+    const rows = new Map();
+    for (const [id, game] of Object.entries(stats.games)) {
+      const item = itemsById.get(id);
+      if (!item || !game || !game.plays) continue;
+      const genres = (genresById.get(id) || []).filter(Boolean);
+      const names = genres.length ? genres.map(genre => genreNames.get(genre) || genre) : [categoryNames[item.category] || item.category || "Other"];
+      for (const name of names) {
+        const current = rows.get(name) || { name, plays: 0, ms: 0, games: new Set() };
+        current.plays += game.plays;
+        current.ms += game.ms || 0;
+        current.games.add(id);
+        rows.set(name, current);
+      }
+    }
+    return [...rows.values()].map(row => ({ name: row.name, plays: row.plays, ms: row.ms, games: row.games.size }))
+      .sort((a, b) => b.ms - a.ms || b.plays - a.plays || a.name.localeCompare(b.name));
+  }
+  function arcadeRecentDays(count) {
+    const days = [];
+    const totals = [];
+    for (let offset = count - 1; offset >= 0; offset -= 1) {
+      const date = new Date();
+      date.setDate(date.getDate() - offset);
+      const key = dayKey(date);
+      const ms = Math.max(0, Number(stats.days[key]) || 0);
+      days.push({ key, ms, date, short: [ "S", "M", "T", "W", "T", "F", "S" ][date.getDay()], label: date.toLocaleDateString([], { month: "short", day: "numeric" }) });
+      totals.push(ms);
+    }
+    return { days, total: totals.reduce((sum, ms) => sum + ms, 0) };
+  }
+  function arcadeChart(days) {
+    const max = Math.max(0, ...days.map(day => day.ms));
+    const chart = el("div", { class: `tg-arcade-chart tg-arcade-chart-${days.length <= 7 ? "week" : "month"}`, role: "img", "aria-label": `${days.length}-day playtime chart` });
+    for (const day of days) {
+      const height = max > 0 && day.ms > 0 ? Math.max(4, Math.round((day.ms / max) * 100)) : 0;
+      chart.append(el("div", { class: "tg-arcade-bar-column", title: `${day.label} · ${formatDuration(day.ms, true)}` },
+        el("span", { class: "tg-arcade-bar", style: { height: `${height}%` }, "aria-hidden": "true" }),
+        days.length <= 7 ? el("span", { class: "tg-arcade-bar-label", "aria-hidden": "true" }, day.short) : null));
+    }
+    return chart;
+  }
+  function arcadeRecommendations() {
+    const played = Object.entries(stats.games).filter(([id, game]) => itemsById.has(id) && game && game.plays > 0);
+    if (!played.length) return { entries: [], reason: "" };
+    const favorites = new Set(readRawLibrary("favorites"));
+    const genreWeight = new Map();
+    const categoryWeight = new Map();
+    const playedIds = new Set();
+    for (const [id, game] of played) {
+      playedIds.add(id);
+      const item = itemsById.get(id);
+      const weight = 1 + Math.min(50, game.plays) * 0.4 + Math.min(600, (game.ms || 0) / 60000) / 30
+        + (favorites.has(id) ? 2 : 0) + (Number(ratings[id]?.stars) || 0) * 0.6;
+      for (const genre of genresById.get(id) || []) genreWeight.set(genre, (genreWeight.get(genre) || 0) + weight);
+      if (item?.category) categoryWeight.set(item.category, (categoryWeight.get(item.category) || 0) + weight);
+    }
+    const topGenres = [...genreWeight.entries()].sort((a, b) => b[1] - a[1]).map(([genre]) => genre);
+    const scored = [];
+    for (const item of items) {
+      if (playedIds.has(item.id) || !isAvailable(item) || !runsHere(item) || item.category === "apps" || item.category === "misc") continue;
+      let score = 0;
+      for (const genre of genresById.get(item.id) || []) score += genreWeight.get(genre) || 0;
+      score += (categoryWeight.get(item.category) || 0) * 0.35;
+      if (score <= 0) continue;
+      scored.push({ item, score });
+    }
+    scored.sort((a, b) => b.score - a.score || (Number(Boolean(b.item.featured)) - Number(Boolean(a.item.featured))) || a.item.title.localeCompare(b.item.title));
+    const names = topGenres.slice(0, 2).map(genre => genreNames.get(genre) || genre).filter(Boolean);
+    const reason = names.length ? names.join(" and ") : [...categoryWeight.keys()].slice(0, 2).map(key => categoryNames[key] || key).join(" and ");
+    return { entries: scored.slice(0, 6).map(entry => entry.item), reason };
+  }
+  function arcadeOfflineInstalled() {
+    if (!O) return [];
+    const out = [];
+    for (const entry of Object.values(OFFLINE.games || {})) {
+      const game = O.gameById(entry?.id);
+      if (!game) continue;
+      const item = itemsById.get(game.id) || arcadeItemForTitle(game.title);
+      out.push({ game, item, title: item?.title || game.title || game.id });
+    }
+    return out.sort((a, b) => a.title.localeCompare(b.title));
+  }
+
+  function arcadeProfileHero() {
+    const info = passportInfo();
+    const completion = passportCompletion();
+    const active = TP?.active?.() || { id: "default", name: profile.name, avatar: profile.avatar, color: profile.color };
+    const profiles = TP?.list?.() || [{ ...active }];
+    const point = TP?.recovery?.() || null;
+    const recoveryPoint = store.get("plus:recovery", null);
+    const noticeText = arcadeNotice;
+    arcadeNotice = "";
+    const hero = el("section", { class: "tg-arcade-hero", "aria-labelledby": "tg-arcade-hero-name" });
+
+    const nameInput = el("input", { type: "text", maxLength: 30, value: profile.name, "aria-label": "My Arcade profile name", autocomplete: "off" });
+    const nameForm = el("form", { class: "tg-arcade-name-form", onsubmit: event => {
+      event.preventDefault();
+      profile.name = nameInput.value.trim().slice(0, 30) || defaultProfile.name;
+      saveProfile();
+      arcadeNotice = `Saved profile name as ${profile.name}.`;
+      arcadeNoticeTone = "good";
+      renderMyArcade();
+    } }, nameInput, el("button", { type: "submit", class: "tg-small-primary", id: "tg-arcade-save-name" }, "Save name"));
+
+    const avatarRow = el("div", { class: "tg-avatar-grid", role: "group", "aria-label": "Choose your avatar in My Arcade" });
+    for (const emoji of AVATARS) {
+      avatarRow.append(el("button", { type: "button", class: `tg-avatar-choice${profile.avatar === emoji ? " is-active" : ""}`, title: AVATAR_NAMES[emoji] || "Avatar", "aria-pressed": String(profile.avatar === emoji), "aria-label": `My Arcade avatar: ${AVATAR_NAMES[emoji] || "Game character"}`, onclick: () => { profile.avatar = emoji; saveProfile(); renderMyArcade(); }, html: avatarSvg(emoji) }));
+    }
+    const colorRow = el("div", { class: "tg-accent-row", role: "group", "aria-label": "Choose avatar color in My Arcade" });
+    for (const color of AVATAR_COLORS) {
+      colorRow.append(el("button", { type: "button", class: `tg-accent-swatch${profile.color === color ? " is-active" : ""}`, style: { background: color }, "aria-pressed": String(profile.color === color), "aria-label": `My Arcade avatar color ${color}`, onclick: () => { profile.color = color; saveProfile(); renderMyArcade(); } }));
+    }
+    const owned = P.itemsWithOwnership(info.level, stats.unlocked);
+    const cosmeticRow = (kind, list, label) => el("div", { class: "tg-passport-choice-group" },
+      el("p", { class: "tg-section-label" }, label),
+      el("div", { class: "tg-passport-choices" }, list.map(item => el("button", {
+        type: "button", class: `tg-passport-choice tg-passport-${kind}-choice${passportState.selected[kind] === item.id ? " is-active" : ""}${item.owned ? "" : " is-locked"}`,
+        dataset: { kind, id: item.id }, disabled: !item.owned, "aria-pressed": String(passportState.selected[kind] === item.id), "aria-label": `My Arcade select ${kind}: ${item.name}`,
+        title: item.owned ? item.note : item.unlockText,
+        onclick: () => {
+          const result = P.selectCosmetic(passportState, kind, item.id, stats.unlocked);
+          if (!result.ok) { toast(result.reason, { icon: "🔒" }); return; }
+          passportState = result.state;
+          savePassport();
+          ensurePassportSelection();
+          renderMyArcade();
+          if (dialogIsOpen("tg-hub-dialog")) renderHub();
+          renderShelves();
+        }
+      },
+        el("span", { class: `tg-passport-choice-preview tg-passport-preview-${kind}`, style: kind === "frame" ? { background: profile.color, color: "#0b1018" } : null, "aria-hidden": "true", html: kind === "frame" ? avatarSvg(profile.avatar) : kind === "title" ? glyphSvg("🏷️") : "" }),
+        el("strong", {}, item.name),
+        el("span", { class: "tg-passport-choice-state" }, item.owned ? (passportState.selected[kind] === item.id ? "Selected" : item.note) : [glyphSpan("🔒"), ` ${item.unlockText}`])))));
+    const unlockedList = ACHIEVEMENTS.filter(achievement => stats.unlocked[achievement.id]);
+    const showcasePicker = unlockedList.length
+      ? el("div", { class: "tg-arcade-showcase-picker", role: "group", "aria-label": "Choose achievements for the showcase" },
+        unlockedList.map(achievement => el("button", {
+          type: "button", class: `tg-small-ghost${arcadeShowcase.includes(achievement.id) ? " is-active" : ""}`, "aria-pressed": String(arcadeShowcase.includes(achievement.id)),
+          "aria-label": `Showcase: ${achievement.name}`,
+          onclick: () => {
+            const next = arcadeShowcase.includes(achievement.id) ? arcadeShowcase.filter(id => id !== achievement.id) : [...arcadeShowcase, achievement.id];
+            if (next.length > 3) { toast("The achievement showcase holds up to 3 unlocked achievements.", { icon: "🏅" }); return; }
+            arcadeShowcase = sanitizeArcadeShowcase(next);
+            saveArcadeShowcase();
+            renderMyArcade();
+          }
+        }, glyphSpan(achievement.icon), ` ${achievement.name}`)))
+      : el("p", { class: "tg-muted-note" }, "Unlock achievements to choose up to 3 for your showcase.");
+    const profileManageList = el("div", { class: "tg-arcade-profile-list" });
+    for (const entry of profiles) {
+      const isActive = entry.id === active.id;
+      const armed = arcadeDeleteArmed === entry.id;
+      profileManageList.append(el("div", { class: `tg-arcade-profile-row${isActive ? " is-active" : ""}` },
+        el("span", { class: "tg-arcade-profile-row-copy" }, el("strong", {}, entry.name), el("span", {}, isActive ? "Active profile" : "Local profile")),
+        el("div", { class: "tg-arcade-profile-row-actions" },
+          el("button", { type: "button", class: "tg-small-ghost", disabled: isActive, "aria-label": `Switch to ${entry.name}`, onclick: () => switchArcadeProfile(entry.id) }, "Switch"),
+          el("button", { type: "button", class: `tg-small-ghost tg-danger${armed ? " is-armed" : ""}`, disabled: profiles.length <= 1, "aria-label": `${armed ? "Confirm delete" : "Delete"} profile ${entry.name}`, onclick: () => deleteArcadeProfile(entry.id, entry.name) }, armed ? "Confirm delete" : "Delete"))));
+    }
+    const editor = arcadeEditOpen ? el("div", { class: "tg-arcade-editor", id: "tg-arcade-profile-editor" },
+      el("div", { class: "tg-arcade-editor-grid" },
+        el("div", { class: "tg-arcade-editor-block" }, el("h4", {}, "Name"), nameForm),
+        el("div", { class: "tg-arcade-editor-block" }, el("h4", {}, "Avatar"), avatarRow),
+        el("div", { class: "tg-arcade-editor-block" }, el("h4", {}, "Avatar color"), colorRow)),
+      el("div", { class: "tg-arcade-editor-block" },
+        el("h4", {}, "Cosmetic frame, title & look"),
+        el("p", { class: "tg-muted-note" }, "Frames and titles unlock through Arcade Passport levels and achievements. Locked items stay locked."),
+        cosmeticRow("frame", owned.frame, "Profile frames"),
+        cosmeticRow("title", owned.title, "Player titles")),
+      el("div", { class: "tg-arcade-editor-block" },
+        el("h4", {}, "Achievement showcase"),
+        el("p", { class: "tg-muted-note" }, `Choose up to 3 unlocked achievements (${arcadeShowcase.length}/3).`),
+        showcasePicker,
+        arcadeShowcase.length ? el("button", { type: "button", class: "tg-small-ghost", onclick: () => { arcadeShowcase = []; saveArcadeShowcase(); renderMyArcade(); } }, "Clear showcase") : null),
+      el("div", { class: "tg-arcade-editor-block" },
+        el("h4", {}, "Profiles on this device"),
+        el("p", { class: "tg-muted-note" }, "Each profile keeps its own favorites, saves, stats, records, achievements and Passport. Deleting a profile removes its local data from this browser."),
+        profileManageList)) : null;
+
+    const showcaseNodes = arcadeShowcase.length
+      ? arcadeShowcase.map(id => {
+          const achievement = ACHIEVEMENTS.find(entry => entry.id === id);
+          if (!achievement) return null;
+          return el("article", { class: "tg-arcade-showcase-card", dataset: { showcase: achievement.id } },
+            glyphSpan(achievement.icon, "tg-arcade-showcase-icon"),
+            el("div", {}, el("strong", {}, achievement.name), el("span", {}, achievement.desc)));
+        }).filter(Boolean)
+      : [el("p", { class: "tg-arcade-showcase-empty" }, unlockedList.length ? "No featured achievements yet. Pick up to 3 in Edit profile." : "Your achievement showcase is empty. Unlock an achievement to feature it here.")];
+
+    const newProfileForm = arcadeNewOpen ? el("form", { class: "tg-arcade-new-profile", id: "tg-arcade-new-profile-form", onsubmit: event => {
+      event.preventDefault();
+      const input = $("#tg-arcade-new-name");
+      const name = input?.value.trim() || "";
+      if (!name) {
+        arcadeNotice = "Enter a name for the new profile.";
+        arcadeNoticeTone = "bad";
+        renderMyArcade();
+        $("#tg-arcade-new-name")?.focus({ preventScroll: true });
+        return;
+      }
+      if (!TP) { arcadeNotice = "Local profiles are not available on this page."; arcadeNoticeTone = "bad"; renderMyArcade(); return; }
+      const result = TP.create({ name });
+      if (!result.ok) { arcadeNotice = result.error || "The profile was not created."; arcadeNoticeTone = "bad"; renderMyArcade(); return; }
+      TP.setFlash(`Created profile ${result.profile.name}. Each profile keeps its own library, saves and progress.`);
+      arcadeReload();
+    } },
+      el("label", { class: "tg-field", for: "tg-arcade-new-name" }, el("span", {}, "New profile name"),
+        el("input", { type: "text", id: "tg-arcade-new-name", maxLength: 30, placeholder: "For example: Player Two", autocomplete: "off", "aria-label": "New profile name" })),
+      el("div", { class: "tg-arcade-form-actions" },
+        el("button", { type: "submit", class: "tg-small-primary", id: "tg-arcade-create-profile" }, "Create & switch"),
+        el("button", { type: "button", class: "tg-small-ghost", onclick: () => { arcadeNewOpen = false; renderMyArcade(); } }, "Cancel"))) : null;
+
+    const importInput = el("input", { type: "file", id: "tg-arcade-import-file", class: "tg-file-input", accept: "application/json,.json", "aria-label": "Choose a profile export file" });
+    importInput.addEventListener("change", async () => {
+      const file = importInput.files?.[0];
+      if (!file) return;
+      try {
+        if (file.size > 8 * 1024 * 1024) throw new Error("That profile file is larger than 8 MB.");
+        const parsed = JSON.parse(await file.text());
+        const result = parsed?.kind === "turbogames-profiles" ? TP?.importArchive?.(parsed) : TP?.importProfile?.(parsed);
+        if (!result?.ok) throw new Error(result?.error || "That file is not a TurboGames profile export.");
+        const names = (result.imported || (result.profile ? [result.profile] : [])).map(entry => entry.name).join(", ");
+        TP.setFlash(`Imported ${names || "profile"} as a separate local profile. The current profile was not changed.`);
+        arcadeReload();
+      } catch (error) {
+        arcadeNotice = error?.message || "That profile file could not be imported.";
+        arcadeNoticeTone = "bad";
+        renderMyArcade();
+      }
+    });
+
+    const select = el("select", { id: "tg-arcade-profile-select", "aria-label": "Active profile" },
+      profiles.map(entry => el("option", { value: entry.id, selected: entry.id === active.id }, entry.id === active.id ? `${entry.name} · active` : entry.name)));
+    select.addEventListener("change", () => switchArcadeProfile(select.value));
+
+    hero.append(...[
+      el("div", { class: "tg-arcade-hero-top" },
+        el("div", { class: "tg-arcade-identity" },
+          el("div", { class: "tg-arcade-avatar-ring" }, profileAvatar("tg-arcade-avatar")),
+          el("div", { class: "tg-arcade-identity-copy" },
+            el("p", { class: "eyebrow" }, "My Arcade · local profile"),
+            el("h2", { id: "tg-arcade-hero-name" }, `${profile.name} · Level ${info.level}`),
+            el("div", { class: "tg-arcade-title-row" }, titleChip(), el("span", { class: "tg-badge" }, `Level ${info.level}`), el("span", { class: "tg-badge" }, `${completion.percent}% complete`), el("span", { class: "tg-badge" }, `${unlockedList.length} / ${ACHIEVEMENTS.length} achievements`)),
+            el("p", { class: "tg-muted-note" }, `${info.xp.toLocaleString()} XP · Every profile on this device is private and stored only in this browser.`))),
+        el("div", { class: "tg-arcade-hero-actions" },
+          el("button", { type: "button", class: "tg-small-primary", id: "tg-arcade-edit-toggle", "aria-expanded": String(arcadeEditOpen), onclick: () => { arcadeEditOpen = !arcadeEditOpen; if (arcadeEditOpen) arcadeNewOpen = false; renderMyArcade(); } }, arcadeEditOpen ? "Close editor" : "Edit profile"),
+          el("button", { type: "button", class: "tg-small-ghost", id: "tg-arcade-customize-toggle", "aria-expanded": String(arcadeCustomize), onclick: () => { arcadeCustomize = !arcadeCustomize; renderMyArcade(); } }, arcadeCustomize ? "Close layout editor" : "Customize layout"))),
+      el("div", { class: "tg-level-bar tg-arcade-level-bar", role: "progressbar", "aria-label": "Current level progress", "aria-valuemin": "0", "aria-valuemax": String(Math.max(1, info.need)), "aria-valuenow": String(info.current) },
+        el("span", { style: { width: `${Math.round(info.progress * 100)}%` } })),
+      el("p", { class: "tg-level-meta tg-arcade-level-meta" }, info.maxed ? `${info.xp.toLocaleString()} XP · Top level reached · ${completion.percent}% achievements complete` : `${info.current} / ${info.need} XP to level ${info.level + 1} · ${info.xp.toLocaleString()} XP total · ${completion.percent}% achievements complete`),
+      el("div", { class: "tg-arcade-switch-row" },
+        el("label", { class: "tg-arcade-switch-label", for: "tg-arcade-profile-select" }, "Active profile"),
+        select,
+        el("button", { type: "button", class: "tg-small-ghost", id: "tg-arcade-new-toggle", "aria-expanded": String(arcadeNewOpen), onclick: () => { arcadeNewOpen = !arcadeNewOpen; if (arcadeNewOpen) arcadeEditOpen = false; renderMyArcade(); } }, "New profile"),
+        el("button", { type: "button", class: "tg-small-ghost", id: "tg-arcade-export-profile", onclick: () => exportArcadeProfile(false) }, "Export profile"),
+        el("button", { type: "button", class: "tg-small-ghost", id: "tg-arcade-export-all", onclick: () => exportArcadeProfile(true) }, "Export all profiles"),
+        el("button", { type: "button", class: "tg-small-ghost", id: "tg-arcade-import-button", onclick: () => importInput.click() }, "Import profile"),
+        importInput),
+      newProfileForm,
+      el("div", { class: "tg-arcade-showcase" },
+        el("div", { class: "tg-arcade-showcase-head" }, el("h3", {}, "Achievement showcase"), el("button", { type: "button", class: "tg-small-ghost", onclick: () => { arcadeEditOpen = true; renderMyArcade(); } }, "Edit showcase")),
+        el("div", { class: "tg-arcade-showcase-grid" }, showcaseNodes)),
+      noticeText ? el("p", { class: `tg-arcade-notice is-${arcadeNoticeTone}`, role: "status", "aria-live": "polite" }, noticeText) : null,
+      point ? el("div", { class: "tg-arcade-recovery" },
+        el("p", {}, `Recovery point: imported ${point.names.join(", ")}. Undo removes the imported profile and returns to the previous profile.`),
+        el("button", { type: "button", class: "tg-small-ghost", id: "tg-arcade-undo-import", onclick: () => undoArcadeImport() }, "Undo last import")) : null,
+      recoveryPoint ? el("div", { class: "tg-arcade-recovery" },
+        el("p", {}, "A recovery point from before your last library backup import is saved for this profile."),
+        el("button", { type: "button", class: "tg-small-ghost", id: "tg-arcade-open-backup", onclick: () => { $("#tg-arcade-dialog")?.close(); openBackup(); } }, "Open Backup & restore")) : null,
+      editor].filter(Boolean));
+    return hero;
+  }
+  function exportArcadeProfile(all = false) {
+    if (!TP?.exportProfile || !TP?.exportAll) { toast("Local profiles are not available on this page.", { icon: "🛡️" }); return; }
+    const payload = all ? TP.exportAll() : TP.exportProfile();
+    if (!payload) { toast("The profile could not be exported.", { icon: "🛡️" }); return; }
+    const slug = String(profile.name || "profile").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 30) || "profile";
+    const filename = all ? `turbogames-profiles-${dayKey()}.json` : `turbogames-profile-${slug}-${dayKey()}.json`;
+    if (downloadTextFile(filename, JSON.stringify(payload, null, 2))) toast(all ? "All profiles exported. Keep the file private." : "Profile exported. Keep the file private.", { icon: "🛡️" });
+    else toast("The browser blocked the download. Try a different browser.", { icon: "🛡️" });
+  }
+  function switchArcadeProfile(id) {
+    if (!TP || !id || id === TP.activeId()) return;
+    const result = TP.switchTo(id);
+    if (!result.ok) { toast(result.error || "The profile was not switched.", { icon: "🛡️" }); return; }
+    const next = TP.active();
+    TP.setFlash(`Switched to ${next?.name || "profile"}. Favorites, saves and progress now belong to this profile.`);
+    arcadeReload();
+  }
+  function deleteArcadeProfile(id, name) {
+    if (!TP) return;
+    if (arcadeDeleteArmed !== id) { arcadeDeleteArmed = id; renderMyArcade(); return; }
+    const wasActive = id === TP.activeId();
+    const result = TP.remove(id);
+    if (!result.ok) { arcadeDeleteArmed = ""; toast(result.error || "The profile was not deleted.", { icon: "🛡️" }); renderMyArcade(); return; }
+    arcadeDeleteArmed = "";
+    if (wasActive) { TP.setFlash(`Deleted ${name}.`); arcadeReload(); return; }
+    arcadeNotice = `Deleted ${name} and its local data.`;
+    arcadeNoticeTone = "good";
+    renderMyArcade();
+  }
+  function undoArcadeImport() {
+    if (!TP?.undoImport) return;
+    const result = TP.undoImport();
+    if (!result.ok) { arcadeNotice = result.error || "There is no imported profile to undo."; arcadeNoticeTone = "bad"; renderMyArcade(); return; }
+    TP.setFlash("Removed the imported profile and restored the previous profile.");
+    arcadeReload();
+  }
+  function arcadeLayoutEditor() {
+    const list = el("div", { class: "tg-section-editor tg-arcade-layout-list" });
+    arcadeLayout.order.forEach((id, index) => {
+      const meta = ARCADE_SECTIONS.find(section => section.id === id);
+      if (!meta) return;
+      const hidden = arcadeLayout.hidden.includes(id);
+      const move = delta => {
+        const next = [...arcadeLayout.order];
+        const target = index + delta;
+        if (target < 0 || target >= next.length) return;
+        [next[index], next[target]] = [next[target], next[index]];
+        arcadeLayout = { ...arcadeLayout, order: next };
+        saveArcadeLayout();
+        renderMyArcade();
+      };
+      list.append(el("div", { class: `tg-section-edit-row tg-arcade-layout-row${hidden ? " is-hidden" : ""}`, dataset: { layoutSection: id } },
+        el("span", { class: "tg-section-edit-name" }, meta.label, hidden ? " · hidden" : ""),
+        el("div", { class: "tg-section-edit-actions" },
+          el("button", { type: "button", class: "tg-icon-ghost", disabled: index === 0, "aria-label": `Move ${meta.label} up`, title: "Move up", onclick: () => move(-1) }, "↑"),
+          el("button", { type: "button", class: "tg-icon-ghost", disabled: index === arcadeLayout.order.length - 1, "aria-label": `Move ${meta.label} down`, title: "Move down", onclick: () => move(1) }, "↓"),
+          el("button", { type: "button", class: "tg-small-ghost", "aria-pressed": String(!hidden), "aria-label": `${hidden ? "Show" : "Hide"} ${meta.label}`, dataset: { arcadeHide: id }, onclick: () => {
+            const set = new Set(arcadeLayout.hidden);
+            if (set.has(id)) set.delete(id); else set.add(id);
+            arcadeLayout = { ...arcadeLayout, hidden: [...set] };
+            saveArcadeLayout();
+            renderMyArcade();
+          } }, hidden ? "Show" : "Hide"))));
+    });
+    return el("section", { class: "tg-arcade-section tg-arcade-layout-editor", id: "tg-arcade-layout-editor", "aria-labelledby": "tg-arcade-layout-title" },
+      el("div", { class: "tg-arcade-section-head" }, el("h3", { id: "tg-arcade-layout-title" }, glyphSpan("📊", "tg-arcade-section-icon"), "Customize dashboard")),
+      el("p", { class: "tg-muted-note" }, "Move sections up or down, or hide the ones you do not use. This layout is saved for the active profile."),
+      list,
+      el("div", { class: "tg-arcade-form-actions" },
+        el("button", { type: "button", class: "tg-small-ghost", id: "tg-arcade-show-all", onclick: () => { arcadeLayout = { ...arcadeLayout, hidden: [] }; saveArcadeLayout(); renderMyArcade(); } }, "Show all sections"),
+        el("button", { type: "button", class: "tg-small-ghost", id: "tg-arcade-reset-layout", onclick: () => { arcadeLayout = defaultArcadeLayout(); saveArcadeLayout(); renderMyArcade(); } }, "Reset order")));
+  }
+
+  function arcadeSectionContent(id) {
+    if (id === "continue") {
+      const rows = arcadeSaveRows().slice(0, 4);
+      const hasCorrupt = saveRows(loadSaveManager().meta, loadSaveManager()).some(row => row.corrupt);
+      if (!rows.length) return arcadeEmpty(hasCorrupt ? "No readable saved game yet. Open Save Manager to inspect damaged saves." : "No saved game to continue yet. Play a game that saves progress, then it appears here.", "Open Save Manager", () => { $("#tg-arcade-dialog")?.close(); openSaveManager(); });
+      return el("div", { class: "tg-arcade-list" }, rows.map(row => arcadeGameRow(row.item, `${row.keys} saved ${row.keys === 1 ? "entry" : "entries"} · ${formatSaveStamp(row.meta?.lastSaved || row.lastPlayed)}`, "Resume")),
+        el("button", { type: "button", class: "tg-small-ghost tg-arcade-more", onclick: () => { $("#tg-arcade-dialog")?.close(); openSaveManager(); } }, "Open Save Manager"));
+    }
+    if (id === "recent") {
+      const ids = arcadeRecentIds().slice(0, 8);
+      if (!ids.length) return arcadeEmpty("No recently played games yet. Games you open appear here in order.");
+      return el("div", { class: "tg-arcade-list" }, ids.map(gameId => {
+        const item = itemsById.get(gameId);
+        const game = stats.games[gameId];
+        if (!item) return null;
+        const meta = game?.plays ? `${game.plays} ${game.plays === 1 ? "session" : "sessions"} · ${formatDuration(game.ms || 0, true)}${game.last ? ` · ${new Date(game.last).toLocaleDateString()}` : ""}` : "Opened recently";
+        return arcadeGameRow(item, meta);
+      }).filter(Boolean));
+    }
+    if (id === "favorites") {
+      const ids = readRawLibrary("favorites").slice(0, 6);
+      if (!ids.length) return arcadeEmpty("No favorite games yet. Tap the heart on a game card to save it here.", "Browse games", () => { $("#tg-arcade-dialog")?.close(); document.querySelector("#catalog")?.scrollIntoView({ block: "start" }); });
+      return el("div", { class: "tg-arcade-card-grid" }, ids.map(gameId => { const item = itemsById.get(gameId); return item ? arcadeGameCard(item, (genresById.get(gameId) || [])[0] ? genreNames.get((genresById.get(gameId) || [])[0]) || "" : categoryNames[item.category] || "Game") : null; }).filter(Boolean));
+    }
+    if (id === "collections") {
+      if (!playlists.length) return arcadeEmpty("No personal collections yet. Group games into playlists for later.", "Open collections", () => { $("#tg-arcade-dialog")?.close(); openCollections(); });
+      return el("div", { class: "tg-arcade-list" }, playlists.slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 5).map(list =>
+        el("button", { type: "button", class: "tg-arcade-collection-row", onclick: () => { $("#tg-arcade-dialog")?.close(); openCollections(list.id); } },
+          el("span", { class: "tg-col-item-thumbs", "aria-hidden": "true" }, list.games.slice(0, 3).map(gameId => { const item = itemsById.get(gameId); return item ? coverImage(item, 36, false) : null; }).filter(Boolean)),
+          el("span", { class: "tg-arcade-game-copy" }, el("strong", {}, list.name), el("span", {}, `${list.games.length} ${list.games.length === 1 ? "game" : "games"}`)),
+          el("span", { class: "tg-arcade-open-label" }, "Open"))),
+        el("button", { type: "button", class: "tg-small-ghost tg-arcade-more", onclick: () => { $("#tg-arcade-dialog")?.close(); openCollections(); } }, "Open collections"));
+    }
+    if (id === "progress") {
+      const info = passportInfo();
+      const completion = passportCompletion();
+      return el("div", { class: "tg-arcade-progress" },
+        el("div", { class: "tg-arcade-progress-cards" },
+          el("div", { class: "tg-stat-card tg-stat-accent" }, el("span", { class: "tg-stat-label" }, "Current level"), el("strong", { id: "tg-arcade-level-value" }, `Level ${info.level}`), el("span", { class: "tg-stat-note" }, info.maxed ? "Top level reached" : `${info.need - info.current} XP to level ${info.level + 1}`)),
+          el("div", { class: "tg-stat-card" }, el("span", { class: "tg-stat-label" }, "Current XP"), el("strong", { id: "tg-arcade-xp-value" }, info.xp.toLocaleString()), el("span", { class: "tg-stat-note" }, `${info.current} / ${info.need} XP in this level`)),
+          el("div", { class: "tg-stat-card" }, el("span", { class: "tg-stat-label" }, "Achievement completion"), el("strong", { id: "tg-arcade-completion-value" }, `${completion.percent}%`), el("span", { class: "tg-stat-note" }, `${completion.unlockedCount} of ${completion.totalCount} unlocked`)),
+          el("div", { class: "tg-stat-card" }, el("span", { class: "tg-stat-label" }, "Unlocked title"), el("strong", {}, selectedTitle().name), el("span", { class: "tg-stat-note" }, `${P.itemsWithOwnership(info.level, stats.unlocked).title.filter(item => item.owned).length} titles available`))),
+        el("div", { class: "tg-level-bar", role: "progressbar", "aria-label": "Passport level progress", "aria-valuemin": "0", "aria-valuemax": String(Math.max(1, info.need)), "aria-valuenow": String(info.current) }, el("span", { style: { width: `${Math.round(info.progress * 100)}%` } })),
+        el("div", { class: "tg-arcade-form-actions" }, el("button", { type: "button", class: "tg-small-primary", onclick: () => { $("#tg-arcade-dialog")?.close(); openPassport(); } }, "Open Arcade Passport")));
+    }
+    if (id === "achievements") {
+      const completion = passportCompletion();
+      const recent = ACHIEVEMENTS.filter(achievement => stats.unlocked[achievement.id])
+        .sort((a, b) => (stats.unlocked[b.id] || 0) - (stats.unlocked[a.id] || 0)).slice(0, 5);
+      const head = el("div", { class: "tg-arcade-achievement-summary" },
+        el("strong", {}, `${completion.percent}%`),
+        el("span", {}, `${completion.unlockedCount} of ${completion.totalCount} achievements unlocked`));
+      if (!recent.length) return el("div", { class: "tg-arcade-stack" }, head, arcadeEmpty("No achievements unlocked yet. Play a game to make real progress toward your first achievement.", "Open Arcade Passport", () => { $("#tg-arcade-dialog")?.close(); openPassport(); }));
+      return el("div", { class: "tg-arcade-stack" }, head,
+        el("div", { class: "tg-arcade-achievement-list" }, recent.map(achievement => el("div", { class: "tg-arcade-achievement-row", dataset: { achievement: achievement.id } },
+          glyphSpan(achievement.icon, "tg-achievement-icon"),
+          el("div", { class: "tg-arcade-game-copy" }, el("strong", {}, achievement.name), el("span", {}, `${achievement.desc} · +${achievement.xp} XP`)),
+          el("span", { class: "tg-arcade-stamp" }, stats.unlocked[achievement.id] ? new Date(stats.unlocked[achievement.id]).toLocaleDateString() : "")))),
+        el("button", { type: "button", class: "tg-small-ghost tg-arcade-more", onclick: () => { $("#tg-arcade-dialog")?.close(); openPassport(); } }, "Open Arcade Passport"));
+    }
+    if (id === "challenges") {
+      recordChallengeCompletions();
+      const daily = dailyChallenge();
+      const weekly = weeklyChallenge();
+      const card = (challenge, label) => {
+        const percent = Math.min(100, Math.round((challenge.value / challenge.goal) * 100));
+        return el("article", { class: `tg-challenge${challenge.done ? " is-done" : ""}`, dataset: { challenge: challenge.id } },
+          glyphSpan(challenge.icon, "tg-challenge-icon"),
+          el("div", { class: "tg-challenge-copy" },
+            el("span", { class: "tg-challenge-label" }, label),
+            el("strong", {}, challenge.title),
+            el("span", {}, challenge.desc),
+            el("div", { class: "tg-achievement-progress", role: "progressbar", "aria-label": `${label} challenge progress`, "aria-valuemin": "0", "aria-valuemax": String(challenge.goal), "aria-valuenow": String(challenge.value) }, el("span", { style: { width: `${percent}%` } })),
+            el("span", { class: "tg-challenge-meta" }, challenge.done ? "Completed ✓" : `${challenge.value} / ${challenge.goal} ${challenge.unit}`)));
+      };
+      return el("div", { class: "tg-arcade-stack" },
+        el("div", { class: "tg-challenge-grid" }, card(daily, "Daily challenge"), card(weekly, "Weekly challenge")),
+        el("p", { class: "tg-muted-note" }, "Progress comes from real play activity on this profile. Daily challenges reset each day and weekly challenges reset each Monday."));
+    }
+    if (id === "highScores") {
+      const scores = arcadeHighScores().slice(0, 7);
+      if (!scores.length) return arcadeEmpty("No personal high scores recorded yet. Play a TurboGames original and set a score to see it here.");
+      return el("div", { class: "tg-arcade-score-list" }, scores.map((entry, index) => el("div", { class: "tg-arcade-score-row", dataset: { highScore: entry.key } },
+        el("span", { class: "tg-arcade-rank" }, `#${index + 1}`),
+        entry.item ? coverImage(entry.item, 44, false) : el("span", { class: "tg-arcade-score-art", "aria-hidden": "true", html: svg("trophy") }),
+        el("div", { class: "tg-arcade-game-copy" }, el("strong", {}, entry.title), el("span", {}, `${entry.label}${entry.at ? ` · ${new Date(entry.at).toLocaleDateString()}` : ""}${entry.offline ? " · offline" : ""}`)),
+        el("strong", { class: "tg-arcade-score-value" }, entry.score.toLocaleString()))));
+    }
+    if (id === "mostPlayed") {
+      const played = Object.entries(stats.games).filter(([gameId, game]) => itemsById.has(gameId) && game && (game.plays > 0 || game.ms > 0))
+        .sort((a, b) => (b[1].ms || 0) - (a[1].ms || 0) || (b[1].plays || 0) - (a[1].plays || 0)).slice(0, 6);
+      if (!played.length) return arcadeEmpty("No play sessions yet. Your most-played games appear after you play.");
+      return el("div", { class: "tg-arcade-list" }, played.map(([gameId, game]) => { const item = itemsById.get(gameId); return item ? arcadeGameRow(item, `${formatDuration(game.ms || 0)} · ${game.plays} ${game.plays === 1 ? "session" : "sessions"}`) : null; }).filter(Boolean));
+    }
+    if (id === "categories") {
+      const rows = arcadeGenreBreakdown().slice(0, 6);
+      if (!rows.length) return arcadeEmpty("No favorite categories yet. Categories appear from the games you actually play.");
+      const maxMs = Math.max(1, ...rows.map(row => row.ms));
+      return el("div", { class: "tg-arcade-category-list" }, rows.map(row => el("div", { class: "tg-arcade-category-row", dataset: { category: row.name } },
+        el("div", { class: "tg-arcade-category-head" }, el("strong", {}, row.name), el("span", {}, `${row.games} ${row.games === 1 ? "game" : "games"} · ${row.plays} ${row.plays === 1 ? "session" : "sessions"} · ${formatDuration(row.ms, true)}`)),
+        el("div", { class: "tg-achievement-progress", role: "presentation" }, el("span", { style: { width: `${Math.round((row.ms / maxMs) * 100)}%` } })))));
+    }
+    if (id === "playtime") {
+      const s = summary();
+      const week = arcadeRecentDays(7);
+      const month = arcadeRecentDays(30);
+      const today = dayKey();
+      const cards = [
+        ["Total playtime", formatDuration(s.totalMs), s.totalMs ? "Counted while a game is open" : "Open a game to start tracking"],
+        ["Sessions", s.plays.toLocaleString(), s.plays ? "Games opened with play time" : "No sessions yet"],
+        ["Titles played", s.unique.toLocaleString(), "Different games played"],
+        ["Day streak", `${s.streak} ${s.streak === 1 ? "day" : "days"}`, stats.streak.last ? `Last played ${stats.streak.last}` : "Play today to start a streak"],
+        ["Today", formatDuration(stats.days[today] || 0), "Play time today"],
+        ["Last 7 days", formatDuration(week.total), "This week"],
+        ["Last 30 days", formatDuration(month.total), "This month"],
+        ["Average session", s.plays && s.totalMs ? formatDuration(Math.round(s.totalMs / s.plays)) : "None yet", "Total playtime divided by sessions"]
+      ];
+      return el("div", { class: "tg-arcade-stat-grid" }, cards.map(([label, value, note]) => el("div", { class: "tg-stat-card" }, el("span", { class: "tg-stat-label" }, label), el("strong", {}, value), el("span", { class: "tg-stat-note" }, note))));
+    }
+    if (id === "activity") {
+      const week = arcadeRecentDays(7);
+      const month = arcadeRecentDays(30);
+      return el("div", { class: "tg-arcade-activity" },
+        el("div", { class: "tg-arcade-chart-block" },
+          el("div", { class: "tg-arcade-chart-head" }, el("h4", {}, "Last 7 days"), el("span", { class: "tg-muted-note" }, formatDuration(week.total))),
+          arcadeChart(week.days),
+          el("div", { class: "tg-arcade-chart-labels" }, week.days.map(day => el("span", {}, day.label)))),
+        el("div", { class: "tg-arcade-chart-block" },
+          el("div", { class: "tg-arcade-chart-head" }, el("h4", {}, "Monthly activity · last 30 days"), el("span", { class: "tg-muted-note" }, formatDuration(month.total))),
+          arcadeChart(month.days),
+          el("p", { class: "tg-muted-note" }, week.total || month.total ? "Bars show real play time from daily activity records." : "No play time in this period yet. Bars fill as you play.")));
+    }
+    if (id === "completed") {
+      const entries = arcadeCompletedEntries();
+      if (!entries.length) return arcadeEmpty("No completed games yet. Finish a TurboGames original with a completion achievement to see it here.");
+      return el("div", { class: "tg-arcade-list" }, entries.map(entry => el("div", { class: "tg-arcade-complete-row", dataset: { completed: entry.item.id } },
+        coverImage(entry.item, 52, false),
+        el("div", { class: "tg-arcade-game-copy" }, el("strong", {}, entry.item.title), el("span", {}, `${entry.achievements.map(achievement => achievement.name).join(" · ")}${entry.at ? ` · ${new Date(entry.at).toLocaleDateString()}` : ""}`)),
+        el("button", { type: "button", class: "tg-small-primary tg-arcade-open", "aria-label": `Play ${entry.item.title}`, onclick: () => openArcadeGame(entry.item) }, "Play"))));
+    }
+    if (id === "unfinished") {
+      const completedIds = new Set(arcadeCompletedEntries().map(entry => entry.item.id));
+      const rows = arcadeSaveRows().filter(row => !completedIds.has(row.id)).slice(0, 6);
+      if (!rows.length) return arcadeEmpty("No unfinished games with saved progress yet. Saved games that are not marked complete appear here.");
+      return el("div", { class: "tg-arcade-list" }, rows.map(row => arcadeGameRow(row.item, `Saved progress available · ${formatSaveStamp(row.meta?.lastSaved || row.lastPlayed)}${stats.games[row.id]?.ms ? ` · ${formatDuration(stats.games[row.id].ms, true)} played` : ""}`, "Resume")));
+    }
+    if (id === "recommended") {
+      const { entries, reason } = arcadeRecommendations();
+      if (!entries.length) return arcadeEmpty("Play a game first. Recommendations use your real play history and favorite categories, so there is nothing to base them on yet.");
+      return el("div", { class: "tg-arcade-stack" },
+        el("p", { class: "tg-muted-note" }, `Based on the categories you play most${reason ? `: ${reason}` : ""}. Only unplayed games available on this site appear here.`),
+        el("div", { class: "tg-arcade-card-grid" }, entries.map(item => {
+          const genre = (genresById.get(item.id) || [])[0];
+          return arcadeGameCard(item, `${genre ? genreNames.get(genre) || genre : categoryNames[item.category] || "Game"} · recommended`);
+        })));
+    }
+    if (id === "offline") {
+      if (O && OFFLINE.supported && !OFFLINE.loaded && !arcadeOfflineLoading) {
+        arcadeOfflineLoading = true;
+        offlineReadRegistry().then(() => { arcadeOfflineLoading = false; if (dialogIsOpen("tg-arcade-dialog")) renderMyArcade(); }).catch(() => { arcadeOfflineLoading = false; });
+      }
+      const installed = arcadeOfflineInstalled();
+      const total = O?.GAMES?.length || 0;
+      const head = el("p", { class: "tg-muted-note" }, O
+        ? OFFLINE.supported
+          ? `${installed.length} of ${total} first-party games installed for offline play. Downloads are shared on this device; offline records and progress stay with the active profile.`
+          : "Offline downloads are not available in this browser. You can still play installed games online."
+        : "Offline games are not available on this page.");
+      if (!installed.length) return el("div", { class: "tg-arcade-stack" }, head,
+        arcadeEmpty(total ? `No offline games installed yet. ${total} first-party games can be downloaded for offline play.` : "No offline games installed yet.", "Open Offline Games", () => { $("#tg-arcade-dialog")?.close(); openOfflineGames(); }));
+      return el("div", { class: "tg-arcade-stack" }, head,
+        el("div", { class: "tg-arcade-list" }, installed.slice(0, 6).map(entry => el("div", { class: "tg-arcade-game-row", dataset: { offlineGame: entry.game.id } },
+          entry.item ? coverImage(entry.item, 52, false) : el("img", { src: offlineCoverPath(entry.game), alt: "", width: 52, height: 52, loading: "lazy" }),
+          el("div", { class: "tg-arcade-game-copy" }, el("strong", {}, entry.title), el("span", {}, `Installed offline${entry.game.kind ? ` · ${O.kindLabel(entry.game.kind)}` : ""}`)),
+          entry.item ? el("button", { type: "button", class: "tg-small-primary tg-arcade-open", "aria-label": `Play ${entry.title}`, onclick: () => openArcadeGame(entry.item) }, "Play") : el("span", { class: "tg-badge" }, "Offline")))),
+        el("button", { type: "button", class: "tg-small-ghost tg-arcade-more", onclick: () => { $("#tg-arcade-dialog")?.close(); openOfflineGames(); } }, "Open Offline Games"));
+    }
+    if (id === "challengeLinks") {
+      const urlInput = el("input", { type: "text", inputmode: "url", id: "tg-arcade-challenge-url", placeholder: "challenge.html?c=… or https://…", "aria-label": "Challenge link", autocomplete: "off", spellcheck: "false" });
+      const labelInput = el("input", { type: "text", id: "tg-arcade-challenge-label", maxLength: 60, placeholder: "Link name (optional)", "aria-label": "Challenge link name", autocomplete: "off" });
+      const status = el("p", { class: "tg-arcade-inline-status", role: "status", "aria-live": "polite" });
+      const form = el("form", { class: "tg-arcade-link-form", onsubmit: event => {
+        event.preventDefault();
+        const url = normalizeChallengeUrl(urlInput.value);
+        if (!url) { urlInput.setAttribute("aria-invalid", "true"); status.className = "tg-arcade-inline-status is-bad"; status.textContent = "Enter a valid http or https challenge link."; urlInput.focus({ preventScroll: true }); return; }
+        const label = labelInput.value.trim().slice(0, 60) || "Challenge link";
+        const existing = challengeLinks.find(entry => entry.url === url);
+        if (existing) {
+          existing.label = label;
+          existing.savedAt = Date.now();
+          challengeLinks = [existing, ...challengeLinks.filter(entry => entry !== existing)];
+        } else {
+          challengeLinks = [{ id: makeId("link"), url, label, savedAt: Date.now() }, ...challengeLinks].slice(0, 40);
+        }
+        saveChallengeLinks();
+        toast("Challenge link saved for this profile.", { icon: "🔗" });
+        renderMyArcade();
+      } },
+        el("label", { class: "tg-field", for: "tg-arcade-challenge-url" }, el("span", {}, "Challenge link"), urlInput),
+        el("label", { class: "tg-field", for: "tg-arcade-challenge-label" }, el("span", {}, "Name"), labelInput),
+        el("div", { class: "tg-arcade-form-actions" },
+          el("button", { type: "submit", class: "tg-small-primary", id: "tg-arcade-save-link" }, "Save link"),
+          el("a", { class: "tg-small-ghost", href: "challenge.html" }, "Open Challenge a Friend")),
+        status);
+      const list = challengeLinks.length
+        ? el("div", { class: "tg-arcade-list" }, challengeLinks.slice(0, 8).map(entry => el("div", { class: "tg-arcade-link-row", dataset: { challengeLink: entry.id } },
+            el("div", { class: "tg-arcade-game-copy" }, el("strong", {}, entry.label), el("span", { class: "tg-arcade-link-url" }, entry.url), el("span", {}, `Saved ${new Date(entry.savedAt).toLocaleDateString()}`)),
+            el("div", { class: "tg-arcade-link-actions" },
+              el("a", { class: "tg-small-primary", href: entry.url, target: "_blank", rel: "noopener noreferrer", "aria-label": `Open saved link ${entry.label}` }, "Open"),
+              el("button", { type: "button", class: "tg-small-ghost", "aria-label": `Copy saved link ${entry.label}`, onclick: async () => {
+                try { await navigator.clipboard.writeText(entry.url); toast("Challenge link copied.", { icon: "🔗" }); }
+                catch { status.className = "tg-arcade-inline-status is-bad"; status.textContent = "Clipboard copying was blocked. Use Open to visit the link."; }
+              } }, "Copy"),
+              el("button", { type: "button", class: "tg-small-ghost tg-danger", "aria-label": `Remove saved link ${entry.label}`, onclick: () => {
+                challengeLinks = challengeLinks.filter(item => item.id !== entry.id);
+                saveChallengeLinks();
+                renderMyArcade();
+              } }, "Remove")))))
+        : arcadeEmpty("No saved challenge links yet. Paste a Challenge a Friend link to keep it here for this profile.");
+      return el("div", { class: "tg-arcade-stack" }, form, list);
+    }
+    if (id === "notes") {
+      const entries = Object.entries(ratings).filter(([gameId]) => itemsById.has(gameId)).sort((a, b) => (b[1].updatedAt || 0) - (a[1].updatedAt || 0));
+      if (!entries.length) return arcadeEmpty("No ratings or notes yet. Open a game guide and use the stars or note field to add one.", "Open ratings & notes", () => { $("#tg-arcade-dialog")?.close(); openNotes(); });
+      return el("div", { class: "tg-arcade-list" }, entries.slice(0, 8).map(([gameId, entry]) => {
+        const item = itemsById.get(gameId);
+        if (!item) return null;
+        return el("div", { class: "tg-arcade-note-row", dataset: { noteGame: gameId } },
+          coverImage(item, 52, false),
+          el("div", { class: "tg-arcade-game-copy" }, el("strong", {}, item.title), el("span", { class: "tg-arcade-stars", "aria-label": `${entry.stars} of 5 stars` }, `${"★".repeat(entry.stars)}${"☆".repeat(5 - entry.stars)}`), entry.note ? el("span", { class: "tg-arcade-note-text" }, entry.note) : el("span", {}, "No note")),
+          el("button", { type: "button", class: "tg-small-ghost", "aria-label": `Edit note and rating for ${item.title}`, onclick: () => { $("#tg-arcade-dialog")?.close(); openGameInfo(item); } }, "Edit"));
+      }).filter(Boolean));
+    }
+    return null;
+  }
+  function renderMyArcade() {
+    const body = $("#tg-arcade-body");
+    if (!body) return;
+    const dialog = body.closest("dialog");
+    const sheetView = captureSheetView(dialog);
+    body.replaceChildren();
+    body.append(arcadeProfileHero());
+    if (arcadeCustomize) body.append(arcadeLayoutEditor());
+    const hidden = new Set(arcadeLayout.hidden);
+    let shown = 0;
+    for (const id of arcadeLayout.order) {
+      if (hidden.has(id)) continue;
+      const meta = ARCADE_SECTIONS.find(section => section.id === id);
+      if (!meta) continue;
+      const content = arcadeSectionContent(id);
+      if (!content) continue;
+      shown += 1;
+      body.append(el("section", { class: "tg-arcade-section", dataset: { arcadeSection: id }, "aria-labelledby": `tg-arcade-${id}-title` },
+        el("div", { class: "tg-arcade-section-head" },
+          el("h3", { id: `tg-arcade-${id}-title` }, glyphSpan(meta.icon, "tg-arcade-section-icon"), meta.label)),
+        content));
+    }
+    if (!shown) {
+      body.append(el("section", { class: "tg-arcade-section" },
+        arcadeEmpty("All dashboard sections are hidden. Show or reset them in the layout editor.", "Show all sections", () => { arcadeLayout = { ...arcadeLayout, hidden: [] }; saveArcadeLayout(); renderMyArcade(); })));
+    }
+    restoreSheetView(dialog, sheetView);
+  }
+  function openMyArcade() {
+    const dialog = ensureDialog("tg-arcade-dialog", "Personal dashboard", "My Arcade");
+    const shell = dialog.querySelector(".tg-sheet-shell");
+    shell?.classList.remove("tg-sheet-small");
+    shell?.classList.add("tg-arcade-shell");
+    if (!dialog.classList.contains("tg-arcade")) dialog.classList.add("tg-arcade");
+    arcadeNotice = TP?.takeFlash?.() || arcadeNotice;
+    arcadeDeleteArmed = "";
+    renderMyArcade();
+    openSheet(dialog);
+    if (O && OFFLINE.supported && !OFFLINE.loaded && !arcadeOfflineLoading) {
+      arcadeOfflineLoading = true;
+      offlineReadRegistry().then(() => { arcadeOfflineLoading = false; if (dialogIsOpen("tg-arcade-dialog")) renderMyArcade(); }).catch(() => { arcadeOfflineLoading = false; });
+    }
+  }
+  window.TurboArcade = Object.freeze({
+    open: openMyArcade,
+    layout: () => ({ order: [...arcadeLayout.order], hidden: [...arcadeLayout.hidden] }),
+    sections: () => ARCADE_SECTIONS.map(section => ({ ...section })),
+    exportProfile: () => TP?.exportProfile?.() || null,
+    exportAll: () => TP?.exportAll?.() || null,
+    highScores: () => arcadeHighScores(),
+    recommendations: () => arcadeRecommendations()
+  });
+
+  // ---------------------------------------------------------------------------
   // Hub, backup and shortcuts dialogs.
   // ---------------------------------------------------------------------------
   function updatePlusBadges() {
@@ -7468,6 +8428,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       el("span", { class: "tg-hub-profile-copy" }, el("strong", {}, profile.name, titleChip()), el("span", {}, `Level ${passportLevel} · ${s.played || s.unique} titles played · ${formatDuration(s.totalMs, true)} playtime`)),
       el("span", { class: "tg-hub-arrow", html: svg("arrow") })));
     const cards = [
+      { icon: "star", title: "My Arcade", note: `${profile.name} · Level ${passportLevel} · dashboard, profiles, personal bests & layout`, onClick: () => { $("#tg-hub-dialog").close(); openMyArcade(); } },
       { icon: "star", title: "Ratings, notes & reports", note: `${s.rated} rated · ${s.noted} notes · ${reports.length} saved reports`, onClick: () => openNotes() },
       { icon: "fullscreen", title: "Big Screen Mode", note: "Play with a controller on a TV or large screen", onClick: () => { $("#tg-hub-dialog").close(); window.TurboBigScreen?.open?.(); } },
       { icon: "performance", title: "Performance Center", note: `${PF.PRESETS[PERF.state.preset]?.name || "Custom"} · Overlay ${PERF.state.overlay ? "on" : "off"} · Presets, benchmark & supported game limits`, onClick: () => { $("#tg-hub-dialog").close(); openPerformance(); } },
@@ -7504,7 +8465,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     body.replaceChildren();
     const list = el("div", { class: "tg-shortcut-list" });
     for (const [keys, text] of [
-      [["/"], "Focus search"], [["Ctrl", "K"], "Open search suggestions"], [["R"], "Random game"], [["C"], "Collections"], [["S"], "Stats and achievements"], [["T"], "Themes and layout"], [["P"], "Proxies"], [["H"], "Turbo Hub"], [["F"], "Focus mode while a game is open"], [["G"], "Game guide, rating and notes while a game is open"], [["Enter"], "Play the selected game or apply a search"], [["Esc"], "Close the player or an open panel"]
+      [["/"], "Focus search"], [["Ctrl", "K"], "Open search suggestions"], [["R"], "Random game"], [["C"], "Collections"], [["S"], "Stats and achievements"], [["T"], "Themes and layout"], [["P"], "Proxies"], [["H"], "Turbo Hub"], [["M"], "My Arcade"], [["F"], "Focus mode while a game is open"], [["G"], "Game guide, rating and notes while a game is open"], [["Enter"], "Play the selected game or apply a search"], [["Esc"], "Close the player or an open panel"]
     ]) {
       const keysBox = el("span", { class: "tg-shortcut-keys" });
       keys.forEach((key, index) => { if (index) keysBox.append(" + "); keysBox.append(el("kbd", {}, key)); });
@@ -7514,7 +8475,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     openSheet(dialog);
   }
   function readRawLibrary(key) {
-    try { const raw = JSON.parse(localStorage.getItem(`turbogames:${key}`) || "[]"); return Array.isArray(raw) ? raw.filter(id => typeof id === "string" && itemsById.has(id)) : []; }
+    try { const raw = JSON.parse(localStorage.getItem(profileKey(key)) || "[]"); return Array.isArray(raw) ? raw.filter(id => typeof id === "string" && itemsById.has(id)) : []; }
     catch { return []; }
   }
   function openBackup() {
@@ -7563,6 +8524,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       favorites: readRawLibrary("favorites"), recent: readRawLibrary("recent"),
       playlists, stats, ratings, profile, reports: reports.slice(0, 50), passport: passportState,
       saves: S.buildLibrarySaves({ entries: saveEntriesRaw(), meta: manager.meta, slots: manager.slots, checkpoints: manager.checkpoints, describe: id => saveGameInfo(id) }),
+      arcade: { layout: arcadeLayout, showcase: arcadeShowcase, challengeLinks },
       performance: PF.clone(PERF.state),
       look: {
         theme: prefs.theme, density: prefs.density, motion: prefs.motion, glow: prefs.glow,
@@ -7610,8 +8572,13 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     if (snapshot.stats && typeof snapshot.stats === "object") { store.set("plus:stats", snapshot.stats); stats = loadStats(); }
     if (snapshot.passport && typeof snapshot.passport === "object") { store.set("plus:passport", P.normalizeState(snapshot.passport)); passportState = P.normalizeState(store.get("plus:passport", null)); }
     if (snapshot.ratings && typeof snapshot.ratings === "object") { store.set("plus:ratings", snapshot.ratings); ratings = loadRatings(); }
-    if (snapshot.profile && typeof snapshot.profile === "object") { store.set("plus:profile", snapshot.profile); profile = loadProfile(); }
+    if (snapshot.profile && typeof snapshot.profile === "object") { store.set("plus:profile", snapshot.profile); profile = loadProfile(); TP?.syncActive?.(profile); }
     if (Array.isArray(snapshot.reports)) { store.set("plus:reports", snapshot.reports); reports = loadReports(); }
+    if (snapshot.arcade && typeof snapshot.arcade === "object") {
+      if (snapshot.arcade.layout) { arcadeLayout = sanitizeArcadeLayout(snapshot.arcade.layout); store.set("plus:arcade:layout", arcadeLayout); }
+      if (Array.isArray(snapshot.arcade.showcase)) { arcadeShowcase = sanitizeArcadeShowcase(snapshot.arcade.showcase); store.set("plus:arcade:showcase", arcadeShowcase); }
+      if (Array.isArray(snapshot.arcade.challengeLinks)) { challengeLinks = sanitizeChallengeLinks(snapshot.arcade.challengeLinks); store.set("plus:challengeLinks", challengeLinks); }
+    }
     if (snapshot.look && typeof snapshot.look === "object") {
       const look = snapshot.look;
       if (THEMES.some(theme => theme.id === look.theme)) prefs.theme = look.theme;
@@ -7726,6 +8693,26 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       if (typeof data.profile.avatar === "string" && AVATARS.includes(data.profile.avatar)) profile.avatar = data.profile.avatar;
       if (typeof data.profile.color === "string" && /^#[0-9a-f]{6}$/i.test(data.profile.color)) profile.color = data.profile.color.toLowerCase();
     }
+    if (data.arcade && typeof data.arcade === "object") {
+      if (data.arcade.layout) {
+        const nextLayout = sanitizeArcadeLayout(data.arcade.layout);
+        arcadeLayout = nextLayout;
+        changes += 1;
+      }
+      if (Array.isArray(data.arcade.showcase)) {
+        const validIds = new Set(ACHIEVEMENTS.map(achievement => achievement.id));
+        arcadeShowcase = [...new Set(data.arcade.showcase.filter(id => validIds.has(id)))].slice(0, 3);
+        changes += 1;
+      }
+      if (Array.isArray(data.arcade.challengeLinks)) {
+        const incomingLinks = sanitizeChallengeLinks(data.arcade.challengeLinks);
+        const known = new Set(challengeLinks.map(entry => entry.url));
+        let addedLinks = 0;
+        for (const entry of incomingLinks) if (!known.has(entry.url)) { challengeLinks.push(entry); known.add(entry.url); addedLinks += 1; }
+        challengeLinks = challengeLinks.slice(0, 40);
+        if (addedLinks) changes += addedLinks;
+      }
+    }
     if (Array.isArray(data.reports)) {
       const existing = new Set(reports.map(report => report.id));
       for (const entry of data.reports.slice(0, 50)) {
@@ -7816,6 +8803,12 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     saveRatings();
     saveProfile();
     saveReports();
+    if (data.arcade && typeof data.arcade === "object") {
+      arcadeShowcase = sanitizeArcadeShowcase(arcadeShowcase);
+      store.set("plus:arcade:layout", arcadeLayout);
+      store.set("plus:arcade:showcase", arcadeShowcase);
+      store.set("plus:challengeLinks", challengeLinks);
+    }
     ensurePassportSelection();
     T.refreshRemoteState?.();
     T.render();
@@ -7962,7 +8955,8 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
   }
 
   function openTarget(target) {
-    if (target === "collections") openCollections();
+    if (target === "arcade") openMyArcade();
+    else if (target === "collections") openCollections();
     else if (target === "stats") openStats();
     else if (target === "passport") openPassport();
     else if (target === "themes") openThemes();
@@ -8026,7 +9020,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
         return;
       }
       if (document.querySelector("dialog.tg-sheet[open]")) return;
-      const map = { r: "random", c: "collections", s: "stats", t: "themes", p: "proxies", h: "hub", "?": "shortcuts" };
+      const map = { r: "random", c: "collections", s: "stats", t: "themes", p: "proxies", h: "hub", m: "arcade", "?": "shortcuts" };
       if (map[key]) {
         event.preventDefault();
         openTarget(map[key]);
@@ -8096,30 +9090,40 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
   // Track storage changes from other tabs for our own data.
   window.addEventListener("storage", event => {
     if (event.storageArea !== localStorage) return;
-    if (event.key === null || event.key === "turbogames:plus:playlists") {
+    if (event.key === null || event.key === profileKey("plus:playlists")) {
       playlists = loadPlaylists();
       updatePlusBadges();
       renderShelves();
       if (dialogIsOpen("tg-collections-dialog")) renderCollections();
       if (dialogIsOpen("tg-collection-picker-dialog")) renderPicker();
+      if (dialogIsOpen("tg-arcade-dialog")) renderMyArcade();
     }
-    if (event.key === null || event.key === "turbogames:plus:stats") {
+    if (event.key === null || event.key === profileKey("plus:stats")) {
       stats = loadStats();
       refreshStatUI();
       renderShelves();
+      if (dialogIsOpen("tg-arcade-dialog")) renderMyArcade();
     }
-    if (event.key === null || event.key === "turbogames:plus:passport") {
+    if (event.key === null || event.key === profileKey("plus:passport")) {
       passportState = P.normalizeState(store.get("plus:passport", null));
       refreshPassportUI();
       renderShelves();
+      if (dialogIsOpen("tg-arcade-dialog")) renderMyArcade();
     }
-    if (event.key === null || event.key === "turbogames:theme") {
+    if (event.key === null || event.key === profileKey("plus:ratings") || event.key === profileKey("plus:arcade:layout") || event.key === profileKey("plus:arcade:showcase") || event.key === profileKey("plus:challengeLinks")) {
+      ratings = loadRatings();
+      arcadeLayout = sanitizeArcadeLayout(store.get("plus:arcade:layout", null));
+      arcadeShowcase = sanitizeArcadeShowcase(store.get("plus:arcade:showcase", []));
+      challengeLinks = sanitizeChallengeLinks(store.get("plus:challengeLinks", []));
+      if (dialogIsOpen("tg-arcade-dialog")) renderMyArcade();
+    }
+    if (event.key === null || event.key === deviceKey("theme")) {
       Object.assign(prefs, loadPrefs());
       applyTheme(false);
       if (dialogIsOpen("tg-theme-dialog")) renderTheme();
     }
-    if (event.key === null || event.key === "turbogames:performance") {
-      const next = store.get(PERF_KEY, null);
+    if (event.key === null || event.key === deviceKey("performance")) {
+      const next = deviceStore.get(PERF_KEY, null);
       if (next && typeof next === "object") {
         PERF.state = PF.normalize(next);
         applyPerformance({ persist: false });
@@ -8169,9 +9173,10 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
 
   // Existing tabs can change Saved/Recent from another tab without a custom event.
   window.addEventListener("storage", event => {
-    if (event.key === "turbogames:favorites" || event.key === "turbogames:recent" || event.key === null) {
+    if (event.key === profileKey("favorites") || event.key === profileKey("recent") || event.key === null) {
       updatePlusBadges();
       scheduleShelves();
+      if (dialogIsOpen("tg-arcade-dialog")) renderMyArcade();
     }
   });
 
@@ -8218,7 +9223,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
   (function openFromUrl() {
     const params = new URLSearchParams(location.search);
     const panel = params.get("panel");
-    if (panel && ["collections", "stats", "passport", "themes", "performance", "proxies", "backup", "saves", "offline", "shortcuts", "hub", "random", "advanced"].includes(panel)) {
+    if (panel && ["arcade", "collections", "stats", "passport", "themes", "performance", "proxies", "backup", "saves", "offline", "shortcuts", "hub", "random", "advanced"].includes(panel)) {
       setTimeout(() => openTarget(panel), 60);
     } else if (params.get("list")) {
       setTimeout(() => openCollections("shared-preview"), 80);

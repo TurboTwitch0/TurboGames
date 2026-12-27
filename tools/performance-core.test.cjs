@@ -154,13 +154,13 @@ test('attributes drive CSS and runtime datasets and stay compatible with legacy 
   assert.equal(offEffects.glow, 'off');
 });
 
-test('only the 61 first-party canvas originals receive game controls', () => {
+test('only the 71 first-party canvas originals receive game controls', () => {
   const items = catalog();
   const supported = items.filter(item => PF.supportsCanvasControls(item));
-  assert.equal(supported.length, 61);
+  assert.equal(supported.length, 71);
   const arcade = supported.filter(item => item.playerAssets === 'arcade');
   const tgo = supported.filter(item => /^library-source\/html5-games\/tgo-/.test(item.id));
-  assert.equal(arcade.length, 12);
+  assert.equal(arcade.length, 22);
   assert.equal(tgo.length, 48);
   assert.equal(supported.filter(item => item.id === 'orbit-breaker').length, 1);
   for (const item of supported) {

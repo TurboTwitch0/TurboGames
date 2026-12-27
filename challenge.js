@@ -84,7 +84,7 @@
     const own = core.cleanText(raw && raw.name, core.NAME_MAX);
     if (own) return { name: own };
     // Use the local TurboGames profile name until this page has its own name.
-    const profile = readJson("turbogames:plus:profile", null);
+    const profile = readJson(window.TurboProfiles?.key ? window.TurboProfiles.key("plus:profile") : "turbogames:plus:profile", null);
     const profileName = core.cleanText(profile && profile.name, core.NAME_MAX);
     return { name: profileName || "Challenger" };
   })();

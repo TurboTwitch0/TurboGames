@@ -38,10 +38,11 @@
     { id: "expert", label: "Expert", note: "4 or more crates. A real puzzle." }
   ]);
   const DIFFICULTY_IDS = Object.freeze(DIFFICULTIES.map(item => item.id));
+  const profileKey = logical => (typeof window !== "undefined" && window.TurboProfiles?.key) ? window.TurboProfiles.key(logical) : "turbogames:" + logical;
   const KEYS = Object.freeze({
-    drafts: "turbogames:workshop:drafts",
-    levels: "turbogames:workshop:levels",
-    prefs: "turbogames:workshop:prefs"
+    drafts: profileKey("workshop:drafts"),
+    levels: profileKey("workshop:levels"),
+    prefs: profileKey("workshop:prefs")
   });
   /* Additional original puzzle games can register here later. Each game keeps
      its own validator, level format and play page. Sokoban Warehouse is first. */

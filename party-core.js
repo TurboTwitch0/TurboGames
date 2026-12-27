@@ -32,12 +32,13 @@
     "🦊", "🐼", "🐸", "🐙", "🦄", "🐯", "🐨", "🦁",
     "🐵", "🐧", "🐳", "🦖", "🐝", "🦋", "🐰", "🐬"
   ]);
+  const profileKey = logical => (typeof window !== "undefined" && window.TurboProfiles?.key) ? window.TurboProfiles.key(logical) : "turbogames:" + logical;
   const KEYS = Object.freeze({
-    active: "turbogames:party:active",
-    history: "turbogames:party:history",
-    playlists: "turbogames:party:playlists",
-    setup: "turbogames:party:setup",
-    prefs: "turbogames:party:prefs"
+    active: profileKey("party:active"),
+    history: profileKey("party:history"),
+    playlists: profileKey("party:playlists"),
+    setup: profileKey("party:setup"),
+    prefs: profileKey("party:prefs")
   });
   const PHASES = Object.freeze(["pass", "playing", "result", "round-result", "podium"]);
 

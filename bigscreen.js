@@ -241,7 +241,7 @@
     return Boolean(T.favorites?.has?.(id));
   }
   function recentItems() {
-    const raw = loadStore("turbogames:recent", []);
+    const raw = loadStore(window.TurboProfiles?.key ? window.TurboProfiles.key("recent") : "turbogames:recent", []);
     return Array.isArray(raw) ? raw.map(id => verifiedById.get(id)).filter(Boolean) : [];
   }
   function currentList() {
@@ -1690,7 +1690,9 @@
   window.addEventListener("pageshow", event => { if (event.persisted && open) startLoop(); });
   window.addEventListener("storage", event => {
     if (!open) return;
-    if (event.key === null || event.key === "turbogames:favorites" || event.key === "turbogames:recent" || event.key === "turbogames:bigscreen") {
+    const favoritesKey = window.TurboProfiles?.key ? window.TurboProfiles.key("favorites") : "turbogames:favorites";
+    const recentKey = window.TurboProfiles?.key ? window.TurboProfiles.key("recent") : "turbogames:recent";
+    if (event.key === null || event.key === favoritesKey || event.key === recentKey || event.key === "turbogames:bigscreen") {
       if (event.key === "turbogames:bigscreen") { prefs = loadPrefs(); renderHints(); }
       else if (!anyBsDialogOpen()) renderLibrary({ focus: false });
     }

@@ -79,6 +79,7 @@
     <script src="game-categories.js" defer data-provides="TurboGameCategories"></script>
     <script src="cover-art.js" defer></script>
     <script src="source-recovery.js" defer data-provides="TurboSourceRecovery"></script>
+    <script src="profile-core.js" defer></script>
     <script src="performance-core.js" defer data-provides="TurboPerformanceCore"></script>
     <script src="app.js" defer></script>
     <script src="proxy-destinations.js" defer></script>
@@ -154,6 +155,7 @@
           <a id="tg-party-button" class="library-shortcut tg-party-button" href="party.html" aria-label="Open TurboGames Party Cup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l4-11 7 7-11 4Z"/><path d="M14 4l1.2 2.4M18.5 3.5l.4 2.7M21 9l-2.4 1M10.5 3l.8 1.8"/></svg><span class="shortcut-label">Party</span></a>
           <a id="tg-challenge-button" class="library-shortcut tg-challenge-button" href="challenge.html" aria-label="Open TurboGames Challenge a Friend"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 12 20 5M18 3l2 2-2 2"/></svg><span class="shortcut-label">Challenge</span></a>
           <a id="tg-workshop-button" class="library-shortcut tg-workshop-button" href="workshop.html" aria-label="Open TurboGames Workshop"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></svg><span class="shortcut-label">Workshop</span></a>
+          <button id="tg-my-arcade-button" class="library-shortcut tg-my-arcade-button" type="button" data-tg-open="arcade" aria-label="Open My Arcade dashboard" aria-haspopup="dialog" title="My Arcade"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 8v8l8 5 8-5V8Zm0 0v18M4 8l8 5 8-5"/></svg><span class="shortcut-label">My Arcade</span></button>
           <button id="tg-hub-button" class="library-shortcut tg-hub-button" type="button" aria-label="Open Turbo Hub" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.6"/><rect x="14" y="4" width="6" height="6" rx="1.6"/><rect x="4" y="14" width="6" height="6" rx="1.6"/><rect x="14" y="14" width="6" height="6" rx="1.6"/></svg><span class="shortcut-label">Hub</span></button>
         </nav>
         <button id="tg-mobile-menu" class="tg-mobile-menu" type="button" aria-label="Open navigation menu" aria-controls="tg-nav-sheet" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
@@ -316,7 +318,7 @@
         </section>
       </main>
 
-      <footer class="footer"><a class="brand footer-brand" href="#top"><img class="brand-symbol" src="assets/brand/turbogames-mark.svg" width="36" height="36" alt="" /><span>Turbo<span class="brand-accent">Games</span></span></a><div class="footer-links"><div class="tg-footer-tools"><button type="button" data-tg-open="collections">Collections</button><button type="button" data-tg-open="stats">Stats &amp; achievements</button><button type="button" data-tg-open="themes">Themes &amp; homepage</button><button type="button" data-tg-open="performance">Performance Center</button><button type="button" data-tg-open="proxies">Proxies</button><button type="button" data-tg-open="backup">Backup &amp; restore</button><button type="button" data-tg-open="saves">Save Manager</button><button type="button" data-tg-open="offline">Offline Games</button><a href="health.html">Game Health</a></div><a href="google-sites.html">Add to Google Sites ↗</a><a href="https://docs.google.com/document/d/1_FmH3BlSBQI7FGgAQL59-ZPe8eCxs35wel6JUyVaG8Q/preview">Credits ↗</a><span>Your library and supported game saves stay in this browser.<br />Some games load files from their original sites.</span></div></footer>
+      <footer class="footer"><a class="brand footer-brand" href="#top"><img class="brand-symbol" src="assets/brand/turbogames-mark.svg" width="36" height="36" alt="" /><span>Turbo<span class="brand-accent">Games</span></span></a><div class="footer-links"><div class="tg-footer-tools"><button type="button" data-tg-open="arcade">My Arcade</button><button type="button" data-tg-open="collections">Collections</button><button type="button" data-tg-open="stats">Stats &amp; achievements</button><button type="button" data-tg-open="themes">Themes &amp; homepage</button><button type="button" data-tg-open="performance">Performance Center</button><button type="button" data-tg-open="proxies">Proxies</button><button type="button" data-tg-open="backup">Backup &amp; restore</button><button type="button" data-tg-open="saves">Save Manager</button><button type="button" data-tg-open="offline">Offline Games</button><a href="health.html">Game Health</a></div><a href="google-sites.html">Add to Google Sites ↗</a><a href="https://docs.google.com/document/d/1_FmH3BlSBQI7FGgAQL59-ZPe8eCxs35wel6JUyVaG8Q/preview">Credits ↗</a><span>Your library and supported game saves stay in this browser.<br />Some games load files from their original sites.</span></div></footer>
     </div>
 
     <dialog id="mobile-filter-dialog" class="mobile-filter-dialog" aria-labelledby="mobile-filter-title">
@@ -347,6 +349,7 @@
             <button type="button" data-tg-nav="search">Search</button>
             <button type="button" data-tg-nav="filters">Filters</button>
             <button type="button" data-tg-open="hub">Turbo Hub</button>
+            <button type="button" data-tg-open="arcade">My Arcade</button>
             <button type="button" data-tg-open="collections">Collections</button>
             <button type="button" data-tg-open="offline">Offline Games</button>
             <button type="button" data-tg-open="saves">Save Manager</button>
@@ -436,6 +439,13 @@
       <div class="tg-sheet-shell tg-sheet-small">
         <header class="tg-sheet-head"><div><p class="eyebrow">Feeling lucky</p><h2 id="tg-random-title">Surprise me</h2></div><button class="icon-button close-button tg-close" type="button" data-tg-close aria-label="Close random picker"><span aria-hidden="true">×</span></button></header>
         <div id="tg-random-body" class="tg-sheet-body"></div>
+      </div>
+    </dialog>
+
+    <dialog id="tg-arcade-dialog" class="tg-sheet tg-arcade" aria-labelledby="tg-arcade-title">
+      <div class="tg-sheet-shell tg-arcade-shell">
+        <header class="tg-sheet-head"><div><p class="eyebrow">Personal dashboard</p><h2 id="tg-arcade-title">My Arcade</h2></div><button class="icon-button close-button tg-close" type="button" data-tg-close aria-label="Close My Arcade"><span aria-hidden="true">×</span></button></header>
+        <div id="tg-arcade-body" class="tg-sheet-body"></div>
       </div>
     </dialog>
 

@@ -19,10 +19,11 @@
   const TYPES = Object.freeze(["score", "time", "seed"]);
   const TYPE_LABELS = Object.freeze({ score: "Score to beat", time: "Time trial", seed: "Same seed" });
   const TYPE_SHORT = Object.freeze({ score: "Score", time: "Time", seed: "Seed" });
+  const profileKey = logical => (typeof window !== "undefined" && window.TurboProfiles?.key) ? window.TurboProfiles.key(logical) : "turbogames:" + logical;
   const KEYS = Object.freeze({
-    history: "turbogames:challenge:history",
-    records: "turbogames:challenge:records",
-    prefs: "turbogames:challenge:prefs"
+    history: profileKey("challenge:history"),
+    records: profileKey("challenge:records"),
+    prefs: profileKey("challenge:prefs")
   });
   const GAMES = Object.freeze({
     "top-down-racer": Object.freeze({

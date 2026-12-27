@@ -253,10 +253,11 @@
   document.documentElement.classList.toggle("is-embedded", embedded);
   const sessionSaves = new Map();
   const memorySaves = new Map();
+  const profileStorageKey = logical => window.TurboProfiles?.key ? window.TurboProfiles.key(logical) : `turbogames:${logical}`;
   function readLibrary(key, fallback = []) {
     if (unreadableLibraries.has(key)) return fallback;
     let raw;
-    try { raw = localStorage.getItem(`turbogames:${key}`); }
+    try { raw = localStorage.getItem(profileStorageKey(key)); }
     catch { return fallback; }
     try {
       const data = raw === null ? [] : JSON.parse(raw);
@@ -375,7 +376,7 @@
   const featuredDots = [];
 
   const localSource = item => item.source.split("/").map(encodeURIComponent).join("/");
-  const saveKey = item => `turbogames:save:${item.id}`;
+  const saveKey = item => profileStorageKey(`save:${item.id}`);
   const cleanValues = input => {
     const result = Object.create(null);
     if (!input || typeof input !== "object" || Array.isArray(input)) return result;
@@ -392,7 +393,7 @@
   function quarantineCorruptSave(id, raw) {
     if (typeof raw !== "string" || !raw || raw.length > 4 * 1024 * 1024) return;
     try {
-      const key = "turbogames:savemgr:quarantine";
+      const key = profileStorageKey("savemgr:quarantine");
       const parsed = JSON.parse(localStorage.getItem(key) || "[]");
       const list = Array.isArray(parsed) ? parsed.filter(entry => entry && typeof entry.id === "string" && typeof entry.raw === "string") : [];
       if (list.some(entry => entry.id === id && entry.raw === raw)) return;
@@ -505,7 +506,7 @@
       return false;
     }
     try {
-      localStorage.setItem(`turbogames:${key}`, JSON.stringify(value));
+      localStorage.setItem(profileStorageKey(key), JSON.stringify(value));
       failedLibraryWrites.delete(key);
       if (!failedLibraryWrites.size && libraryNote.textContent === libraryStorageWarning) libraryNote.textContent = "";
       return true;
@@ -537,7 +538,9 @@
   window.addEventListener("storage", event => {
     try { if (event.storageArea !== localStorage) return; }
     catch { return; }
-    if (event.key === null || event.key === "turbogames:favorites") {
+    const favoritesKey = profileStorageKey("favorites");
+    const recentKey = profileStorageKey("recent");
+    if (event.key === null || event.key === favoritesKey) {
       if (event.key === null) pendingFavorites.clear();
       const latest = favoriteSnapshot();
       favorites.clear();
@@ -547,12 +550,12 @@
         if (item) updateSaveButton(button, item);
       });
     }
-    if (event.key === null || event.key === "turbogames:recent") {
+    if (event.key === null || event.key === recentKey) {
       if (event.key === null) pendingRecent = [];
       recent = recentSnapshot();
       renderRecentShelf();
     }
-    if (event.key === null || event.key === "turbogames:favorites" || event.key === "turbogames:recent") {
+    if (event.key === null || event.key === favoritesKey || event.key === recentKey) {
       updateLibraryCounts();
       if (category === "saved" || category === "recent") render({ preserveGrid: true });
     }
@@ -2724,7 +2727,7 @@
     keyFor: id => saveKey({ id }),
     storageAvailable() {
       try {
-        const probe = "turbogames:__save_probe";
+        const probe = profileStorageKey("__save_probe");
         localStorage.setItem(probe, "1");
         localStorage.removeItem(probe);
         return true;
@@ -2732,10 +2735,11 @@
     },
     entries() {
       const found = new Map();
+      const savePrefix = (window.TurboProfiles?.prefixFor ? window.TurboProfiles.prefixFor(window.TurboProfiles.activeId()) : "turbogames:") + "save:";
       try {
         for (let i = 0; i < localStorage.length; i += 1) {
           const key = localStorage.key(i);
-          if (key && key.startsWith("turbogames:save:")) found.set(key.slice("turbogames:save:".length), localStorage.getItem(key));
+          if (key && key.startsWith(savePrefix)) found.set(key.slice(savePrefix.length), localStorage.getItem(key));
         }
       } catch {}
       for (const [id, data] of memorySaves) if (!found.has(id)) { try { found.set(id, JSON.stringify(data)); } catch {} }
