@@ -247,8 +247,9 @@
   }
 
   function burst(x, y, ink, size = 8) {
-    if (a.reduceMotion) return;
-    for (let i = 0; i < size; i++) {
+    if (a.reduceMotion || a.particleRate <= 0) return;
+    const count = Math.round(size * a.particleRate);
+    for (let i = 0; i < count; i++) {
       const angle = Math.random() * Math.PI * 2, speed = 1.2 + Math.random() * 2.9;
       particles.push({ x, y, ink, vx: speed * Math.cos(angle), vy: 1.5 + speed * Math.sin(angle), life: .25 + Math.random() * .26 });
     }

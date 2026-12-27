@@ -10,7 +10,7 @@
      the worker, so a new release is never blocked by an old worker.
    - The new shell is installed and validated before skipWaiting. Activation
      removes only old shell caches. */
-const SW_VERSION = "2026-12-26.2";
+const SW_VERSION = "2026-12-26.3";
 importScripts("/offline-core.js?v=" + SW_VERSION);
 const C = self.TurboOfflineCore;
 const ORIGIN = self.location.origin;

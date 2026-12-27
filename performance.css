@@ -1,0 +1,194 @@
+/* TurboGames Performance Center: setting effects, panel and overlay. */
+
+/* Animations: Off reuses the calm-motion behavior. Reduced calms decorative
+   motion while keeping short feedback transitions. */
+html[data-animations="off"] *, html[data-animations="off"] *::before, html[data-animations="off"] *::after,
+html[data-reduced-motion="on"] *, html[data-reduced-motion="on"] *::before, html[data-reduced-motion="on"] *::after {
+  animation-duration: .001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .001ms !important;
+  scroll-behavior: auto !important;
+}
+html[data-animations="reduced"] .tg-shelf,
+html[data-animations="reduced"] .tg-shelf-track > *,
+html[data-animations="reduced"] .tg-levelup,
+html[data-animations="reduced"] .tg-levelup-card,
+html[data-animations="reduced"] .tg-random-stage.is-spinning .tg-random-art { animation: none !important; }
+html[data-animations="reduced"] .tg-sheet[open],
+html[data-animations="reduced"] .tg-toast,
+html[data-animations="reduced"] .tg-suggestions { animation-duration: .12s !important; }
+html[data-animations="reduced"] .card-art,
+html[data-animations="reduced"] .tg-mini-art,
+html[data-animations="reduced"] .tg-mini-art img,
+html[data-animations="reduced"] .game-card,
+html[data-animations="reduced"] .tg-hub-card,
+html[data-animations="reduced"] .tg-shelf,
+html[data-animations="reduced"] .tg-daily,
+html[data-animations="reduced"] .recent-shelf { transition-duration: .08s !important; }
+
+/* Background effects: blur, glow and large gradients. */
+html[data-bg-effects="off"] .welcome::before { display: none !important; }
+html[data-bg-effects="off"] .recent-shelf { background: var(--panel) !important; }
+html[data-bg-effects="off"] .topbar,
+html[data-bg-effects="off"] .save-game,
+html[data-bg-effects="off"] .card-collect,
+html[data-bg-effects="off"] .tg-sheet,
+html[data-bg-effects="off"] .tg-sheet::backdrop,
+html[data-bg-effects="off"] .game-dialog::backdrop,
+html[data-bg-effects="off"] .mobile-filter-dialog::backdrop,
+html[data-bg-effects="off"] .tg-sheet::backdrop,
+html[data-bg-effects="off"] .tg-levelup,
+html[data-bg-effects="off"] .tgo-overlay {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html[data-bg-effects="off"] .tg-sheet { background: var(--bg); }
+html[data-bg-effects="off"] .tg-levelup-glow { display: none !important; }
+html[data-bg-effects="reduced"] .topbar,
+html[data-bg-effects="reduced"] .tg-sheet::backdrop,
+html[data-bg-effects="reduced"] .game-dialog::backdrop,
+html[data-bg-effects="reduced"] .mobile-filter-dialog::backdrop,
+html[data-bg-effects="reduced"] .tg-sheet,
+html[data-bg-effects="reduced"] .tg-levelup {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html[data-bg-effects="reduced"] .welcome::before { opacity: .42; filter: none; }
+
+/* During the device benchmark only the open panel and its canvas are painted,
+   so page animations and backdrop blur do not distort the frame measurement. */
+html[data-perf-benchmarking="on"] body > :not(dialog[open]):not(script):not(style) { visibility: hidden !important; }
+html[data-perf-benchmarking="on"] dialog[open],
+html[data-perf-benchmarking="on"] dialog[open]::backdrop { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html[data-perf-benchmarking="on"] dialog[open] * { animation-play-state: paused !important; }
+
+/* Performance Center dialog */
+.tg-sheet.tg-performance { width: min(880px, calc(100vw - 24px)); }
+.tg-perf-body { gap: 16px; }
+.tg-perf-hero {
+  display: grid; gap: 12px; padding: 16px 18px; border: 1px solid color-mix(in srgb, var(--lime) 38%, var(--line));
+  border-radius: 18px; background: linear-gradient(150deg, color-mix(in srgb, var(--lime) 10%, var(--panel)), var(--panel) 68%);
+}
+.tg-perf-hero-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.tg-perf-hero-copy { display: grid; gap: 4px; min-width: 0; }
+.tg-perf-hero-copy strong { font-size: 19px; letter-spacing: -.4px; }
+.tg-perf-hero-copy span { color: var(--muted); font-size: 11px; line-height: 1.5; }
+.tg-perf-kicker { color: var(--lime) !important; font: 9px var(--mono); letter-spacing: 1px; text-transform: uppercase; }
+.tg-perf-hero-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tg-perf-preset-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; }
+.tg-perf-preset {
+  display: grid; align-content: start; gap: 5px; min-height: 112px; padding: 12px 12px 11px; border: 1px solid var(--line);
+  border-radius: 14px; background: var(--panel); color: var(--ink); text-align: left; font: inherit;
+  transition: border-color .16s, background .16s, transform .16s;
+}
+.tg-perf-preset:hover { border-color: color-mix(in srgb, var(--lime) 55%, var(--line)); transform: translateY(-1px); }
+.tg-perf-preset[aria-pressed="true"] {
+  border-color: var(--lime); background: color-mix(in srgb, var(--lime) 13%, var(--panel));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--lime) 45%, transparent) inset;
+}
+.tg-perf-preset strong { font-size: 13px; letter-spacing: -.2px; }
+.tg-perf-preset small { color: var(--muted); font-size: 10px; line-height: 1.4; }
+.tg-perf-preset .tg-perf-preset-badge { color: var(--lime); font: 8px var(--mono); letter-spacing: .8px; text-transform: uppercase; }
+.tg-perf-preset.is-active-tag strong::after { content: " · Active"; color: var(--lime); font-size: 10px; font-weight: 600; }
+.tg-perf-group { display: grid; gap: 9px; }
+.tg-perf-group-head { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
+.tg-perf-group-head h3 { font-size: 15px; margin: 0; }
+.tg-perf-group-head svg { width: 16px; height: 16px; fill: none; stroke: var(--lime); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tg-perf-settings { display: grid; gap: 7px; }
+.tg-perf-setting {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  padding: 11px 13px; border: 1px solid var(--line); border-radius: 13px; background: var(--panel);
+}
+.tg-perf-setting-copy { display: grid; gap: 3px; min-width: 190px; flex: 1 1 250px; }
+.tg-perf-setting-copy strong { font-size: 12px; font-weight: 650; }
+.tg-perf-setting-copy span { color: var(--muted); font-size: 10px; line-height: 1.45; }
+.tg-perf-setting .tg-segment { flex: 0 0 auto; flex-wrap: wrap; justify-content: flex-end; }
+.tg-perf-setting .tg-segment-button { min-height: 38px; padding: 7px 11px; }
+.tg-perf-overlay-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  padding: 13px 15px; border: 1px solid var(--line); border-radius: 15px; background: var(--panel);
+}
+.tg-perf-overlay-card .tg-perf-setting-copy { min-width: 220px; }
+.tg-perf-bench { display: grid; gap: 11px; padding: 14px 15px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+.tg-perf-bench-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.tg-perf-bench-head h3 { font-size: 16px; }
+.tg-perf-bench-head p { margin: 4px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; max-width: 560px; }
+.tg-perf-bench-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tg-perf-bench-canvas { width: 100%; max-width: 420px; aspect-ratio: 2 / 1; height: auto; border: 1px solid var(--line); border-radius: 11px; background: #060a10; }
+.tg-perf-bench-canvas[hidden] { display: none; }
+.tg-perf-bench-status { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.tg-perf-bench-status.is-good { color: var(--lime); }
+.tg-perf-results { display: grid; gap: 10px; }
+.tg-perf-result-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.tg-perf-result {
+  display: grid; gap: 3px; padding: 10px 11px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--bg); min-width: 0;
+}
+.tg-perf-result strong { font-size: 17px; letter-spacing: -.4px; line-height: 1.15; overflow-wrap: anywhere; }
+.tg-perf-result span { color: var(--muted); font: 8px var(--mono); letter-spacing: .9px; text-transform: uppercase; }
+.tg-perf-recommend {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 12px 13px; border: 1px solid color-mix(in srgb, var(--lime) 45%, var(--line)); border-radius: 13px;
+  background: color-mix(in srgb, var(--lime) 9%, var(--bg));
+}
+.tg-perf-recommend-copy { display: grid; gap: 4px; min-width: 200px; flex: 1 1 260px; }
+.tg-perf-recommend-copy strong { font-size: 14px; color: var(--lime); }
+.tg-perf-recommend-copy ul { margin: 0; padding-left: 17px; color: var(--muted); font-size: 10px; line-height: 1.55; }
+.tg-perf-facts { display: grid; gap: 5px; padding: 11px 13px; border: 1px dashed var(--line); border-radius: 12px; }
+.tg-perf-fact { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 10px; }
+.tg-perf-fact span:first-child { color: var(--muted); }
+.tg-perf-fact span:last-child { text-align: right; overflow-wrap: anywhere; }
+.tg-perf-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.tg-perf-live { display: flex; flex-wrap: wrap; gap: 7px; }
+.tg-perf-live span {
+  display: inline-flex; align-items: center; min-height: 28px; padding: 5px 9px; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--bg); color: var(--muted); font: 9px var(--mono); letter-spacing: .5px;
+}
+.tg-perf-live span b { color: var(--ink); margin-left: 5px; font-weight: 700; }
+
+/* Optional lightweight performance overlay. It is display-only and never
+   takes pointer input. Popover keeps it above an open game dialog. */
+#tg-perf-overlay {
+  position: fixed; inset: auto max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) auto;
+  margin: 0; padding: 9px 11px 10px; width: min(296px, calc(100vw - 24px)); max-height: none; overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--lime) 42%, var(--line)); border-radius: 14px;
+  background: #0a1018f2; color: var(--ink); box-shadow: 0 16px 44px #000b;
+  font: 10px/1.4 var(--mono); text-align: left; pointer-events: none; z-index: 2147483000;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+#tg-perf-overlay[data-fallback="on"] { position: fixed; right: 12px; bottom: 12px; }
+html[data-bg-effects="off"] #tg-perf-overlay,
+html[data-bg-effects="reduced"] #tg-perf-overlay { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.tg-perf-overlay-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.tg-perf-overlay-head strong { font-size: 10px; letter-spacing: .6px; text-transform: uppercase; color: var(--lime); }
+.tg-perf-overlay-head span:last-child { margin-left: auto; color: var(--muted); font-size: 9px; }
+.tg-perf-overlay-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--lime); flex: 0 0 auto; }
+.tg-perf-overlay-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 5px 8px; }
+.tg-perf-overlay-grid > div { display: grid; gap: 1px; min-width: 0; padding: 5px 6px; border-radius: 7px; background: #ffffff08; }
+.tg-perf-overlay-grid .is-wide { grid-column: 1 / -1; }
+.tg-perf-overlay-grid span { color: var(--muted); font-size: 8px; letter-spacing: .6px; text-transform: uppercase; }
+.tg-perf-overlay-grid b { color: var(--ink); font-size: 11px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 760px) {
+  .tg-perf-preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tg-perf-preset { min-height: 98px; }
+  .tg-perf-result-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tg-perf-setting { align-items: stretch; }
+  .tg-perf-setting .tg-segment { width: 100%; justify-content: flex-start; }
+  .tg-perf-setting .tg-segment-button { flex: 1 1 auto; min-height: 42px; }
+}
+@media (max-width: 480px) {
+  .tg-perf-preset { padding: 10px 10px 9px; min-height: 92px; }
+  .tg-perf-preset strong { font-size: 12px; }
+  .tg-perf-setting { padding: 10px 11px; }
+  .tg-perf-setting .tg-segment-button { padding: 7px 9px; font-size: 10px; }
+  .tg-perf-hero { padding: 13px 13px; }
+  #tg-perf-overlay { width: min(252px, calc(100vw - 20px)); padding: 8px 9px; }
+  .tg-perf-overlay-grid b { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-animations="full"] .tg-shelf,
+  html[data-animations="full"] .tg-shelf-track > *,
+  html[data-animations="full"] .tg-sheet[open],
+  html[data-animations="full"] .tg-toast { animation-duration: .001ms !important; }
+}

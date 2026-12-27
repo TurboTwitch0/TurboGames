@@ -70,6 +70,8 @@ test("Cup points table and setup checks are clear", () => {
   assert.match(core.validateSetup({ ...base, players: duplicate }).errors.join(" "), /different/);
   assert.match(core.validateSetup({ ...base, games: ["darts-3000", "darts-3000", "bowling"] }).errors.join(" "), /different game/);
   assert.match(core.validateSetup({ ...base, roundsCount: 5, games: ["darts-3000", "bowling", "mini-putt"] }).errors.join(" "), /5 round games/);
+  assert.match(core.validateSetup({ ...base, playlist: [], games: [] }).errors[0], /Pick at least 3 playlist games for 3 rounds/, "the first message points to the playlist when too few games are selected");
+  assert.match(core.validateSetup({ ...base, roundsCount: 5, playlist: ["darts-3000", "bowling", "mini-putt"], games: ["darts-3000", "bowling", "mini-putt"] }).errors[0], /Pick at least 5 playlist games for 5 rounds/);
   assert.throws(() => core.createTournament({ ...base, roundsCount: 4 }), /3-round or 5-round/);
 });
 

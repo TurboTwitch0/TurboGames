@@ -139,17 +139,32 @@
     if (!host) return null;
     closeActiveDialog();
     const opts = options || {};
+    const previousFocus = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
     let settled = false;
-    const onKey = event => { if (event.key === "Escape") { event.preventDefault(); close(false); } };
+    const focusable = () => [...card.querySelectorAll("button:not([disabled]), input:not([disabled]):not([type=hidden]), textarea:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex='-1'])")]
+      .filter(node => !node.hidden && node.getClientRects().length > 0);
+    const onKey = event => {
+      if (event.key === "Escape") { event.preventDefault(); close(false); return; }
+      if (event.key !== "Tab") return;
+      const list = focusable();
+      if (!list.length) { event.preventDefault(); return; }
+      const first = list[0], last = list[list.length - 1];
+      const inside = card.contains(document.activeElement);
+      if (event.shiftKey && (!inside || document.activeElement === first)) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && (!inside || document.activeElement === last)) { event.preventDefault(); first.focus(); }
+    };
     const onBackdrop = event => { if (event.target === host) close(false); };
     function close(value) {
       if (settled) return;
       settled = true;
-      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("keydown", onKey, true);
       host.removeEventListener("click", onBackdrop);
       host.hidden = true;
       host.replaceChildren();
       dialogCloser = null;
+      if (previousFocus && previousFocus.isConnected && typeof previousFocus.focus === "function") {
+        try { previousFocus.focus({ preventScroll: true }); } catch { /* Focus is optional. */ }
+      }
       if (typeof opts.onClose === "function") opts.onClose(value);
     }
     const buttons = (opts.buttons || []).map(btn => el("button", {
@@ -170,12 +185,12 @@
     );
     host.replaceChildren(card);
     host.hidden = false;
-    document.addEventListener("keydown", onKey);
+    document.addEventListener("keydown", onKey, true);
     host.addEventListener("click", onBackdrop);
     dialogCloser = () => close(false);
     try {
-      const primary = card.querySelector(".ws-dialog-actions .ws-btn.primary");
-      if (primary) primary.focus({ preventScroll: true });
+      const target = (opts.focus && card.querySelector(opts.focus)) || card.querySelector(".ws-dialog-actions .ws-btn.primary") || card.querySelector(".ws-dialog-close");
+      if (target) target.focus({ preventScroll: true });
     } catch { /* Focus is optional. */ }
     return { close: () => close(false) };
   }
@@ -186,6 +201,7 @@
       openDialog({
         title: opts.title || "Are you sure?",
         text: opts.text || "",
+        focus: opts.danger ? "#workshop-dialog-cancel" : "#workshop-dialog-confirm",
         buttons: [
           { label: opts.cancelLabel || "Cancel", class: "ghost", id: "workshop-dialog-cancel", onClick: close => close() },
           { label: opts.confirmLabel || "Confirm", class: opts.danger ? "danger" : "primary", id: "workshop-dialog-confirm", onClick: close => { result = true; close(); } }
@@ -421,7 +437,11 @@
     host.append(el("section", { class: "ws-card", "aria-label": "How Workshop stores your work" },
       el("p", { class: "ws-kicker" }, "GOOD TO KNOW"),
       el("h2", { style: { margin: "4px 0 8px", fontSize: "20px" } }, "Your levels stay separate from built-in progress"),
-      el("p", { class: "ws-small" }, "Workshop levels, drafts and the collection are stored in this browser under their own keys. The built-in Sokoban Warehouse floors and records are not changed. Shared links hold only the level name, difficulty and grid. Imported files are checked as data and never run as code.")
+      el("p", { class: "ws-small" }, "Workshop levels, drafts and the collection are stored in this browser under their own keys. The built-in Sokoban Warehouse floors and records are not changed. Shared links hold only the level name, difficulty and grid. Imported files are checked as data and never run as code."),
+      el("div", { class: "ws-actions-row", style: { marginTop: "12px" } },
+        el("a", { class: "ws-btn ghost small", href: "index.html?play=library-source/html5-games/tgo-sokoban.html" }, "Play built-in Sokoban Warehouse"),
+        el("a", { class: "ws-btn ghost small", href: "index.html" }, "Back to TurboGames library")
+      )
     ));
   }
 
@@ -495,6 +515,9 @@
   /* ---------- Editor ---------- */
   function startEditorSession(options) {
     const opts = options || {};
+    // Keep any unfinished draft before another session replaces it.
+    if (screen === "editor" && session) flushDraft();
+    clearTimeout(draftTimer);
     cleanupPlay();
     closeActiveDialog();
     clearHash();
@@ -1031,6 +1054,7 @@
     openDialog({
       title: "Export level",
       text: `Save "${clean.name}" as a file or copy the JSON. The file holds level data only. Importing it later needs a new playtest before sharing.`,
+      focus: "#workshop-export-text",
       content: el("div", { class: "ws-import-body" }, area, feedback),
       buttons: [
         {
@@ -1060,26 +1084,31 @@
       placeholder: "Paste exported level JSON or a Workshop share link here",
       "aria-label": "Level data to import"
     });
+    const setFeedback = (message, kind) => {
+      feedback.textContent = message;
+      feedback.classList.toggle("is-good", kind === "good");
+      feedback.classList.toggle("is-bad", kind === "bad");
+    };
+    area.addEventListener("input", () => { if (feedback.textContent) setFeedback("", ""); });
     const file = el("input", { type: "file", id: "workshop-import-file", class: "ws-file", accept: ".json,.txt,application/json,text/plain" });
     file.addEventListener("change", async () => {
       const chosen = file.files && file.files[0];
       if (!chosen) return;
-      if (chosen.size > 60000) { feedback.textContent = "That file is too large for a Workshop level."; feedback.classList.remove("is-good"); return; }
+      if (chosen.size > 60000) { setFeedback("That file is too large for a Workshop level.", "bad"); return; }
       try {
         area.value = await chosen.text();
-        feedback.textContent = "File loaded. Select Import level to check it.";
-        feedback.classList.add("is-good");
+        setFeedback("File loaded. Select Import level to check it.", "good");
       } catch {
-        feedback.textContent = "The file could not be read.";
-        feedback.classList.remove("is-good");
+        setFeedback("The file could not be read.", "bad");
       }
     });
     openDialog({
       title: "Import a level",
       text: "Paste level data from an export file or a Workshop share link. Imported data is checked as plain text and never run as code. Imported levels need a playtest before you share them.",
+      focus: "#workshop-import-text",
       content: el("div", { class: "ws-import-body" },
         area,
-        el("label", { class: "ws-file-label", for: "workshop-import-file" }, "Or choose a level file (.json)"),
+        el("label", { class: "ws-file-label", for: "workshop-import-file" }, "Or choose a level file (.json or .txt)"),
         file,
         feedback
       ),
@@ -1090,8 +1119,7 @@
           onClick: close => {
             const result = core.importLevelText(area.value);
             if (!result.ok) {
-              feedback.textContent = result.reason;
-              feedback.classList.remove("is-good");
+              setFeedback(result.reason, "bad");
               return;
             }
             close();
@@ -1178,6 +1206,7 @@
     iframe.className = "ws-frame";
     iframe.id = "workshop-frame";
     iframe.title = `${play.level.name} · Sokoban Warehouse ${modeLabel}`;
+    iframe.tabIndex = 0;
     iframe.setAttribute("sandbox", "allow-scripts allow-same-origin");
     iframe.src = core.GAMES[core.GAME_ID].playPage + "?token=" + encodeURIComponent(play.token);
     frameWrap.append(iframe);
@@ -1213,6 +1242,8 @@
       const loading = $("workshop-loading");
       if (loading) loading.remove();
       try { play.iframe.contentWindow.postMessage({ type: "turbogames:workshop-load", token: play.token, level: play.level }, "*"); } catch { /* The frame may be gone. */ }
+      // Move keyboard focus into the game so arrow keys and WASD work right away.
+      try { play.iframe.focus({ preventScroll: true }); } catch { /* Focus is optional. */ }
       return;
     }
     if (message.type === "turbogames:workshop-solved") {
@@ -1343,9 +1374,12 @@
 
   /* ---------- Tutorial ---------- */
   function openTutorial(stepIndex) {
+    if (screen === "editor" && session) flushDraft();
+    clearTimeout(draftTimer);
     cleanupPlay();
     closeActiveDialog();
     clearHash();
+    session = null;
     tut = { step: core.clampInt(stepIndex || 0, 0, core.TUTORIAL.length - 1), phase: 0, state: null, miniRows: null, miniTool: "floor", complete: false, feedback: "" };
     initTutorialStep();
     setScreen("tutorial");
@@ -1696,6 +1730,12 @@
     window.addEventListener("pointerup", endPainting);
     window.addEventListener("pointercancel", endPainting);
     window.addEventListener("hashchange", () => { handleHashRoute(); });
+    // A reload or tab close must not drop a change made during the save debounce.
+    const flushPendingDraft = () => {
+      if (session && session.dirty && (screen === "editor" || screen === "play")) flushDraft();
+    };
+    window.addEventListener("pagehide", flushPendingDraft);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) flushPendingDraft(); });
     if (handleHashRoute()) return;
     renderHome();
   }

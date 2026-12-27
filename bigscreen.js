@@ -127,7 +127,7 @@
   let notifyTimer = 0;
   let notifyNode = null;
   let launchedOnce = false;
-  let rafId = 0;
+  let pollTimer = 0;
   let dirState = { up: { held: false, nextAt: 0 }, down: { held: false, nextAt: 0 }, left: { held: false, nextAt: 0 }, right: { held: false, nextAt: 0 } };
   let menuHoldStart = 0;
   let menuHoldOpened = false;
@@ -829,18 +829,19 @@
       right: Boolean(pressed[15] || padAxis(pad, 0) > 0.55)
     };
   }
-  function loop(now) {
-    if (!open) { rafId = 0; return; }
-    rafId = requestAnimationFrame(loop);
-    if (document.visibilityState === "hidden") return;
-    poll(now);
-  }
+  // Poll on a timer instead of requestAnimationFrame. A slow game frame can push
+  // rAF below 10 FPS, which makes short controller presses fall between samples.
   function startLoop() {
-    if (!rafId) rafId = requestAnimationFrame(loop);
+    if (pollTimer) return;
+    pollTimer = setInterval(() => {
+      if (!open) { stopLoop(); return; }
+      if (document.visibilityState === "hidden") return;
+      poll(performance.now());
+    }, 16);
   }
   function stopLoop() {
-    if (rafId) cancelAnimationFrame(rafId);
-    rafId = 0;
+    if (pollTimer) clearInterval(pollTimer);
+    pollTimer = 0;
   }
   function poll(now) {
     const list = readPads();
@@ -1480,7 +1481,7 @@
     updateControllerUI();
     startLoop();
     requestAnimationFrame(() => {
-      if (!open) return;
+      if (!open || anyBsDialogOpen()) return;
       if (T.isGameOpen()) announce("Big Screen Mode opened with a game. Hold the menu button or Back for one second for the Quick menu.");
       else {
         focusSelectedCard();
@@ -1686,6 +1687,7 @@
     if (open && T.isGameOpen() && !quickOpen()) openQuickMenu();
   });
   window.addEventListener("pagehide", () => { releaseBridge(); stopLoop(); });
+  window.addEventListener("pageshow", event => { if (event.persisted && open) startLoop(); });
   window.addEventListener("storage", event => {
     if (!open) return;
     if (event.key === null || event.key === "turbogames:favorites" || event.key === "turbogames:recent" || event.key === "turbogames:bigscreen") {

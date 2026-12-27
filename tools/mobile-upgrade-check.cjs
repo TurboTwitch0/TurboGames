@@ -226,6 +226,7 @@ async function checkFeatures(browser) {
     }
     await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     await page.waitForFunction(() => !document.querySelector("#tg-nav-sheet")?.open, null, { timeout: 4000 });
+    await page.waitForTimeout(250);
     report.checks.push("Swipe down on the menu header closes the sheet (CDP emulated touch).");
   } else {
     await press(page.locator("#tg-nav-sheet #tg-nav-close"));

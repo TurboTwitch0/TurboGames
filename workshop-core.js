@@ -102,7 +102,7 @@
     Object.freeze({
       id: "goal", title: "Fill the goal", rule: "solved",
       text: "Push the crate onto the glowing goal. When every goal holds a crate, the floor is solved.",
-      tip: "Push the crate up, then walk around the right side and push it left.",
+      tip: "Walk below the crate and push it up, then walk around the right side and push it left.",
       rows: Object.freeze(["######", "# .  #", "# @$ #", "#    #", "######"])
     }),
     Object.freeze({

@@ -160,6 +160,16 @@ test("results create links and rematches with the same seed", () => {
     game: "top-down-racer", mode: "3laps", type: "time", seed: "abcdef12", name: "Rae",
     result: { score: 100, time: 20, won: false, completed: false }
   }), null);
+  // Ending a score or same-seed run with 0 points must not create a useless "beat 0" link.
+  assert.equal(core.createFromResult({
+    game: "top-down-racer", mode: "3laps", type: "score", seed: "abcdef12", name: "Rae",
+    result: { score: 0, time: 1, won: false, completed: false }
+  }), null);
+  assert.equal(core.createFromResult({
+    game: "lane-rush", mode: "city", type: "seed", seed: "abcdef12", name: "Rae",
+    result: { score: 0, time: 1, won: false, completed: false }
+  }), null);
+  assert.equal(core.buildRematch(created, { score: 0, time: 17.4, completed: false }, "Tess"), null);
   const rematch = core.buildRematch(created, { score: 390, time: 17.4, completed: false, ghost }, "Tess");
   assert.equal(rematch.game, "lane-rush");
   assert.equal(rematch.mode, "rush");

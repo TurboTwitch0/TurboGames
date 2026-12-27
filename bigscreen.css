@@ -761,16 +761,31 @@ html.tg-bigscreen-open body {
   .tg-bs-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .tg-bs-hero { grid-template-columns: 1fr; gap: 16px; }
   .tg-bs-hero-art { max-width: 520px; max-height: none; aspect-ratio: 16 / 9; }
-  .tg-bs-pad-pill { max-width: 220px; }
+  .tg-bs-header { gap: 10px; padding: 10px clamp(12px, 2vw, 20px); }
+  .tg-bs-brand { gap: 10px; }
+  .tg-bs-brand img { width: 36px; }
+  .tg-bs-brand h1 { font-size: clamp(18px, 2.2vw, 23px); }
+  .tg-bs-tool, .tg-bs-action-btn { min-height: 44px; padding: 7px 10px; font-size: 11.5px; }
+  .tg-bs-pad-pill { max-width: 230px; padding: 7px 10px; font-size: 11px; }
 }
-@media (max-width: 760px) {
+/* Phones and short landscape screens: compact the console header and footer so
+   the library keeps most of the viewport, and keep every tool button tappable. */
+@media (max-width: 900px) {
   .tg-bs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; padding-inline: 2px; }
-  .tg-bs-header { align-items: flex-start; flex-wrap: wrap; }
-  .tg-bs-header-tools { width: 100%; justify-content: flex-start; }
-  .tg-bs-tool { flex: 1 1 auto; }
-  .tg-bs-pad-pill { flex: 1 1 100%; max-width: none; }
-  .tg-bs-footer { align-items: flex-start; flex-direction: column; }
-  .tg-bs-footer-note { max-width: none; }
+  .tg-bs-header { align-items: center; flex-wrap: wrap; gap: 7px; padding: 8px 12px; }
+  .tg-bs-brand { flex: 1 1 auto; gap: 8px; }
+  .tg-bs-brand img { width: 30px; height: 30px; }
+  .tg-bs-kicker { display: none; }
+  .tg-bs-brand h1 { font-size: 17px; }
+  .tg-bs-header-tools { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; gap: 6px; }
+  .tg-bs-pad-pill { grid-column: 1 / -1; max-width: none; min-width: 0; min-height: 26px; padding: 5px 9px; font-size: 11px; }
+  .tg-bs-tool { width: 100%; min-height: 44px; padding: 5px 6px; font-size: 10.5px; line-height: 1.2; text-align: center; }
+  .tg-bs-main { padding: 12px 12px 16px; }
+  .tg-bs-footer { align-items: stretch; flex-direction: column; gap: 0; padding: 7px 12px; }
+  .tg-bs-hints { flex-wrap: nowrap; overflow-x: auto; gap: 8px; padding-bottom: 2px; scrollbar-width: none; }
+  .tg-bs-hints::-webkit-scrollbar { display: none; }
+  .tg-bs-hint { flex: 0 0 auto; font-size: 10px; }
+  .tg-bs-keyboard-hint, .tg-bs-footer-note { display: none; }
   .tg-bs-test-buttons { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .tg-bs-help-list li { grid-template-columns: 1fr; gap: 5px; }
   .tg-bs-map-row { align-items: flex-start; flex-direction: column; }
@@ -779,10 +794,25 @@ html.tg-bigscreen-open body {
   .tg-bs-dialog-body { padding: 14px 16px 18px; }
   .tg-bs-dialog-foot { padding: 10px 16px 14px; }
 }
+@media (max-width: 900px) and (min-width: 560px) {
+  .tg-bs-header-tools { grid-template-columns: minmax(0, 1.4fr) repeat(4, minmax(0, 1fr)); }
+  .tg-bs-pad-pill { grid-column: auto; }
+}
 @media (max-width: 420px) {
   .tg-bs-test-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tg-bs-test-sticks { grid-template-columns: 1fr; }
   .tg-bs-hero h2 { font-size: clamp(28px, 9vw, 42px); }
+}
+@media (max-width: 1050px) and (min-width: 700px) and (orientation: landscape) {
+  .tg-bs-hero { grid-template-columns: minmax(160px, 30%) minmax(0, 1fr); gap: 16px; margin-bottom: 18px; }
+  .tg-bs-hero-art { max-width: none; max-height: 42vh; aspect-ratio: 4 / 3; }
+  .tg-bs-hero h2 { font-size: clamp(28px, 7vh, 42px); }
+  .tg-bs-desc { font-size: 12px; margin-bottom: 6px; }
+  .tg-bs-controls { font-size: 10.5px; margin-bottom: 10px; }
+}
+@media (max-height: 520px) {
+  .tg-bs-main { padding-top: 10px; }
+  .tg-bs-hero { margin-bottom: 16px; }
 }
 
 html[data-motion="off"] .tg-bs-card,

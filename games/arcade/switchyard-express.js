@@ -809,7 +809,9 @@
   }
 
   function addParticles(gx, gy, count, color, life, size) {
-    for (let i = 0; i < count; i++) {
+    if (a.particleRate <= 0) return;
+    const total = Math.round(count * a.particleRate);
+    for (let i = 0; i < total; i++) {
       const ang = Math.random() * Math.PI * 2;
       const sp = 0.25 + Math.random() * 1.15;
       particles.push({
@@ -870,8 +872,10 @@
       train.smoke += dt;
       if (train.smoke > 0.22) {
         train.smoke = 0;
-        const p = trainGridPos(train);
-        particles.push({ x: p.x + 0.5, y: p.y + 0.5, vx: -0.1 + Math.random() * 0.2, vy: -0.22 - Math.random() * 0.15, life: 0.8, max: 0.8, size: 0.07 + Math.random() * 0.05, color: "#d8dde4" });
+        if (a.particleRate > 0 && Math.random() <= a.particleRate) {
+          const p = trainGridPos(train);
+          particles.push({ x: p.x + 0.5, y: p.y + 0.5, vx: -0.1 + Math.random() * 0.2, vy: -0.22 - Math.random() * 0.15, life: 0.8, max: 0.8, size: 0.07 + Math.random() * 0.05, color: "#d8dde4" });
+        }
       }
       let guard = 0;
       while (train.alive && !train.waiting && train.next && train.prog >= 1 && guard++ < 3) {

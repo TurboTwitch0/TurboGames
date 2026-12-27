@@ -72,8 +72,9 @@
     a.tone(400, .18, "sine", .12, 580);
   }
   function burst(x, y, color, count) {
-    if (a.reduceMotion) return;
-    for (let i = 0; i < count; i++) {
+    if (a.reduceMotion || a.particleRate <= 0) return;
+    const total = Math.round(count * a.particleRate);
+    for (let i = 0; i < total; i++) {
       const angle = Math.random()*tau, speed = 130 + Math.random()*300;
       sparks.push({ x, y, color, dx: Math.cos(angle)*speed, dy: Math.sin(angle)*speed, life: .2+Math.random()*.35 });
     }

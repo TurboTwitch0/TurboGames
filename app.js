@@ -74,17 +74,61 @@
   const mobileFilterCountNode = document.querySelector("#mobile-filter-count");
   const dataSaver = () => {
     const connection = navigator.connection;
-    return Boolean(connection?.saveData || document.documentElement.dataset.lowpower === "on"
+    return Boolean(connection?.saveData || document.documentElement.dataset.dataSaver === "on"
+      || document.documentElement.dataset.lowpower === "on"
       || /(^|-)2g$/.test(connection?.effectiveType || ""));
   };
-  const compactCover = source => /\\.(?:webp|jpe?g|png)(?:[?#].*)?$/i.test(source)
-    ? source.replace(/\\.(?:webp|jpe?g|png)([?#].*)?$/i, "-360.webp$1") : "";
+  const imageQuality = () => {
+    const value = document.documentElement.dataset.imageQuality;
+    return ["high", "balanced", "low"].includes(value) ? value : "high";
+  };
+  const compactCover = source => /\.(?:webp|jpe?g|png)(?:[?#].*)?$/i.test(source)
+    ? source.replace(/\.(?:webp|jpe?g|png)([?#].*)?$/i, "-360.webp$1") : "";
+  const coverImageSource = (item, quality = imageQuality()) => {
+    const source = coverSource(item);
+    const compact = compactCover(source);
+    return compact && (quality === "low" || dataSaver()) ? compact : source;
+  };
   const COVER_SIZES = "(max-width: 520px) 46vw, (max-width: 760px) 31vw, 190px";
   function addResponsiveCover(image, source, sizes = COVER_SIZES) {
     const compact = compactCover(source);
     if (!compact) { image.removeAttribute("srcset"); image.removeAttribute("sizes"); return; }
-    image.srcset = `${compact} 360w, ${source} 384w`;
-    image.sizes = sizes;
+    const quality = imageQuality();
+    if (dataSaver() || quality === "low") {
+      image.removeAttribute("srcset");
+      image.removeAttribute("sizes");
+      image.src = compact;
+    } else if (quality === "balanced") {
+      image.srcset = `${compact} 360w`;
+      image.sizes = "360px";
+    } else {
+      image.srcset = `${compact} 360w, ${source} 384w`;
+      image.sizes = sizes;
+    }
+  }
+  function performanceOriginal(item) {
+    try {
+      if (window.TurboPerformanceCore?.supportsCanvasControls) return window.TurboPerformanceCore.supportsCanvasControls(item);
+    } catch { /* Use the local rule below. */ }
+    return Boolean(item && (item.playerAssets === "arcade" || item.id === "orbit-breaker"
+      || /^library-source\/html5-games\/tgo-[a-z0-9-]+\.html$/i.test(String(item.id || ""))));
+  }
+  function performanceFrameConfig() {
+    const d = document.documentElement.dataset;
+    const graphics = ["low", "medium", "high"].includes(d.gameGraphics) ? d.gameGraphics : "high";
+    const audio = ["minimal", "balanced", "full"].includes(d.audioPerf) ? d.audioPerf : "balanced";
+    return {
+      preset: d.perfPreset || "balanced",
+      frameLimit: d.frameLimit === "30" ? 30 : d.frameLimit === "60" ? 60 : 0,
+      graphics,
+      qualityScale: graphics === "low" ? 0.6 : graphics === "medium" ? 0.8 : 1,
+      particles: ["full", "reduced", "off"].includes(d.particles) ? d.particles : "full",
+      particleRate: d.particles === "off" ? 0 : d.particles === "reduced" ? 0.5 : 1,
+      reducedMotion: d.reducedMotion === "on",
+      backgroundPause: d.bgPause !== "off",
+      audio,
+      maxVoices: audio === "minimal" ? 2 : audio === "balanced" ? 8 : 0
+    };
   }
   const tabs = [...document.querySelectorAll(".tab")];
   const dialog = document.querySelector("#game-dialog");
@@ -292,6 +336,7 @@
   let pendingSave;
   let loadController;
   let launchTimer;
+  let playerLaunchStart = 0;
   let pseudoFullscreen = false;
   let nativeStartupTimer;
   let focusAfterRestart = false;
@@ -1146,7 +1191,18 @@
       image.removeAttribute("sizes");
       image.src = fallbackCover(item);
     }, { once: true });
-    image.src = coverSource(item);
+    image.src = coverImageSource(item);
+  }
+  function refreshCardCovers() {
+    grid.querySelectorAll(".game-card").forEach(card => {
+      const image = card.querySelector(".card-image");
+      const item = byId.get(card.dataset.gameId);
+      if (!image || !item || !image.getAttribute("src")) return;
+      const cover = coverSource(item);
+      addResponsiveCover(image, cover);
+      image.src = coverImageSource(item);
+      fitCover(image, item);
+    });
   }
   grid.addEventListener("focusin", event => {
     const card = event.target.closest(".game-card");
@@ -1619,14 +1675,25 @@
   const prefetchedPages = new Map();
   const prefetchedSizes = new Map();
   const prefetchTimers = new Map();
-  const prefetchPagesLimit = 4;
-  // Characters, not network bytes: about 4 MB of JavaScript heap at worst.
-  const prefetchCacheLimit = 2 * 1024 * 1024;
+  // Characters, not network bytes. The limits follow the memory caching setting.
   const prefetchMaxPageBytes = 1536 * 1024;
+  function memoryCachePolicy() {
+    const mode = document.documentElement.dataset.memoryCache || "balanced";
+    if (mode === "off") return { pages: 0, chars: 0 };
+    if (mode === "high") return { pages: 8, chars: 4 * 1024 * 1024 };
+    return { pages: 4, chars: 2 * 1024 * 1024 };
+  }
+  function preloadMode() {
+    if (dataSaver()) return "off";
+    const mode = document.documentElement.dataset.gamePreload || "hover";
+    return ["off", "hover", "eager"].includes(mode) ? mode : "hover";
+  }
   function trimPrefetchedPages(keepId) {
+    const { pages, chars } = memoryCachePolicy();
+    if (pages <= 0 || chars <= 0) { prefetchedPages.clear(); prefetchedSizes.clear(); return; }
     let total = 0;
     for (const size of prefetchedSizes.values()) total += size;
-    while (prefetchedPages.size > prefetchPagesLimit || total > prefetchCacheLimit) {
+    while (prefetchedPages.size > pages || total > chars) {
       const victim = [...prefetchedPages.keys()].find(id => id !== keepId && id !== activeItem?.id);
       if (!victim) break;
       total -= prefetchedSizes.get(victim) || 0;
@@ -1635,7 +1702,8 @@
     }
   }
   function rememberPage(id, promise, chars = 0) {
-    if (chars > prefetchCacheLimit) return;
+    const { pages, chars: limit } = memoryCachePolicy();
+    if (pages <= 0 || limit <= 0 || chars > limit) return;
     prefetchedPages.delete(id);
     prefetchedPages.set(id, promise);
     prefetchedSizes.set(id, chars);
@@ -1646,14 +1714,15 @@
     prefetchedSizes.delete(id);
   }
   function prefetchGame(item, delay = 110) {
-    if (!item || prefetchedPages.has(item.id) || item.sourceStatus === "unavailable"
+    if (!item || preloadMode() === "off" || memoryCachePolicy().pages <= 0 || prefetchedPages.has(item.id) || item.sourceStatus === "unavailable"
         || item.directLaunch || officialPage(item) || libraryDeferred) return;
     if (item.sourceBytes > prefetchMaxPageBytes || dataSaver()) return;
     const pending = prefetchTimers.get(item.id);
     if (pending) clearTimeout(pending);
+    const wait = preloadMode() === "eager" ? Math.min(delay, 90) : delay;
     prefetchTimers.set(item.id, setTimeout(() => {
       prefetchTimers.delete(item.id);
-      if (dataSaver() || prefetchedPages.has(item.id) || prefetchedPages.size >= prefetchPagesLimit
+      if (preloadMode() === "off" || dataSaver() || memoryCachePolicy().pages <= 0 || prefetchedPages.has(item.id) || prefetchedPages.size >= memoryCachePolicy().pages
           || (dialog.open && activeItem?.id === item.id)) return;
       // Only a small page plus the shared save bridge is warmed before the
       // click. Large games wait until the player actually requests them.
@@ -1677,8 +1746,24 @@
       });
       entry.catch(() => {});
       rememberPage(item.id, entry, 1);
-    }, delay));
+    }, wait));
   }
+  let eagerPreloadTimer = 0;
+  function startEagerPreload() {
+    clearTimeout(eagerPreloadTimer);
+    if (preloadMode() !== "eager" || libraryDeferred || dialog.open) return;
+    const picks = items.filter(item => item && item.sourceStatus !== "unavailable" && !item.directLaunch && !officialPage(item)
+      && !(item.sourceBytes > prefetchMaxPageBytes) && /^(?:games\/|library-source\/html5-games\/tgo-)/.test(item.source || "")).slice(0, 6);
+    for (let index = 0; index < picks.length; index += 1) prefetchGame(picks[index], 220 + index * 120);
+  }
+  window.addEventListener("turbo:performance", () => {
+    if (preloadMode() === "off") {
+      prefetchedPages.clear();
+      prefetchedSizes.clear();
+    } else trimPrefetchedPages(null);
+    refreshCardCovers();
+    if (preloadMode() === "eager") startEagerPreload();
+  });
 
   async function profileScript(path, attribute, profile, signal) {
     if (!profile || !/^[a-z0-9-]+$/.test(profile)) return "";
@@ -1734,6 +1819,7 @@
     loadController?.abort();
     loadController = new AbortController();
     activeItem = item;
+    playerLaunchStart = performance.now();
     const queuedPrefetch = prefetchTimers.get(item.id);
     if (queuedPrefetch) { clearTimeout(queuedPrefetch); prefetchTimers.delete(item.id); }
     syncPlayerTools(item);
@@ -1747,6 +1833,7 @@
       bigScreen: document.documentElement.dataset.bigscreen === "on",
       focusMode: document.body.classList.contains("tg-focus-mode"),
       local: localCopy ? {} : readSave(item), session: localCopy ? {} : sessionSaves.get(item.id) || {} };
+    if (performanceOriginal(item)) config.performance = performanceFrameConfig();
     // Set srcdoc before insertion: a fresh iframe replaces its initial blank
     // document instead of adding child navigations to the browser Back stack.
     // Clear the old frame first so its large game document is released before
@@ -2169,7 +2256,10 @@
     setLaunchProgress(100, "Game ready");
     loading.hidden = true;
     playerStatus.textContent = runtimeIssue;
+    const launchMs = playerLaunchStart ? performance.now() - playerLaunchStart : 0;
+    playerLaunchStart = 0;
     window.dispatchEvent(new CustomEvent("turbo:ready", { detail: { item: activeItem } }));
+    if (launchMs > 0 && activeItem) window.dispatchEvent(new CustomEvent("turbo:game-launched", { detail: { item: activeItem, ms: launchMs } }));
     const focusGame = focusAfterRestart;
     const enteredFullscreenWhileLoading = focusAfterFullscreen;
     focusAfterRestart = false;
@@ -2694,6 +2784,7 @@
   updateLibraryCounts();
   renderRecentShelf();
   render();
+  if (preloadMode() === "eager") setTimeout(startEagerPreload, 900);
   if (!libraryDeferred) {
     // Build only the small search index while idle. Shared player files wait
     // for a hover, focus or launch so a visitor who only browses skips them.

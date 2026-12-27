@@ -58,13 +58,35 @@
   function reduceMotion() {
     try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; }
   }
+  function scrollPageToTop() {
+    try {
+      const rootStyle = document.documentElement.style;
+      const previous = rootStyle.scrollBehavior;
+      rootStyle.scrollBehavior = "auto";
+      window.scrollTo(0, 0);
+      // Keep the instant override for one task so smooth page CSS cannot
+      // turn a screen switch into a long animated scroll.
+      setTimeout(() => { rootStyle.scrollBehavior = previous; }, 0);
+    } catch { /* Scrolling is optional. */ }
+  }
+  function focusHeading(host) {
+    const heading = host && host.querySelector("h1");
+    if (!heading) return;
+    if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
+    try { heading.focus({ preventScroll: true }); } catch { /* Focus is optional. */ }
+  }
 
   /* ---------- Saved state ---------- */
   let history = core.normalizeHistory(readJson(core.KEYS.history, []));
   let records = core.normalizeRecords(readJson(core.KEYS.records, {}));
   const prefs = (() => {
     const raw = readJson(core.KEYS.prefs, null);
-    return { name: core.cleanText(raw && raw.name, core.NAME_MAX) || "Challenger" };
+    const own = core.cleanText(raw && raw.name, core.NAME_MAX);
+    if (own) return { name: own };
+    // Use the local TurboGames profile name until this page has its own name.
+    const profile = readJson("turbogames:plus:profile", null);
+    const profileName = core.cleanText(profile && profile.name, core.NAME_MAX);
+    return { name: profileName || "Challenger" };
   })();
   let form = { game: core.GAME_IDS[0], mode: core.GAMES[core.GAME_IDS[0]].modes[0].id, type: "score", name: prefs.name };
   let screen = "menu";
@@ -105,6 +127,7 @@
     const opts = options || {};
     return new Promise(resolve => {
       let settled = false;
+      const previousFocus = document.activeElement;
       const finish = value => {
         if (settled) return;
         settled = true;
@@ -112,12 +135,21 @@
         host.removeEventListener("click", onBackdrop);
         host.hidden = true;
         host.replaceChildren();
+        if (value === false && previousFocus && typeof previousFocus.focus === "function" && document.contains(previousFocus)) {
+          try { previousFocus.focus({ preventScroll: true }); } catch { /* Focus is optional. */ }
+        }
         resolve(value);
       };
-      const onKey = event => { if (event.key === "Escape") { event.preventDefault(); finish(false); } };
-      const onBackdrop = event => { if (event.target === host) finish(false); };
       const cancel = el("button", { type: "button", class: "ch-btn ghost", onclick: () => finish(false) }, opts.cancelLabel || "Cancel");
       const ok = el("button", { type: "button", class: "ch-btn primary", id: "challenge-dialog-confirm", onclick: () => finish(true) }, opts.confirmLabel || "Confirm");
+      const onKey = event => {
+        if (event.key === "Escape") { event.preventDefault(); finish(false); return; }
+        if (event.key !== "Tab") return;
+        // Keep keyboard focus inside the two dialog actions.
+        if (event.shiftKey && document.activeElement === cancel) { event.preventDefault(); ok.focus(); }
+        else if (!event.shiftKey && document.activeElement === ok) { event.preventDefault(); cancel.focus(); }
+      };
+      const onBackdrop = event => { if (event.target === host) finish(false); };
       host.replaceChildren(
         el("div", { class: "ch-dialog-card" },
           el("h2", { id: "challenge-dialog-title" }, opts.title || "Are you sure?"),
@@ -193,12 +225,22 @@
     if (btn) btn.disabled = screen === "play";
   }
   function setScreen(name) {
+    const changed = screen !== name;
     for (const key of SCREEN_IDS) {
       const node = $("screen-" + key);
       if (node) node.hidden = key !== name;
     }
     screen = name;
     syncTopActions();
+    if (changed) {
+      scrollPageToTop();
+      // Wait for the new screen contents, then place keyboard focus on its heading.
+      requestAnimationFrame(() => {
+        if (screen !== name) return;
+        const node = $("screen-" + name);
+        if (node && !node.hidden) focusHeading(node);
+      });
+    }
   }
   function stopGhostReplay() {
     if (ghostReplayStop) { ghostReplayStop(); ghostReplayStop = null; }
@@ -371,6 +413,14 @@
       prefs.name = form.name || "Challenger";
       persistPrefs();
     });
+    nameInput.addEventListener("blur", () => {
+      if (nameInput.value !== form.name) nameInput.value = form.name;
+    });
+    nameInput.addEventListener("keydown", event => {
+      if (event.key !== "Enter" || event.isComposing) return;
+      event.preventDefault();
+      startNewChallenge(form);
+    });
 
     const typeNote = form.type === "time" && !mode.time
       ? "This mode has no finish time. Choose a time trial mode."
@@ -392,7 +442,7 @@
       el("div", { class: "ch-field ch-name-field" },
         el("label", { class: "ch-field-label", for: "challenge-name-input" }, "4 · Name on the challenge (optional)"),
         nameInput,
-        el("p", { class: "ch-field-desc" }, "This name appears in the link. Use a nickname only. Do not add personal details.")),
+        el("p", { class: "ch-field-desc" }, "This name appears in the link. It starts from your TurboGames profile when available. Use a nickname only and do not add personal details.")),
       el("div", { class: "ch-create-foot" },
         el("p", { class: "ch-create-note" }, "A random seed is set when you start. Your run sets the target, then you get a link to share."),
         el("button", {
@@ -437,6 +487,11 @@
 
   function startNewChallenge(source) {
     const name = core.cleanText(source.name, core.NAME_MAX) || "Challenger";
+    if (!core.gameOf(source.game) || !core.modeDef(source.game, source.mode) || !core.typeAllowed(source.game, source.mode, source.type)) {
+      showToast("Choose a compatible game, mode and challenge type.");
+      renderMenu();
+      return;
+    }
     prefs.name = name;
     persistPrefs();
     const seed = core.randomSeed();
@@ -470,8 +525,8 @@
       ),
       el("p", { class: "ch-unverified" }, "Unverified local score: the challenger made this target in their browser. It is a friendly target, not a server-verified record."),
       el("div", { class: "ch-actions" },
-        el("button", { type: "button", class: "ch-btn primary big", id: "challenge-accept-btn", onclick: () => startPlay({ direction: "received", challenge }) }, "Accept challenge"),
-        el("button", { type: "button", class: "ch-btn ghost", id: "challenge-decline-btn", onclick: () => { incoming = null; renderMenu(); } }, "Back to menu")
+        el("button", { type: "button", class: "ch-btn primary big", id: "challenge-accept-btn", onclick: () => { clearUrl(); startPlay({ direction: "received", challenge }); } }, "Accept challenge"),
+        el("button", { type: "button", class: "ch-btn ghost", id: "challenge-decline-btn", onclick: () => { clearUrl(); incoming = null; renderMenu(); } }, "Back to menu")
       ),
       el("p", { class: "ch-small" }, "This link holds only the game, mode, seed, target and optional ghost. It has no profile, notes or save data.")
     ));
@@ -520,7 +575,7 @@
     if (target !== null) conditions.push(el("span", { class: "ch-play-pill target" }, `${play.type === "time" ? "Time to beat" : "Score to beat"}: ${target}`));
     if (play.ghost) conditions.push(el("span", { class: "ch-play-pill ghost" }, "Ghost on"));
 
-    const loading = el("div", { class: "ch-play-loading", id: "challenge-loading" },
+    const loading = el("div", { class: "ch-play-loading", id: "challenge-loading", role: "status", "aria-live": "polite" },
       el("span", { class: "ch-spinner", "aria-hidden": "true" }),
       el("strong", {}, "Loading game…"),
       el("span", {}, "Same seed, same mode, same rules.")
@@ -556,6 +611,7 @@
     }, 15000);
 
     const info = el("div", { class: "ch-play-info" },
+      el("h1", { class: "ch-sr-only" }, play.challenge ? `Play ${game.title} challenge from ${play.challenge.name}` : `Play ${game.title} challenge`),
       el("div", { class: "ch-play-pills" }, conditions),
       el("p", { class: "ch-play-note" }, play.challenge
         ? `${play.challenge.name} set this unverified local target. Beat it with the same seed.`
@@ -711,11 +767,12 @@
     const theirExtra = isTime ? `Score ${core.formatScore(challenge.target.score)}` : challenge.target.time > 0 ? `Time ${core.formatTime(challenge.target.time)}` : "";
 
     const rematchChallenge = core.buildRematch(challenge, result, prefs.name);
+    const rematchHint = challenge.type === "time" ? "Finish a time trial run to send a rematch." : "Score some points to send a rematch.";
     const sendRematchBtn = el("button", {
       type: "button", class: "ch-btn secondary", id: "send-rematch-btn", disabled: !rematchChallenge,
-      title: rematchChallenge ? "Create a new link with your result as the target and the same seed." : "Finish a time trial run to send a rematch.",
+      title: rematchChallenge ? "Create a new link with your result as the target and the same seed." : rematchHint,
       onclick: () => {
-        if (!rematchChallenge) { showToast("Finish a time trial run to send a rematch."); return; }
+        if (!rematchChallenge) { showToast(rematchHint); return; }
         const now = Date.now();
         const entry = core.makeHistoryEntry({ challenge: rematchChallenge, direction: "sent", result, at: now }, now);
         addHistoryEntry(entry, false);
@@ -755,7 +812,7 @@
           onclick: () => startPlay({ direction: "received", challenge })
         }, "Rematch"),
         sendRematchBtn,
-        el("button", { type: "button", class: "ch-btn ghost", id: "result-menu-btn", onclick: () => { incoming = null; renderMenu(); } }, "Back to challenges")
+        el("button", { type: "button", class: "ch-btn ghost", id: "result-menu-btn", onclick: () => { clearUrl(); incoming = null; renderMenu(); } }, "Back to challenges")
       ),
       el("p", { class: "ch-small" }, "Rematch plays the same game, mode and seed again. Send rematch challenge makes a new link with your result as the target.")
     ));
@@ -815,7 +872,7 @@
             draft: { game: challenge.game, mode: challenge.mode, type: challenge.type, seed: challenge.seed, name: prefs.name || challenge.name }
           })
         }, "Rematch"),
-        el("button", { type: "button", class: "ch-btn ghost", id: "result-menu-btn", onclick: () => renderMenu() }, "New challenge")
+        el("button", { type: "button", class: "ch-btn ghost", id: "result-menu-btn", onclick: () => { clearUrl(); renderMenu(); } }, "New challenge")
       ),
       el("p", { class: "ch-small" }, "Rematch plays the same game, mode and seed again. Your new result makes a new link.")
     ));
@@ -825,10 +882,10 @@
     const draft = data.draft;
     const game = core.gameOf(draft.game);
     const mode = core.modeDef(draft.game, draft.mode);
-    const failTitle = draft.type === "time" ? "No time to share yet" : "Run not recorded";
+    const failTitle = draft.type === "time" ? "No time to share yet" : "No score to share yet";
     const failText = draft.type === "time"
       ? "This is a time trial challenge, but the run did not finish. Finish the race to set a time for your friend to beat."
-      : "The run did not finish, so there is no target to share. Try again.";
+      : "This challenge needs a score above 0. Play a little longer, then end the attempt or finish the run.";
     host.append(el("section", { class: "ch-result" },
       el("p", { class: "ch-kicker" }, "CHALLENGE NOT READY"),
       el("h1", { class: "ch-title small" }, failTitle),
@@ -971,6 +1028,7 @@
     setScreen("history");
     const host = $("screen-history");
     if (!host) return;
+    host.replaceChildren();
     const list = el("div", { class: "ch-history-list" });
     for (const entry of history) {
       const challenge = entry.challenge;
@@ -982,6 +1040,7 @@
           el("div", { class: "ch-history-badges" },
             el("span", { class: `ch-direction ${received ? "received" : "sent"}` }, received ? "Received" : "Sent"),
             el("span", { class: `ch-outcome ${entry.outcome}${entry.valid ? "" : " invalid"}` }, outcomeText(entry)),
+            challenge.replyTo ? el("span", { class: "ch-play-pill ghost" }, "Rematch") : null,
             challenge.ghost ? el("span", { class: "ch-play-pill ghost" }, "Ghost") : null
           ),
           el("span", { class: "ch-history-date" }, core.formatDate(entry.at))
@@ -1028,6 +1087,7 @@
             history = [];
             persistHistory();
             renderHistory();
+            requestAnimationFrame(() => focusHeading($("screen-history")));
             showToast("Challenge history cleared.");
           }
         }, "Clear history") : null
@@ -1044,10 +1104,13 @@
     setScreen("invalid");
     const host = $("screen-invalid");
     if (!host) return;
+    const text = String(reason || "").trim();
+    const generic = !text || /^This challenge link is not valid\.?$/i.test(text);
+    const detail = generic ? "The link is incomplete or damaged. Ask your friend to copy the whole link again." : text;
     host.replaceChildren(el("section", { class: "ch-invalid" },
       el("p", { class: "ch-kicker" }, "CHALLENGE LINK"),
       el("h1", { class: "ch-title small" }, "This challenge link is not valid"),
-      el("p", { class: "ch-lead" }, reason || "The link is damaged or uses data that this version cannot read."),
+      el("p", { class: "ch-lead" }, detail),
       el("p", { class: "ch-small" }, "No game was opened and no data was used. Ask your friend to copy the link again."),
       el("div", { class: "ch-actions" },
         el("button", { type: "button", class: "ch-btn primary big", id: "invalid-menu-btn", onclick: renderMenu }, "Open challenge menu"),
@@ -1071,13 +1134,15 @@
   }
   function openCode(code) {
     const decoded = core.decodeChallenge(code);
-    clearUrl();
     cleanupPlay();
     stopGhostReplay();
     if (decoded.ok) {
+      // Keep the link in the address bar until the challenge is accepted or
+      // declined, so a refresh reopens the incoming challenge.
       incoming = decoded.challenge;
       showIncoming(incoming);
     } else {
+      clearUrl();
       incoming = null;
       showInvalid(decoded.reason);
     }
@@ -1086,11 +1151,17 @@
   const historyButton = $("challenge-history-btn");
   if (historyButton) historyButton.addEventListener("click", () => {
     if (screen === "history") renderMenu();
-    else if (screen !== "play") renderHistory();
+    else if (screen !== "play") {
+      if (screen === "incoming") clearUrl();
+      renderHistory();
+    }
   });
   window.addEventListener("hashchange", () => {
     const code = readCode();
-    if (code === null) return;
+    if (code === null) {
+      if (screen === "incoming") { incoming = null; renderMenu(); }
+      return;
+    }
     openCode(code);
   });
 

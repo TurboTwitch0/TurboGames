@@ -333,7 +333,9 @@
     floats.push({ x: wx, y: wy, text, color, life: 1.6, max: 1.6 });
   }
   function burst(wx, wy, count, color, speed = 80, size = 2.4) {
-    for (let i = 0; i < count; i++) {
+    if (a.particleRate <= 0) return;
+    const total = Math.round(count * a.particleRate);
+    for (let i = 0; i < total; i++) {
       const ang = Math.random() * Math.PI * 2;
       const sp = (0.25 + Math.random() * 0.9) * speed;
       particles.push({ x: wx, y: wy, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: 0.5 + Math.random() * 0.8, max: 1.3, size: size * (0.6 + Math.random()), color });
@@ -552,6 +554,7 @@
     wakeTimer -= dt;
     if (speed > 32 && wakeTimer <= 0) {
       wakeTimer = 0.045;
+      if (a.particleRate > 0 && Math.random() > a.particleRate) { /* Reduced particles: skip this wake. */ } else {
       const bx = boat.x - Math.cos(boat.angle) * 22, by = boat.y - Math.sin(boat.angle) * 22;
       const perp = boat.angle + Math.PI / 2;
       const side = Math.random() < 0.5 ? 1 : -1;
@@ -561,17 +564,20 @@
         vy: -Math.sin(boat.angle) * 18 + Math.sin(perp) * side * (12 + Math.random() * 20) + boat.vy * 0.08,
         life: 0.7 + Math.random() * 0.5, max: 1.2, size: 2.2 + Math.random() * 2.4, color: "rgba(214,244,250,.62)"
       });
+      }
     }
     const calm = Math.min(1, weather.wave);
     sprayTimer -= dt;
     if (speed > 120 && sprayTimer <= 0) {
       sprayTimer = 0.12 / (0.6 + calm);
+      if (a.particleRate > 0 && Math.random() > a.particleRate) { /* Reduced particles: skip this spray. */ } else {
       const bx = boat.x + Math.cos(boat.angle) * 24, by = boat.y + Math.sin(boat.angle) * 24;
       particles.push({
         x: bx + (Math.random() - 0.5) * 10, y: by + (Math.random() - 0.5) * 10,
         vx: boat.vx * 0.25 + (Math.random() - 0.5) * 50, vy: boat.vy * 0.25 - 20 - Math.random() * 30,
         life: 0.4 + Math.random() * 0.35, max: 0.8, size: 1.5 + Math.random() * 2, color: "rgba(235,250,255,.75)"
       });
+      }
     }
     if (particles.length > 420) particles.splice(0, particles.length - 420);
     for (let i = particles.length - 1; i >= 0; i--) {

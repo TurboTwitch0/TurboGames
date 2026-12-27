@@ -124,8 +124,9 @@
     falling.push({ piece, axis, age: 0, sign });
   }
   function burst(floor, count) {
-    if (a.reduceMotion) return;
-    for (let n = 0; n < count; n++) {
+    if (a.reduceMotion || a.particleRate <= 0) return;
+    const total = Math.max(1, Math.round(count * a.particleRate));
+    for (let n = 0; n < total; n++) {
       const angle = Math.PI * 2 * n / count;
       const speed = 1 + Math.random() * 3;
       const x = Math.cos(angle), z = Math.sin(angle);

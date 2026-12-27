@@ -58,6 +58,61 @@
 
   let game, state, canvas, ctx, wrap, stage, overlay, lastTime = 0, raf = 0;
   let pointer = { x: W / 2, y: H / 2, down: false };
+
+  /* Performance Center settings for this shared original-game engine. */
+  const mediaReduceQuery = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)"); } catch { return null; } })();
+  const mediaReduce = Boolean(mediaReduceQuery?.matches);
+  const perf = { preset: "balanced", frameLimit: 0, graphics: "high", qualityScale: 1, particles: "full", particleRate: 1, reducedMotion: false, backgroundPause: true, audio: "balanced", maxVoices: 8 };
+  let reducedMotion = mediaReduce;
+  const perfState = { drawnFrames: 0, activeVoices: 0 };
+  const publishedState = { supported: true, engine: "original-arcade" };
+  window.__TURBO_PERF_STATE__ = publishedState;
+  function sanitizePerf(config) {
+    const next = { ...perf };
+    if (!config || typeof config !== "object") return next;
+    if ([0, 30, 60].includes(Number(config.frameLimit))) next.frameLimit = Number(config.frameLimit);
+    if (["low", "medium", "high"].includes(config.graphics)) next.graphics = config.graphics;
+    if (Number.isFinite(config.qualityScale) && config.qualityScale >= 0.4 && config.qualityScale <= 1.5) next.qualityScale = config.qualityScale;
+    if (["full", "reduced", "off"].includes(config.particles)) {
+      next.particles = config.particles;
+      next.particleRate = config.particles === "off" ? 0 : config.particles === "reduced" ? 0.5 : 1;
+    }
+    if (typeof config.reducedMotion === "boolean") next.reducedMotion = config.reducedMotion;
+    if (typeof config.backgroundPause === "boolean") next.backgroundPause = config.backgroundPause;
+    if (["minimal", "balanced", "full"].includes(config.audio)) next.audio = config.audio;
+    if (Number.isFinite(config.maxVoices) && config.maxVoices >= 0) next.maxVoices = config.maxVoices;
+    if (typeof config.preset === "string" && /^[a-z-]{3,24}$/.test(config.preset)) next.preset = config.preset;
+    return next;
+  }
+  function publishPerfState() {
+    if (!Object.keys(publishedState).length || publishedState.preset === undefined) {
+      Object.assign(publishedState, { supported: true, engine: "original-arcade" });
+    }
+    Object.assign(publishedState, {
+      preset: perf.preset, frameLimit: perf.frameLimit, graphics: perf.graphics, qualityScale: perf.qualityScale,
+      particles: perf.particles, reducedMotion, backgroundPause: perf.backgroundPause, audio: perf.audio,
+      maxVoices: perf.maxVoices,
+      canvasWidth: canvas ? canvas.width : 0, canvasHeight: canvas ? canvas.height : 0,
+      drawnFrames: perfState.drawnFrames, activeVoices: activeVoices,
+      paused: Boolean(TGO.S?.paused), hiddenPaused: Boolean(perf.backgroundPause && document.hidden)
+    });
+  }
+  function applyPerfConfig(config) {
+    const next = sanitizePerf(config);
+    Object.assign(perf, next);
+    reducedMotion = Boolean(perf.reducedMotion) || mediaReduce;
+    lastTime = 0;
+    if (canvas && stage) fitCanvas();
+    publishPerfState();
+  }
+  Object.assign(perf, sanitizePerf(window.__TURBO_PERFORMANCE_CONFIG__ || window.__TURBOGAMES_CONFIG__?.performance));
+  reducedMotion = Boolean(perf.reducedMotion) || mediaReduce;
+  TGO.perf = perf;
+  try {
+    mediaReduceQuery?.addEventListener?.("change", event => {
+      if (!perf.reducedMotion) { reducedMotion = event.matches; lastTime = 0; }
+    });
+  } catch { /* Older browsers have no change listener. */ }
   let menuOpen = true, captureMode = false, shake = 0, muted = false, started = false;
   let party = null, partySent = false;
   let challenge = null, challengeSent = false, challengeForced = false;
@@ -114,6 +169,7 @@
 
   /* ---------- Sound effects (synthesised, no files) ---------- */
   let audio = null;
+  let activeVoices = 0;
   try { muted = localStorage.getItem("turbo-original-mute") === "1"; } catch {}
   function audioCtx() {
     if (muted) return null;
@@ -144,11 +200,13 @@
   TGO.sfx = function (name, pitch) {
     const ac = audioCtx();
     if (!ac) return;
-    const notes = SOUNDS[name] || SOUNDS.click;
+    const sourceNotes = SOUNDS[name] || SOUNDS.click;
+    const notes = perf.audio === "minimal" ? sourceNotes.slice(0, 1) : sourceNotes;
     const mul = pitch ? Math.pow(2, TGO.clamp(pitch, -12, 12) / 12) : 1;
     try {
       let at = ac.currentTime;
       for (const [freq, dur, type, vol, slide, delay] of notes) {
+        if (perf.maxVoices > 0 && activeVoices >= perf.maxVoices) break;
         const start = at + (delay || 0);
         const osc = ac.createOscillator();
         const gain = ac.createGain();
@@ -159,8 +217,14 @@
         gain.gain.exponentialRampToValueAtTime(vol || 0.05, start + 0.012);
         gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
         osc.connect(gain).connect(ac.destination);
+        activeVoices += 1;
+        osc.onended = () => {
+          activeVoices = Math.max(0, activeVoices - 1);
+          publishedState.activeVoices = activeVoices;
+        };
         osc.start(start); osc.stop(start + dur + 0.03);
       }
+      publishedState.activeVoices = activeVoices;
     } catch {}
   };
   TGO.toggleMute = function () {
@@ -176,8 +240,9 @@
   /* ---------- Particles, floating text and screen shake ---------- */
   TGO.fx = function (s, x, y, color, count, opt) {
     if (!s || !s.fx) { if (s) s.fx = []; else return; }
+    if (perf.particleRate <= 0) return;
     const o = opt || {};
-    const n = count || 8;
+    const n = Math.max(1, Math.round((count || 8) * perf.particleRate));
     for (let i = 0; i < n; i++) {
       const a = o.angle !== undefined ? o.angle + visualRandom(-(o.spread ?? 0.6), o.spread ?? 0.6) : visualRandom(Math.PI * 2);
       const sp = visualRandom(o.min ?? 40, o.max ?? 220);
@@ -197,7 +262,7 @@
     s.floats.push({ label: String(label), x, y, color: color || "#d6ff64", life: 0.9, max: 0.9 });
     if (s.floats.length > 24) s.floats.shift();
   };
-  TGO.shake = function (amount) { shake = Math.min(20, Math.max(shake, amount || 5)); };
+  TGO.shake = function (amount) { if (reducedMotion) return; shake = Math.min(20, Math.max(shake, amount || 5)); };
   function stepEffects(s, dt) {
     if (!s) return;
     if (s.fx && s.fx.length) {
@@ -600,6 +665,7 @@
     TGO.S.paused = !TGO.S.paused;
     if (TGO.S.paused) showOverlay(); else hideOverlay();
     syncHud();
+    publishPerfState();
   }
 
   function toVirtual(event) {
@@ -624,7 +690,7 @@
       #tgo-hud button:hover{border-color:#d6ff64;color:#d6ff64}
       #tgo-mode{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       #tgo-stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px;box-sizing:border-box}
-      canvas{display:block;max-width:100%;max-height:100%;background:#0d131d;border:1px solid #243247;border-radius:14px;box-shadow:0 14px 40px #0008;touch-action:none;user-select:none;-webkit-user-select:none}
+      canvas{display:block;max-width:100%;max-height:100%;box-sizing:border-box;background:#0d131d;border:1px solid #243247;border-radius:14px;box-shadow:0 14px 40px #0008;touch-action:none;user-select:none;-webkit-user-select:none}
       #tgo-overlay{position:absolute;inset:0;display:grid;place-items:center;background:#060910c4;backdrop-filter:blur(3px);z-index:20;padding:16px;overflow:auto}
       #tgo-overlay[hidden]{display:none}
       .tgo-overlay-card{display:grid;gap:10px;justify-items:center;max-width:460px;width:100%;box-sizing:border-box;max-height:100%;overflow:auto;padding:22px 26px;border:1px solid #34455d;border-radius:18px;background:#111927f2;text-align:center;box-shadow:0 20px 50px #000a}
@@ -680,6 +746,9 @@
     ctx = canvas.getContext("2d", { alpha: false });
     stage = wrap.querySelector("#tgo-stage");
     overlay = wrap.querySelector("#tgo-overlay");
+    fitCanvas();
+    new ResizeObserver(fitCanvas).observe(stage);
+    window.addEventListener("resize", fitCanvas);
     wrap.querySelector("#tgo-title").textContent = game.title;
     wrap.querySelector("#tgo-pause").addEventListener("click", togglePause);
     wrap.querySelector("#tgo-restart").addEventListener("click", () => reset());
@@ -765,29 +834,54 @@
     }
   }
 
+  function fitCanvas() {
+    if (!canvas || !stage || !ctx) return;
+    const rect = stage.getBoundingClientRect();
+    const availableW = Math.max(1, rect.width - 16);
+    const availableH = Math.max(1, rect.height - 16);
+    const cssScale = Math.min(availableW / W, availableH / H);
+    canvas.style.width = Math.max(1, Math.floor(W * cssScale)) + "px";
+    canvas.style.height = Math.max(1, Math.floor(H * cssScale)) + "px";
+    const width = Math.max(1, Math.round(W * (perf.qualityScale || 1)));
+    const height = Math.max(1, Math.round(H * (perf.qualityScale || 1)));
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
+    ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+    publishedState.canvasWidth = canvas.width;
+    publishedState.canvasHeight = canvas.height;
+  }
   function frame(now) {
     raf = requestAnimationFrame(frame);
+    if (perf.backgroundPause && document.hidden) { lastTime = 0; return; }
+    if (menuOpen || !started) { lastTime = now; return; }
+    if (perf.frameLimit) {
+      const interval = 1000 / perf.frameLimit;
+      if (lastTime && now - lastTime < interval - 1.5) return;
+    }
     if (!lastTime) lastTime = now;
     const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
     lastTime = now;
-    if (menuOpen || !started) return;
     if (!TGO.S.paused) {
       TGO.S.time += dt;
       if (game.update && !TGO.S.over) game.update(state, dt);
       if (state) stepEffects(state, dt);
       if (challenge && !TGO.S.over) recordGhost(state);
       if (TGO.S.score > TGO.S.best) TGO.S.best = Math.floor(TGO.S.score);
-      shake *= Math.pow(0.02, dt);
-      if (shake < 0.2) shake = 0;
+      if (!reducedMotion) {
+        shake *= Math.pow(0.02, dt);
+        if (shake < 0.2) shake = 0;
+      } else shake = 0;
     }
     ctx.save();
-    if (shake > 0.2) ctx.translate(visualRandom(-shake, shake), visualRandom(-shake, shake));
+    if (shake > 0.2 && !reducedMotion) ctx.translate(visualRandom(-shake, shake), visualRandom(-shake, shake));
     ctx.fillStyle = "#0d131d";
     ctx.fillRect(-20, -20, W + 40, H + 40);
     if (game.draw) game.draw(state, ctx);
     if (challenge) drawGhost(state);
     drawEffects(state, ctx);
     ctx.restore();
+    perfState.drawnFrames += 1;
+    publishedState.drawnFrames = perfState.drawnFrames;
     syncHud();
   }
 
@@ -868,11 +962,26 @@
       try { window.parent.postMessage({ type: "turbogames:challenge-ready", token: challenge.token, gameId: game.id }, "*"); } catch {}
     }
     syncHud();
+    publishPerfState();
     raf = requestAnimationFrame(frame);
     window.addEventListener("pagehide", () => { cancelAnimationFrame(raf); saveBest(); });
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden && started && !menuOpen && !TGO.S.paused && !TGO.S.over) togglePause();
+      publishedState.hiddenPaused = Boolean(perf.backgroundPause && document.hidden);
+      if (document.hidden) {
+        if (perf.backgroundPause && started && !menuOpen && !TGO.S.paused && !TGO.S.over) togglePause();
+        if (perf.backgroundPause) { try { if (audio?.state === "running") audio.suspend().catch(() => {}); } catch {} }
+      } else if (perf.backgroundPause && !muted && audio?.state === "suspended") {
+        try { audio.resume().catch(() => {}); } catch {}
+      }
+      publishedState.paused = Boolean(TGO.S.paused);
+      lastTime = 0;
     });
   }
+  window.addEventListener("message", event => {
+    const data = event.data;
+    if (!data || data.type !== "turbogames:performance" || !data.performance) return;
+    if (event.source !== window.parent && event.source !== window) return;
+    applyPerfConfig(data.performance);
+  });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();

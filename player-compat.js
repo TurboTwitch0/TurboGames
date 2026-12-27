@@ -5,6 +5,13 @@
   try { config = window.__TURBOGAMES_CONFIG__ || JSON.parse(window.name); } catch { return; }
   if (config?.turboGames !== 1 || typeof config.nonce !== "string" || !/^https?:\/\//.test(config.parentOrigin)) return;
   const nativeLaunch = document.currentScript?.dataset.turbogamesDirect === "1";
+  // Supported original game engines read their settings after this bridge runs.
+  // Keep only the non-sensitive performance settings in a dedicated global.
+  try {
+    if (config.performance && typeof config.performance === "object" && !Array.isArray(config.performance)) {
+      window.__TURBO_PERFORMANCE_CONFIG__ = config.performance;
+    }
+  } catch { /* Performance settings are optional. */ }
   delete window.__TURBOGAMES_CONFIG__;
   try {
     const namedConfig = JSON.parse(window.name);

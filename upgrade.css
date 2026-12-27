@@ -339,6 +339,8 @@ body:has(dialog.tg-sheet[open]) { overflow: hidden; }
 .tg-col-sidebar { display: grid; gap: 12px; min-width: 0; }
 .tg-new-collection { display: flex; gap: 7px; min-width: 0; }
 .tg-new-collection input { flex: 1; min-width: 0; }
+.tg-col-form-note { flex-basis: 100%; margin: 0; color: #ffb3b3; font-size: 11px; line-height: 1.45; }
+.tg-new-collection.is-invalid input, .tg-rename-form.is-invalid input { border-color: #ff7a7a; }
 .tg-col-list { display: grid; gap: 5px; }
 .tg-col-item {
   display: flex; align-items: center; gap: 9px; width: 100%; min-height: 46px; padding: 7px 10px; border: 1px solid transparent;
@@ -375,6 +377,43 @@ body:has(dialog.tg-sheet[open]) { overflow: hidden; }
 .tg-col-empty-state h3 { margin: 0; }
 .tg-col-empty-state p { max-width: 42ch; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
 .tg-col-empty-small { padding: 22px 16px; gap: 12px; }
+.tg-empty-notes { max-width: 560px; margin: 8px auto; }
+.tg-col-empty-icon { display: inline-grid; place-items: center; color: var(--lime); }
+.tg-col-empty-icon svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Shared line glyphs for avatars, Passport and reward badges. */
+.tg-glyph { display: inline-grid; place-items: center; vertical-align: middle; line-height: 1; }
+.tg-glyph svg, .tg-toast-icon svg, .tg-challenge-icon svg, .tg-achievement-icon svg, .tg-passport-first > span svg, .tg-passport-choice-preview svg, .tg-offline-achievement-icon svg, .tg-levelup-rewards svg, .tg-levelup-burst svg {
+  width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.tg-profile-avatar svg { width: 56%; height: 56%; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.tg-avatar-choice { color: var(--ink); }
+.tg-avatar-choice svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tg-avatar-choice:hover { background: color-mix(in srgb, var(--violet) 10%, transparent); }
+.tg-avatar-choice.is-active { color: var(--lime); background: color-mix(in srgb, var(--lime) 10%, transparent); }
+.tg-achievement-icon { color: var(--muted); }
+.tg-achievement.is-unlocked .tg-achievement-icon { color: var(--lime); }
+.tg-challenge-icon, .tg-toast-icon, .tg-offline-achievement-icon { color: var(--lime); }
+.tg-challenge-icon svg { width: 22px; height: 22px; }
+.tg-achievement-icon svg { width: 20px; height: 20px; }
+.tg-toast-icon svg { width: 18px; height: 18px; }
+.tg-passport-trophy .tg-achievement-icon svg, .tg-passport-badge .tg-achievement-icon svg { width: 19px; height: 19px; }
+.tg-passport-choice-preview svg { width: 18px; height: 18px; }
+.tg-passport-choice-preview.tg-passport-preview-frame svg { width: 20px; height: 20px; }
+.tg-passport-choice-state { display: inline-flex; align-items: center; gap: 4px; }
+.tg-passport-choice-state .tg-glyph svg { width: 11px; height: 11px; }
+.tg-passport-cat-label, .tg-achievement-category-name { display: inline-flex; align-items: center; gap: 6px; }
+.tg-passport-cat-label .tg-glyph svg, .tg-achievement-category-name .tg-glyph svg { width: 14px; height: 14px; color: var(--lime); }
+.tg-passport-filter .tg-glyph svg { width: 13px; height: 13px; }
+.tg-passport-filter[aria-pressed="true"] .tg-glyph { color: inherit; }
+.tg-passport-first > span { color: var(--muted); }
+.tg-passport-first.is-done > span:first-child { color: var(--violet); }
+.tg-passport-first > span svg { width: 16px; height: 16px; }
+.tg-passport-milestone-rewards, .tg-recent-achievements { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.tg-passport-milestone-rewards .tg-glyph svg, .tg-recent-achievements .tg-glyph svg { width: 12px; height: 12px; color: var(--lime); }
+.tg-levelup-burst { display: inline-grid; place-items: center; }
+.tg-levelup-burst svg { width: 42px; height: 42px; stroke-width: 1.7; }
+.tg-levelup-rewards .tg-glyph svg { width: 14px; height: 14px; color: var(--lime); }
 
 .tg-picker-head { display: flex; align-items: center; gap: 12px; }
 .tg-picker-head img { width: 48px; height: 48px; border-radius: 11px; object-fit: cover; }
@@ -1267,6 +1306,7 @@ html[data-lowpower="on"] .tg-levelup { backdrop-filter: none; }
 .tg-save-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .tg-save-stats .tg-stat-card { padding: 12px 13px; gap: 4px; }
 .tg-save-stats .tg-stat-card strong { font-size: clamp(17px, 2vw, 22px); }
+.tg-save-stats .tg-stat-card:last-child strong { font-size: clamp(13px, 1.55vw, 17px); overflow-wrap: normal; white-space: nowrap; }
 .tg-save-date-value { font-size: clamp(14px, 1.6vw, 17px) !important; }
 .tg-save-meter { display: block; height: 5px; border-radius: 99px; background: var(--line); overflow: hidden; margin-top: 3px; }
 .tg-save-meter span { display: block; height: 100%; border-radius: inherit; background: var(--lime); }

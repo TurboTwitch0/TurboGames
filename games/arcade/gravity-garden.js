@@ -507,9 +507,10 @@
     }
   }
   function burst(p, color) {
-    if (g.reduceMotion) return;
-    for (let i = 0; i < 14; i++) {
-      const t = i * TAU / 14, v = 20 + Math.random() * 72;
+    if (g.reduceMotion || g.particleRate <= 0) return;
+    const total = Math.round(14 * g.particleRate);
+    for (let i = 0; i < total; i++) {
+      const t = i * TAU / total, v = 20 + Math.random() * 72;
       particles.push({ x: p.x, y: p.y, vx: Math.cos(t) * v, vy: Math.sin(t) * v, color, life: .6 });
     }
   }

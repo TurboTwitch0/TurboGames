@@ -49,6 +49,52 @@
   };
   const GAME_LIST = core.GAME_IDS.map(id => ({ id, ...GAMES[id] }));
   const SCREEN_IDS = ["landing", "stage", "podium", "history"];
+  const AVATAR_NAMES = {
+    "🦊": "Fox", "🐼": "Panda", "🐸": "Frog", "🐙": "Octopus", "🦄": "Unicorn", "🐯": "Tiger", "🐨": "Koala", "🦁": "Lion",
+    "🐵": "Monkey", "🐧": "Penguin", "🐳": "Whale", "🦖": "Dinosaur", "🐝": "Bee", "🦋": "Butterfly", "🐰": "Rabbit", "🐬": "Dolphin"
+  };
+  const FALLBACK_CODES = {
+    "🦊": "FX", "🐼": "PA", "🐸": "FR", "🐙": "OC", "🦄": "UN", "🐯": "TI", "🐨": "KO", "🦁": "LI",
+    "🐵": "MO", "🐧": "PE", "🐳": "WH", "🦖": "DI", "🐝": "BE", "🦋": "BU", "🐰": "RA", "🐬": "DO", "🎮": "GM"
+  };
+  const ICONS = {
+    trophy: '<svg viewBox="0 0 24 24"><path d="M7 4h10v4.5a5 5 0 0 1-10 0V4Zm0 1H4v2a3 3 0 0 0 3 3m10-5h3v2a3 3 0 0 1-3 3m-5 3.5V16m-4 4h8m-4-4v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    crown: '<svg viewBox="0 0 24 24"><path d="m3 8 4.6 3.1L12 5l4.4 6.1L21 8l-2 10H5L3 8Z" fill="currentColor"/></svg>',
+    shuffle: '<svg viewBox="0 0 24 24"><path d="M4 7h3c4.2 0 5.8 10 10 10h3m-3-3 3 3-3 3M4 17h3c1.7 0 2.9-1.7 4-3.7M14 8.6C15 7.6 16 7.1 17 7.1h3m-3-3 3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+  // Some systems and kiosk browsers do not ship an emoji font. Detect that
+  // once and show short code badges instead of missing-glyph boxes.
+  const emojiReady = (() => {
+    try {
+      if (typeof document === "undefined") return true;
+      const canvas = document.createElement("canvas");
+      canvas.width = 32; canvas.height = 32;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      if (!ctx) return true;
+      ctx.font = '24px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+      ctx.textBaseline = "top";
+      ctx.fillText("🦊", 1, 2);
+      const first = ctx.getImageData(0, 0, 32, 32).data;
+      ctx.clearRect(0, 0, 32, 32);
+      ctx.fillText("🐼", 1, 2);
+      const second = ctx.getImageData(0, 0, 32, 32).data;
+      let differs = 0;
+      for (let i = 0; i < first.length; i += 4) {
+        if (Math.abs(first[i] - second[i]) + Math.abs(first[i + 1] - second[i + 1]) + Math.abs(first[i + 2] - second[i + 2]) > 24) differs += 1;
+      }
+      return differs >= 6;
+    } catch { return true; }
+  })();
+  function glyph(avatar) {
+    const value = typeof avatar === "string" ? avatar : "";
+    return el("span", { class: "avatar-glyph" + (emojiReady ? "" : " is-text") }, emojiReady ? value : (FALLBACK_CODES[value] || "??"));
+  }
+  function avatarChip(avatar, color) {
+    return el("span", { class: "avatar-chip", style: { background: color || "#24344c" } }, glyph(avatar));
+  }
+  function icon(name) {
+    return el("span", { class: `party-icon party-icon-${name}`, "aria-hidden": "true", html: ICONS[name] || "" });
+  }
 
   /* ---------- Small DOM and storage helpers ---------- */
   function el(tag, props, ...children) {
@@ -120,6 +166,9 @@
   let toastTimer = 0;
   let storageWarned = false;
   let confettiStop = null;
+  let playlistDraft = "";
+  let pendingFocusKey = null;
+  let historyReturn = "landing";
 
   function defaultPlayers(count) {
     return Array.from({ length: count }, (_, index) => ({
@@ -176,9 +225,12 @@
       players = defaultPlayers(2);
     }
     const roundsCount = core.ROUND_OPTIONS.includes(Number(raw.roundsCount)) ? Number(raw.roundsCount) : 3;
-    const playlist = Array.isArray(raw.playlist)
+    let playlist = Array.isArray(raw.playlist)
       ? core.GAME_IDS.filter(id => raw.playlist.includes(id))
       : core.GAME_IDS.slice();
+    // A non-empty playlist with no known game ids is damaged data, not an
+    // intentionally empty playlist. Recover the full default playlist.
+    if (Array.isArray(raw.playlist) && raw.playlist.length > 0 && playlist.length === 0) playlist = core.GAME_IDS.slice();
     const draft = {
       players,
       roundsCount,
@@ -362,12 +414,15 @@
     const historyBtn = $("party-history-btn");
     const historyLabel = $("history-btn-label");
     const count = $("history-count");
-    if (count) count.textContent = String(history.length);
-    if (historyLabel) historyLabel.textContent = screen === "history" ? "Back to cup" : "History";
+    const onHistory = screen === "history";
+    if (count) { count.textContent = String(history.length); count.hidden = onHistory; }
+    const backLabel = active ? "Back to cup" : "Back";
+    if (historyLabel) historyLabel.textContent = onHistory ? backLabel : "History";
     if (historyBtn) {
       const playing = screen === "stage" && active && active.phase === "playing";
       historyBtn.disabled = Boolean(playing);
-      historyBtn.title = playing ? "Finish the current attempt before opening history" : "";
+      historyBtn.title = playing ? "Finish the current attempt before opening history" : (onHistory ? "Return to the previous screen" : "Open tournament history");
+      historyBtn.setAttribute("aria-label", onHistory ? backLabel : `Open tournament history, ${history.length} saved`);
     }
     const soundBtn = $("party-sound-btn");
     if (soundBtn) {
@@ -434,10 +489,31 @@
       input.setAttribute("aria-invalid", String(invalid));
     });
   }
-  function rerenderLanding() {
+  function focusKeyNode(key) {
+    if (!key) return null;
+    if (key.startsWith("id:")) return document.getElementById(key.slice(3));
+    try { return document.querySelector(`[data-focus-key="${CSS.escape(key)}"]`); } catch { return null; }
+  }
+  function rerenderLanding(nextKey) {
+    const active = document.activeElement;
+    const explicit = pendingFocusKey || nextKey;
+    pendingFocusKey = null;
+    const key = explicit || active?.dataset?.focusKey || (active?.id ? `id:${active.id}` : "");
     const scroll = window.scrollY;
     renderLanding();
-    window.scrollTo(0, scroll);
+    try { window.scrollTo({ top: scroll, left: 0, behavior: "instant" }); } catch { window.scrollTo(0, scroll); }
+    let target = focusKeyNode(key);
+    if (!target && key.startsWith("remove:")) target = document.getElementById(setup.players.length < core.MAX_PLAYERS ? "add-player-count" : "remove-player-count");
+    // A stepper button becomes disabled at the 2 or 8 player limit. Move focus
+    // to the other enabled stepper instead of dropping it on the page body.
+    if (target && target.disabled) {
+      if (target.id === "add-player-count") target = document.getElementById("remove-player-count");
+      else if (target.id === "remove-player-count") target = document.getElementById("add-player-count");
+      else target = null;
+    }
+    if (target && target !== document.body && !target.disabled) {
+      try { target.focus({ preventScroll: true }); } catch { /* Focus is optional. */ }
+    }
   }
   function nextDefaultPlayer() {
     const index = setup.players.length;
@@ -508,27 +584,35 @@
     const entry = { id: core.makeId("list"), name, games: setup.playlist.slice(), createdAt: Date.now() };
     savedPlaylists = core.normalizePlaylists([entry, ...savedPlaylists]);
     persistPlaylists();
+    playlistDraft = "";
     sound("result");
-    rerenderLanding();
+    rerenderLanding("id:playlist-name-input");
     showToast(`Saved playlist "${name}".`);
-    const inputAgain = $("playlist-name-input");
-    if (inputAgain) inputAgain.focus({ preventScroll: true });
   }
   function applyPlaylist(id) {
     const entry = savedPlaylists.find(list => list.id === id);
     if (!entry) return;
     setup.playlist = core.GAME_IDS.filter(game => entry.games.includes(game));
     fillGames(setup, false);
+    playlistDraft = entry.name;
     persistSetup();
     sound("click");
-    rerenderLanding();
+    rerenderLanding(`load-list:${id}`);
     showToast(`Loaded playlist "${entry.name}".`);
   }
-  function deletePlaylist(id) {
-    savedPlaylists = savedPlaylists.filter(list => list.id !== id);
+  async function deletePlaylist(list) {
+    if (!list) return;
+    const ok = await confirmDialog({
+      title: "Delete this playlist?",
+      text: `"${list.name}" will be removed from this browser. Your current round games stay as they are.`,
+      confirmLabel: "Delete playlist", cancelLabel: "Keep playlist", danger: true
+    });
+    if (!ok) return;
+    savedPlaylists = savedPlaylists.filter(entry => entry.id !== list.id);
     persistPlaylists();
     sound("click");
-    rerenderLanding();
+    rerenderLanding("id:save-playlist-btn");
+    showToast(`Deleted playlist "${list.name}".`);
   }
 
   function landingResumeBanner() {
@@ -602,12 +686,21 @@
     const block = el("div", { class: "player-block" });
     const usedAvatars = new Set(setup.players.filter(p => p.id !== player.id).map(p => p.avatar));
     const usedColors = new Set(setup.players.filter(p => p.id !== player.id).map(p => p.color));
+    const displayName = () => core.cleanText(player.name, 14) || `player ${index + 1}`;
+    let syncLabels = () => {};
     const avatarBtn = el("button", {
       type: "button", class: "avatar-btn", style: { background: player.color },
-      "aria-label": `Change avatar for ${player.name || "player " + (index + 1)}`,
+      dataset: { avatarBtn: player.id, focusKey: `avatar:${player.id}` },
+      "aria-label": `Change avatar for ${displayName()} (${AVATAR_NAMES[player.avatar] || "avatar"})`,
       "aria-expanded": String(avatarPickerFor === player.id), "aria-haspopup": "true",
-      onclick: () => { avatarPickerFor = avatarPickerFor === player.id ? null : player.id; sound("click"); rerenderLanding(); }
-    }, player.avatar);
+      onclick: () => {
+        const opening = avatarPickerFor !== player.id;
+        avatarPickerFor = opening ? player.id : null;
+        pendingFocusKey = opening ? `avatar-choice:${player.id}:${core.AVATARS.indexOf(player.avatar)}` : `avatar:${player.id}`;
+        sound("click");
+        rerenderLanding();
+      }
+    }, glyph(player.avatar));
     const nameInput = el("input", {
       type: "text", class: "name-input", value: player.name, maxlength: "14", autocomplete: "off",
       spellcheck: "false", placeholder: `Player ${index + 1}`, "aria-label": `Name for player ${index + 1}`,
@@ -615,30 +708,44 @@
         player.name = event.target.value.slice(0, 14);
         persistSetup();
         refreshSetupStatus();
-        avatarBtn.setAttribute("aria-label", `Change avatar for ${player.name || "player " + (index + 1)}`);
+        syncLabels();
       }
     });
-    const swatches = el("div", { class: "swatches", role: "group", "aria-label": `Color for ${player.name || "player " + (index + 1)}` },
-      core.COLORS.map((color, colorIndex) => el("button", {
-        type: "button", class: "swatch" + (player.color === color ? " is-active" : "") + (usedColors.has(color) ? " is-used" : ""),
-        style: { background: color }, "aria-label": `Color ${colorIndex + 1} for ${player.name || "player " + (index + 1)}`,
-        "aria-pressed": String(player.color === color), title: `Color ${colorIndex + 1}`,
-        onclick: () => { player.color = color; persistSetup(); sound("click"); rerenderLanding(); }
-      }))
-    );
+    const swatchButtons = core.COLORS.map((color, colorIndex) => el("button", {
+      type: "button", class: "swatch" + (player.color === color ? " is-active" : "") + (usedColors.has(color) ? " is-used" : ""),
+      style: { background: color }, dataset: { focusKey: `color:${player.id}:${colorIndex}` },
+      "aria-label": `Color ${colorIndex + 1} for ${displayName()}`, "aria-pressed": String(player.color === color), title: `Color ${colorIndex + 1}`,
+      onclick: () => { player.color = color; persistSetup(); sound("click"); rerenderLanding(); }
+    }));
+    const swatches = el("div", { class: "swatches", role: "group", "aria-label": `Color for ${displayName()}` }, swatchButtons);
     const removeBtn = el("button", {
-      type: "button", class: "icon-remove", "aria-label": `Remove ${player.name || "player " + (index + 1)}`,
+      type: "button", class: "icon-remove", dataset: { focusKey: `remove:${player.id}` },
+      "aria-label": `Remove ${displayName()}`,
       disabled: setup.players.length <= core.MIN_PLAYERS, title: "Remove player",
       onclick: () => removePlayer(player.id)
     }, "×");
+    syncLabels = () => {
+      avatarBtn.setAttribute("aria-label", `Change avatar for ${displayName()} (${AVATAR_NAMES[player.avatar] || "avatar"})`);
+      swatches.setAttribute("aria-label", `Color for ${displayName()}`);
+      swatchButtons.forEach((button, colorIndex) => button.setAttribute("aria-label", `Color ${colorIndex + 1} for ${displayName()}`));
+      removeBtn.setAttribute("aria-label", `Remove ${displayName()}`);
+    };
     block.append(el("div", { class: "player-row", dataset: { player: player.id } }, avatarBtn, nameInput, swatches, removeBtn));
     if (avatarPickerFor === player.id) {
-      block.append(el("div", { class: "avatar-grid", role: "group", "aria-label": `Choose an avatar for ${player.name || "player " + (index + 1)}` },
-        core.AVATARS.map(avatar => el("button", {
-          type: "button", class: "avatar-choice" + (player.avatar === avatar ? " is-active" : "") + (usedAvatars.has(avatar) ? " is-used" : ""),
-          "aria-label": `Avatar ${avatar} for ${player.name || "player " + (index + 1)}`, "aria-pressed": String(player.avatar === avatar),
-          onclick: () => { player.avatar = avatar; avatarPickerFor = null; persistSetup(); sound("click"); rerenderLanding(); }
-        }, avatar))
+      block.append(el("div", { class: "avatar-panel" },
+        el("p", { class: "avatar-panel-note" }, `Choose an avatar for ${displayName()}`),
+        el("div", { class: "avatar-grid", role: "group", "aria-label": `Choose an avatar for ${displayName()}` },
+          core.AVATARS.map((avatar, avatarIndex) => {
+            const used = usedAvatars.has(avatar) && avatar !== player.avatar;
+            return el("button", {
+              type: "button", class: "avatar-choice" + (player.avatar === avatar ? " is-active" : "") + (used ? " is-used" : ""),
+              dataset: { focusKey: `avatar-choice:${player.id}:${avatarIndex}` },
+              "aria-label": `${AVATAR_NAMES[avatar] || "Animal"} avatar for ${displayName()}${used ? " (used by another player)" : ""}`,
+              "aria-pressed": String(player.avatar === avatar), disabled: used, title: AVATAR_NAMES[avatar] || "Avatar",
+              onclick: () => { player.avatar = avatar; avatarPickerFor = null; pendingFocusKey = `avatar:${player.id}`; persistSetup(); sound("click"); rerenderLanding(); }
+            }, glyph(avatar));
+          })
+        )
       ));
     }
     return block;
@@ -661,7 +768,7 @@
         el("div", { class: "segmented", role: "group", "aria-label": "Tournament length" },
           core.ROUND_OPTIONS.map(rounds => el("button", {
             type: "button", class: "seg-btn" + (setup.roundsCount === rounds ? " is-active" : ""), "aria-pressed": String(setup.roundsCount === rounds),
-            onclick: () => setRounds(rounds)
+            dataset: { focusKey: `rounds:${rounds}` }, onclick: () => setRounds(rounds)
           }, `${rounds} rounds`))
         ),
         el("p", { class: "card-note" }, "Every player plays every round once. The starting player rotates each round, so everyone starts the same number of rounds in a 3-round cup and close to the same in a 5-round cup.")
@@ -680,7 +787,7 @@
         const selected = playlistSet.has(game.id);
         return el("button", {
           type: "button", class: "playlist-game" + (selected ? " is-selected" : ""), "aria-pressed": String(selected),
-          dataset: { game: game.id }, onclick: () => togglePlaylistGame(game.id)
+          dataset: { game: game.id, focusKey: `game:${game.id}` }, onclick: () => togglePlaylistGame(game.id)
         },
           el("img", { src: game.cover, alt: "", width: "64", height: "64", loading: "lazy" }),
           el("span", { class: "playlist-copy" },
@@ -694,13 +801,13 @@
     const savedRow = el("div", { class: "saved-playlists" },
       el("label", { class: "sr-only", for: "playlist-name-input" }, "Playlist name"),
       el("div", { class: "save-playlist-row" },
-        el("input", { type: "text", id: "playlist-name-input", maxlength: "30", placeholder: "Name this playlist", autocomplete: "off" }),
+        el("input", { type: "text", id: "playlist-name-input", maxlength: "30", placeholder: "Name this playlist", autocomplete: "off", value: playlistDraft, oninput: event => { playlistDraft = event.target.value.slice(0, 30); } }),
         el("button", { type: "button", class: "party-btn ghost small", id: "save-playlist-btn", onclick: savePlaylist }, "Save playlist")
       ),
       savedPlaylists.length ? el("div", { class: "playlist-chips", "aria-label": "Saved playlists" },
         savedPlaylists.map(list => el("span", { class: "playlist-chip" },
-          el("button", { type: "button", class: "playlist-chip-load", onclick: () => applyPlaylist(list.id), title: `Load playlist ${list.name}: ${list.games.map(g => gameOf(g).title).join(", ")}` }, list.name),
-          el("button", { type: "button", class: "playlist-chip-delete", "aria-label": `Delete playlist ${list.name}`, onclick: () => deletePlaylist(list.id) }, "×")
+          el("button", { type: "button", class: "playlist-chip-load", dataset: { focusKey: `load-list:${list.id}` }, onclick: () => applyPlaylist(list.id), title: `Load playlist ${list.name}: ${list.games.map(g => gameOf(g).title).join(", ")}` }, list.name),
+          el("button", { type: "button", class: "playlist-chip-delete", dataset: { focusKey: `delete-list:${list.id}` }, "aria-label": `Delete playlist ${list.name}`, onclick: () => deletePlaylist(list) }, "×")
         ))
       ) : null
     );
@@ -708,7 +815,7 @@
       Array.from({ length: rounds }, (_, roundIndex) => {
         const current = setup.games[roundIndex] || "";
         const select = el("select", {
-          class: "slot-select", "aria-label": `Game for round ${roundIndex + 1}`,
+          class: "slot-select", "aria-label": `Game for round ${roundIndex + 1}`, dataset: { focusKey: `slot:${roundIndex}` },
           onchange: event => setSlot(roundIndex, event.target.value)
         },
           el("option", { value: "", disabled: true, selected: !current }, "Choose a game"),
@@ -732,7 +839,7 @@
       el("div", { class: "rounds-block" },
         el("div", { class: "rounds-head" },
           el("h3", {}, `${rounds} round${rounds === 1 ? "" : "s"}`),
-          el("button", { type: "button", class: "party-btn secondary small", id: "randomize-games-btn", onclick: randomizeGames }, "🎲 Shuffle games")
+          el("button", { type: "button", class: "party-btn secondary small", id: "randomize-games-btn", onclick: randomizeGames }, icon("shuffle"), el("span", {}, "Shuffle games"))
         ),
         slots,
         el("label", { class: "check-row" },
@@ -854,6 +961,17 @@
     persistActive();
     showLanding();
   }
+  async function exitPlayingConfirm() {
+    if (!active || active.phase !== "playing") { exitToMenu(); return; }
+    const player = core.currentPlayer(active);
+    const ok = await confirmDialog({
+      title: "Exit this attempt?",
+      text: `${player ? player.name + "'s" : "This"} current attempt will not be scored. The cup stays saved, and this player can start again later. Use Finish early first to keep the score.`,
+      confirmLabel: "Exit attempt", cancelLabel: "Keep playing", danger: true
+    });
+    if (!ok) return;
+    exitToMenu();
+  }
   function exitToMenu() {
     if (!active) { showLanding(); return; }
     if (active.phase === "playing") {
@@ -888,7 +1006,7 @@
       const waiting = active.phase === "pass" || active.phase === "result";
       list.append(el("li", { class: "score-row" + (row.place <= 3 ? " is-top" : "") + (row.shared ? " is-shared" : "") },
         el("span", { class: "score-place", "aria-label": core.placeLabel(row.place) + (row.shared ? " tied" : "") }, row.shared ? "=" + row.place : String(row.place)),
-        el("span", { class: "score-avatar", style: { background: row.color }, "aria-hidden": "true" }, row.avatar),
+        el("span", { class: "score-avatar", style: { background: row.color }, "aria-hidden": "true" }, glyph(row.avatar)),
         el("span", { class: "score-name" }, row.name,
           hasCompletedRound && row.tiebreak ? el("small", {}, row.tiebreak.replace("Tie-breaker: ", "Tie-break: ")) : null),
         el("span", { class: "score-this", title: "Raw score in this round" }, result ? String(result.score) : (waiting && row.playerId === currentId ? "…" : "—")),
@@ -906,7 +1024,7 @@
     return el("div", { class: "compact-board", "aria-label": "Live standings" },
       el("span", { class: "compact-label" }, "Standings"),
       rows.map(row => el("span", { class: "compact-pill", style: { "--pc": row.color } },
-        el("span", { "aria-hidden": "true" }, row.avatar), ` ${row.name} · ${core.formatPoints(row.total)}`
+        el("span", { "aria-hidden": "true" }, glyph(row.avatar)), ` ${row.name} · ${core.formatPoints(row.total)}`
       ))
     );
   }
@@ -922,7 +1040,7 @@
           class: "attempt-dot" + (done ? " is-done" : "") + (current ? " is-current" : ""),
           style: { "--pc": player.color }, role: "listitem",
           title: `${player.name}: ${stateText}`, "aria-label": `${player.name}: ${stateText}`
-        }, player.avatar, el("em", {}, done ? "✓" : String(index + 1)));
+        }, glyph(player.avatar), el("em", {}, done ? "✓" : String(index + 1)));
       })
     );
   }
@@ -947,7 +1065,7 @@
     const card = el("section", { class: "pass-card", style: { "--player-color": player.color } },
       el("p", { class: "party-kicker" }, `ROUND ${active.round + 1} OF ${active.roundsCount} · ${game.title.toUpperCase()} · ${game.modeLabel.toUpperCase()}`),
       firstOfRound ? el("p", { class: "round-intro" }, `New round · ${game.title}. Everyone plays once. Highest score wins the round.`) : null,
-      el("div", { class: "pass-avatar", style: { background: player.color }, "aria-hidden": "true" }, player.avatar),
+      el("div", { class: "pass-avatar", style: { background: player.color }, "aria-hidden": "true" }, glyph(player.avatar)),
       el("p", { class: "pass-label" }, "Pass the device to"),
       el("h2", { class: "pass-name", id: "pass-player-name" }, player.name),
       el("p", { class: "pass-attempt" }, `Attempt ${active.turn + 1} of ${total} this round`),
@@ -1045,7 +1163,7 @@
     const total = active.players.length;
     const bar = el("div", { class: "play-bar" },
       el("div", { class: "play-who" },
-        el("span", { class: "mini-avatar", style: { background: player.color }, "aria-hidden": "true" }, player.avatar),
+        el("span", { class: "mini-avatar", style: { background: player.color }, "aria-hidden": "true" }, glyph(player.avatar)),
         el("div", { class: "play-who-copy" },
           el("strong", {}, `${player.name}'s turn`),
           el("span", {}, `Round ${active.round + 1} of ${active.roundsCount} · ${game.title} · Attempt ${active.turn + 1} of ${total}`)
@@ -1054,7 +1172,7 @@
       el("div", { class: "play-actions" },
         el("button", { type: "button", class: "party-btn ghost small", id: "play-restart-btn", onclick: restartAttempt }, "Restart"),
         el("button", { type: "button", class: "party-btn ghost small", id: "play-finish-btn", onclick: finishEarlyConfirm }, "Finish early"),
-        el("button", { type: "button", class: "party-btn ghost small", id: "play-exit-btn", onclick: exitToMenu }, "Exit")
+        el("button", { type: "button", class: "party-btn ghost small", id: "play-exit-btn", onclick: exitPlayingConfirm }, "Exit")
       )
     );
     iframeEl = buildGameFrame(game, player, gameUrl(game, active, player));
@@ -1178,7 +1296,7 @@
     const last = done === active.players.length;
     const card = el("section", { class: "result-card", style: { "--player-color": player.color } },
       el("p", { class: "party-kicker" }, `ROUND ${active.round + 1} OF ${active.roundsCount} · ${game.title.toUpperCase()} · ATTEMPT ${active.turn + 1} OF ${active.players.length}`),
-      el("div", { class: "result-avatar", style: { background: player.color }, "aria-hidden": "true" }, player.avatar),
+      el("div", { class: "result-avatar", style: { background: player.color }, "aria-hidden": "true" }, glyph(player.avatar)),
       el("h2", {}, `${player.name}'s score`),
       el("div", { class: "result-score" }, el("strong", { id: "result-score" }, String(entry.score)), el("span", {}, "points")),
       entry.message ? el("p", { class: "result-message" }, entry.message) : null,
@@ -1222,7 +1340,7 @@
       const player = playerById(row.playerId);
       list.append(el("li", { class: "round-row" + (row.rank === 1 ? " is-winner" : "") + (row.tied ? " is-tied" : ""), dataset: { player: player.id } },
         el("span", { class: "round-place" }, `${row.tied ? "=" : ""}${row.rank}`),
-        el("span", { class: "score-avatar", style: { background: player.color }, "aria-hidden": "true" }, player.avatar),
+        el("span", { class: "score-avatar", style: { background: player.color }, "aria-hidden": "true" }, glyph(player.avatar)),
         el("span", { class: "round-name" }, player.name,
           row.tied ? el("small", {}, row.rank === 1 ? "Tied for 1st" : "Tied") : null),
         el("span", { class: "round-raw" }, el("strong", {}, String(entryId(player.id))), " pts"),
@@ -1233,7 +1351,7 @@
     const card = el("section", { class: "round-card" },
       el("p", { class: "party-kicker" }, `ROUND ${active.round + 1} OF ${active.roundsCount} COMPLETE`),
       el("h2", {}, `${game.title} results`),
-      el("p", { class: "round-winner" }, winners.length === 1 ? `🏆 Round winner: ${winnersText}` : `🏆 Round winners: ${winnersText}`),
+      el("p", { class: "round-winner" }, icon("trophy"), el("span", {}, winners.length === 1 ? `Round winner: ${winnersText}` : `Round winners: ${winnersText}`)),
       list,
       el("p", { class: "rules-note" }, "Tied scores share the Cup points for the places they cover. Every player has one score in this round."),
       el("button", { type: "button", class: "party-btn primary xl", id: "round-next-btn", onclick: continueFromRound },
@@ -1244,16 +1362,19 @@
   }
   function ensureHistory() {
     if (!active || active.phase !== "podium") return null;
-    let record = active.historyId ? history.find(item => item.id === active.historyId) : null;
+    const record = active.historyId ? history.find(item => item.id === active.historyId) : null;
     if (record) return record;
-    record = core.createHistoryRecord(active);
-    if (!record) return null;
-    active.historyId = record.id;
+    // A saved history id that is no longer in the list was deleted on purpose.
+    // Never add that finished cup back when the podium renders again.
+    if (active.historyId) return null;
+    const created = core.createHistoryRecord(active);
+    if (!created) return null;
+    active.historyId = created.id;
     persistActive();
-    history = core.normalizeHistory([record, ...history]);
+    history = core.normalizeHistory([created, ...history]);
     persistHistory();
     syncTopActions();
-    return record;
+    return created;
   }
   function continueFromRound() {
     if (busy || !active || active.phase !== "round-result") return;
@@ -1300,7 +1421,7 @@
       body.append(el("tr", { class: row.place === 1 ? "is-champion" : "" },
         el("td", { class: "place-cell" }, el("span", { class: "place-pill place-" + Math.min(3, row.place) }, `${row.shared ? "=" : ""}${core.placeLabel(row.place)}`)),
         el("td", {}, el("span", { class: "table-player" },
-          el("span", { class: "score-avatar", style: { background: row.color }, "aria-hidden": "true" }, row.avatar),
+          el("span", { class: "score-avatar", style: { background: row.color }, "aria-hidden": "true" }, glyph(row.avatar)),
           el("span", {}, el("strong", {}, row.name), row.tiebreak ? el("small", {}, row.tiebreak) : null)
         )),
         el("td", { class: "num-cell" }, String(row.wins)),
@@ -1328,8 +1449,8 @@
       for (const row of group) {
         people.append(el("div", { class: "podium-person", style: { "--pc": row.color } },
           el("div", { class: "podium-avatar", style: { background: row.color } },
-            place === 1 ? el("span", { class: "podium-crown", "aria-hidden": "true" }, "👑") : null,
-            el("span", { class: "podium-emoji", "aria-hidden": "true" }, row.avatar)
+            place === 1 ? el("span", { class: "podium-crown", "aria-hidden": "true" }, icon("crown")) : null,
+            el("span", { class: "podium-emoji", "aria-hidden": "true" }, glyph(row.avatar))
           ),
           el("strong", { class: "podium-name" }, row.name),
           el("span", { class: "podium-points" }, `${core.formatPoints(row.total)} pts`)
@@ -1339,7 +1460,7 @@
       steps.append(el("div", { class: `podium-step place-${place}`, dataset: { place: String(place) }, style: { "--delay": delay } },
         people,
         el("div", { class: "podium-block" },
-          el("span", { class: "podium-medal", "aria-hidden": "true" }, place === 1 ? "🥇" : place === 2 ? "🥈" : "🥉"),
+          el("span", { class: `podium-medal medal-${place}`, "aria-hidden": "true" }, String(place)),
           el("span", { class: "podium-place" }, core.placeLabel(place)),
           el("span", { class: "podium-names" }, group.map(g => g.name).join(" & "))
         )
@@ -1370,13 +1491,13 @@
         podiumSteps(rows),
         el("p", { class: "podium-games" }, gamesLine),
         el("div", { class: "podium-actions" },
-          el("button", { type: "button", class: "party-btn primary xl", id: "rematch-btn", onclick: () => rematch(false) }, "Rematch"),
-          el("button", { type: "button", class: "party-btn secondary xl", id: "rematch-new-btn", onclick: () => rematch(true) }, "Rematch with new games"),
+          el("button", { type: "button", class: "party-btn primary xl", id: "rematch-btn", onclick: () => rematch("setting") }, active.randomGames ? "Rematch · new games" : "Rematch · same games"),
+          el("button", { type: "button", class: "party-btn secondary xl", id: "rematch-new-btn", onclick: () => rematch(active.randomGames ? "same" : "new") }, active.randomGames ? "Rematch · same games" : "Rematch · new games"),
           el("button", { type: "button", class: "party-btn ghost", id: "new-cup-btn", onclick: backToSetupFromPodium }, "Change setup")
         ),
         el("p", { class: "podium-rematch-note" }, active.randomGames
-          ? "A rematch keeps the same players and picks new games at random from the playlist."
-          : "A rematch keeps the same players and the same round games.")
+          ? "A rematch keeps the same players. The first button picks new games at random from your playlist; the second keeps the same games."
+          : "A rematch keeps the same players. The first button keeps the same games; the second picks new games at random from your playlist.")
       ),
       el("section", { class: "final-section", "aria-labelledby": "final-standings-title" },
         el("h2", { id: "final-standings-title" }, "Final standings"),
@@ -1393,16 +1514,22 @@
     if (!active || active.phase !== "podium") { showLanding(); return; }
     renderPodium();
   }
-  function rematch(newGames) {
+  function rematch(choice) {
     if (!active || active.phase !== "podium") return;
-    const previousName = active.id;
-    const next = core.createRematch(active, { newGames: Boolean(newGames), rng: Math.random });
-    if (!next || next.id === previousName) { showToast("A rematch could not be created. Use Change setup."); return; }
+    const mode = choice === "same" || choice === "new" ? choice : (active.randomGames ? "new" : "same");
+    const previousId = active.id;
+    const previousGames = active.games.slice();
+    const options = mode === "new"
+      ? { newGames: true, randomGames: true, rng: Math.random }
+      : { newGames: false, randomGames: false, rng: Math.random };
+    const next = core.createRematch(active, options);
+    if (!next || next.id === previousId) { showToast("A rematch could not be created. Use Change setup."); return; }
+    const changed = next.games.some((game, index) => game !== previousGames[index]);
     active = next;
     persistActive();
     sound("turn");
     showStage();
-    showToast(newGames || active.randomGames ? "Rematch started with a fresh set of games." : "Rematch started with the same games.");
+    showToast(changed ? "Rematch started with new games from your playlist." : "Rematch started with the same games.");
   }
   function backToSetupFromPodium() {
     active = null;
@@ -1414,13 +1541,13 @@
   /* ---------- History ---------- */
   function historyCard(record) {
     const championText = record.champions.map(id => record.players.find(p => p.id === id)?.name || "Champion").join(" & ");
-    const championAvatars = record.champions.map(id => record.players.find(p => p.id === id)?.avatar || "🏆").join(" ");
+    const championAvatars = record.champions.map(id => record.players.find(p => p.id === id) || { avatar: "🎮", color: "#24344c" });
     const top = record.standings.slice(0, 3);
     const matrixBody = el("tbody");
     for (const row of record.standings) {
       matrixBody.append(el("tr", {},
         el("td", {}, el("span", { class: "table-player" },
-          el("span", { class: "score-avatar", style: { background: row.color }, "aria-hidden": "true" }, row.avatar),
+          el("span", { class: "score-avatar", style: { background: row.color }, "aria-hidden": "true" }, glyph(row.avatar)),
           el("strong", {}, row.name)
         )),
         record.games.map((_, roundIndex) => {
@@ -1437,19 +1564,19 @@
     return el("article", { class: "history-card", dataset: { history: record.id } },
       el("header", { class: "history-head" },
         el("div", { class: "history-champ" },
-          el("span", { class: "history-champ-avatar", "aria-hidden": "true" }, championAvatars),
+          el("span", { class: "history-champ-avatar", "aria-hidden": "true" }, championAvatars.map(player => avatarChip(player.avatar, player.color))),
           el("div", {},
             el("p", { class: "party-kicker" }, `${record.roundsCount}-ROUND CUP · ${record.players.length} PLAYERS`),
             el("h3", {}, record.champions.length > 1 ? `Champions: ${championText}` : `Champion: ${championText}`),
             el("span", { class: "history-date" }, formatDate(record.finishedAt))
           )
         ),
-        el("button", { type: "button", class: "party-btn ghost small", "aria-label": `Delete cup from ${formatDate(record.finishedAt)}`, onclick: () => deleteHistory(record.id) }, "Delete")
+        el("button", { type: "button", class: "party-btn ghost small", "aria-label": `Delete cup from ${formatDate(record.finishedAt)}`, onclick: () => deleteHistory(record) }, "Delete")
       ),
       el("div", { class: "history-games" }, record.games.map((id, index) => el("span", { class: "history-game-chip" }, `R${index + 1} · ${gameOf(id).title}`))),
       el("div", { class: "history-top" }, top.map(row => el("span", { class: "history-top-row", style: { "--pc": row.color } },
-        el("span", { class: "history-medal" }, row.place === 1 ? "🥇" : row.place === 2 ? "🥈" : "🥉"),
-        el("span", { class: "score-avatar", style: { background: row.color }, "aria-hidden": "true" }, row.avatar),
+        el("span", { class: `history-medal medal-${Math.min(3, row.place)}`, "aria-hidden": "true" }, String(row.place)),
+        el("span", { class: "score-avatar", style: { background: row.color }, "aria-hidden": "true" }, glyph(row.avatar)),
         el("strong", {}, row.name),
         el("span", {}, `${core.formatPoints(row.total)} pts${row.shared ? " · tied" : ""}`)
       ))),
@@ -1469,32 +1596,63 @@
       )
     );
   }
-  function deleteHistory(id) {
-    history = history.filter(record => record.id !== id);
+  async function deleteHistory(record) {
+    if (!record) return;
+    const ok = await confirmDialog({
+      title: "Remove this cup from history?",
+      text: "Its scores and full results will be removed from this browser. Your current setup and any other saved cups stay as they are.",
+      confirmLabel: "Remove cup", cancelLabel: "Keep cup", danger: true
+    });
+    if (!ok) return;
+    history = history.filter(item => item.id !== record.id);
+    if (active && active.phase === "podium" && active.historyId === record.id) {
+      active.historyId = "removed";
+      persistActive();
+    }
     persistHistory();
     syncTopActions();
     renderHistory();
     showToast("Cup removed from history.");
+  }
+  function startSetupFromHistory() {
+    showLanding(false);
+    setTimeout(() => {
+      const input = document.querySelector(".name-input");
+      const card = document.querySelector(".setup-grid");
+      if (card) try { card.scrollIntoView({ block: "start", behavior: reduceMotion() ? "auto" : "smooth" }); } catch {}
+      if (input) try { input.focus({ preventScroll: true }); } catch { /* Focus is optional. */ }
+    }, 80);
   }
   function renderHistory() {
     setScreen("history");
     const root = $("screen-history");
     root.replaceChildren();
     root.append(el("div", { class: "history-head-row" },
-      el("div", {}, el("p", { class: "party-kicker" }, "THIS BROWSER"), el("h1", {}, "Tournament history")),
-      el("button", { type: "button", class: "party-btn ghost small", id: "history-back-btn", onclick: () => showLanding(Boolean(active && active.phase !== "podium")) }, "Back to cup")
+      el("div", {}, el("p", { class: "party-kicker" }, "THIS BROWSER"), el("h1", { id: "history-title", tabindex: "-1" }, "Tournament history"))
     ));
     if (!history.length) {
       root.append(el("section", { class: "history-empty" },
         el("strong", {}, "No finished cups yet."),
         el("p", {}, "Finish a 3-round or 5-round cup and it will appear here with every score, ready for a rematch."),
-        el("button", { type: "button", class: "party-btn primary", onclick: () => showLanding() }, "Set up a cup")
+        el("button", { type: "button", class: "party-btn primary", id: "history-setup-btn", onclick: startSetupFromHistory }, "Set up a cup")
       ));
+      focusWhenReady($("history-title"));
       return;
     }
     root.append(el("div", { class: "history-list" }, history.map(historyCard)));
+    focusWhenReady($("history-title"));
+  }
+  function goBackFromHistory() {
+    if (historyReturn === "podium" && active && active.phase === "podium") { showPodium(); return; }
+    if (historyReturn === "stage" && active) {
+      if (active.phase === "podium") showPodium();
+      else showStage();
+      return;
+    }
+    showLanding(Boolean(active && active.phase !== "podium"));
   }
   function showHistory() {
+    if (screen !== "history") historyReturn = screen === "stage" && active ? "stage" : (screen === "podium" ? "podium" : "landing");
     cleanupStage();
     stopConfetti();
     renderHistory();
@@ -1509,7 +1667,7 @@
   function boot() {
     const historyBtn = $("party-history-btn");
     if (historyBtn) historyBtn.addEventListener("click", () => {
-      if (screen === "history") { showLanding(Boolean(active && active.phase !== "podium")); return; }
+      if (screen === "history") { sound("click"); goBackFromHistory(); return; }
       if (screen === "stage" && active && active.phase === "playing") return;
       sound("click");
       showHistory();

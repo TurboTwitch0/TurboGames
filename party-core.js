@@ -239,14 +239,14 @@
     const roundsCount = Number(data.roundsCount);
     if (!ROUND_OPTIONS.includes(roundsCount)) errors.push("Choose a 3-round or 5-round cup.");
     const games = Array.isArray(data.games) ? data.games : [];
-    if (ROUND_OPTIONS.includes(roundsCount) && games.length !== roundsCount) errors.push(`Choose ${roundsCount} round games.`);
-    if (games.some(game => !GAME_IDS.includes(game))) errors.push("One round uses a game that is not in the playlist.");
-    if (new Set(games).size !== games.length) errors.push("Each round must use a different game.");
     if (Array.isArray(data.playlist)) {
       const pool = data.playlist.filter(game => GAME_IDS.includes(game));
       if (ROUND_OPTIONS.includes(roundsCount) && new Set(pool).size < roundsCount) errors.push(`Pick at least ${roundsCount} playlist games for ${roundsCount} rounds.`);
       if (games.some(game => !pool.includes(game))) errors.push("Every round game must come from the playlist.");
     }
+    if (ROUND_OPTIONS.includes(roundsCount) && games.length !== roundsCount) errors.push(`Choose ${roundsCount} round games.`);
+    if (games.some(game => !GAME_IDS.includes(game))) errors.push("One round uses a game that is not in the playlist.");
+    if (new Set(games).size !== games.length) errors.push("Each round must use a different game.");
     return { ok: errors.length === 0, errors };
   }
 

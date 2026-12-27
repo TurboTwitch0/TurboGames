@@ -881,7 +881,7 @@ const SCENARIOS = {
       const oldShellName = offlineCore.shellCacheName(offlineCore.SHELL_VERSION);
       const entryBefore = await registryEntry(page, GLOW);
 
-      const newVersion = "2026-12-26.3";
+      const newVersion = "2026-12-26.4";
       const newShellName = offlineCore.shellCacheName(newVersion);
       const oldSw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
       const oldCore = fs.readFileSync(path.join(ROOT, "offline-core.js"), "utf8");

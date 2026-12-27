@@ -55,10 +55,49 @@
   }
 }
 </style><main><h1>Orbit Breaker</h1><p class="instructions">Move your mouse or finger to steer. Break the orbiting stars!</p><p class="score-line">Score: <span id="score">0</span></p><canvas id="board" width="720" height="480" aria-label="Orbit Breaker game"></canvas><p class="game-actions"><button id="start" type="button">Start game</button></p></main><script src="../vendor/games/tap-buttons.js"></script><script>const c=document.querySelector('#board'),x=c.getContext('2d'),scoreEl=document.querySelector('#score');let paddle=360,balls=[],stars=[],score=0;
-let frameRequest;
+let frameRequest, running=false, pausedByTab=false, lastDraw=0, drawnFrames=0;
+const perf={preset:'balanced',frameLimit:0,qualityScale:1,reducedMotion:false,backgroundPause:true};
+function publishPerf(){window.__TURBO_PERF_STATE__={supported:true,engine:'orbit-breaker',preset:perf.preset,frameLimit:perf.frameLimit,qualityScale:perf.qualityScale,reducedMotion:perf.reducedMotion,backgroundPause:perf.backgroundPause,canvasWidth:c.width,canvasHeight:c.height,drawnFrames,running,pausedByTab,hiddenPaused:Boolean(perf.backgroundPause&&document.hidden)};}
+function applyPerf(next){
+  if(!next||typeof next!=='object')return;
+  if([0,30,60].includes(Number(next.frameLimit)))perf.frameLimit=Number(next.frameLimit);
+  if(typeof next.preset==='string'&&/^[a-z-]{3,24}$/.test(next.preset))perf.preset=next.preset;
+  if(typeof next.reducedMotion==='boolean')perf.reducedMotion=next.reducedMotion;
+  if(typeof next.backgroundPause==='boolean')perf.backgroundPause=next.backgroundPause;
+  if(Number.isFinite(next.qualityScale)&&next.qualityScale>=.4&&next.qualityScale<=1.5){perf.qualityScale=next.qualityScale;fitBoard();}
+  lastDraw=0;publishPerf();
+}
+function fitBoard(){
+  const scale=Math.max(.4,Math.min(1.25,perf.qualityScale||1));
+  const w=Math.round(720*scale),h=Math.round(480*scale);
+  if(c.width!==w)c.width=w;
+  if(c.height!==h)c.height=h;
+  x.setTransform(w/720,0,0,h/480,0,0);
+  publishPerf();
+}
 function reset(){
   if (frameRequest !== undefined) cancelAnimationFrame(frameRequest);
-  score=0;scoreEl.textContent=score;paddle=360;balls=[{x:360,y:410,vx:3,vy:-4,r:8}];stars=Array.from({length:28},(_,i)=>({x:42+(i%7)*106,y:52+Math.floor(i/7)*35,on:true}));frame()}
-function frame(){x.clearRect(0,0,720,480);x.fillStyle='#0c1020';x.fillRect(0,0,720,480);x.strokeStyle='#ffffff14';for(let i=0;i<8;i++){x.beginPath();x.arc(360,230,45+i*35,0,7);x.stroke()}stars.forEach(s=>{if(!s.on)return;x.fillStyle=['#d7ff66','#ff7ab6','#8298ff'][Math.floor(s.x+s.y)%3];x.beginPath();x.arc(s.x,s.y,8,0,7);x.fill()});x.fillStyle='#d7ff66';x.fillRect(paddle-50,445,100,10);balls.forEach(b=>{x.fillStyle='#fff';x.beginPath();x.arc(b.x,b.y,b.r,0,7);x.fill();b.x+=b.vx;b.y+=b.vy;if(b.x<8||b.x>712)b.vx*=-1;if(b.y<8)b.vy*=-1;if(b.y>434&&b.x>paddle-56&&b.x<paddle+56)b.vy=-Math.abs(b.vy);stars.forEach(s=>{if(s.on&&Math.hypot(b.x-s.x,b.y-s.y)<17){s.on=false;b.vy*=-1;score++;scoreEl.textContent=score}})});if(balls.some(b=>b.y>490)){frameRequest=undefined;x.fillStyle='#ff7ab6';x.font='bold 28px system-ui';x.textAlign='center';x.fillText('Nice run! Press Start to play again.',360,260);return}frameRequest=requestAnimationFrame(frame)}function steer(e){const r=c.getBoundingClientRect();paddle=Math.max(52,Math.min(668,(e.clientX-r.left)*720/r.width))}c.addEventListener('pointermove',steer);c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);steer(e)});document.querySelector('#start').onclick = reset;
+  frameRequest=undefined;pausedByTab=false;lastDraw=0;drawnFrames=0;
+  score=0;scoreEl.textContent=score;paddle=360;balls=[{x:360,y:410,vx:3,vy:-4,r:8}];stars=Array.from({length:28},(_,i)=>({x:42+(i%7)*106,y:52+Math.floor(i/7)*35,on:true}));running=true;frame(performance.now())}
+function frame(now){
+  if(!running)return;
+  frameRequest=requestAnimationFrame(frame);
+  if(pausedByTab)return;
+  if(perf.frameLimit){const interval=1000/perf.frameLimit;if(lastDraw&&now-lastDraw<interval-1.5)return;}
+  lastDraw=now;
+  x.clearRect(0,0,720,480);x.fillStyle='#0c1020';x.fillRect(0,0,720,480);x.strokeStyle='#ffffff14';for(let i=0;i<8;i++){x.beginPath();x.arc(360,230,45+i*35,0,7);x.stroke()}stars.forEach(s=>{if(!s.on)return;x.fillStyle=['#d7ff66','#ff7ab6','#8298ff'][Math.floor(s.x+s.y)%3];x.beginPath();x.arc(s.x,s.y,8,0,7);x.fill()});x.fillStyle='#d7ff66';x.fillRect(paddle-50,445,100,10);balls.forEach(b=>{x.fillStyle='#fff';x.beginPath();x.arc(b.x,b.y,b.r,0,7);x.fill();b.x+=b.vx;b.y+=b.vy;if(b.x<8||b.x>712)b.vx*=-1;if(b.y<8)b.vy*=-1;if(b.y>434&&b.x>paddle-56&&b.x<paddle+56)b.vy=-Math.abs(b.vy);stars.forEach(s=>{if(s.on&&Math.hypot(b.x-s.x,b.y-s.y)<17){s.on=false;b.vy*=-1;score++;scoreEl.textContent=score}})});drawnFrames++;
+  if(balls.some(b=>b.y>490)){running=false;if(frameRequest!==undefined)cancelAnimationFrame(frameRequest);frameRequest=undefined;publishPerf();x.fillStyle='#ff7ab6';x.font='bold 28px system-ui';x.textAlign='center';x.fillText('Nice run! Press Start to play again.',360,260);return}
+  publishPerf();
+}
+function steer(e){const r=c.getBoundingClientRect();paddle=Math.max(52,Math.min(668,(e.clientX-r.left)*720/r.width))}c.addEventListener('pointermove',steer);c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);steer(e)});document.querySelector('#start').onclick = reset;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&perf.backgroundPause){pausedByTab=true;if(frameRequest!==undefined){cancelAnimationFrame(frameRequest);frameRequest=undefined;}publishPerf();}
+  else if(!document.hidden&&pausedByTab){pausedByTab=false;lastDraw=0;if(running)frameRequest=requestAnimationFrame(frame);publishPerf();}
+  else publishPerf();
+});
+window.addEventListener('message',event=>{const data=event.data;if(!data||data.type!=='turbogames:performance'||!data.performance)return;if(event.source!==window.parent&&event.source!==window)return;applyPerf(data.performance);});
+applyPerf(window.__TURBO_PERFORMANCE_CONFIG__||(window.__TURBOGAMES_CONFIG__&&window.__TURBOGAMES_CONFIG__.performance)||{});
+fitBoard();
+publishPerf();
 window.bindGameTouchButtons?.('#start');
 </script></html>

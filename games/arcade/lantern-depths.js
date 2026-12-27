@@ -455,7 +455,9 @@
     floats.push({ x: gx, y: gy, text, color, life: 1.5, max: 1.5 });
   }
   function burst(gx, gy, count, color, speed = 1.3, size = 0.07) {
-    for (let i = 0; i < count; i++) {
+    if (a.particleRate <= 0) return;
+    const total = Math.round(count * a.particleRate);
+    for (let i = 0; i < total; i++) {
       const ang = Math.random() * Math.PI * 2;
       const sp = (0.25 + Math.random() * 0.9) * speed;
       particles.push({ x: gx, y: gy, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: 0.6 + Math.random() * 0.9, max: 1.5, size: size * (0.6 + Math.random()), color });

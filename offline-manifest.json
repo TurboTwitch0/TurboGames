@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "shell": "2026-12-26.2",
+  "shell": "2026-12-26.3",
   "games": [
     {
       "id": "pulsar-hockey",
       "title": "Pulsar Hockey",
-      "version": "f5d2cf2d9ee36",
-      "bytes": 17476,
+      "version": "f713fb92cc250",
+      "bytes": 17553,
       "files": [
         "/games/pulsar-hockey.html",
         "/games/arcade/pulsar-hockey.js",
@@ -49,8 +49,8 @@
     {
       "id": "stack-shift",
       "title": "Stack Shift",
-      "version": "f501b58c03e3b",
-      "bytes": 26043,
+      "version": "f7f28a718a13a",
+      "bytes": 26133,
       "files": [
         "/games/stack-shift.html",
         "/games/arcade/stack-shift.js",
@@ -71,8 +71,8 @@
     {
       "id": "luma-relay",
       "title": "Luma Relay",
-      "version": "f2db82c3024b2",
-      "bytes": 42185,
+      "version": "fa50d672d9a09",
+      "bytes": 42262,
       "files": [
         "/games/luma-relay.html",
         "/games/arcade/luma-relay.js",
@@ -82,8 +82,8 @@
     {
       "id": "gravity-garden",
       "title": "Gravity Garden",
-      "version": "f122602f3bdde",
-      "bytes": 39071,
+      "version": "f526a729eda1c",
+      "bytes": 39151,
       "files": [
         "/games/gravity-garden.html",
         "/games/arcade/gravity-garden.js",
@@ -104,8 +104,8 @@
     {
       "id": "switchyard-express",
       "title": "Switchyard Express",
-      "version": "fa503a5f6a431",
-      "bytes": 61795,
+      "version": "f4429a742c220",
+      "bytes": 61969,
       "files": [
         "/games/switchyard-express.html",
         "/games/arcade/switchyard-express.js",
@@ -115,8 +115,8 @@
     {
       "id": "lantern-depths",
       "title": "Lantern Depths",
-      "version": "fe9b89d27d3b0",
-      "bytes": 62565,
+      "version": "f0bbe77f468d9",
+      "bytes": 62656,
       "files": [
         "/games/lantern-depths.html",
         "/games/arcade/lantern-depths.js",
@@ -126,8 +126,8 @@
     {
       "id": "harbor-rescue",
       "title": "Harbor Rescue",
-      "version": "f5363ccf90a85",
-      "bytes": 66216,
+      "version": "fada2ba32497d",
+      "bytes": 66556,
       "files": [
         "/games/harbor-rescue.html",
         "/games/arcade/harbor-rescue.js",
@@ -147,8 +147,8 @@
     {
       "id": "orbit-breaker",
       "title": "Orbit Breaker",
-      "version": "fcb21a3aecc44",
-      "bytes": 11349,
+      "version": "f900898d8b6d9",
+      "bytes": 13905,
       "files": [
         "/games/orbit-breaker.html",
         "/assets/covers/thumbs/93518c08bde7d15005ce7147.webp"

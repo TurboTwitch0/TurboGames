@@ -390,6 +390,9 @@
     if (!typeAllowed(data.game, data.mode, data.type)) return null;
     const result = sanitizeResult(data.result, data.game);
     if (data.type === "time" && !(result.completed && result.won && result.time > 0)) return null;
+    // A score target of 0 is not a useful challenge: the friend would need
+    // only a tie. Require at least one point for score and same-seed runs.
+    if (data.type !== "time" && !(result.score > 0)) return null;
     const game = GAMES[data.game];
     const ghostSource = typeof data.ghost === "string" && data.ghost ? data.ghost : result.ghost;
     let ghost = "";

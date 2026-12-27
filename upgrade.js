@@ -5,7 +5,8 @@
   if (!T || !Array.isArray(T.items) || !window.TurboGameCategories) return;
   const P = window.TurboPassportCore;
   const S = window.TurboSaveCore;
-  if (!P || !S) { console.warn("TurboGames Plus needs passport-core.js and save-core.js."); return; }
+  const PF = window.TurboPerformanceCore;
+  if (!P || !S || !PF) { console.warn("TurboGames Plus needs passport-core.js, save-core.js and performance-core.js."); return; }
   const O = window.TurboOfflineCore || null;
   const { items, byId, genresById, genreNames, categoryNames, normalize } = T;
   const itemsById = byId instanceof Map ? byId : new Map(items.map(item => [item.id, item]));
@@ -83,9 +84,79 @@
     passport: "M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 4h7M8 11h7M8 15h4M17 17h.01",
     archive: "M4 7h16v13H4ZM3 4h18v4H3Zm6 7h6M10 13h4",
     download: "M12 4v11m-5-5 5 5 5-5M5 20h14",
-    upload: "M12 15V4m-5 5 5-5 5 5M5 20h14"
+    upload: "M12 15V4m-5 5 5-5 5 5M5 20h14",
+    performance: "M4.2 18a9.5 9.5 0 1 1 15.6 0M12 12l4.4-4.4M7.5 14h.01M12 16h.01M16.5 14h.01M12 3v2",
+    eye: "M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Zm9.5 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z",
+    gamepad: "M7 8h10a5 5 0 0 1 4.8 6.6l-.8 2.6a2.4 2.4 0 0 1-4.2.9L15 16H9l-1.8 2.1a2.4 2.4 0 0 1-4.2-.9l-.8-2.6A5 5 0 0 1 7 8ZM7 11v3M5.5 12.5h3M16 11.5h.01M18 13.5h.01"
   };
   const svg = (name, cls = "") => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" aria-hidden="true"><path d="${svgPaths[name] || ""}"/></svg>`;
+
+  // Line icons for avatars and Passport rewards. Stored emoji values stay the same,
+  // so existing profiles, backups and saves keep working.
+  Object.assign(svgPaths, {
+    joystick: "M12 4v7M9 4h6M6 12h12l1.6 4.5a2.2 2.2 0 0 1-3.7 2.2L15 17H9l-.9 1.7a2.2 2.2 0 0 1-3.7-2.2Z",
+    alien: "M12 3c-4 0-7 3-7 7 0 3 2 5 4 6l-1 4 4-2 4 2-1-4c2-1 4-3 4-6 0-4-3-7-7-7ZM9.5 10h.01M14.5 10h.01",
+    dragon: "M3 17c4 0 6-2 7-6 1 4 3 6 8 6M5 10c2-4 5-5 8-4M18 7l3-2-2 4M9 19l1-3M13 20v-3M17 19l-1-3",
+    fox: "m4 6 4 3h8l4-3-1 8-7 6-7-6Zm5 8h.01M15 14h.01M12 17v-2",
+    octopus: "M12 4a6 6 0 0 1 6 6v5M12 4a6 6 0 0 0-6 6v5M6 15v4M9 15v5M12 15v5M15 15v5M18 15v4M9.5 10h.01M14.5 10h.01",
+    robot: "M7 8h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Zm5-4v4M9 13h.01M15 13h.01M9 16h6",
+    rocket: "M12 3c3 2 5 5 5 9l3 3-4 1-2 4-2-4-2 4-2-4-4-1 3-3c0-4 2-7 5-9ZM12 10h.01M9 19l3 2 3-2",
+    bolt: "m13 2-8 12h6l-1 8 8-12h-6Z",
+    target: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0 4h.01",
+    puzzle: "M9 4h3a2 2 0 1 1 4 0h3v5a2 2 0 1 1 0 4v5h-5a2 2 0 1 0-4 0H5v-5a2 2 0 1 0 0-4Z",
+    lock: "M6 11h12v9H6ZM8 11V8a4 4 0 0 1 8 0v3M12 14v3",
+    tag: "M3 12V4h8l10 10-8 8ZM7 7h.01",
+    ticket: "M4 7h16v4a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4Zm9 0v2m0 2v2m0 2v2",
+    compass: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm3.5 5.5-2 5-5 2 2-5Z",
+    calendar: "M4 6h16v14H4ZM4 10h16M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2",
+    flag: "M6 21V4M6 5h11l-2 4 2 4H6",
+    medal: "M8 3h8l-2 6h-4ZM12 9a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0 2.5.8 1.7 1.8.2-1.3 1.3.3 1.8-1.6-.9-1.6.9.3-1.8-1.3-1.3 1.8-.2Z",
+    sparkle: "M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7ZM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z",
+    flame: "M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4 1-6 1-9Z",
+    moon: "M19 15a8 8 0 1 1-9-11 7 7 0 0 0 9 11Z",
+    crown: "m4 8 4 4 4-6 4 6 4-4-2 11H6ZM7 20h10",
+    note: "M6 3h9l4 4v14H6ZM15 3v5h4M9 12h7M9 16h5",
+    gift: "M4 10h16v11H4ZM3 6h18v4H3ZM12 6v15M12 6C10 3 7 3 7 5s3 1 5 1Zm0 0c2-3 5-3 5-1s-3 1-5 1Z",
+    chart: "M5 20V10M11 20V4M17 20v-7M3 20h18",
+    bag: "M5 8h14l1 12H4ZM9 8V6a3 3 0 0 1 6 0v2",
+    pin: "M9 3h6l-1 6 4 4H6l4-4ZM12 13v8",
+    brick: "M3 6h18v12H3ZM3 12h18M9 6v6M15 12v6M7 12v6M17 6v6",
+    cap: "M3 10 12 5l9 5-9 5ZM7 12v5c3 2 7 2 10 0v-5M21 10v6",
+    box: "M4 8 12 4l8 4v8l-8 4-8-4ZM4 8l8 4 8-4M12 12v8",
+    sofa: "M5 11V8a2 2 0 0 1 4 0v3h6V8a2 2 0 0 1 4 0v3a3 3 0 0 1 2 3v5H3v-5a3 3 0 0 1 2-3ZM3 16h18",
+    run: "M14 4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3ZM11 8l-2 4 3 2v5M9 12l-3 2M12 14l4 2M9 19l-2 2",
+    coin: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4v10M9 8h4a2 2 0 0 1 0 4H9m4 0a2 2 0 0 1 0 4H9",
+    wheel: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 12l6-4M12 12l-6-4M12 12l7 3M12 12l-7 3M12 12v7",
+    gem: "M6 4h12l3 6-9 11L3 10ZM3 10h18M9 4l3 6 3-6M12 10v11",
+    hand: "M8 12V5a1.5 1.5 0 0 1 3 0v6m0-7a1.5 1.5 0 0 1 3 0v7m0-6a1.5 1.5 0 0 1 3 0v7m0-4a1.5 1.5 0 0 1 3 0v6c0 4-3 6-7 6h-1c-3 0-5-2-6-5l-1-4a1.5 1.5 0 0 1 3-1",
+    ruler: "m4 16 12-12 4 4L8 20ZM8 12l4 4M11 9l4 4",
+    hall: "M3 10 12 4l9 6M5 10v9M9 10v9M15 10v9M19 10v9M3 19h18M4 10h16",
+    leaf: "M5 19C5 10 10 5 20 5c0 10-5 15-14 14M5 19c3-5 7-8 11-10",
+    wave: "M3 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 14c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 19c2-2 4-2 6 0s4 2 6 0 4-2 6 0",
+    head: "M12 3a7 7 0 0 0-4 12.7V19h6v-3.3A7 7 0 0 0 12 3ZM8 8h8M10 11h.01M14 11h.01",
+    image: "M4 5h16v14H4ZM4 16l5-5 4 4 2-2 5 5M9 9h.01"
+  });
+  const AVATAR_NAMES = { "🕹️": "Joystick", "👾": "Alien", "🎮": "Gamepad", "🐉": "Dragon", "🦊": "Fox", "🐙": "Octopus", "🚀": "Rocket", "⚡": "Bolt", "🌟": "Star", "🎯": "Target", "🧩": "Puzzle", "🤖": "Robot" };
+  const AVATAR_ICONS = { "🕹️": "joystick", "👾": "alien", "🎮": "gamepad", "🐉": "dragon", "🦊": "fox", "🐙": "octopus", "🚀": "rocket", "⚡": "bolt", "🌟": "star", "🎯": "target", "🧩": "puzzle", "🤖": "robot" };
+  const GLYPH_ICONS = {
+    "🎟️": "ticket", "🧭": "compass", "⏱️": "clock", "⌛": "clock", "⏲️": "clock", "📁": "folder", "🗂️": "folder",
+    "📅": "calendar", "📆": "calendar", "🗓️": "calendar", "🧩": "puzzle", "🏁": "flag", "🎮": "gamepad", "🕹️": "joystick",
+    "🏆": "trophy", "🥇": "medal", "🏅": "medal", "🎖️": "medal", "🧱": "brick", "📥": "download", "🎒": "bag", "🏃": "run",
+    "♡": "heart", "💚": "heart", "📌": "pin", "🎨": "palette", "🔥": "flame", "🌙": "moon", "🛋️": "sofa", "⚡": "bolt",
+    "📼": "save", "⭐": "star", "🌟": "star", "✨": "sparkle", "📝": "note", "📊": "chart", "📈": "chart", "👑": "crown",
+    "🎁": "gift", "🎲": "dice", "👾": "alien", "🚀": "rocket", "🗺️": "map", "🔒": "lock", "🏷️": "tag", "✅": "check",
+    "🖼️": "image", "🧠": "head", "💡": "sparkle", "📦": "box", "🏗️": "brick", "🏎️": "flag", "🛣️": "flag", "🚦": "flag",
+    "🚂": "save", "🏮": "flame", "💎": "gem", "⛵": "map", "🌊": "wave", "🤝": "users", "💥": "sparkle", "🎉": "party",
+    "🎡": "wheel", "🏰": "hall", "📐": "ruler", "🎓": "cap", "🧳": "archive", "✈️": "rocket", "🔄": "refresh", "🪙": "coin",
+    "🌱": "leaf", "🖐️": "hand", "🔟": "target", "🛂": "passport", "🏛️": "hall", "🗄️": "archive", "🎯": "target", "⚠️": "info",
+    "🗑️": "trash", "✏️": "note", "🔗": "link", "🛡️": "shield", "↺": "refresh", "★": "star", "☆": "star"
+  };
+  const avatarSvg = emoji => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${svgPaths[AVATAR_ICONS[emoji] || "gamepad"]}"/></svg>`;
+  const glyphSvg = value => {
+    const name = GLYPH_ICONS[value] || "medal";
+    return `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${svgPaths[name] || svgPaths.star}"/></svg>`;
+  };
+  const glyphSpan = (value, cls = "tg-glyph") => el("span", { class: cls, "aria-hidden": "true", html: glyphSvg(value) });
 
   // ---------------------------------------------------------------------------
   // State: theme, playlists, play statistics.
@@ -319,7 +390,7 @@
     const info = passportInfo();
     const frame = P.FRAMES.find(entry => entry.id === passportState.selected.frame);
     const frameId = frame && P.isUnlocked(frame.unlock, info.level, stats.unlocked) ? frame.id : "classic";
-    return el("span", { class: `tg-profile-avatar tg-frame-${frameId}${extra ? " " + extra : ""}`, style: { background: profile.color, color: "#0b1018" }, "aria-hidden": "true" }, profile.avatar);
+    return el("span", { class: `tg-profile-avatar tg-frame-${frameId}${extra ? " " + extra : ""}`, style: { background: profile.color, color: "#0b1018" }, "aria-hidden": "true", html: avatarSvg(profile.avatar) });
   }
   function titleChip(extra = "") { return el("span", { class: `tg-player-title${extra ? " " + extra : ""}` }, selectedTitle().name); }
   function ensurePassportSelection() {
@@ -1045,7 +1116,7 @@
     if (!box) return;
     if (box.children.length >= 4) box.firstElementChild?.remove();
     const node = el("div", { class: `tg-toast ${tone}` },
-      icon ? el("span", { class: "tg-toast-icon", "aria-hidden": "true" }, icon) : null,
+      icon ? glyphSpan(icon, "tg-toast-icon") : null,
       el("span", { class: "tg-toast-copy" }, message));
     box.append(node);
     setTimeout(() => {
@@ -1108,11 +1179,11 @@
       el("div", { class: "tg-levelup-glow", "aria-hidden": "true" }),
       el("div", { class: "tg-levelup-card" },
         el("p", { class: "eyebrow" }, "Arcade Passport"),
-        el("span", { class: "tg-levelup-burst", "aria-hidden": "true" }, "⭐"),
+        glyphSpan("⭐", "tg-levelup-burst"),
         el("h2", { id: "tg-levelup-title" }, "LEVEL UP!"),
         el("strong", { class: "tg-levelup-number", id: "tg-levelup-level" }, `Level ${info.level}`),
         el("p", { id: "tg-levelup-desc", class: "tg-levelup-desc" }, info.maxed ? "You reached the top Passport level. Thank you for playing!" : `You earned ${result.xpGained.toLocaleString()} XP. ${info.xpToNext} XP to level ${info.level + 1}.`),
-        rewards.length ? el("ul", { class: "tg-levelup-rewards", id: "tg-levelup-rewards" }, rewards.slice(0, 8).map(reward => el("li", {}, el("span", { "aria-hidden": "true" }, reward.icon || "🎁"), `${reward.name} · ${P.KIND_LABELS[reward.kind] || "reward"}`))) : null,
+        rewards.length ? el("ul", { class: "tg-levelup-rewards", id: "tg-levelup-rewards" }, rewards.slice(0, 8).map(reward => el("li", {}, glyphSpan(reward.icon || "🎁"), ` ${reward.name} · ${P.KIND_LABELS[reward.kind] || "reward"}`))) : null,
         el("div", { class: "tg-levelup-bar", "aria-hidden": "true" }, el("span", { style: { width: `${Math.round(info.progress * 100)}%` } })),
         el("button", { type: "button", class: "primary-action tg-compact-action", id: "tg-levelup-close", onclick: closeLevelUp }, "Continue")));
     card.addEventListener("click", event => { if (event.target === card) closeLevelUp(); });
@@ -1123,6 +1194,50 @@
 
   function dialogIsOpen(id) {
     return Boolean(document.getElementById(id)?.open);
+  }
+  // Re-rendering a sheet must not throw the reader back to the top or drop keyboard focus.
+  function captureSheetView(dialog) {
+    if (!dialog) return null;
+    const scroller = dialog.querySelector(".tg-sheet-body, .tg-nav-body");
+    const active = document.activeElement;
+    let focus = null;
+    if (active && dialog.contains(active) && active !== dialog) {
+      focus = {
+        id: active.id || "",
+        cls: typeof active.className === "string" ? active.className.split(/\s+/).filter(Boolean)[0] || "" : "",
+        group: active.closest?.("[role='group']")?.getAttribute("aria-label") || "",
+        aria: active.getAttribute("aria-label") || "",
+        text: (active.textContent || "").trim().replace(/\s+/g, " ").slice(0, 80)
+      };
+    }
+    return { top: scroller ? scroller.scrollTop : 0, focus };
+  }
+  function restoreSheetView(dialog, view) {
+    if (!dialog || !view) return;
+    const scroller = dialog.querySelector(".tg-sheet-body, .tg-nav-body");
+    if (scroller) scroller.scrollTop = view.top;
+    const f = view.focus;
+    if (!f) return;
+    let target = f.id ? dialog.querySelector(`#${f.id}`) : null;
+    if (!target && f.cls) {
+      target = [...dialog.querySelectorAll(`.${f.cls}`)]
+        .filter(node => !node.disabled && node.offsetParent !== null)
+        .find(node => {
+          const group = node.closest("[role='group']")?.getAttribute("aria-label") || "";
+          if (f.group && group !== f.group) return false;
+          if (f.aria) return node.getAttribute("aria-label") === f.aria;
+          const text = (node.textContent || "").trim().replace(/\s+/g, " ").slice(0, 80);
+          return text === f.text || text.startsWith(f.text);
+        }) || null;
+    }
+    if (!target) return;
+    target.focus({ preventScroll: true });
+    if (scroller) {
+      const tr = target.getBoundingClientRect();
+      const sr = scroller.getBoundingClientRect();
+      if (tr.top < sr.top + 8) scroller.scrollTop += tr.top - sr.top - 8;
+      else if (tr.bottom > sr.bottom - 8) scroller.scrollTop += tr.bottom - sr.bottom + 8;
+    }
   }
   function wireSheet(dialog) {
     if (!dialog || dialog.dataset.tgWired) return;
@@ -1202,8 +1317,8 @@
   // Shelf covers load only when their own card is near the viewport. Native
   // lazy loading still fetched every card in an off-screen horizontal row.
   const pendingCovers = new WeakMap();
-  const reduceImages = () => Boolean(navigator.connection?.saveData || root.dataset.lowpower === "on"
-    || /(^|-)2g$/.test(navigator.connection?.effectiveType || ""));
+  const reduceImages = () => Boolean(root.dataset.dataSaver === "on" || root.dataset.imageQuality === "low" || root.dataset.lowpower === "on"
+    || navigator.connection?.saveData || /(^|-)2g$/.test(navigator.connection?.effectiveType || ""));
   function showCover(image) {
     const data = pendingCovers.get(image);
     if (!data) return;
@@ -1229,8 +1344,11 @@
       class: item?.imageFit === "contain" ? "tg-cover is-contained" : "tg-cover"
     };
     const defer = lazy && coverLoader;
-    if (!defer) props.src = source;
-    if (compact && !defer) {
+    const quality = root.dataset.imageQuality || "high";
+    const reducedImage = reduceImages() || quality === "balanced";
+    const chosen = compact && reducedImage ? compact : source;
+    if (!defer) props.src = chosen;
+    if (compact && !defer && !reducedImage) {
       props.srcset = `${compact} 360w, ${source} 384w`;
       props.sizes = width <= 120 ? "64px" : "(max-width: 760px) 32vw, 200px";
     }
@@ -1471,7 +1589,7 @@
     const card = (challenge, label) => {
       const percent = Math.min(100, Math.round((challenge.value / challenge.goal) * 100));
       return el("article", { class: `tg-challenge${challenge.done ? " is-done" : ""}` },
-        el("span", { class: "tg-challenge-icon", "aria-hidden": "true" }, challenge.icon),
+        glyphSpan(challenge.icon, "tg-challenge-icon"),
         el("div", { class: "tg-challenge-copy" },
           el("span", { class: "tg-challenge-label" }, label),
           el("strong", {}, challenge.title),
@@ -1904,6 +2022,7 @@
   let pendingDeleteId = null;
   let pickerItem = null;
   let collectionQuery = "";
+  let collectionNotice = "";
   function createPlaylist(name, games = []) {
     const clean = String(name || "").trim().slice(0, 40) || "New collection";
     const list = { id: makeId(), name: clean, games: [...new Set(games.filter(id => itemsById.has(id)))].slice(0, 300), createdAt: Date.now(), updatedAt: Date.now() };
@@ -1962,6 +2081,8 @@
   function renderCollections() {
     const body = $("#tg-collections-body");
     if (!body) return;
+    const notice = collectionNotice;
+    collectionNotice = "";
     if (sharedPreview) ensureSharedPreview();
     if (selectedCollectionId && !playlists.some(list => list.id === selectedCollectionId) && !(sharedPreview && selectedCollectionId === "shared-preview")) selectedCollectionId = playlists[0]?.id || null;
     const active = selectedCollectionId === "shared-preview" && sharedPreview
@@ -1997,11 +2118,19 @@
     const createForm = el("form", { class: "tg-new-collection" });
     const nameInput = el("input", { type: "text", maxLength: 40, placeholder: "New collection name", "aria-label": "New collection name", autocomplete: "off" });
     const createButton = el("button", { type: "submit", class: "tg-small-primary" }, "Create");
+    const createNote = el("p", { class: "tg-col-form-note", id: "tg-col-create-note", role: "status", "aria-live": "polite", hidden: notice !== "create" }, "Enter a name for your collection.");
+    if (notice === "create") { nameInput.setAttribute("aria-invalid", "true"); createForm.classList.add("is-invalid"); }
+    nameInput.addEventListener("input", () => { createNote.hidden = true; nameInput.removeAttribute("aria-invalid"); createForm.classList.remove("is-invalid"); });
     createForm.append(nameInput, createButton);
     createForm.addEventListener("submit", event => {
       event.preventDefault();
       const name = nameInput.value.trim();
-      if (!name) { nameInput.focus(); return; }
+      if (!name) {
+        collectionNotice = "create";
+        renderCollections();
+        $("#tg-collections-dialog input[placeholder='New collection name']")?.focus({ preventScroll: true });
+        return;
+      }
       const list = createPlaylist(name);
       selectedCollectionId = list.id;
       toast(`Created “${list.name}”.`, { icon: "📁" });
@@ -2009,7 +2138,7 @@
       const firstGame = $("#tg-col-detail-name");
       firstGame?.focus();
     });
-    sidebar.append(createForm);
+    sidebar.append(createForm, createNote);
     const listBox = el("div", { class: "tg-col-list" });
     if (sharedPreview && listMatchesQuery(sharedPreview)) {
       listBox.append(el("button", { type: "button", class: `tg-col-item${selectedCollectionId === "shared-preview" ? " is-active" : ""}`, "aria-pressed": String(selectedCollectionId === "shared-preview"), onclick: () => { selectedCollectionId = "shared-preview"; renderCollections(); } },
@@ -2038,7 +2167,7 @@
     const detail = el("div", { class: "tg-col-detail" });
     if (!active) {
       detail.append(el("div", { class: "tg-col-empty-state" },
-        el("span", { class: "tg-col-empty-icon", "aria-hidden": "true" }, "📁"),
+        el("span", { class: "tg-col-empty-icon", "aria-hidden": "true", html: svg("folder") }),
         el("h3", {}, "Build your first collection"),
         el("p", {}, "Group games into playlists like “Rainy Sunday”, “Two-player night” or “Speedrun warm-up”. Collections stay in this browser, and you can share one with a link.")));
     } else {
@@ -2059,16 +2188,26 @@
       } else {
         const renameForm = el("form", { class: "tg-rename-form" });
         const renameInput = el("input", { id: "tg-col-detail-name", type: "text", value: active.name, maxLength: 40, "aria-label": "Collection name" });
+        const renameNote = el("p", { class: "tg-col-form-note", id: "tg-col-rename-note", role: "status", "aria-live": "polite", hidden: notice !== "rename" }, "Enter a name to rename this collection.");
+        if (notice === "rename") { renameInput.setAttribute("aria-invalid", "true"); renameForm.classList.add("is-invalid"); }
+        renameInput.addEventListener("input", () => { renameNote.hidden = true; renameInput.removeAttribute("aria-invalid"); renameForm.classList.remove("is-invalid"); });
         renameForm.append(renameInput, el("button", { type: "submit", class: "tg-small-ghost" }, "Rename"));
         renameForm.addEventListener("submit", event => {
           event.preventDefault();
           const value = renameInput.value.trim();
-          if (!value) { renameInput.focus(); return; }
+          if (!value) {
+            collectionNotice = "rename";
+            renderCollections();
+            const next = $("#tg-col-detail-name");
+            next?.focus({ preventScroll: true });
+            next?.select?.();
+            return;
+          }
           updatePlaylist(active.id, list => { list.name = value.slice(0, 40); });
           toast("Collection renamed.", { icon: "✏️" });
           renderCollections();
         });
-        header.append(el("div", { class: "tg-col-title-row" }, renameForm));
+        header.append(el("div", { class: "tg-col-title-row" }, renameForm, renameNote));
         const delButton = el("button", { type: "button", class: `tg-small-ghost tg-danger${pendingDeleteId === active.id ? " is-armed" : ""}` }, pendingDeleteId === active.id ? "Click again to delete" : "Delete");
         delButton.addEventListener("click", () => {
           if (pendingDeleteId !== active.id) { pendingDeleteId = active.id; renderCollections(); return; }
@@ -2334,6 +2473,8 @@
   function renderTheme() {
     const body = $("#tg-theme-body");
     if (!body) return;
+    const dialog = body.closest("dialog");
+    const sheetView = captureSheetView(dialog);
     body.replaceChildren();
     const swatches = el("div", { class: "tg-theme-grid", role: "group", "aria-label": "Color themes" });
     for (const theme of THEMES) {
@@ -2379,10 +2520,28 @@
     const options = el("div", { class: "tg-pref-list" });
     options.append(
       segment("Grid density", "density", [["comfortable", "Comfortable"], ["compact", "Compact"]], prefs.density, value => { prefs.density = value; savePrefs(); applyTheme(true); renderTheme(); }),
-      segment("Motion", "motion", [["on", "Smooth"], ["off", "Calm"]], prefs.motion, value => { prefs.motion = value; savePrefs(); applyTheme(true); renderTheme(); }),
+      segment("Motion", "motion", [["on", "Smooth"], ["off", "Calm"]], prefs.motion, value => {
+        prefs.motion = value;
+        let next = PF.updateSetting(PERF.state, "animations", value === "off" ? "off" : "full");
+        if (value === "on") next = PF.updateSetting(next, "reducedMotion", "off");
+        PERF.state = next;
+        applyPerformance({ animate: true });
+        renderTheme();
+      }),
       segment("Reward sounds", "sound", [["on", "On"], ["off", "Off"]], prefs.sound, value => { prefs.sound = value; savePrefs(); renderTheme(); if (value === "on") playRewardSound("reward"); toast(value === "on" ? "Reward sounds on." : "Reward sounds off. All rewards stay the same."); }),
-      segment("Background glow", "glow", [["on", "On"], ["off", "Off"]], prefs.glow, value => { prefs.glow = value; savePrefs(); applyTheme(true); renderTheme(); }),
-      segment("Low-performance mode", "lowPower", [["off", "Off"], ["on", "On"]], prefs.lowPower ? "on" : "off", value => { prefs.lowPower = value === "on"; savePrefs(); applyTheme(true); renderTheme(); toast(prefs.lowPower ? "Low-performance mode on. Heavy effects are reduced." : "Low-performance mode off."); }),
+      segment("Background glow", "glow", [["on", "On"], ["off", "Off"]], prefs.glow, value => {
+        prefs.glow = value;
+        PERF.state = PF.updateSetting(PERF.state, "backgroundEffects", value === "off" ? "off" : "full");
+        applyPerformance({ animate: true });
+        renderTheme();
+      }),
+      segment("Low-performance mode", "lowPower", [["off", "Off"], ["on", "On"]], prefs.lowPower ? "on" : "off", value => {
+        PERF.state = PF.setPreset(PERF.state, value === "on" ? "ultra-low" : "balanced");
+        prefs.lowPower = value === "on";
+        applyPerformance({ animate: true });
+        renderTheme();
+        toast(prefs.lowPower ? "Low-performance mode on. Heavy effects are reduced." : "Low-performance mode off.");
+      }),
       segment("Homepage layout", "homeLayout", [["discover", "Discover"], ["library", "Library first"]], prefs.homeLayout === "library" || new URLSearchParams(location.search).get("home") === "library" ? "library" : "discover", value => {
         prefs.homeLayout = value;
         const url = new URL(location.href);
@@ -2429,8 +2588,9 @@
     body.append(el("p", { class: "tg-section-label" }, "Homepage sections"), el("p", { class: "tg-muted-note" }, "Change the order of shelves on the homepage or hide the ones you do not use."), sectionList);
 
     body.append(el("div", { class: "tg-theme-footer" },
-      el("button", { type: "button", class: "secondary-action tg-compact-action", onclick: () => { const proxy = prefs.proxy; Object.assign(prefs, defaultPrefs, { proxy, sections: [...HOME_KEYS], hiddenSections: [] }); savePrefs(); applyTheme(true); renderTheme(); renderShelves(); toast("Look and homepage reset to the classic layout."); } }, "Reset to classic"),
+      el("button", { type: "button", class: "secondary-action tg-compact-action", onclick: () => { const proxy = prefs.proxy; Object.assign(prefs, defaultPrefs, { proxy, sections: [...HOME_KEYS], hiddenSections: [] }); PERF.state = PF.setPreset(PERF.state, "balanced"); savePrefs(); applyPerformance({ animate: true }); renderTheme(); renderShelves(); toast("Look and homepage reset to the classic layout."); } }, "Reset to classic"),
       el("span", { class: "tg-muted-note" }, "Saved on this device.")));
+    restoreSheetView(dialog, sheetView);
   }
 
   // ---------------------------------------------------------------------------
@@ -2473,7 +2633,7 @@
     const value = Math.min(achievement.goal, Math.max(0, Math.floor(Number(achievement.progress(m)) || 0)));
     const percent = Math.min(100, Math.round((value / achievement.goal) * 100));
     return el("article", { class: `tg-achievement${unlockedAt ? " is-unlocked" : ""}`, dataset: { achievement: achievement.id } },
-      el("span", { class: "tg-achievement-icon", "aria-hidden": "true" }, achievement.icon),
+      glyphSpan(achievement.icon, "tg-achievement-icon"),
       el("div", { class: "tg-achievement-copy" },
         el("strong", {}, achievement.name),
         el("span", {}, achievement.desc),
@@ -2490,7 +2650,7 @@
       for (const achievement of list) grid.append(achievementCard(achievement, m));
       wrap.append(el("div", { class: "tg-achievement-category", dataset: { category: category.id } },
         el("div", { class: "tg-achievement-category-head" },
-          el("span", { class: "tg-achievement-category-name" }, `${category.icon} ${category.label}`),
+          el("span", { class: "tg-achievement-category-name" }, glyphSpan(category.icon), ` ${category.label}`),
           el("span", { class: "tg-achievement-category-count" }, `${category.done} / ${category.total} · ${category.percent}%`)),
         el("div", { class: "tg-achievement-progress tg-category-progress", role: "progressbar", "aria-label": `${category.label} completion`, "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(category.percent) },
           el("span", { style: { width: `${category.percent}%` } })),
@@ -2509,6 +2669,8 @@
   function renderPassport() {
     const body = $("#tg-passport-dialog-body");
     if (!body) return;
+    const dialog = body.closest("dialog");
+    const sheetView = captureSheetView(dialog);
     const m = collectPassportMetrics();
     const info = passportInfo();
     const completion = passportCompletion();
@@ -2532,7 +2694,7 @@
         overviewTile("Collectibles", `${completion.collectibles}%`, completion.collectibles)),
       el("p", { class: "tg-section-label" }, "Achievement categories"),
       el("div", { class: "tg-passport-cat-grid" }, P.categorySummaries(stats.unlocked).map(category => el("div", { class: "tg-passport-cat", dataset: { category: category.id } },
-        el("span", {}, `${category.icon} ${category.label}`),
+        el("span", { class: "tg-passport-cat-label" }, glyphSpan(category.icon), ` ${category.label}`),
         el("strong", {}, `${category.percent}%`),
         el("div", { class: "tg-achievement-progress", role: "progressbar", "aria-label": `${category.label} completion`, "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(category.percent) },
           el("span", { style: { width: `${category.percent}%` } })))))));
@@ -2541,7 +2703,7 @@
       const percent = Math.min(100, Math.round((mission.value / mission.goal) * 100));
       const done = mission.done;
       return el("article", { class: `tg-passport-mission tg-challenge${done ? " is-done" : ""}`, dataset: { mission: mission.id, kind: mission.kind } },
-        el("span", { class: "tg-challenge-icon", "aria-hidden": "true" }, mission.icon),
+        glyphSpan(mission.icon, "tg-challenge-icon"),
         el("div", { class: "tg-challenge-copy" },
           el("span", { class: "tg-challenge-label" }, `${mission.kind === "daily" ? "Daily mission" : "Weekly mission"} · +${mission.xp} XP`),
           el("strong", {}, mission.title),
@@ -2558,7 +2720,7 @@
     const weekly = weeklyChallenge();
     const weeklyPercent = Math.min(100, Math.round((weekly.value / weekly.goal) * 100));
     const weeklyCard = el("article", { class: `tg-challenge tg-passport-weekly-challenge${weekly.done ? " is-done" : ""}` },
-      el("span", { class: "tg-challenge-icon", "aria-hidden": "true" }, weekly.icon),
+      glyphSpan(weekly.icon, "tg-challenge-icon"),
       el("div", { class: "tg-challenge-copy" },
         el("span", { class: "tg-challenge-label" }, "Weekly challenge · +60 XP"),
         el("strong", {}, weekly.title),
@@ -2580,11 +2742,11 @@
           el("span", { class: "tg-passport-milestone-level" }, `Lv ${group.level}`),
           el("div", { class: "tg-passport-milestone-copy" },
             el("strong", {}, earned ? "Earned ✓" : `${group.xpAt.toLocaleString()} XP`),
-            el("span", {}, group.rewards.map(reward => `${reward.icon || "🎁"} ${reward.name}`).join(" · "))));
+            el("span", { class: "tg-passport-milestone-rewards" }, group.rewards.flatMap((reward, index) => [index ? " · " : "", glyphSpan(reward.icon || "🎁"), ` ${reward.name}`]))));
       }))));
 
     const cabinetItem = (item, kind) => el("div", { class: `tg-passport-${kind}${item.owned ? " is-earned" : ""}`, dataset: { id: item.id }, title: item.owned ? item.note : item.unlockText },
-      el("span", { class: "tg-achievement-icon", "aria-hidden": "true" }, item.owned ? item.icon : "🔒"),
+      glyphSpan(item.owned ? item.icon : "🔒", "tg-achievement-icon"),
       el("strong", {}, item.owned ? item.name : "Locked"),
       el("span", {}, item.owned ? item.note : item.unlockText));
     const recent = P.recentAchievements(stats.unlocked, 3);
@@ -2594,14 +2756,14 @@
       el("div", { class: "tg-passport-cabinet" }, owned.trophy.map(item => cabinetItem(item, "trophy"))),
       el("p", { class: "tg-section-label" }, `Collectible badges · ${owned.badge.filter(item => item.owned).length} of ${owned.badge.length}`),
       el("div", { class: "tg-passport-cabinet" }, owned.badge.map(item => cabinetItem(item, "badge"))),
-      el("p", { class: "tg-muted-note" }, recent.length ? `Latest achievements: ${recent.map(item => `${item.icon} ${item.name}`).join(" · ")}` : "Play a game to start your cabinet.")));
+      el("p", { class: "tg-muted-note tg-recent-achievements" }, recent.length ? ["Latest achievements: ", ...recent.flatMap((item, index) => [index ? " · " : "", glyphSpan(item.icon), ` ${item.name}`])] : "Play a game to start your cabinet.")));
 
     const firstsCtx = { metrics: m, unlockedCount: Object.keys(stats.unlocked).length, level: info.level, xp: info.xp, missionCount: Object.keys(passportState.claims).filter(key => key.startsWith("mission:daily:")).length };
     const firsts = P.firstsWithState(passportState, firstsCtx);
     body.append(el("section", { class: "tg-stats-section" },
       el("h3", {}, `Personal milestones · ${firsts.filter(item => item.done).length} of ${firsts.length}`),
       el("div", { class: "tg-passport-firsts" }, firsts.map(first => el("div", { class: `tg-passport-first${first.done ? " is-done" : ""}`, dataset: { first: first.id } },
-        el("span", { "aria-hidden": "true" }, first.done ? first.icon : "·"),
+        first.done ? glyphSpan(first.icon, "tg-passport-first-icon") : el("span", { class: "tg-passport-first-dot", "aria-hidden": "true" }, "·"),
         el("div", {}, el("strong", {}, first.name), el("span", {}, first.done && first.at ? `Earned ${new Date(first.at).toLocaleDateString()}` : first.desc)))))));
 
     const pickCosmetic = (kind, id) => {
@@ -2625,13 +2787,13 @@
       el("p", { class: "tg-section-label" }, label),
       el("div", { class: "tg-passport-choices" }, list.map(item => el("button", {
         type: "button", class: `tg-passport-choice tg-passport-${kind}-choice${passportState.selected[kind] === item.id ? " is-active" : ""}${item.owned ? "" : " is-locked"}`,
-        dataset: { kind, id: item.id }, disabled: !item.owned, "aria-pressed": String(passportState.selected[kind] === item.id),
+        dataset: { kind, id: item.id }, disabled: !item.owned, "aria-pressed": String(passportState.selected[kind] === item.id), "aria-label": `Select ${item.name}`,
         title: item.owned ? item.note : `${item.unlockText}`,
         onclick: () => pickCosmetic(kind, item.id)
       },
-        el("span", { class: `tg-passport-choice-preview tg-passport-preview-${kind}`, style: kind === "accent" ? { background: item.color || "var(--lime)" } : kind === "frame" ? { background: profile.color, color: "#0b1018" } : null, "aria-hidden": "true" }, kind === "frame" ? profile.avatar : kind === "title" ? "🏷️" : ""),
+        el("span", { class: `tg-passport-choice-preview tg-passport-preview-${kind}`, style: kind === "accent" ? { background: item.color || "var(--lime)" } : kind === "frame" ? { background: profile.color, color: "#0b1018" } : null, "aria-hidden": "true", html: kind === "frame" ? avatarSvg(profile.avatar) : kind === "title" ? glyphSvg("🏷️") : "" }),
         el("strong", {}, item.name),
-        el("span", {}, item.owned ? (passportState.selected[kind] === item.id ? "Selected" : item.note) : `🔒 ${item.unlockText}`)))));
+        el("span", { class: "tg-passport-choice-state" }, item.owned ? (passportState.selected[kind] === item.id ? "Selected" : item.note) : [glyphSpan("🔒"), ` ${item.unlockText}`])))));
     body.append(el("section", { class: "tg-stats-section" },
       el("h3", {}, "Customize your Passport"),
       el("p", { class: "tg-muted-note" }, "Frames, accents and titles come from levels and achievements. They are only for display."),
@@ -2643,7 +2805,7 @@
       [{ id: "all", label: `All ${ACHIEVEMENTS.length}`, icon: "🏅" }, ...P.CATEGORIES].map(category => el("button", {
         type: "button", class: `tg-passport-filter${passportFilter === category.id ? " is-active" : ""}`, "aria-pressed": String(passportFilter === category.id),
         onclick: () => { passportFilter = category.id; renderPassport(); }
-      }, `${category.icon} ${category.label}`)));
+      }, glyphSpan(category.icon), ` ${category.label}`)));
     body.append(el("section", { class: "tg-stats-section" },
       el("h3", {}, `Achievements · ${completion.unlockedCount} of ${ACHIEVEMENTS.length}`),
       filters, achievementGroups(m, passportFilter)));
@@ -2656,10 +2818,13 @@
           onclick: () => { prefs.sound = value; savePrefs(); renderPassport(); if (value === "on") playRewardSound("reward"); }
         }, text)))),
       el("p", { class: "tg-muted-note" }, "Arcade Passport is free and optional. No ads, no paid items, no currencies and no penalties for missed days. Everything stays in this browser.")));
+    restoreSheetView(dialog, sheetView);
   }
   function renderStats() {
     const body = $("#tg-stats-body");
     if (!body) return;
+    const dialog = body.closest("dialog");
+    const sheetView = captureSheetView(dialog);
     const s = summary();
     const m = collectPassportMetrics();
     const unlockedCount = ACHIEVEMENTS.filter(achievement => stats.unlocked[achievement.id]).length;
@@ -2697,7 +2862,7 @@
       el("button", { type: "submit", class: "tg-small-primary", id: "tg-profile-save" }, "Save name"));
     const avatarChoices = el("div", { class: "tg-avatar-grid", role: "group", "aria-label": "Choose your avatar" });
     for (const emoji of AVATARS) {
-      avatarChoices.append(el("button", { type: "button", class: `tg-avatar-choice${profile.avatar === emoji ? " is-active" : ""}`, "aria-pressed": String(profile.avatar === emoji), "aria-label": `Avatar ${emoji}`, onclick: () => { profile.avatar = emoji; saveProfile(); setTimeout(() => { if (dialogIsOpen("tg-stats-dialog")) renderStats(); if (dialogIsOpen("tg-hub-dialog")) renderHub(); }, 0); } }, emoji));
+      avatarChoices.append(el("button", { type: "button", class: `tg-avatar-choice${profile.avatar === emoji ? " is-active" : ""}`, title: AVATAR_NAMES[emoji] || "Avatar", "aria-pressed": String(profile.avatar === emoji), "aria-label": `Avatar: ${AVATAR_NAMES[emoji] || "Game character"}`, onclick: () => { profile.avatar = emoji; saveProfile(); setTimeout(() => { if (dialogIsOpen("tg-stats-dialog")) renderStats(); if (dialogIsOpen("tg-hub-dialog")) renderHub(); }, 0); }, html: avatarSvg(emoji) }));
     }
     const colorChoices = el("div", { class: "tg-accent-row", role: "group", "aria-label": "Choose avatar color" });
     for (const color of AVATAR_COLORS) {
@@ -2719,7 +2884,7 @@
     const challengeRow = (challenge, label) => {
       const percent = Math.min(100, Math.round((challenge.value / challenge.goal) * 100));
       return el("article", { class: `tg-challenge${challenge.done ? " is-done" : ""}` },
-        el("span", { class: "tg-challenge-icon", "aria-hidden": "true" }, challenge.icon),
+        glyphSpan(challenge.icon, "tg-challenge-icon"),
         el("div", { class: "tg-challenge-copy" },
           el("span", { class: "tg-challenge-label" }, label),
           el("strong", {}, challenge.title),
@@ -2783,6 +2948,7 @@
       toast("Playtime statistics reset. Saved games, collections and Passport rewards are unchanged.");
     });
     body.append(el("div", { class: "tg-stats-footer" }, resetButton, el("span", { class: "tg-muted-note" }, "Stats, saved games and collections stay in this browser.")));
+    restoreSheetView(dialog, sheetView);
   }
 
   // ---------------------------------------------------------------------------
@@ -3562,7 +3728,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       list));
 
     // URL checker
-    const form = el("form", { class: "tg-proxy-check-form" });
+    const form = el("form", { class: "tg-proxy-check-form", noValidate: true });
     const input = el("input", { type: "url", placeholder: "Paste an approved file URL to check it", "aria-label": "Check an approved URL", autocomplete: "off", spellcheck: false, value: draft });
     input.addEventListener("input", () => { proxyUrlDraft = input.value; });
     const result = el("p", { class: `tg-proxy-check-result${proxyUrlResult.tone ? " is-" + proxyUrlResult.tone : ""}`, role: "status", "aria-live": "polite" }, proxyUrlResult.text);
@@ -3571,11 +3737,11 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       event.preventDefault();
       const raw = input.value.trim();
       proxyUrlDraft = raw;
-      if (!raw) { input.focus(); return; }
       const check = CORE.checkUrl(raw, proxyCatalog);
-      if (!check.ok) {
+      if (!raw || !check.ok) {
         proxyUrlResult = { tone: "bad", text: check.explanation.text };
         renderProxies();
+        setTimeout(() => { const field = $("#tg-proxies-dialog input[type=url]"); field?.focus(); field?.select?.(); }, 0);
         return;
       }
       await checkUrlThroughGateway(raw, check.destination);
@@ -3857,7 +4023,9 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     if (!body) return;
     body.replaceChildren();
     const entries = Object.entries(ratings).sort((a, b) => (b[1].updatedAt || 0) - (a[1].updatedAt || 0));
-    if (!entries.length) body.append(el("p", { class: "tg-muted-note" }, "You have not rated or written notes for any game yet. Open a game, choose the star button in the player toolbar, and add a rating or note."));
+    if (!entries.length) body.append(el("div", { class: "tg-col-empty-state tg-empty-notes" },
+      el("span", { class: "tg-col-empty-icon", "aria-hidden": "true", html: svg("star") }),
+      el("p", {}, "You have not rated or written notes for any game yet. Open a game, choose the star button in the player toolbar, and add a rating or note.")));
     else {
       const list = el("div", { class: "tg-top-games" });
       for (const [id, entry] of entries) {
@@ -4363,6 +4531,8 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
   function renderTouchSettings() {
     const body = $("#tg-touch-dialog-body");
     if (!body || !touchItem || !touchLayout) return;
+    const dialog = body.closest("dialog");
+    const sheetView = captureSheetView(dialog);
     body.replaceChildren();
     const intro = el("p", { class: "tg-muted-note" }, `These settings and positions save for ${touchItem.title} only. Right-handed puts movement on the left; left-handed puts movement on the right.`);
     const modeRow = segment("Control style", "touch-mode", [["auto", "Auto"], ["dpad", "D-pad"], ["joystick", "Joystick"]], touchLayout.mode, value => {
@@ -4411,6 +4581,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       el("p", { class: "tg-muted-note" }, "Auto uses a joystick for action, driving and platform games, and a D-pad for other games. Joystick supports diagonal movement. Vibration is a short tap response on phones that support it. To move or resize a button, choose Edit layout, drag the button, then drag its corner dot."),
       el("div", { class: "tg-touch-settings-actions" }, editButton, fullscreenButton, resetButton, doneButton)
     );
+    restoreSheetView(dialog, sheetView);
   }
   function openTouchSettings() {
     if (!touchItem || !touchLayout) return;
@@ -5151,7 +5322,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
         el("button", { type: "button", class: "secondary-action tg-compact-action tg-danger-action tg-save-delete", onclick: () => confirmDeleteGame(row) }, "Delete damaged save")));
       return wrap;
     }
-    const fileInput = el("input", { type: "file", accept: "application/json,.json", class: "tg-file-input tg-save-import-file" });
+    const fileInput = el("input", { type: "file", accept: "application/json,.json", class: "tg-file-input tg-save-import-file", hidden: true });
     fileInput.addEventListener("change", () => { const file = fileInput.files?.[0]; fileInput.value = ""; if (file) handleGameImportFile(file, row.id); });
     wrap.append(el("div", { class: "tg-save-detail-actions" },
       el("button", { type: "button", class: "secondary-action tg-compact-action tg-save-export", onclick: () => exportGameSave(row) }, "Export save"),
@@ -5267,9 +5438,9 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     body.append(el("section", { class: "tg-save-section tg-save-overview" },
       el("div", { class: "tg-save-stats" }, statCards),
       el("p", { class: "tg-save-note" }, `Browser storage used includes all TurboGames data: game saves ${S.formatBytes(storage.saveStorageBytes)}, Save Manager copies ${S.formatBytes(storage.managerStorageBytes)}, other TurboGames data ${S.formatBytes(storage.otherBytes)}. The 5 MB limit is typical; the real limit depends on the browser.`)));
-    const backupFileInput = el("input", { type: "file", accept: "application/json,.json", class: "tg-file-input", id: "tg-save-backup-file" });
+    const backupFileInput = el("input", { type: "file", accept: "application/json,.json", class: "tg-file-input", id: "tg-save-backup-file", hidden: true });
     backupFileInput.addEventListener("change", () => { const file = backupFileInput.files?.[0]; backupFileInput.value = ""; if (file) handleLibraryImportFile(file); });
-    const gameFileInput = el("input", { type: "file", accept: "application/json,.json", class: "tg-file-input", id: "tg-save-game-file" });
+    const gameFileInput = el("input", { type: "file", accept: "application/json,.json", class: "tg-file-input", id: "tg-save-game-file", hidden: true });
     gameFileInput.addEventListener("change", () => { const file = gameFileInput.files?.[0]; gameFileInput.value = ""; if (file) handleGameImportFile(file); });
     body.append(el("section", { class: "tg-save-section tg-save-actions" },
       el("h3", {}, "Backups and imports"),
@@ -6573,7 +6744,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
         el("div", { class: "tg-offline-offline-achievements", id: "tg-offline-achievements" }, offlineAchievements.map(item => {
           const unlocked = Boolean(stats.unlocked[item.id]);
           return el("div", { class: `tg-offline-offline-achievement${unlocked ? " is-unlocked" : ""}`, "data-offline-achievement": item.id, "data-unlocked": String(unlocked) },
-            el("span", { class: "tg-offline-achievement-icon", "aria-hidden": "true" }, item.icon),
+            glyphSpan(item.icon, "tg-offline-achievement-icon"),
             el("div", { class: "tg-offline-achievement-copy" },
               el("strong", {}, item.name),
               el("span", {}, item.desc)),
@@ -6778,6 +6949,497 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     if (!OFFLINE.supported) return;
     offlineSetupWorker();
   }
+
+  // ---------------------------------------------------------------------------
+  // Performance Center: presets, settings, overlay and device benchmark.
+  // ---------------------------------------------------------------------------
+  const PERF_KEY = "performance";
+  const perfMedia = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)"); } catch { return null; } })();
+  const PERF = {
+    state: PF.normalize(null),
+    benchmark: null,
+    benchRunning: false,
+    benchToken: 0,
+    lastLaunchMs: null,
+    focus: null,
+    overlay: { el: null, raf: 0, running: false, lastAt: 0, lastPaint: 0, intervals: [], visibilityHandler: null }
+  };
+  const performanceReducedOS = () => Boolean(perfMedia?.matches);
+  function performanceRuntime() { return PF.runtime(PERF.state, { prefersReducedMotion: performanceReducedOS() }); }
+  function savePerformance() { store.set(PERF_KEY, PERF.state); }
+  function loadPerformanceState() {
+    const raw = store.get(PERF_KEY, null);
+    if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+      PERF.state = PF.normalize(raw);
+      return true;
+    }
+    // Carry old Themes settings into the new performance model once.
+    let state = PF.normalize(null);
+    if (prefs.lowPower === true) state = PF.setPreset(state, "battery-saver");
+    if (prefs.motion === "off") state = PF.updateSetting(state, "animations", "off");
+    if (prefs.glow === "off") state = PF.updateSetting(state, "backgroundEffects", "off");
+    state = PF.setOverlay(state, false);
+    PERF.state = state;
+    return false;
+  }
+  function openPerformance() {
+    const dialog = ensureDialog("tg-performance-dialog", "Run it your way", "Performance Center");
+    dialog.classList.add("tg-performance");
+    renderPerformance();
+    openSheet(dialog);
+    setTimeout(raisePerformanceOverlay, 0);
+  }
+  function applyPerformance({ animate = false, persist = true } = {}) {
+    const attrs = PF.attributes(PERF.state, { prefersReducedMotion: performanceReducedOS() });
+    // Keep the legacy look fields in sync so existing CSS and the Themes panel agree.
+    prefs.motion = attrs.motion;
+    prefs.glow = attrs.glow;
+    prefs.lowPower = attrs.lowpower === "on";
+    if (persist) { savePerformance(); savePrefs(); }
+    applyTheme(animate);
+    Object.assign(root.dataset, attrs);
+    updatePerfOverlayPreset();
+    syncPerformanceOverlay();
+    applyPerformanceToFrame();
+    window.dispatchEvent(new CustomEvent("turbo:performance", { detail: { state: PF.clone(PERF.state), runtime: performanceRuntime() } }));
+  }
+  function applyPerformanceToFrame() {
+    const item = T.getActiveItem?.();
+    const frame = document.getElementById("game-frame");
+    if (!item || !frame || !PF.supportsCanvasControls(item)) return;
+    try { frame.contentWindow?.postMessage({ type: "turbogames:performance", performance: performanceRuntime() }, "*"); } catch {}
+  }
+  function setPerformancePreset(id, { toastMessage = true } = {}) {
+    PERF.state = PF.setPreset(PERF.state, id);
+    applyPerformance();
+    if (dialogIsOpen("tg-performance-dialog")) renderPerformance();
+    if (toastMessage) {
+      const name = PF.PRESETS[PERF.state.preset]?.name || "Custom";
+      toast(`${name} performance applied.`, { icon: "⚡" });
+    }
+    return PF.clone(PERF.state);
+  }
+  function updatePerformanceSetting(key, value) {
+    PERF.state = PF.updateSetting(PERF.state, key, value);
+    applyPerformance();
+    if (dialogIsOpen("tg-performance-dialog")) renderPerformance();
+  }
+  function setPerformanceOverlay(enabled) {
+    PERF.state = PF.setOverlay(PERF.state, enabled);
+    applyPerformance();
+    if (dialogIsOpen("tg-performance-dialog")) renderPerformance();
+  }
+  function updatePerfOverlayPreset() {
+    const el = PERF.overlay.el;
+    if (!el) return;
+    const label = el.querySelector("[data-perf-overlay-preset]");
+    if (label) label.textContent = PF.PRESETS[PERF.state.preset]?.name || "Custom";
+  }
+  function measurePageLoadMs() {
+    try {
+      const nav = performance.getEntriesByType?.("navigation")?.[0];
+      if (!nav) return null;
+      if (Number.isFinite(nav.loadEventEnd) && nav.loadEventEnd > 0) return nav.loadEventEnd;
+      if (Number.isFinite(nav.domContentLoadedEventEnd) && nav.domContentLoadedEventEnd > 0) return nav.domContentLoadedEventEnd;
+    } catch {}
+    return null;
+  }
+  function measuredHeapText() {
+    try {
+      const memory = performance.memory;
+      if (memory && Number.isFinite(memory.usedJSHeapSize) && memory.usedJSHeapSize >= 0) {
+        const used = `${(memory.usedJSHeapSize / 1048576).toFixed(1)} MB`;
+        if (Number.isFinite(memory.jsHeapSizeLimit) && memory.jsHeapSizeLimit > 0) {
+          return `${used} / ${(memory.jsHeapSizeLimit / 1073741824).toFixed(1)} GB limit`;
+        }
+        return used;
+      }
+    } catch {}
+    return null;
+  }
+  function perfOverlayTick(now) {
+    const o = PERF.overlay;
+    if (!o.running) return;
+    o.raf = 0;
+    if (document.hidden) return;
+    o.raf = requestAnimationFrame(perfOverlayTick);
+    if (o.lastAt) {
+      const delta = now - o.lastAt;
+      if (delta > 0 && delta < 500) o.intervals.push(delta);
+      if (o.intervals.length > 90) o.intervals.shift();
+    }
+    o.lastAt = now;
+    if (now - o.lastPaint < 250) return;
+    o.lastPaint = now;
+    const stats = PF.analyzeFrames(o.intervals);
+    const set = (selector, value) => {
+      const node = o.el?.querySelector(selector);
+      if (node && node.textContent !== value) node.textContent = value;
+    };
+    set("[data-perf-fps]", stats ? String(Math.round(stats.fps)) : "—");
+    set("[data-perf-frame]", stats ? `${stats.meanFrameMs.toFixed(1)} ms · p95 ${stats.p95FrameMs.toFixed(1)}` : "—");
+    const loadMs = measurePageLoadMs();
+    set("[data-perf-page-load]", loadMs !== null ? PF.formatMs(loadMs) : "Not reported");
+    set("[data-perf-game-load]", PERF.lastLaunchMs !== null ? PF.formatMs(PERF.lastLaunchMs) : "No game yet");
+    set("[data-perf-memory]", measuredHeapText() || "Not reported by browser");
+  }
+  function startPerformanceOverlay() {
+    const o = PERF.overlay;
+    if (o.running) { updatePerfOverlayPreset(); return; }
+    if (!o.el) {
+      const node = document.createElement("div");
+      node.id = "tg-perf-overlay";
+      node.className = "tg-perf-overlay";
+      node.setAttribute("role", "status");
+      node.setAttribute("aria-live", "off");
+      node.setAttribute("aria-label", "Performance overlay");
+      node.innerHTML = `<div class="tg-perf-overlay-head"><span class="tg-perf-overlay-dot" aria-hidden="true"></span><strong>Performance</strong><span data-perf-overlay-preset>Balanced</span></div>
+        <div class="tg-perf-overlay-grid">
+          <div><span>FPS</span><b data-perf-fps>—</b></div>
+          <div><span>Frame time</span><b data-perf-frame>—</b></div>
+          <div><span>Page load</span><b data-perf-page-load>—</b></div>
+          <div><span>Game load</span><b data-perf-game-load>—</b></div>
+          <div class="is-wide"><span>JS heap memory</span><b data-perf-memory>Not reported</b></div>
+        </div>`;
+      document.body.append(node);
+      if ("popover" in node) {
+        node.setAttribute("popover", "manual");
+        try { node.showPopover(); } catch { node.removeAttribute("popover"); node.dataset.fallback = "on"; }
+      } else node.dataset.fallback = "on";
+      o.el = node;
+    }
+    o.running = true;
+    o.lastAt = 0;
+    o.lastPaint = 0;
+    o.intervals.length = 0;
+    o.visibilityHandler = () => {
+      if (!o.running) return;
+      if (document.hidden) {
+        if (o.raf) cancelAnimationFrame(o.raf);
+        o.raf = 0;
+        o.lastAt = 0;
+        o.intervals.length = 0;
+      } else if (!o.raf) {
+        o.lastAt = 0;
+        o.raf = requestAnimationFrame(perfOverlayTick);
+      }
+    };
+    document.addEventListener("visibilitychange", o.visibilityHandler);
+    updatePerfOverlayPreset();
+    perfOverlayTick(performance.now());
+  }
+  function stopPerformanceOverlay() {
+    const o = PERF.overlay;
+    o.running = false;
+    if (o.raf) cancelAnimationFrame(o.raf);
+    o.raf = 0;
+    o.lastAt = 0;
+    o.lastPaint = 0;
+    o.intervals.length = 0;
+    if (o.visibilityHandler) document.removeEventListener("visibilitychange", o.visibilityHandler);
+    o.visibilityHandler = null;
+    if (o.el) {
+      try { if (o.el.matches?.(":popover-open")) o.el.hidePopover(); } catch {}
+      o.el.remove();
+      o.el = null;
+    }
+  }
+  function syncPerformanceOverlay() {
+    if (PERF.state.overlay) startPerformanceOverlay();
+    else stopPerformanceOverlay();
+  }
+  // A modal dialog joins the top layer above an already open popover. Re-open
+  // the overlay popover so its readings stay visible above the player panel.
+  function raisePerformanceOverlay() {
+    const o = PERF.overlay;
+    if (!o.running || !o.el) return;
+    try {
+      if (o.el.matches?.(":popover-open")) {
+        o.el.hidePopover();
+        o.el.showPopover();
+      }
+    } catch { /* Keep the normal fixed position fallback. */ }
+  }
+  function initPerformance() {
+    const stored = loadPerformanceState();
+    if (!PERF.bound) {
+      PERF.bound = true;
+      try {
+        perfMedia?.addEventListener?.("change", () => {
+          if (PERF.state.settings.reducedMotion === "auto") applyPerformance();
+        });
+      } catch { /* Older browsers have no change listener. */ }
+      window.addEventListener("turbo:game-launched", event => {
+        const ms = Number(event.detail?.ms);
+        PERF.lastLaunchMs = Number.isFinite(ms) && ms > 0 ? ms : null;
+      });
+      window.addEventListener("turbo:ready", () => {
+        setTimeout(applyPerformanceToFrame, 80);
+        setTimeout(raisePerformanceOverlay, 100);
+      });
+      window.addEventListener("turbo:open", () => setTimeout(raisePerformanceOverlay, 60));
+    }
+    // Save migrated settings so the pre-paint script reads the same values next visit.
+    applyPerformance({ persist: true });
+    if (!stored && dialogIsOpen("tg-performance-dialog")) renderPerformance();
+  }
+  function restorePerformanceFocus() {
+    const focus = PERF.focus;
+    PERF.focus = null;
+    if (!focus || !dialogIsOpen("tg-performance-dialog")) return;
+    const body = $("#tg-performance-dialog-body");
+    if (!body) return;
+    let node = null;
+    if (focus.setting) node = $$("[data-perf-setting]", body).find(button => button.dataset.perfSetting === focus.setting && button.dataset.perfValue === focus.value);
+    else if (focus.preset) node = $$("[data-perf-preset]", body).find(button => button.dataset.perfPreset === focus.preset);
+    else if (focus.overlay) node = $$("[data-perf-overlay]", body).find(button => button.dataset.perfOverlay === focus.overlay);
+    else if (focus.id) node = $(`#${focus.id}`);
+    if (node && !node.disabled && typeof node.focus === "function") node.focus({ preventScroll: true });
+  }
+  function drawBenchmarkWorkload(ctx, w, h, time, frame) {
+    const gradient = ctx.createLinearGradient(0, 0, w, h);
+    gradient.addColorStop(0, "#0b1627");
+    gradient.addColorStop(1, "#132038");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 420; i += 1) {
+      const angle = i * 2.399 + time * 0.0007;
+      const radius = 18 + (i % 13) * 7 + Math.sin(time * 0.003 + i) * 5;
+      const x = w / 2 + Math.cos(angle) * radius * 1.8;
+      const y = h / 2 + Math.sin(angle * 1.13) * radius * 0.72;
+      ctx.beginPath();
+      ctx.arc(x, y, 2.2 + (i % 6), 0, Math.PI * 2);
+      ctx.fillStyle = `hsla(${(i * 37 + frame * 2) % 360}, 82%, 62%, 0.62)`;
+      ctx.fill();
+    }
+    ctx.lineWidth = 1.4;
+    for (let i = 0; i < 132; i += 1) {
+      ctx.strokeStyle = `hsla(${(i * 19 + 170) % 360}, 72%, 64%, 0.28)`;
+      ctx.beginPath();
+      ctx.moveTo((i * 31 + time * 0.03) % w, 0);
+      ctx.lineTo((i * 17 + 90) % w, h);
+      ctx.stroke();
+    }
+    for (let i = 0; i < 56; i += 1) {
+      const x = ((i * 47 + time * 0.04) % (w + 60)) - 30;
+      const y = h - 34 - (i % 5) * 17;
+      ctx.fillStyle = `rgba(214, 255, 100, ${0.06 + (i % 4) * 0.03})`;
+      ctx.fillRect(x, y, 38, 11);
+    }
+    ctx.fillStyle = "#d6ff64";
+    ctx.font = "700 12px ui-monospace, monospace";
+    ctx.textAlign = "left";
+    ctx.fillText("Measuring real frame timing…", 12, h - 10);
+  }
+  function runDeviceBenchmark() {
+    if (PERF.benchRunning) return;
+    const dialog = document.getElementById("tg-performance-dialog");
+    if (!dialog || !dialog.open) return;
+    let canvas = document.getElementById("tg-perf-bench-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      const status = document.getElementById("tg-perf-bench-status");
+      if (status) status.textContent = "This browser could not start the canvas benchmark.";
+      return;
+    }
+    const token = ++PERF.benchToken;
+    PERF.benchRunning = true;
+    PERF.benchmark = null;
+    // Pause background painting so the canvas workload is the main work measured.
+    root.dataset.perfBenchmarking = "on";
+    canvas.hidden = false;
+    const status = document.getElementById("tg-perf-bench-status");
+    if (status) { status.className = "tg-perf-bench-status"; status.textContent = "Running the benchmark… keep this panel open."; }
+    const runButton = document.getElementById("tg-perf-run-benchmark");
+    if (runButton) runButton.disabled = true;
+    const topButton = document.getElementById("tg-perf-run-benchmark-top");
+    if (topButton) topButton.disabled = true;
+    const results = document.getElementById("tg-perf-bench-results");
+    if (results) results.replaceChildren();
+    const intervals = [];
+    let start = 0;
+    let last = 0;
+    let frames = 0;
+    const finish = () => {
+      PERF.benchRunning = false;
+      PERF.benchToken += 1;
+      delete root.dataset.perfBenchmarking;
+      const stats = PF.analyzeFrames(intervals);
+      if (!stats) {
+        const node = document.getElementById("tg-perf-bench-status");
+        if (node) node.textContent = "Not enough frames were measured. Keep this panel open and try again.";
+        return;
+      }
+      const connection = navigator.connection;
+      const memory = performance.memory;
+      const metrics = {
+        ...stats,
+        hardwareConcurrency: Number.isFinite(navigator.hardwareConcurrency) ? navigator.hardwareConcurrency : null,
+        deviceMemoryGB: Number.isFinite(navigator.deviceMemory) ? navigator.deviceMemory : null,
+        effectiveType: typeof connection?.effectiveType === "string" && connection.effectiveType ? connection.effectiveType : null,
+        downlinkMbps: Number.isFinite(connection?.downlink) ? connection.downlink : null,
+        saveData: connection?.saveData === true,
+        prefersReducedMotion: performanceReducedOS(),
+        jsHeapMB: memory && Number.isFinite(memory.usedJSHeapSize) ? Math.round(memory.usedJSHeapSize / 104857.6) / 10 : null,
+        pageLoadMs: measurePageLoadMs(),
+        lastGameLoadMs: PERF.lastLaunchMs,
+        benchmarkMs: Math.round(performance.now() - start),
+        measuredAt: new Date().toISOString()
+      };
+      const recommendation = PF.recommend(metrics);
+      PERF.benchmark = { metrics, recommendation };
+      PERF.focus = { id: "tg-perf-apply-recommendation" };
+      renderPerformance();
+      restorePerformanceFocus();
+    };
+    const step = now => {
+      if (PERF.benchToken !== token || !canvas.isConnected || !dialog.open) {
+        PERF.benchRunning = false;
+        PERF.benchToken += 1;
+        delete root.dataset.perfBenchmarking;
+        return;
+      }
+      if (!start) { start = now; last = now; }
+      else {
+        const delta = now - last;
+        // Skip the first few warm-up frames so panel and canvas setup are not counted.
+        if (frames >= 8 && delta > 0 && delta < 1000) intervals.push(delta);
+        last = now;
+      }
+      drawBenchmarkWorkload(ctx, canvas.width, canvas.height, now, frames);
+      frames += 1;
+      const elapsed = now - start;
+      if ((elapsed >= 1750 && intervals.length >= 18) || elapsed >= 3300) { finish(); return; }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  function benchmarkResultNode() {
+    if (!PERF.benchmark) return null;
+    const { metrics, recommendation } = PERF.benchmark;
+    const stat = (label, value) => el("div", { class: "tg-perf-result" }, el("span", {}, label), el("strong", {}, value));
+    const fact = (label, value) => el("div", { class: "tg-perf-fact" }, el("span", {}, label), el("span", {}, value));
+    const facts = [
+      fact("CPU threads reported by browser", metrics.hardwareConcurrency !== null ? String(metrics.hardwareConcurrency) : "Not reported by this browser"),
+      fact("Device memory reported by browser", metrics.deviceMemoryGB !== null ? `${metrics.deviceMemoryGB} GB` : "Not reported by this browser"),
+      fact("Network reported by browser", metrics.effectiveType ? `${metrics.effectiveType}${metrics.downlinkMbps !== null ? ` · ${metrics.downlinkMbps} Mbps` : ""}` : "Not reported by this browser"),
+      fact("Browser Data Saver", metrics.saveData ? "On" : "Off"),
+      fact("Device reduced motion", metrics.prefersReducedMotion ? "On" : "Off"),
+      fact("Measured page load", PF.formatMs(metrics.pageLoadMs)),
+      fact("Last measured game load", metrics.lastGameLoadMs !== null ? PF.formatMs(metrics.lastGameLoadMs) : "No game yet"),
+      fact("JS heap reported by browser", metrics.jsHeapMB !== null ? `${metrics.jsHeapMB} MB` : "Not reported by this browser")
+    ];
+    const applyButton = el("button", { type: "button", id: "tg-perf-apply-recommendation", class: "primary-action tg-compact-action", disabled: PERF.state.preset === recommendation.preset, onclick: () => {
+      PERF.focus = { preset: recommendation.preset };
+      setPerformancePreset(recommendation.preset);
+    } }, PERF.state.preset === recommendation.preset ? "Applied" : "Apply recommendation");
+    return el("div", { class: "tg-perf-results", id: "tg-perf-bench-results" },
+      el("div", { class: "tg-perf-result-grid" },
+        stat("Measured FPS", String(Math.round(metrics.fps))),
+        stat("Frame time", `${metrics.meanFrameMs.toFixed(1)} ms`),
+        stat("95th percentile frame", `${metrics.p95FrameMs.toFixed(1)} ms`),
+        stat("Slow benchmark frames", `${Math.round(metrics.slowFrameRatio * 100)}%`)),
+      el("div", { class: "tg-perf-recommend" },
+        el("div", { class: "tg-perf-recommend-copy" },
+          el("strong", {}, `Recommended: ${recommendation.label}`),
+          el("ul", {}, recommendation.reasons.map(reason => el("li", {}, reason)))),
+        applyButton),
+      el("div", { class: "tg-perf-facts" }, facts));
+  }
+  function renderPerformance() {
+    const body = $("#tg-performance-dialog-body");
+    if (!body) return;
+    const scrollTop = body.scrollTop;
+    body.classList.add("tg-perf-body");
+    body.replaceChildren();
+    const preset = PF.PRESETS[PERF.state.preset] || PF.PRESETS.custom;
+    const supportedCount = items.filter(item => PF.supportsCanvasControls(item)).length;
+    const labelFor = (key, value) => PF.optionLabel(key, value);
+    const hero = el("section", { class: "tg-perf-hero", "aria-labelledby": "tg-perf-active-name" },
+      el("div", { class: "tg-perf-hero-head" },
+        el("div", { class: "tg-perf-hero-copy" },
+          el("span", { class: "tg-perf-kicker" }, "Active preset"),
+          el("strong", { id: "tg-perf-active-name" }, `${preset.name}${preset.id === "custom" ? " settings" : " preset"}`),
+          el("span", {}, preset.note || "Your own mix.")),
+        el("div", { class: "tg-perf-hero-actions" },
+          el("button", { type: "button", class: "primary-action tg-compact-action", id: "tg-perf-run-benchmark-top", disabled: PERF.benchRunning, onclick: () => runDeviceBenchmark() }, PERF.benchRunning ? "Benchmark running…" : "Run benchmark"),
+          el("button", { type: "button", class: "secondary-action tg-compact-action", id: "tg-perf-reset-balanced", onclick: () => { PERF.focus = { preset: "balanced" }; setPerformancePreset("balanced"); } }, "Reset to Balanced"))),
+      el("div", { class: "tg-perf-live", "aria-label": "Current performance limits" },
+        el("span", {}, "Games", el("b", {}, PERF.state.settings.frameLimit === "display" ? "Display rate" : `${PERF.state.settings.frameLimit} FPS`)),
+        el("span", {}, "Graphics", el("b", {}, labelFor("gameGraphics", PERF.state.settings.gameGraphics))),
+        el("span", {}, "Data saver", el("b", {}, PERF.state.settings.dataSaver ? "On" : "Off")),
+        el("span", {}, "Overlay", el("b", {}, PERF.state.overlay ? "On" : "Off"))),
+      el("div", { class: "tg-perf-preset-grid", role: "group", "aria-label": "Performance presets" },
+        PF.PRESET_LIST.map(item => {
+          const active = PERF.state.preset === item.id;
+          return el("button", { type: "button", class: `tg-perf-preset${active ? " is-active-tag" : ""}`, "aria-pressed": String(active), dataset: { perfPreset: item.id }, onclick: () => {
+            PERF.focus = { preset: item.id };
+            setPerformancePreset(item.id);
+          } },
+            el("span", { class: "tg-perf-preset-badge" }, item.badge),
+            el("strong", {}, item.name),
+            el("small", {}, item.note));
+        })));
+    body.append(hero);
+    for (const group of PF.GROUPS) {
+      const keys = PF.SETTING_KEYS.filter(key => PF.SETTINGS_META[key].group === group.id);
+      const settings = el("div", { class: "tg-perf-settings" });
+      for (const key of keys) {
+        const meta = PF.SETTINGS_META[key];
+        const value = PERF.state.settings[key];
+        const control = el("div", { class: "tg-segment", role: "group", "aria-label": meta.label });
+        for (const [optionValue, label] of meta.options) {
+          control.append(el("button", { type: "button", class: "tg-segment-button", "aria-pressed": String(value === optionValue), dataset: { perfSetting: key, perfValue: String(optionValue) }, onclick: () => {
+            PERF.focus = { setting: key, value: String(optionValue) };
+            updatePerformanceSetting(key, optionValue);
+          } }, label));
+        }
+        settings.append(el("div", { class: "tg-perf-setting", dataset: { perfKey: key } },
+          el("div", { class: "tg-perf-setting-copy" }, el("strong", {}, meta.label), el("span", {}, meta.hint)), control));
+      }
+      body.append(el("section", { class: "tg-perf-group", "aria-labelledby": `tg-perf-group-${group.id}` },
+        el("div", { class: "tg-perf-group-head" }, el("span", { class: "tg-inline-icon", html: svg(group.icon) }), el("h3", { id: `tg-perf-group-${group.id}` }, group.label)),
+        settings,
+        group.id === "games" ? el("p", { class: "tg-muted-note" }, `Frame-rate limit, graphics quality, particle effects, background-tab pausing and audio performance apply only to ${supportedCount} supported TurboGames original canvas games. Other games keep their own settings and are never wrapped or changed.`) : null));
+    }
+    const overlayOn = PERF.state.overlay;
+    const overlayCard = el("section", { class: "tg-perf-overlay-card", "aria-labelledby": "tg-perf-overlay-heading" },
+      el("div", { class: "tg-perf-setting-copy" },
+        el("strong", { id: "tg-perf-overlay-heading" }, "Performance overlay"),
+        el("span", {}, "Shows measured FPS, frame timing, page and game load time, and JS heap memory when the browser reports it. Off stops overlay sampling, cancels its animation loop and removes it from the page.")),
+      el("div", { class: "tg-segment", role: "group", "aria-label": "Performance overlay" },
+        [["off", "Off"], ["on", "On"]].map(([value, label]) => el("button", { type: "button", class: "tg-segment-button", "aria-pressed": String(overlayOn === (value === "on")), dataset: { perfOverlay: value }, onclick: () => {
+          PERF.focus = { overlay: value };
+          setPerformanceOverlay(value === "on");
+        } }, label))));
+    body.append(overlayCard);
+    const benchmark = el("section", { class: "tg-perf-bench", "aria-labelledby": "tg-perf-bench-title" },
+      el("div", { class: "tg-perf-bench-head" },
+        el("div", {},
+          el("h3", { id: "tg-perf-bench-title" }, "Device benchmark"),
+          el("p", {}, "Runs a short real canvas workload in this panel and measures frame timing. It reports only values this browser gives and recommends a preset. It does not guess hardware.")),
+        el("div", { class: "tg-perf-bench-actions" },
+          el("button", { type: "button", class: "secondary-action tg-compact-action", id: "tg-perf-run-benchmark", disabled: PERF.benchRunning, onclick: () => runDeviceBenchmark() }, PERF.benchRunning ? "Benchmark running…" : PERF.benchmark ? "Run again" : "Start benchmark"))),
+      el("canvas", { id: "tg-perf-bench-canvas", class: "tg-perf-bench-canvas", width: 360, height: 180, "aria-label": "Device benchmark test canvas", hidden: !PERF.benchRunning }),
+      el("p", { id: "tg-perf-bench-status", class: `tg-perf-bench-status${PERF.benchmark ? " is-good" : ""}`, role: "status", "aria-live": "polite" }, PERF.benchRunning ? "Running the benchmark… keep this panel open." : PERF.benchmark ? "Benchmark complete. Results are from this browser session." : "Not run yet. The benchmark takes about two seconds."),
+      benchmarkResultNode());
+    body.append(benchmark);
+    body.append(el("div", { class: "tg-perf-footer" },
+      el("span", { class: "tg-muted-note" }, `Preferences stay in this browser. ${supportedCount} original canvas games use the game settings.`),
+      el("button", { type: "button", class: "tg-small-ghost", onclick: () => { PERF.focus = { preset: "balanced" }; setPerformancePreset("balanced"); } }, "Restore recommended defaults")));
+    body.scrollTop = scrollTop;
+    restorePerformanceFocus();
+  }
+  window.TurboPerformance = {
+    getState: () => PF.clone(PERF.state),
+    getRuntime: () => performanceRuntime(),
+    applyPreset: id => setPerformancePreset(id, { toastMessage: false }),
+    open: () => openPerformance(),
+    overlayActive: () => PERF.overlay.running,
+    supportedCount: () => items.filter(item => PF.supportsCanvasControls(item)).length,
+    debug: () => ({ preset: PERF.state.preset, settings: PF.clone(PERF.state.settings), overlay: PERF.state.overlay, overlayRunning: PERF.overlay.running, overlayInDom: Boolean(document.getElementById("tg-perf-overlay")), overlayRaf: PERF.overlay.raf, benchmarkRunning: PERF.benchRunning })
+  };
   // ---------------------------------------------------------------------------
   // Hub, backup and shortcuts dialogs.
   // ---------------------------------------------------------------------------
@@ -6805,6 +7467,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     const cards = [
       { icon: "star", title: "Ratings, notes & reports", note: `${s.rated} rated · ${s.noted} notes · ${reports.length} saved reports`, onClick: () => openNotes() },
       { icon: "fullscreen", title: "Big Screen Mode", note: "Play with a controller on a TV or large screen", onClick: () => { $("#tg-hub-dialog").close(); window.TurboBigScreen?.open?.(); } },
+      { icon: "performance", title: "Performance Center", note: `${PF.PRESETS[PERF.state.preset]?.name || "Custom"} · Overlay ${PERF.state.overlay ? "on" : "off"} · Presets, benchmark & supported game limits`, onClick: () => { $("#tg-hub-dialog").close(); openPerformance(); } },
       { icon: "sliders", title: "Controller setup", note: "Remap buttons, vibration and test a connected controller", onClick: () => { $("#tg-hub-dialog").close(); window.TurboBigScreen?.openControllerSettings?.(); } },
       { icon: "health", title: "Game Health", note: "Browser-checked status, known issues & troubleshooting", onClick: () => { $("#tg-hub-dialog").close(); location.href = "health.html"; } },
       { icon: "party", title: "Party Cup", note: "2–8 players · one device · pass and play", onClick: () => { $("#tg-hub-dialog").close(); location.href = "party.html"; } },
@@ -6897,6 +7560,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       favorites: readRawLibrary("favorites"), recent: readRawLibrary("recent"),
       playlists, stats, ratings, profile, reports: reports.slice(0, 50), passport: passportState,
       saves: S.buildLibrarySaves({ entries: saveEntriesRaw(), meta: manager.meta, slots: manager.slots, checkpoints: manager.checkpoints, describe: id => saveGameInfo(id) }),
+      performance: PF.clone(PERF.state),
       look: {
         theme: prefs.theme, density: prefs.density, motion: prefs.motion, glow: prefs.glow,
         accent: prefs.accent, lowPower: prefs.lowPower, touch: prefs.touch, homeLayout: prefs.homeLayout,
@@ -6958,6 +7622,10 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       if (Array.isArray(look.sections)) { const valid = [...new Set(look.sections.filter(key => HOME_KEYS.includes(key)))]; for (const key of HOME_KEYS) if (!valid.includes(key)) valid.push(key); prefs.sections = valid; }
       if (Array.isArray(look.hiddenSections)) prefs.hiddenSections = [...new Set(look.hiddenSections.filter(key => HOME_KEYS.includes(key)))];
       savePrefs(); applyTheme(true);
+    }
+    if (snapshot.performance && typeof snapshot.performance === "object") {
+      PERF.state = PF.normalize(snapshot.performance);
+      applyPerformance({ animate: true });
     }
     ensurePassportSelection();
     T.refreshRemoteState?.();
@@ -7135,6 +7803,10 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       if (Array.isArray(data.look.hiddenSections)) prefs.hiddenSections = [...new Set(data.look.hiddenSections.filter(key => HOME_KEYS.includes(key)))];
       savePrefs(); applyTheme(true);
     }
+    if (data.performance && typeof data.performance === "object") {
+      PERF.state = PF.normalize(data.performance);
+      applyPerformance({ animate: true });
+    }
     savePlaylists();
     saveStats();
     savePassport();
@@ -7291,6 +7963,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     else if (target === "stats") openStats();
     else if (target === "passport") openPassport();
     else if (target === "themes") openThemes();
+    else if (target === "performance") openPerformance();
     else if (target === "proxies") openProxies();
     else if (target === "backup") openBackup();
     else if (target === "saves") openSaveManager();
@@ -7382,6 +8055,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
   // Boot.
   // ---------------------------------------------------------------------------
   applyTheme(false);
+  initPerformance();
   initMobileUX();
   initMobileNav();
   wireEvents();
@@ -7440,6 +8114,14 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       Object.assign(prefs, loadPrefs());
       applyTheme(false);
       if (dialogIsOpen("tg-theme-dialog")) renderTheme();
+    }
+    if (event.key === null || event.key === "turbogames:performance") {
+      const next = store.get(PERF_KEY, null);
+      if (next && typeof next === "object") {
+        PERF.state = PF.normalize(next);
+        applyPerformance({ persist: false });
+        if (dialogIsOpen("tg-performance-dialog")) renderPerformance();
+      }
     }
   });
 
@@ -7533,7 +8215,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
   (function openFromUrl() {
     const params = new URLSearchParams(location.search);
     const panel = params.get("panel");
-    if (panel && ["collections", "stats", "passport", "themes", "proxies", "backup", "saves", "offline", "shortcuts", "hub", "random", "advanced"].includes(panel)) {
+    if (panel && ["collections", "stats", "passport", "themes", "performance", "proxies", "backup", "saves", "offline", "shortcuts", "hub", "random", "advanced"].includes(panel)) {
       setTimeout(() => openTarget(panel), 60);
     } else if (params.get("list")) {
       setTimeout(() => openCollections("shared-preview"), 80);

@@ -8,7 +8,7 @@
   "use strict";
 
   /* Bump SHELL_VERSION when a shell file or the service worker changes. */
-  const SHELL_VERSION = "2026-12-26.2";
+  const SHELL_VERSION = "2026-12-26.3";
   const REGISTRY_CACHE = "tg-offline-registry";
   const REGISTRY_KEYS = Object.freeze({ shell: "/__tg_offline__/shell", games: "/__tg_offline__/games" });
   const GAME_CACHE_PREFIX = "tg-offline-game-";
@@ -27,11 +27,13 @@
     "/library.css",
     "/player-tools.css",
     "/upgrade.css",
+    "/performance.css",
     "/bigscreen.css",
     "/catalog.js",
     "/game-categories.js",
     "/cover-art.js",
     "/source-recovery.js",
+    "/performance-core.js",
     "/vendor/games/source-recovery.js",
     "/app.js",
     "/proxy-destinations.js",
@@ -72,20 +74,20 @@
   /* Only these files can be stored for offline use: the shell list above plus
      the exact file list of each supported original game. */
   const OFFLINE_GAMES = [
-    {"id":"pulsar-hockey","title":"Pulsar Hockey","kind":"arcade","version":"f5d2cf2d9ee36","files":["/games/pulsar-hockey.html","/games/arcade/pulsar-hockey.js","/assets/covers/arcade/pulsar-hockey.svg"],"bytes":17476},
+    {"id":"pulsar-hockey","title":"Pulsar Hockey","kind":"arcade","version":"f713fb92cc250","files":["/games/pulsar-hockey.html","/games/arcade/pulsar-hockey.js","/assets/covers/arcade/pulsar-hockey.svg"],"bytes":17553},
     {"id":"skyline-sprint","title":"Skyline Sprint","kind":"arcade","version":"f4a1dd3444032","files":["/games/skyline-sprint.html","/games/arcade/skyline-sprint.js","/assets/covers/arcade/skyline-sprint.svg"],"bytes":20863},
     {"id":"glow-circuit","title":"Glow Circuit","kind":"arcade","version":"f4e62c37eb0cd","files":["/games/glow-circuit.html","/games/arcade/glow-circuit.js","/assets/covers/arcade/glow-circuit.svg"],"bytes":14674},
     {"id":"pocket-putt","title":"Pocket Putt","kind":"arcade","version":"f71f1fa30065c","files":["/games/pocket-putt.html","/games/arcade/pocket-putt.js","/assets/covers/arcade/pocket-putt.svg"],"bytes":26563},
-    {"id":"stack-shift","title":"Stack Shift","kind":"arcade","version":"f501b58c03e3b","files":["/games/stack-shift.html","/games/arcade/stack-shift.js","/assets/covers/arcade/stack-shift.svg"],"bytes":26043},
+    {"id":"stack-shift","title":"Stack Shift","kind":"arcade","version":"f7f28a718a13a","files":["/games/stack-shift.html","/games/arcade/stack-shift.js","/assets/covers/arcade/stack-shift.svg"],"bytes":26133},
     {"id":"beat-harbor","title":"Beat Harbor","kind":"arcade","version":"f626036667f0c","files":["/games/beat-harbor.html","/games/arcade/beat-harbor.js","/assets/covers/arcade/beat-harbor.svg"],"bytes":27568},
-    {"id":"luma-relay","title":"Luma Relay","kind":"arcade","version":"f2db82c3024b2","files":["/games/luma-relay.html","/games/arcade/luma-relay.js","/assets/covers/arcade/luma-relay.svg"],"bytes":42185},
-    {"id":"gravity-garden","title":"Gravity Garden","kind":"arcade","version":"f122602f3bdde","files":["/games/gravity-garden.html","/games/arcade/gravity-garden.js","/assets/covers/arcade/gravity-garden.svg"],"bytes":39071},
+    {"id":"luma-relay","title":"Luma Relay","kind":"arcade","version":"fa50d672d9a09","files":["/games/luma-relay.html","/games/arcade/luma-relay.js","/assets/covers/arcade/luma-relay.svg"],"bytes":42262},
+    {"id":"gravity-garden","title":"Gravity Garden","kind":"arcade","version":"f526a729eda1c","files":["/games/gravity-garden.html","/games/arcade/gravity-garden.js","/assets/covers/arcade/gravity-garden.svg"],"bytes":39151},
     {"id":"coastline-rally","title":"Coastline Rally","kind":"arcade","version":"ffce21a3670ef","files":["/games/coastline-rally.html","/games/arcade/coastline-rally.js","/assets/covers/arcade/coastline-rally.svg"],"bytes":36348},
-    {"id":"switchyard-express","title":"Switchyard Express","kind":"arcade","version":"fa503a5f6a431","files":["/games/switchyard-express.html","/games/arcade/switchyard-express.js","/assets/covers/arcade/switchyard-express.svg"],"bytes":61795},
-    {"id":"lantern-depths","title":"Lantern Depths","kind":"arcade","version":"fe9b89d27d3b0","files":["/games/lantern-depths.html","/games/arcade/lantern-depths.js","/assets/covers/arcade/lantern-depths.svg"],"bytes":62565},
-    {"id":"harbor-rescue","title":"Harbor Rescue","kind":"arcade","version":"f5363ccf90a85","files":["/games/harbor-rescue.html","/games/arcade/harbor-rescue.js","/assets/covers/arcade/harbor-rescue.svg"],"bytes":66216},
+    {"id":"switchyard-express","title":"Switchyard Express","kind":"arcade","version":"f4429a742c220","files":["/games/switchyard-express.html","/games/arcade/switchyard-express.js","/assets/covers/arcade/switchyard-express.svg"],"bytes":61969},
+    {"id":"lantern-depths","title":"Lantern Depths","kind":"arcade","version":"f0bbe77f468d9","files":["/games/lantern-depths.html","/games/arcade/lantern-depths.js","/assets/covers/arcade/lantern-depths.svg"],"bytes":62656},
+    {"id":"harbor-rescue","title":"Harbor Rescue","kind":"arcade","version":"fada2ba32497d","files":["/games/harbor-rescue.html","/games/arcade/harbor-rescue.js","/assets/covers/arcade/harbor-rescue.svg"],"bytes":66556},
     {"id":"little-match","title":"Little Match","kind":"original","version":"fbe903625bc51","files":["/games/little-match.html","/assets/covers/thumbs/99fd0e540ea68b93da58ccbb.webp"],"bytes":12315},
-    {"id":"orbit-breaker","title":"Orbit Breaker","kind":"original","version":"fcb21a3aecc44","files":["/games/orbit-breaker.html","/assets/covers/thumbs/93518c08bde7d15005ce7147.webp"],"bytes":11349},
+    {"id":"orbit-breaker","title":"Orbit Breaker","kind":"original","version":"f900898d8b6d9","files":["/games/orbit-breaker.html","/assets/covers/thumbs/93518c08bde7d15005ce7147.webp"],"bytes":13905},
     {"id":"library-source/html5-games/tgo-snake-arena.html","title":"Snake Arena","kind":"original","version":"f34b3ddd7b2e3","files":["/library-source/html5-games/tgo-snake-arena.html","/assets/covers/arcade/tgo-snake-arena.svg"],"bytes":2345},
     {"id":"library-source/html5-games/tgo-pong-duel.html","title":"Pong Duel","kind":"original","version":"f6faecbecee23","files":["/library-source/html5-games/tgo-pong-duel.html","/assets/covers/arcade/tgo-pong-duel.svg"],"bytes":2337},
     {"id":"library-source/html5-games/tgo-brick-breaker-blitz.html","title":"Brick Breaker Blitz","kind":"original","version":"f021688b1ab58","files":["/library-source/html5-games/tgo-brick-breaker-blitz.html","/assets/covers/arcade/tgo-brick-breaker-blitz.svg"],"bytes":2377},
