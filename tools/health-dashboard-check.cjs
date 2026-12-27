@@ -3,9 +3,13 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
 const { chromium } = require("playwright");
 
 const ROOT = path.resolve(__dirname, "..");
+const catalogContext = { window: {} };
+vm.runInNewContext(fs.readFileSync(path.join(ROOT, "catalog.js"), "utf8"), catalogContext);
+const catalogLabel = catalogContext.window.TURBO_CATALOG.length.toLocaleString("en-US").replace(/,/g, "\\,");
 const site = new URL(process.env.TURBO_TEST_URL || "http://127.0.0.1:8002/");
 const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
 
@@ -53,7 +57,7 @@ const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
       const cards = await page.locator(".health-stat").evaluateAll(els => els.map(el => ({ status: el.dataset.status, count: el.querySelector("strong").textContent.trim() })));
       assert.equal(cards.length, 6);
       for (const card of cards) assert.equal(Number(card.count.replace(/,/g, "")), data.summary.statuses[card.status], "summary count mismatch for " + card.status);
-      assert.match(await page.locator("#health-results-count").innerText(), /Showing 24 of 3,169 entries/);
+      assert.match(await page.locator("#health-results-count").innerText(), new RegExp("Showing 24 of " + catalogLabel + " entries"));
       assert.equal(await page.locator(".health-card").count(), 24);
       assert.equal(await page.locator(".health-def").count(), 6);
       assert.ok(await page.locator(".health-guide").count() >= 8, "troubleshooting guides missing");
@@ -128,7 +132,7 @@ const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
       await page.click("#health-more");
       await page.waitForTimeout(150);
       assert.equal(await page.locator(".health-card").count(), 48);
-      assert.match(await page.locator("#health-results-count").innerText(), /Showing 48 of 3,169 entries/);
+      assert.match(await page.locator("#health-results-count").innerText(), new RegExp("Showing 48 of " + catalogLabel + " entries"));
       await page.goto(new URL("health.html?status=slow_loading&sort=startup", site.href).href, { waitUntil: "networkidle" });
       await page.waitForSelector("#health-results-count");
       assert.equal(await page.locator("#health-status").inputValue(), "slow_loading");
