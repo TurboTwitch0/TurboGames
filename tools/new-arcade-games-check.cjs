@@ -324,13 +324,16 @@ async function desktopJourney(browser, id, title) {
     } else if (id === "space-salvage") {
       const before = (await snapshot(frame)).stats;
       await page.keyboard.down("ArrowUp");
-      await page.keyboard.down("ArrowRight");
-      await sleep(1450);
+      let collected = false;
+      for (let i = 0; i < 45; i += 1) {
+        await sleep(60);
+        const stats = (await snapshot(frame)).stats;
+        if (/Cargo [1-9]\/6/.test(stats[1] || "")) { collected = true; break; }
+      }
       await page.keyboard.up("ArrowUp");
-      await page.keyboard.up("ArrowRight");
       await sleep(100);
       const after = (await snapshot(frame)).stats;
-      check(`${title}: keyboard flight collects cargo`, before[1] !== after[1] && /Cargo [1-9]\/6/.test(after[1] || ""), { before, after });
+      check(`${title}: keyboard flight collects cargo`, collected && before[1] !== after[1] && /Cargo [1-9]\/6/.test(after[1] || ""), { before, after });
       const saved = await saveMap(page, id);
       check(`${title}: sector progress is saved`, parseSaved(saved, "space-salvage:sector") !== null, saved && Object.keys(saved));
     } else if (id === "dungeon-forge") {
