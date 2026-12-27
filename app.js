@@ -699,13 +699,16 @@
     swipeSurface.addEventListener("pointerdown", event => {
       swipeClick = null;
       if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
+      if (touchOrigin) return;
       const control = event.target.closest?.("button, a, input, select, textarea, label, [role='button']");
       if (control && !control.closest("#featured-stage")) return;
-      touchOrigin = { x: event.clientX, y: event.clientY };
+      touchOrigin = { x: event.clientX, y: event.clientY, id: event.pointerId };
     });
-    swipeSurface.addEventListener("pointercancel", () => { touchOrigin = undefined; });
+    swipeSurface.addEventListener("pointercancel", event => {
+      if (touchOrigin && event.pointerId === touchOrigin.id) touchOrigin = undefined;
+    });
     swipeSurface.addEventListener("pointerup", event => {
-      if (!touchOrigin) return;
+      if (!touchOrigin || event.pointerId !== touchOrigin.id) return;
       const dx = event.clientX - touchOrigin.x;
       const dy = event.clientY - touchOrigin.y;
       touchOrigin = undefined;
