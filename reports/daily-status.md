@@ -1,6 +1,6 @@
 # Daily TurboGames refresh
 
-Checked at: 2026-12-27T17:28:28.484295+00:00
+Checked at: 2026-12-28T21:36:21.349090+00:00
 
 Result: **attention**.
 
@@ -11,7 +11,7 @@ Result: **attention**.
 | Required launcher resource problems | 0 |
 | Inline JavaScript syntax failures | 0 |
 | Fresh remote URL checks | 3342 / 3342 |
-| Remote URLs requiring attention | 60 |
+| Remote URLs requiring attention | 58 |
 | Remote URLs deferred or skipped | 0 |
 
 The existing catalog and local artwork mappings are rebuilt. No new games are imported.
@@ -22,19 +22,7 @@ Full reports are attached to the GitHub Actions run as the daily-refresh-reports
 
 ## Remote issues (sample)
 
-- library-source/html5-games/clsonic1mobile.html: http-error (HTTP 403)
-- library-source/html5-games/clsonic2mobile.html: http-error (HTTP 403)
-- library-source/emulated/arcade/clXMenVSStreetFighter.html: connection-error
-- library-source/emulated/n64/clPaperMarioPracticeHack.html: connection-error
-- library-source/emulated/nds/clpokediamondexperimental.html: connection-error
-- library-source/emulated/nds/clscribblenauts.html: connection-error
-- library-source/html5-games/clstickmanhook.html: http-error (HTTP 400)
-- library-source/html5-games/clstickmanhook.html: http-error (HTTP 404)
-- library-source/html5-games/clbloodmoney.html: http-error (HTTP 403)
-- library-source/html5-games/clultrakill.html: http-error (HTTP 404)
-- library-source/html5-games/clcreaturecardidle.html: http-error (HTTP 404)
-- library-source/html5-games/clcreaturecardidle.html: http-error (HTTP 404)
-- library-source/html5-games/clcreaturecardidle.html: http-error (HTTP 404)
+- library-source/emulated/segaMD/clgarfcaughtinact.html: connection-error
 - library-source/html5-games/cljetrush.html: http-error (HTTP 400)
 - library-source/html5-games/cljetrush.html: http-error (HTTP 404)
 - library-source/html5-games/cljetrush.html: http-error (HTTP 404)
@@ -52,3 +40,15 @@ Full reports are attached to the GitHub Actions run as the daily-refresh-reports
 - library-source/html5-games/clmonsterswing.html: http-error (HTTP 404)
 - library-source/html5-games/clbill.html: http-error (HTTP 404)
 - library-source/html5-games/clbill.html: http-error (HTTP 404)
+- library-source/html5-games/clsayorisnotebook.html: http-error (HTTP 404)
+- library-source/html5-games/clsayorisnotebook.html: http-error (HTTP 404)
+- library-source/html5-games/clshaggy.html: http-error (HTTP 404)
+- library-source/html5-games/clshaggy.html: http-error (HTTP 404)
+- library-source/html5-games/clsilver.html: http-error (HTTP 404)
+- library-source/html5-games/clsilver.html: http-error (HTTP 404)
+- library-source/html5-games/clmegacd.html: http-error (HTTP 404)
+- library-source/html5-games/clmegacd.html: http-error (HTTP 404)
+- library-source/html5-games/claftertheweek.html: http-error (HTTP 400)
+- library-source/html5-games/claftertheweek.html: http-error (HTTP 404)
+- library-source/html5-games/clfnfstridentcrisis.html: http-error (HTTP 400)
+- library-source/html5-games/clfnfstridentcrisis.html: http-error (HTTP 404)
