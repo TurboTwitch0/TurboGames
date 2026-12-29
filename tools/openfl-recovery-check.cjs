@@ -17,7 +17,7 @@ const cases = [
 // repeat a write or change what the game's binary loader receives.
 async function checkScope(page, frame) {
   const requests = [];
-  await page.route(/\/turbo-read-test\//, route => {
+  await page.route(/\/turbo-read-test\/|\/manifest\/turbo-read-test-/, route => {
     const request = route.request();
     const url = new URL(request.url());
     const fromSource = url.hostname === "raw.githubusercontent.com";
@@ -42,13 +42,16 @@ async function checkScope(page, frame) {
       read("assets/turbo-read-test/write.json", "POST"),
       read("assets/turbo-read-test/private.json", "GET", true),
       read("api/turbo-read-test/other.json"),
+      read("manifest/turbo-read-test-private.json", "GET", true),
+      read("manifest/turbo-read-test-page.html"),
+      read("manifest/turbo-read-test-songs.json"),
       read("assets/turbo-read-test/music.ogg")
     ]);
   });
-  assert.deepEqual(checks, [[403, "unavailable"], [403, "unavailable"], [403, "unavailable"], [200, "song"]]);
-  assert.deepEqual(requests.filter(r => r[1] === "raw.githubusercontent.com"),
-    [["GET", "raw.githubusercontent.com", "music.ogg", ""]]);
-  assert.equal(requests.length, 5);
+  assert.deepEqual(checks, [...Array(5).fill([403, "unavailable"]), [200, "song"], [200, "song"]]);
+  assert.deepEqual(requests.filter(r => r[1] === "raw.githubusercontent.com").sort(),
+    [["GET", "raw.githubusercontent.com", "music.ogg", ""], ["GET", "raw.githubusercontent.com", "turbo-read-test-songs.json", ""]]);
+  assert.equal(requests.length, 9);
 }
 
 async function check(browser, { slug, icon, music, direct = false, permanent = false }) {
@@ -105,9 +108,13 @@ async function check(browser, { slug, icon, music, direct = false, permanent = f
       await canvas.waitFor();
       await canvas.focus();
       if (music) {
-        for (let i = 0; i < 16 && !await frame.evaluate(() => window.menuMusic); i++) {
+        // A real click unlocks audio. Software rendering can take longer
+        // than the intro soundtrack to reach the main menu.
+        await canvas.click();
+        const deadline = Date.now() + 90000;
+        while (Date.now() < deadline && !await frame.evaluate(() => window.menuMusic)) {
           await page.keyboard.press("Enter", { delay: 100 });
-          await page.waitForTimeout(1700);
+          await page.waitForTimeout(2200);
         }
         await checkScope(page, frame);
         assert.equal(dataRequests.length, 2, "Retry only the interrupted character metadata");

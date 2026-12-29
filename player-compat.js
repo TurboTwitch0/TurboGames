@@ -420,7 +420,12 @@
       const base = document.baseURI;
       if (retried.size >= 6 || retried.has(src) || !base.startsWith("https://cdn.jsdelivr.net/gh/")) return;
       const folder = new URL(".", base).href;
-      if (!src.startsWith(folder) || !/^(?:assets|flixel)\//.test(src.slice(folder.length))) return;
+      if (!src.startsWith(folder)) return;
+      const relative = src.slice(folder.length);
+      // OpenFL loads the song list only after the player selects a track.
+      // Keep this retry confined to manifests in the same pinned game build.
+      const manifest = /^manifest\/[\w-]+\.json(?:\?|$)/i.test(relative) && /@[a-f0-9]{40}\//.test(folder);
+      if (!manifest && !/^(?:assets|flixel)\//.test(relative)) return;
       const path = new URL(src).pathname;
       if (!/\.(?:png|jpe?g|webp|json|xml|txt|ogg|mp3|wav)$/i.test(path)) return;
       retried.add(src);
