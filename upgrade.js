@@ -6391,15 +6391,15 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     pill.setAttribute("aria-label", `Connection status: ${label}. ${detail}. Open Offline Games.`);
     pill.title = `${label} · ${detail}`;
   }
-  function offlineRenderBanner() {
+  function offlineRenderBanner(retried = false) {
     const banner = $("#tg-offline-banner");
     if (!banner) return;
     const offlineNow = !OFFLINE.online;
     banner.hidden = !offlineNow;
     if (!offlineNow) return;
     const text = $("#tg-offline-banner-text");
-    const count = Object.keys(OFFLINE.games).length;
-    if (text) text.textContent = count ? `You are offline. ${count} downloaded ${count === 1 ? "game is" : "games are"} ready to play.` : "You are offline. Connect to the internet to download offline games.";
+    const lead = retried ? "Still offline." : "You are offline.";
+    if (text) text.textContent = `${lead} We’ll retry automatically.`;
   }
   let offlineGridPending = false;
   function offlineRenderHome() {
@@ -6422,6 +6422,17 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     const meta = $("#tg-offline-home-meta");
     if (!grid) return;
     const installed = Object.keys(OFFLINE.games).filter(id => O.gameById(id)).sort((a, b) => (O.gameById(a)?.title || a).localeCompare(O.gameById(b)?.title || b));
+    const title = $("#tg-offline-home-title");
+    const tools = home.querySelector(".tg-offline-home-tools");
+    if (tools) tools.hidden = !installed.length;
+    grid.hidden = !installed.length;
+    if (!installed.length) {
+      const reading = OFFLINE.supported && !OFFLINE.loaded;
+      if (title) title.textContent = reading ? "Checking downloads…" : "No offline games yet";
+      if (note) note.textContent = reading ? "" : "When you reconnect, open Offline Games to download a game for next time.";
+      grid.replaceChildren();
+      return;
+    }
     const queryText = normalize(OFFLINE.homeQuery || "").trim();
     const tokens = queryText.split(" ").filter(Boolean);
     const matches = game => !tokens.length || tokens.every(token => normalize(`${game.title} ${O.kindLabel(game.kind)} ${game.id}`).includes(token));
@@ -6429,12 +6440,11 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     const pendingSync = offlineHasPendingJournal();
     const achievementsUnlocked = ACHIEVEMENTS.filter(item => item.category === "offline" && stats.unlocked[item.id]).length;
     const bestCount = installed.filter(id => offlineBest(id)).length;
-    if (note) note.textContent = installed.length
-      ? `You are offline. ${installed.length} downloaded ${installed.length === 1 ? "game is" : "games are"} ready to play. Saves stay in this browser${pendingSync ? " and sync when you reconnect" : ""}.`
-      : "You are offline. No games are downloaded yet. Connect to the internet and open Offline Games to download original games for offline play.";
+    if (title) title.textContent = "Ready to play without internet";
+    if (note) note.textContent = `Saves stay in this browser${pendingSync ? " and sync when you reconnect" : ""}.`;
     if (meta) meta.textContent = queryText
       ? `${shown.length} of ${installed.length} downloaded games match “${OFFLINE.homeQuery.trim()}”`
-      : installed.length ? `${installed.length} ready · ${bestCount} high ${bestCount === 1 ? "score" : "scores"} · ${achievementsUnlocked} offline ${achievementsUnlocked === 1 ? "achievement" : "achievements"}` : "";
+      : `${installed.length} ready · ${bestCount} high ${bestCount === 1 ? "score" : "scores"} · ${achievementsUnlocked} offline ${achievementsUnlocked === 1 ? "achievement" : "achievements"}`;
     grid.replaceChildren();
     for (const game of shown) {
       const id = game.id;
@@ -6456,14 +6466,11 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     }
     if (!shown.length) {
       grid.append(el("div", { class: "tg-offline-home-empty" },
-        el("p", {}, queryText ? "No downloaded games match this search. Clear the search to see every offline game." : "Downloaded games appear here and work without internet."),
+        el("p", {}, "No downloaded games match this search. Clear the search to see every offline game."),
         el("button", {
           type: "button", class: "primary-action tg-compact-action",
-          onclick: () => {
-            if (queryText) { OFFLINE.homeQuery = ""; const input = $("#tg-offline-home-search"); if (input) input.value = ""; offlineRenderHome(); }
-            else openOfflineGames();
-          }
-        }, queryText ? "Clear search" : "See Offline Games")));
+          onclick: () => { OFFLINE.homeQuery = ""; offlineRenderHome(); search?.focus(); }
+        }, "Clear search")));
     }
   }
   function offlineApplyConnection() {
@@ -7120,6 +7127,21 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     if (!O) return;
     offlineLoadLocalData();
     offlineRestoreQueue();
+    $("#tg-connection-retry")?.addEventListener("click", async event => {
+      const button = event.currentTarget;
+      if (OFFLINE.online || button.hasAttribute("aria-busy")) return;
+      button.setAttribute("aria-busy", "true");
+      button.textContent = "Checking…";
+      try {
+        // Join any automatic check in flight. A retry must not reload a
+        // game, rescan the library or start a second reconnect operation.
+        await offlineDetectConnection();
+      } finally {
+        button.removeAttribute("aria-busy");
+        button.textContent = "Check now";
+        if (!OFFLINE.online) offlineRenderBanner(true);
+      }
+    });
     const homeSearch = $("#tg-offline-home-search");
     if (homeSearch) homeSearch.addEventListener("input", () => { OFFLINE.homeQuery = homeSearch.value.slice(0, 80); offlineRenderHome(); });
     $("#tg-offline-home-clear")?.addEventListener("click", () => {
@@ -7131,8 +7153,8 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       if (!document.hidden && (!OFFLINE.online || Date.now() - connectionCheckedAt > 30000 ||
           (prefs.proxy && !connectionTimer))) offlineDetectConnection();
     };
-    // A short screen lock can suspend all timers while Wi-Fi changes. Drop
-    // the old probe so even a quick return checks the current connection.
+    // A phone can switch apps or networks without freezing the hidden tab
+    // or firing an offline event. Don't reuse its last probe on return.
     const suspendConnection = () => {
       offlineCancelProbe();
       connectionCheckedAt = 0;
@@ -7160,6 +7182,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     });
     window.addEventListener("turbo:save-written", event => { if (event.detail?.id) offlineHandleSaveWritten(event.detail.id).catch(() => {}); });
     document.addEventListener("visibilitychange", () => {
+      if (document.hidden) { suspendConnection(); return; }
       checkOnReturn();
       if (document.visibilityState !== "visible" || !OFFLINE.online) return;
       if (Date.now() - (OFFLINE.remoteCheckedAt || 0) > 5 * 60 * 1000) offlineCheckForRelease({ notify: true }).catch(() => {});

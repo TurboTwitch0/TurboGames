@@ -1,6 +1,7 @@
 // Test the actual player, service worker and network sockets. Only this browser
 // loses connectivity. The first outage deliberately leaves navigator.onLine true.
 const assert = require("node:assert/strict");
+const { join } = require("node:path");
 const { chromium } = require("playwright");
 const { createBlockProxy } = require("./offline-block-proxy.cjs");
 
@@ -35,6 +36,41 @@ function progress() {
   return current?.moves > 0 ? current : null;
 }
 
+async function checkRetry(page, saved) {
+  // Lose the route without an offline event. A player can ask for an
+  // immediate check instead of waiting through the automatic backoff.
+  gate.block();
+  await page.goto(site.href, { waitUntil: "domcontentloaded" });
+  await waitForNetwork(page, false);
+  const retry = page.getByRole("button", { name: "Check now for an internet connection" });
+  await retry.waitFor();
+  const version = await page.evaluate(() => TurboOfflineCore.SHELL_VERSION);
+  for (const [width, height] of [[320, 568], [568, 320], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    await retry.scrollIntoViewIfNeeded();
+    const buttons = await page.locator(".tg-offline-banner-actions button").evaluateAll(nodes =>
+      nodes.map(node => {
+        const box = node.getBoundingClientRect();
+        return box.left >= 0 && box.right <= innerWidth && box.height >= 44 && box.width >= 44;
+      }));
+    assert.deepEqual(buttons, [true, true], "Offline actions at " + width);
+    if (process.env.TURBO_ARTIFACT_DIR) await page.screenshot({
+      path: join(process.env.TURBO_ARTIFACT_DIR, "offline-banner-" + width + ".jpg")
+    });
+  }
+  await retry.tap();
+  await page.waitForFunction(() => document.querySelector("#tg-offline-banner-text").textContent.startsWith("Still offline."));
+  assert.equal((await state(page)).browser, true);
+  assert.deepEqual(await page.evaluate(progress), saved);
+  const start = Date.now();
+  gate.unblock();
+  await retry.tap();
+  await waitForNetwork(page, true);
+  await page.locator("#tg-offline-banner").waitFor({ state: "hidden" });
+  assert.deepEqual(await page.evaluate(progress), saved);
+  console.log("PASS Check now", version, "reconnected in", Date.now() - start, "ms with the save intact");
+}
+
 (async () => {
   const proxy = await gate.started;
   const browser = await chromium.launch({
@@ -58,6 +94,15 @@ function progress() {
     await page.locator("label[for=tg-proxy-toggle]").tap();
     await waitForNetwork(page, true);
     await page.keyboard.press("Escape");
+    await context.setOffline(true);
+    await waitForNetwork(page, false);
+    await page.getByRole("heading", { name: "No offline games yet" }).waitFor();
+    assert.equal(await page.locator("#tg-offline-home-search").isVisible(), false);
+    await page.locator("#tg-connection-retry").tap();
+    assert.match(await page.locator("#tg-offline-banner-text").innerText(), /^Still offline\./);
+    await context.setOffline(false);
+    await waitForNetwork(page, true);
+    console.log("PASS offline home with no downloads");
     if (await page.locator("#tg-net-status").isVisible()) await page.locator("#tg-net-status").tap();
     else {
       await page.locator("#tg-mobile-menu").tap();
@@ -97,6 +142,9 @@ function progress() {
     await waitForNetwork(page, false);
     assert.equal((await state(page)).browser, true);
     assert.ok(gate.state.blockedConnections > 0);
+    await page.locator("#tg-offline-home-search").fill("missing game");
+    await page.locator(".tg-offline-home-empty").getByRole("button", { name: "Clear search" }).tap();
+    assert.equal(await page.locator("[data-offline-home-game]").count(), 2);
     await page.locator('[data-offline-home-game="glow-circuit"] .tg-offline-play').tap();
     const game = page.frameLocator("#game-frame");
     await game.getByRole("button", { name: "Play level 1" }).tap();
@@ -140,6 +188,7 @@ function progress() {
       assert.deepEqual(await page.evaluate(progress), saved);
       assert.equal((await state(page)).frames, 1);
     }
+    await checkRetry(page, saved);
     assert.deepEqual(errors, []);
     console.log("PASS", site.origin, "cold offline launch, save, silent reconnection and browser offline/online events");
   } finally {

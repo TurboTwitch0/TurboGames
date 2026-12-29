@@ -183,9 +183,12 @@
         <button id="tg-mobile-menu" class="tg-mobile-menu" type="button" aria-label="Open navigation menu" aria-controls="tg-nav-sheet" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
       </header>
 
-      <div id="tg-offline-banner" class="tg-offline-banner" role="status" hidden>
-        <span id="tg-offline-banner-text">You are offline. Installed games still work.</span>
-        <button type="button" class="secondary-action tg-compact-action" id="tg-offline-banner-open" data-tg-open="offline">Offline Games</button>
+      <div id="tg-offline-banner" class="tg-offline-banner" hidden>
+        <span id="tg-offline-banner-text" role="status">You are offline. Installed games still work.</span>
+        <div class="tg-offline-banner-actions">
+          <button type="button" class="secondary-action tg-compact-action" id="tg-connection-retry" aria-label="Check now for an internet connection">Check now</button>
+          <button type="button" class="secondary-action tg-compact-action" id="tg-offline-banner-open" data-tg-open="offline">Offline Games</button>
+        </div>
       </div>
 
       <main id="top">

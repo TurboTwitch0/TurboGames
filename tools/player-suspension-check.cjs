@@ -2,6 +2,8 @@
 // The short launch check still exercises freeze/resume but skips the stale state.
 // TURBO_CUT_ON_WAKE=1 TURBO_MINUTES=0.18 checks a short screen lock and
 // connection loss during a game, before the last network probe has expired.
+// TURBO_TAB_SWITCH=1 leaves timers running and cuts the connection after
+// switching to another tab for six seconds, without a freeze or resume.
 const assert = require("node:assert/strict");
 const { spawn } = require("node:child_process");
 const { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } = require("node:fs");
@@ -12,14 +14,15 @@ const { chromium } = require("playwright");
 const { createBlockProxy } = require("./offline-block-proxy.cjs");
 
 const site = new URL(process.env.TURBO_TEST_URL || "http://127.0.0.1:8002/");
-const minutes = Number(process.env.TURBO_MINUTES || 120);
+const tabSwitch = process.env.TURBO_TAB_SWITCH === "1";
+const minutes = Number(process.env.TURBO_MINUTES || (tabSwitch ? 0.1 : 120));
 assert.ok(Number.isFinite(minutes) && minutes > 0 && minutes <= 1440);
 const directory = process.env.TURBO_ARTIFACT_DIR || tmpdir();
 mkdirSync(directory, { recursive: true });
-const report = { site: site.origin, minutes, checks: [], errors: [], passed: false };
+const report = { site: site.origin, minutes, tabSwitch, checks: [], errors: [], passed: false };
 const save = () => writeFileSync(process.env.TURBO_REPORT_PATH || join(directory, "suspension.json"),
   JSON.stringify(report, null, 2) + "\n");
-const gate = process.env.TURBO_CUT_ON_WAKE === "1" ? createBlockProxy(site) : null;
+const gate = tabSwitch || process.env.TURBO_CUT_ON_WAKE === "1" ? createBlockProxy(site) : null;
 
 function readGlow() {
   return JSON.parse(TurboGameSaves.read("glow-circuit")["glow-circuit:current"] || "null");
@@ -60,7 +63,7 @@ async function checkOfflineWake(page, start, prior) {
 
 async function exercise(context) {
   const page = context.pages()[0] || await context.newPage();
-  const session = await context.newCDPSession(page);
+  const session = tabSwitch ? null : await context.newCDPSession(page);
   page.on("pageerror", error => report.errors.push(error.message.slice(0, 200)));
   page.on("crash", () => report.errors.push("Page crashed"));
   page.on("response", response => {
@@ -88,7 +91,7 @@ async function exercise(context) {
     for (const type of ["freeze", "resume", "visibilitychange"]) {
       document.addEventListener(type, () => {
         events.push({ type, at: Date.now(), ticks, hidden: document.hidden, state: TurboProxy.routingStatus().state });
-        if (type === "resume") clearInterval(timer);
+        if (type === "resume" || (type === "visibilitychange" && !document.hidden)) clearInterval(timer);
       }, true);
     }
     return { shell: TurboOfflineCore.SHELL_VERSION, at: TurboProxy.status().at,
@@ -97,26 +100,31 @@ async function exercise(context) {
   const foreground = await context.newPage();
   await foreground.bringToFront();
   await page.waitForFunction(() => document.hidden, null, { polling: 100, timeout: 8000 });
-  await session.send("Page.setWebLifecycleState", { state: "frozen" });
+  if (session) await session.send("Page.setWebLifecycleState", { state: "frozen" });
   report.started = new Date().toISOString();
   save();
-  console.log("Frozen", site.host, minutes, "minutes", report.started, report.before);
+  console.log(tabSwitch ? "Hidden" : "Frozen", site.host, minutes, "minutes", report.started, report.before);
   const start = performance.now();
   await wait(minutes * 60000 + 350);
   gate?.block();
   const priorChecks = report.checks.length;
   const wake = performance.now();
-  await session.send("Page.setWebLifecycleState", { state: "active" });
+  if (session) await session.send("Page.setWebLifecycleState", { state: "active" });
   await page.bringToFront();
   if (gate) await checkOfflineWake(page, wake, prior);
   await page.waitForFunction(previous => !document.hidden && TurboProxy.routingStatus().active &&
     (Date.now() - previous.at < previous.refreshMs || TurboProxy.status().at > previous.at), report.before);
   report.resumedMs = Math.round(performance.now() - start);
   report.events = await page.evaluate(() => window.turboLifecycleEvents);
-  const freeze = report.events.find(event => event.type === "freeze");
-  const resume = report.events.find(event => event.type === "resume");
-  assert.ok(freeze?.hidden && resume && resume.at - freeze.at >= minutes * 60000);
-  assert.equal(freeze.ticks, resume.ticks, "Tab timers must stop throughout suspension");
+  const pause = report.events.find(event => tabSwitch ? event.hidden : event.type === "freeze");
+  const resume = report.events.find(event => tabSwitch ? !event.hidden : event.type === "resume");
+  assert.ok(pause?.hidden && resume && resume.at - pause.at >= minutes * 60000);
+  if (tabSwitch) {
+    assert.ok(report.events.every(e => e.type === "visibilitychange"), "Tab must stay unfrozen");
+    assert.ok(resume.ticks > pause.ticks, "A background timer must keep running");
+  } else {
+    assert.equal(pause.ticks, resume.ticks, "Tab timers must stop throughout suspension");
+  }
   if (resume.at - report.before.at > report.before.staleMs) assert.equal(resume.state, "stale");
   await page.waitForTimeout(1200);
   report.refreshes = report.checks.slice(priorChecks);

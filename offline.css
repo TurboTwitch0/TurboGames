@@ -6,6 +6,9 @@
   background: color-mix(in srgb, var(--lime) 10%, var(--panel)); color: var(--ink); font-size: 12px; line-height: 1.5;
 }
 .tg-offline-banner[hidden] { display: none; }
+.tg-offline-banner-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.tg-offline-banner-actions .secondary-action { width: auto; min-height: 44px; padding: 9px 12px; font-size: 12px; }
+.tg-offline-banner-actions [aria-busy="true"] { cursor: progress; }
 
 .tg-offline-home {
   display: grid; gap: 14px; margin: 18px 0 22px; padding: 20px;
@@ -103,6 +106,8 @@ html[data-offline="on"] #catalog { display: none !important; }
   .tg-offline-home { padding: 16px; }
 }
 @media (max-width: 520px) {
+  .tg-offline-banner-actions { width: 100%; }
+  .tg-offline-banner-actions .secondary-action { flex: 1 1 auto; padding-inline: 8px; }
   .tg-offline-actions { flex: 1 1 100%; }
   .tg-offline-actions .primary-action, .tg-offline-actions .secondary-action { flex: 1 1 auto; }
   .tg-offline-home-card .tg-offline-play { flex: 1 1 100%; }
