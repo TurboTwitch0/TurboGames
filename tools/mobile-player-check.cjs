@@ -332,6 +332,15 @@ async function checkTouchControls(browser) {
   await page.locator("#tg-touch-controls").waitFor({ state: "visible" });
   await frameReset.locator("ruffle-player").waitFor();
   await installTrace(frameReset);
+  // Check release in the same task that receives pointercancel. A fixed
+  // sleep in the parent can run before a busy Flash frame sees the message.
+  await frameReset.evaluate(() => {
+    window.__tgCancelled = [];
+    window.addEventListener("message", ({ source, data }) => {
+      if (source !== parent || data?.type !== "turbogames:touch-key" || data.key !== "ArrowRight" || data.down) return;
+      window.__tgCancelled.push({ tap: data.tap, last: window.__tgTrace.at(-1)?.type });
+    });
+  });
   await page.locator("#tg-touch-settings").tap();
   await page.locator("#tg-touch-reset").tap();
   await closeTouchSheet(page);
@@ -343,18 +352,31 @@ async function checkTouchControls(browser) {
     const metrics = await touchLayoutMetrics(page);
     assertControlLayout(metrics, `D-pad ${width}x${height}`, 8);
     report.viewports.push({ width, height, mode: "dpad", controls: metrics.controls.length, minTarget: Math.round(Math.min(...metrics.controls.map(c => Math.min(c.width, c.height)))), overlayTop: Math.round(metrics.overlay.top), barBottom: Math.round(metrics.bar.bottom) });
-    // Rotate/change size while holding a button, then cancel: no stuck key.
+    // Press and cancel on the repositioned button.
     const rightNow = await center(page, '[data-control="right"] .tg-touch-key');
+    const mark = await frameReset.evaluate(() => window.__tgCancelled.length);
     await touch(client, "touchStart", [{ x: rightNow.x, y: rightNow.y, id: 30 }]);
-    await page.waitForTimeout(70);
+    await frameReset.waitForFunction(() => window.__tgTrace.at(-1)?.type === "keydown", null, { timeout: 1500 });
     assert.deepEqual(await heldKeys(frameReset), ["ArrowRight"]);
     await touch(client, "touchCancel");
-    await page.waitForTimeout(110);
+    await frameReset.waitForFunction(n => window.__tgCancelled.length > n, mark, { timeout: 1500 });
+    assert.deepEqual(await frameReset.evaluate(() => window.__tgCancelled.at(-1)), { tap: false, last: "keyup" });
     assert.deepEqual(await heldKeys(frameReset), [], "Cancel after resize/reflow must release keys at " + width + "x" + height);
   }
 
-  // Fullscreen access keeps controls visible and usable.
+  // Rotate during a held press. Chromium keeps the touch active here, so
+  // check both the game and the pad before sending the final touchCancel.
+  const rotating = await center(page, '[data-control="right"] .tg-touch-key');
+  await touch(client, "touchStart", [{ x: rotating.x, y: rotating.y, id: 31 }]);
+  await frameReset.waitForFunction(() => window.__tgTrace.at(-1)?.type === "keydown", null, { timeout: 1500 });
+  assert.deepEqual(await heldKeys(frameReset), ["ArrowRight"]);
   await page.setViewportSize({ width: 390, height: 844 });
+  await frameReset.waitForFunction(() => window.__tgTrace.at(-1)?.type === "keyup", null, { timeout: 1500 });
+  assert.deepEqual(await heldKeys(frameReset), [], "Rotation left a key held in the game");
+  assert.equal(await page.locator(".tg-touch-key.is-down").count(), 0);
+  await touch(client, "touchCancel");
+
+  // Fullscreen access keeps controls visible and usable.
   await page.waitForTimeout(250);
   await page.locator("#fullscreen-button").click();
   await page.waitForFunction(() => document.querySelector("#fullscreen-button")?.getAttribute("aria-pressed") === "true");
@@ -391,6 +413,7 @@ async function checkTouchControls(browser) {
   for (const [source, label] of [
     ["library-source/html5-games/clsuperliquidsoccer.html", "Super Liquid Soccer"],
     ["library-source/html5-games/cldoodlejumpgoober.html", "Doodle Jump"],
+    ["library-source/html5-games/cldogeminer2.html", "Doge Miner 2"],
     ["library-source/html5-games/cl2048.html", "2048"],
     ["library-source/emulated/nes/cltetris.html", "NES Tetris emulator"]
   ]) {

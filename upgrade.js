@@ -4294,7 +4294,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     // Local TurboGames arcade pages (Orbit Breaker, Little Match, ...) have their own pointer and touch input.
     if (source.startsWith("games/")) return true;
     if (item.playerAssets === "nds" || item.playerAssets === "cabinet") return true;
-    if (/library-source\/(?:html5-games|flash)\/(?:cl2048[^/]*|cl1|clsuperliquidsoccer|cldoodlejumpgoober|clsonic\d*mobile)\.html$/i.test(source)) return true;
+    if (/library-source\/(?:html5-games|flash)\/(?:cl2048[^/]*|cl1|clsuperliquidsoccer|cldoodlejumpgoober|cldogeminer2|clsonic\d*mobile)\.html$/i.test(source)) return true;
     return Array.isArray(item.tags) && item.tags.some(tag => String(tag).toLowerCase() === "touch");
   }
   function touchAutoMode(item) {
@@ -4655,7 +4655,14 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       if (bar) observer.observe(bar);
     }
     window.addEventListener("resize", scheduleTouchLayout, { passive: true });
-    window.addEventListener("orientationchange", scheduleTouchLayout, { passive: true });
+    const onRotate = () => {
+      // Mobile browsers can rotate the viewport without sending pointercancel.
+      // A held direction now sits under a different part of the screen.
+      if (touchPointers.size || touchStick.pointerId !== null) releaseAllTouchKeys();
+      scheduleTouchLayout();
+    };
+    window.addEventListener("orientationchange", onRotate, { passive: true });
+    window.screen?.orientation?.addEventListener?.("change", onRotate);
     window.visualViewport?.addEventListener("resize", scheduleTouchLayout, { passive: true });
     document.addEventListener("fullscreenchange", scheduleTouchLayout);
     window.addEventListener("blur", () => releaseAllTouchKeys());
