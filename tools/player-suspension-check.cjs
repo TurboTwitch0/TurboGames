@@ -1,5 +1,7 @@
 // A background tab on the real clock. Use TURBO_MINUTES=15, 30 or 120.
 // The short launch check still exercises freeze/resume but skips the stale state.
+// TURBO_CUT_ON_WAKE=1 TURBO_MINUTES=0.18 checks a short screen lock and
+// connection loss during a game, before the last network probe has expired.
 const assert = require("node:assert/strict");
 const { spawn } = require("node:child_process");
 const { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } = require("node:fs");
@@ -7,6 +9,7 @@ const { tmpdir } = require("node:os");
 const { join } = require("node:path");
 const { setTimeout: wait } = require("node:timers/promises");
 const { chromium } = require("playwright");
+const { createBlockProxy } = require("./offline-block-proxy.cjs");
 
 const site = new URL(process.env.TURBO_TEST_URL || "http://127.0.0.1:8002/");
 const minutes = Number(process.env.TURBO_MINUTES || 120);
@@ -16,6 +19,44 @@ mkdirSync(directory, { recursive: true });
 const report = { site: site.origin, minutes, checks: [], errors: [], passed: false };
 const save = () => writeFileSync(process.env.TURBO_REPORT_PATH || join(directory, "suspension.json"),
   JSON.stringify(report, null, 2) + "\n");
+const gate = process.env.TURBO_CUT_ON_WAKE === "1" ? createBlockProxy(site) : null;
+
+function readGlow() {
+  return JSON.parse(TurboGameSaves.read("glow-circuit")["glow-circuit:current"] || "null");
+}
+async function playGlow(page, resume) {
+  await page.evaluate(() => TurboApp.openItem(TurboApp.findItem("glow-circuit")));
+  const name = resume ? "Resume level 1" : "Play level 1";
+  await page.frameLocator("#game-frame").getByRole("button", { name }).click();
+  if (resume) assert.deepEqual(await page.evaluate(readGlow), resume);
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("Space", { delay: 110 });
+  await page.waitForFunction(moves =>
+    JSON.parse(TurboGameSaves.read("glow-circuit")["glow-circuit:current"] || "null")?.moves > moves,
+    resume?.moves || 0);
+  return page.evaluate(readGlow);
+}
+async function checkOfflineWake(page, start, prior) {
+  await page.waitForFunction(() => !document.hidden && TurboProxy.routingStatus().state === "offline"
+    && document.querySelector("#tg-net-status").dataset.state === "offline", null, { timeout: 15000 });
+  report.offlineAfterWakeMs = Math.round(performance.now() - start);
+  assert.equal(await page.evaluate(() => navigator.onLine), true);
+  assert.equal(await page.evaluate(() => fetch("/index.html", { method: "HEAD", cache: "no-store" })
+    .then(r => r.status).catch(() => -1)), -1, "A live request must fail");
+  assert.deepEqual(await page.evaluate(readGlow), prior.saved);
+  report.blocked = gate.state.blockedConnections;
+  assert.ok(report.blocked > 0);
+  await page.screenshot({ path: join(directory, "glow-offline.jpg") });
+  const reconnect = performance.now();
+  gate.unblock();
+  await page.waitForFunction(() => TurboProxy.routingStatus().active &&
+    document.querySelector("#tg-net-status").dataset.state === "online");
+  report.recoveredMs = Math.round(performance.now() - reconnect);
+  assert.equal(await page.locator("#game-frame").evaluate((node, old) => node === old, prior.frame), true);
+  assert.deepEqual(await page.evaluate(readGlow), prior.saved);
+  await page.screenshot({ path: join(directory, "glow-restored.jpg") });
+}
 
 async function exercise(context) {
   const page = context.pages()[0] || await context.newPage();
@@ -35,6 +76,11 @@ async function exercise(context) {
   await page.locator("label[for=tg-proxy-toggle]").click();
   await page.waitForFunction(() => TurboProxy.routingStatus().active);
   await page.keyboard.press("Escape");
+  const prior = gate ? { saved: await playGlow(page), frame: await page.locator("#game-frame").elementHandle() } : null;
+  if (gate) {
+    report.initialMoves = prior.saved.moves;
+    await page.screenshot({ path: join(directory, "glow-before.jpg") });
+  }
   report.before = await page.evaluate(() => {
     const events = window.turboLifecycleEvents = [];
     let ticks = 0;
@@ -57,9 +103,12 @@ async function exercise(context) {
   console.log("Frozen", site.host, minutes, "minutes", report.started, report.before);
   const start = performance.now();
   await wait(minutes * 60000 + 350);
+  gate?.block();
   const priorChecks = report.checks.length;
+  const wake = performance.now();
   await session.send("Page.setWebLifecycleState", { state: "active" });
   await page.bringToFront();
+  if (gate) await checkOfflineWake(page, wake, prior);
   await page.waitForFunction(previous => !document.hidden && TurboProxy.routingStatus().active &&
     (Date.now() - previous.at < previous.refreshMs || TurboProxy.status().at > previous.at), report.before);
   report.resumedMs = Math.round(performance.now() - start);
@@ -76,6 +125,17 @@ async function exercise(context) {
   }
   console.log("Resumed", report.events, report.refreshes);
   save();
+  if (gate) {
+    await page.locator("#close-dialog").click();
+    await page.waitForFunction(() => !TurboApp.isGameOpen());
+    report.movesAfter = (await playGlow(page, prior.saved)).moves;
+    await page.screenshot({ path: join(directory, "glow-resume.jpg") });
+    assert.deepEqual(report.errors, []);
+    report.passed = true;
+    console.log("PASS", site.host, "Glow Circuit stayed open and resumed after a silent outage",
+      report.offlineAfterWakeMs, "ms to detect,", report.recoveredMs, "ms to reconnect");
+    return;
+  }
   await page.evaluate(() => TurboApp.openItem(TurboApp.findItem("library-source/html5-games/clhelixjump.html")));
   const frame = page.frameLocator("#game-frame");
   await frame.locator("canvas").first().waitFor({ state: "attached" });
@@ -102,12 +162,13 @@ async function main() {
   // separate, disposable Chromium profile without applying those overrides.
   const exe = process.env.TURBO_CHROMIUM || process.env.CHROME_EXE ||
     (existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : chromium.executablePath());
-  const upstream = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
+  const upstream = gate ? (await gate.started).url : process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
   const folder = mkdtempSync(join(tmpdir(), "turbo-suspension-"));
   const processHandle = spawn(exe, [
     "--user-data-dir=" + folder, "--remote-debugging-port=0", "--no-first-run", "--no-default-browser-check",
     "--disable-sync", "--disable-extensions", "--no-sandbox", "--disable-background-networking", "--headless",
     "--window-size=1320,950", "--enable-unsafe-swiftshader", "--mute-audio", "--disable-dev-shm-usage",
+    ...(gate ? ["--disable-quic", "--proxy-bypass-list=<-loopback>"] : []),
     ...(upstream ? ["--proxy-server=" + upstream] : []), "about:blank"
   ], { stdio: "ignore" });
   // A missing executable emits error then close, with no exit event.
@@ -136,4 +197,4 @@ async function main() {
     rmSync(folder, { force: true, recursive: true, maxRetries: 3 });
   }
 }
-main().catch(error => { console.error(error); process.exitCode = 1; });
+main().finally(() => gate?.close()).catch(error => { console.error(error); process.exitCode = 1; });

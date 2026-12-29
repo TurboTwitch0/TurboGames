@@ -39,6 +39,9 @@ function createBlockProxy(site) {
   });
   server.on("connection", track);
   server.on("connect", (req, clientSocket, head) => {
+    // CONNECT detaches the socket from Node's HTTP parser. A browser can
+    // reset it as soon as a test denies a connection, before a tunnel exists.
+    clientSocket.on("error", () => clientSocket.destroy());
     if (state.blocked) {
       state.blockedConnections += 1;
       clientSocket.end("HTTP/1.1 502 Bad Gateway\r\nConnection: close\r\n\r\n");
@@ -61,7 +64,6 @@ function createBlockProxy(site) {
     track(upstream);
     const closeBoth = () => { try { clientSocket.destroy(); } catch {} try { upstream.destroy(); } catch {} };
     upstream.on("error", closeBoth);
-    clientSocket.on("error", closeBoth);
     upstream.on("close", closeBoth);
     clientSocket.on("close", closeBoth);
   });

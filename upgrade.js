@@ -7125,6 +7125,15 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       if (!document.hidden && (!OFFLINE.online || Date.now() - connectionCheckedAt > 30000 ||
           (prefs.proxy && !connectionTimer))) offlineDetectConnection();
     };
+    // A short screen lock can suspend all timers while Wi-Fi changes. Drop
+    // the old probe so even a quick return checks the current connection.
+    const suspendConnection = () => {
+      offlineCancelProbe();
+      connectionCheckedAt = 0;
+    };
+    document.addEventListener("freeze", suspendConnection);
+    document.addEventListener("resume", checkOnReturn);
+    window.addEventListener("pagehide", event => { if (event.persisted) suspendConnection(); });
     window.addEventListener("focus", checkOnReturn);
     window.addEventListener("pageshow", event => { if (event.persisted) checkOnReturn(); });
     window.addEventListener("turbo:fail", offlineDetectConnection);
