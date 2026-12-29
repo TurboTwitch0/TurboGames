@@ -125,6 +125,21 @@ function readCourt() {
       }
       await waitForState(wanted, 8000);
     }
+    // NEXT and PLAY overlap. A second click during the results transition
+    // can start a new match before the menu check can choose BACK.
+    async function clickOnce(wanted, x, y) {
+      const until = Date.now() + 15000;
+      await pause(1300);
+      while (Date.now() < until) {
+        if (await clickAvailable(x, y)) {
+          console.log('Clicked once toward', wanted);
+          await waitForState(wanted, 20000);
+          return;
+        }
+        await pause(300);
+      }
+      throw new Error('No visible game canvas for ' + wanted);
+    }
     async function startMatch() {
       await pause(900);
       await clickUntilState('gameplay', 1100, 760);
@@ -205,10 +220,11 @@ function readCourt() {
     console.log('RESULTS', result);
 
     // In two-player mode NEXT returns to team selection, where BACK is available.
-    await clickUntilState('randomstate', 1045, 762);
+    await clickOnce('randomstate', 1045, 762);
     if (process.env.TURBO_RETURN_TO_MENU === '1') {
       await pause(900);
-      await clickUntilState('menu', 235, 762);
+      await capture('teams');
+      await clickOnce('menu', 235, 762);
       await pause(1000);
       await capture('menu');
       assert.deepEqual(errors, []);
