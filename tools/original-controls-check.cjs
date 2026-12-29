@@ -8,15 +8,19 @@ const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
 async function checkInterruptedLaunch(browser) {
   // Hold one shared dependency until the player changes games. The second
   // game must be able to fetch its own copy without waiting for the first.
-  const context = await browser.newContext({ serviceWorkers: "block" });
+  // A fresh profile has no controlling worker. Playwright's global worker
+  // blocker reads navigator.serviceWorker in every frame, which throws inside
+  // our sandbox before the game can install its compatibility script.
+  const context = await browser.newContext();
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
-  let release;
+  let release, intercepted = false;
   const blocked = new Promise(resolve => { release = resolve; });
   try {
     const dependency = "**/vendor/games/source-recovery.js";
     await page.route(dependency, async route => {
+      intercepted = true;
       await blocked;
       await route.continue().catch(() => {});
     }, { times: 1 });
@@ -33,6 +37,7 @@ async function checkInterruptedLaunch(browser) {
     await start.press("Enter", { timeout: 15000 });
     const canvas = frame.locator("#tgo-canvas");
     await canvas.waitFor();
+    assert.equal(intercepted, true, "The first game's shared dependency was held");
     assert.equal(await canvas.evaluate(() => window.ORIGINAL_GAME), "darts-3000");
     assert.equal(await page.locator("#game-frame").count(), 1);
     assert.deepEqual(errors, []);
