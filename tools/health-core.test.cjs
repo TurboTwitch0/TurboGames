@@ -25,6 +25,9 @@ test("loadCatalog keeps the full catalog with unique ids", () => {
 
 test("engine detection uses measured source markers, not invented labels", () => {
   assert.equal(core.detectEngine(baseItem({ source: "games/orbit-breaker.html" })), "TurboGames original (HTML5)");
+  assert.equal(core.detectEngine(baseItem({}), '<base href="../original-arcade/"><script>window.ORIGINAL_GAME="snake-arena"</script>'), "TurboGames original (HTML5)");
+  assert.equal(core.detectEngine(baseItem({ source: "library-source/html5-games/tgo-example.html" })), "HTML5");
+  assert.equal(core.detectEngine(baseItem({}), "GameMaker_Init();"), "GameMaker");
   assert.equal(core.detectEngine(baseItem({ source: "apps/focus-room.html" })), "TurboGames tool (HTML5)");
   assert.equal(core.detectEngine(baseItem({ source: "library-source/flash/clbloons.html" })), "Flash (Ruffle)");
   assert.equal(core.detectEngine(baseItem({ playerAssets: "parts" }), "startUnityBuild('game')"), "Unity WebGL");

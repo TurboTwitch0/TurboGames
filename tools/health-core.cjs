@@ -85,11 +85,14 @@ function detectEngine(item, sourceText = "") {
   if (item.category === "flash" || source.startsWith("library-source/flash/")) return "Flash (Ruffle)";
   if (item.launchMode === "official" || item.externalUrl) return "External link";
   if (source.startsWith("apps/")) return "TurboGames tool (HTML5)";
-  if (source.startsWith("games/")) return "TurboGames original (HTML5)";
+  if (source.startsWith("games/") || (text.includes("original-arcade/") && /window\.ORIGINAL_GAME\s*=/.test(text))) {
+    return "TurboGames original (HTML5)";
+  }
   if (item.playerAssets === "playables") return "Playables";
   if (item.playerAssets === "clickteam") return "Clickteam";
   if (item.playerAssets === "construct") return "Construct";
   if (item.openFL || /lime\.embed\b/.test(text)) return "OpenFL";
+  if (/\bGameMaker_Init\s*\(/.test(text)) return "GameMaker";
   if (item.playerAssets === "parts" || /unity-parts\.js|startUnityBuild|loadUnityParts|startGodotBuild|startGameMakerBuild/.test(text)) {
     if (/data-turbo-godot|startGodotBuild/.test(text)) return "Godot";
     if (/startGameMakerBuild|game\.unx|runner\.js/.test(text)) return "GameMaker";

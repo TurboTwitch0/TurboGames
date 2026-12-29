@@ -1166,40 +1166,16 @@
         "title": "Cheese Chompers 3D",
         "engine": "Unity WebGL",
         "device": "desktop",
-        "checkedAt": "2026-12-26T19:13:35.912Z",
+        "checkedAt": "2026-12-29T17:25:44.674Z",
         "site": "http://127.0.0.1:8002",
-        "timeoutMs": 20000,
         "opened": true,
         "correctGame": true,
-        "titleShown": "Cheese Chompers 3D",
-        "gameplayStarted": false,
-        "startupMs": 4461,
-        "startupTimedOut": false,
-        "recoveryVisible": false,
-        "recoveryText": "",
-        "unavailable": false,
-        "incompatible": false,
-        "keyboard": "untested",
-        "saves": "untested",
-        "fullscreen": "untested",
-        "downloadBytes": 213665653,
-        "downloadBytesComplete": true,
-        "downloadResponses": 38,
-        "downloadMissingLength": 0,
+        "gameplayStarted": true,
+        "inputEvidence": "Chose Singleplayer, started the round and moved with W.",
+        "keyboard": "supported",
         "knownIssues": [
-          "Gameplay not confirmed: input did not confirm gameplay."
-        ],
-        "environmentNotices": [],
-        "notes": [
-          "The check hit its per-game time limit and was stopped.",
-          "Audit error: page.waitForTimeout: Target page, context or browser has been closed",
-          "Game surface stopped responding; the check stopped after 58 seconds."
-        ],
-        "pageErrors": [],
-        "failedRequests": [],
-        "badResponses": [],
-        "inputEvidence": "",
-        "durationMs": 58179
+          "The Unity build logged a NullReferenceException during this session. The single-player round still started."
+        ]
       }
     },
     "library-source/html5-games/cl20smallmazes.html": {
@@ -1769,6 +1745,1087 @@
         ],
         "inputEvidence": "No input-driven change was detected after pointer/touch and keyboard probes.",
         "durationMs": 58112
+      }
+    },
+    "library-source/html5-games/tgo-snake-arena.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-snake-arena.html",
+        "title": "Snake Arena",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:38:54.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Classic, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-pong-duel.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-pong-duel.html",
+        "title": "Pong Duel",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:38:59.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Vs Computer, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-brick-breaker-blitz.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-brick-breaker-blitz.html",
+        "title": "Brick Breaker Blitz",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:39:05.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Campaign · 6 Levels, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-star-defenders.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-star-defenders.html",
+        "title": "Star Defenders",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:39:11.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Campaign · 10 Waves, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-rock-blaster.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-rock-blaster.html",
+        "title": "Rock Blaster",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:39:15.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Classic, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-jetpack-ascent.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-jetpack-ascent.html",
+        "title": "Jetpack Ascent",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:39:20.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Classic, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-frogger-crossing.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-frogger-crossing.html",
+        "title": "Frogger Crossing",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:39:25.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Classic · 5 Banks, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-fruit-slice.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-fruit-slice.html",
+        "title": "Fruit Slice",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:39:30.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Classic, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-whack-a-mole.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-whack-a-mole.html",
+        "title": "Whack-a-Mole",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:39:35.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Classic · 30s, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-lunar-lander.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-lunar-lander.html",
+        "title": "Lunar Lander",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:39:40.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Cadet, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-tank-duel.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-tank-duel.html",
+        "title": "Tank Duel",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:39:44.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Duel CPU, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-zombie-survival.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-zombie-survival.html",
+        "title": "Zombie Survival",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:39:49.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Survive 8 Waves, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-dungeon-escape.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-dungeon-escape.html",
+        "title": "Dungeon Escape",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:39:54.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Escape · 5 Floors, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-dark-maze.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-dark-maze.html",
+        "title": "Dark Maze",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:39:58.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Explorer · 3 Floors, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-match-three.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-match-three.html",
+        "title": "Match Three Gems",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:40:02.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on 75s Rush, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-tic-tac-toe.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-tic-tac-toe.html",
+        "title": "Tic-Tac-Toe",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:40:06.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Vs CPU, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-connect-four.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-connect-four.html",
+        "title": "Connect Four",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:40:10.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Vs CPU, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-memory-match.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-memory-match.html",
+        "title": "Memory Match",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:40:15.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Classic 4×4, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-minesweeper.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-minesweeper.html",
+        "title": "Minesweeper",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:40:19.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Easy 9×9, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-lights-out.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-lights-out.html",
+        "title": "Lights Out",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:40:23.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Classic 5×5, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-simon-says.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-simon-says.html",
+        "title": "Simon Says",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:40:28.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Classic, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-mini-sudoku.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-mini-sudoku.html",
+        "title": "Mini Sudoku 4×4",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:40:32.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Easy 4×4, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-battleship.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-battleship.html",
+        "title": "Battleship Grid",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:40:37.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Easy, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-checkers.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-checkers.html",
+        "title": "Checkers Classic",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:40:42.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Easy CPU, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-top-down-racer.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-top-down-racer.html",
+        "title": "Top-Down Racer",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:41:00.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on 3 Laps, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-lane-rush.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-lane-rush.html",
+        "title": "Lane Rush",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:41:04.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on City Drive, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-stunt-rider.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-stunt-rider.html",
+        "title": "Stunt Rider",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:41:09.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Endless, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-penalty-kick.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-penalty-kick.html",
+        "title": "Penalty Kick",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:41:14.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on 5 Kicks, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-hoops-shot.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-hoops-shot.html",
+        "title": "Hoops Shot",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:41:19.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on 60 Seconds, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-air-hockey.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-air-hockey.html",
+        "title": "Air Hockey Duel",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:41:24.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Vs CPU, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-darts-3000.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-darts-3000.html",
+        "title": "Darts 3000",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:41:29.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on 12 Darts, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-rhythm-tap.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-rhythm-tap.html",
+        "title": "Rhythm Tap",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:41:34.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Normal, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-sokoban.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-sokoban.html",
+        "title": "Sokoban Warehouse",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:41:39.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Classic, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-sliding-fifteen.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-sliding-fifteen.html",
+        "title": "Sliding Fifteen",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:41:44.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on 3×3 Warm-up, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-code-breaker.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-code-breaker.html",
+        "title": "Code Breaker",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:41:49.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Classic, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-peg-solitaire.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-peg-solitaire.html",
+        "title": "Peg Solitaire",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:41:53.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on English Cross, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-word-hunt.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-word-hunt.html",
+        "title": "Word Hunt",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:41:58.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Classic, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-block-cascade.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-block-cascade.html",
+        "title": "Block Cascade",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:42:02.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Classic, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-bomber-grid.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-bomber-grid.html",
+        "title": "Bomber Grid",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:42:07.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Adventure, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-sky-shield.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-sky-shield.html",
+        "title": "Sky Shield",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:42:11.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Normal · 8 waves, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-neon-pinball.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-neon-pinball.html",
+        "title": "Neon Pinball",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:42:16.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on 3 Balls, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-tower-stack.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-tower-stack.html",
+        "title": "Tower Stack",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:42:20.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Normal, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-mini-putt.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-mini-putt.html",
+        "title": "Mini Putt",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:42:25.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Mint Coast, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-bowling.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-bowling.html",
+        "title": "Ten Pin Bowling",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:42:29.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on 5 Frames, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-bullseye-archery.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-bullseye-archery.html",
+        "title": "Bullseye Archery",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:42:34.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on 5 Arrows, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-alpine-slalom.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-alpine-slalom.html",
+        "title": "Alpine Slalom",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:42:39.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Classic, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-nitro-drag.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-nitro-drag.html",
+        "title": "Nitro Drag",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:42:44.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Rookie, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/tgo-mancala.html": {
+      "desktop": {
+        "id": "library-source/html5-games/tgo-mancala.html",
+        "title": "Mancala",
+        "engine": "TurboGames original (HTML5)",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:42:49.288Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Pressed Enter on Casual CPU, clicked the canvas and confirmed the running game clock advanced. Restart reset the timer and resumed play.",
+        "notes": [
+          "The running game ID matched the catalog entry. Tested in the desktop player with proxy routing on."
+        ]
+      }
+    },
+    "library-source/html5-games/clbasketballstars.html": {
+      "desktop": {
+        "id": "library-source/html5-games/clbasketballstars.html",
+        "title": "Basketball Stars",
+        "engine": "HTML5",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:08:19.881Z",
+        "site": "https://turbogames.vercel.app",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Played a two-player match to the buzzer. The 2–0 result appeared and a rematch began counting down.",
+        "keyboard": "supported",
+        "notes": [
+          "Also finished a separate two-player match on the mirror and returned to the main menu."
+        ]
+      }
+    },
+    "library-source/html5-games/clleafblower.html": {
+      "desktop": {
+        "id": "library-source/html5-games/clleafblower.html",
+        "title": "Leaf Blower Revolution",
+        "engine": "GameMaker",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:16:59.878Z",
+        "site": "https://turbouniversegames.vercel.app",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Moved the blower across leaves, saved twice and restarted the browser. Both save files matched, offline rewards appeared and play resumed.",
+        "saves": "supported",
+        "notes": [
+          "Tested direct loading on the mirror and proxy routing on the main site."
+        ]
+      }
+    },
+    "library-source/html5-games/cltinyfishing.html": {
+      "desktop": {
+        "id": "library-source/html5-games/cltinyfishing.html",
+        "title": "Tiny Fishing",
+        "engine": "GameMaker",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:38:28.044Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Landed a catch worth $120. Claimed it and bought a depth upgrade. The best score and 4 m upgrade survived closing and reopening the game.",
+        "saves": "supported"
+      }
+    },
+    "library-source/html5-games/clnoobminer.html": {
+      "desktop": {
+        "id": "library-source/html5-games/clnoobminer.html",
+        "title": "Noob Miner",
+        "engine": "HTML5",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:34:50.273Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Started a new game and moved the character using the right arrow.",
+        "keyboard": "supported"
+      }
+    },
+    "library-source/html5-games/clstickmanhook.html": {
+      "desktop": {
+        "id": "library-source/html5-games/clstickmanhook.html",
+        "title": "Stickman Hook",
+        "engine": "HTML5",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:24:34.249Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Started a level and held the mouse button to attach to a hook and swing."
+      }
+    },
+    "library-source/html5-games/cldogeminer2.html": {
+      "desktop": {
+        "id": "library-source/html5-games/cldogeminer2.html",
+        "title": "Doge Miner 2",
+        "engine": "HTML5",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T17:37:37.637Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Mined five coins in a new game and reopened the local save.",
+        "saves": "supported"
+      },
+      "mobile": {
+        "id": "library-source/html5-games/cldogeminer2.html",
+        "title": "Doge Miner 2",
+        "engine": "HTML5",
+        "device": "mobile",
+        "checkedAt": "2026-12-29T17:44:17.074Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Four taps in the mine increased the coin count on a simulated phone screen.",
+        "notes": [
+          "Chromium touch emulation at 390 × 844."
+        ]
+      }
+    },
+    "library-source/html5-games/clmodernclient.html": {
+      "desktop": {
+        "id": "library-source/html5-games/clmodernclient.html",
+        "title": "Modern Client",
+        "engine": "HTML5",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:07:39.640Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Created a local single-player world and moved and jumped in it.",
+        "keyboard": "supported",
+        "knownIssues": [
+          "World rendering was slow on a software GPU."
+        ],
+        "notes": [
+          "Tested in Chromium 154 with WebAssembly JSPI."
+        ]
+      }
+    },
+    "library-source/html5-games/clancientsins.html": {
+      "desktop": {
+        "id": "library-source/html5-games/clancientsins.html",
+        "title": "Ancient Sins",
+        "engine": "Unity WebGL",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:55:52.139Z",
+        "site": "https://turbouniversegames.vercel.app",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Selected Start Game and walked using W.",
+        "keyboard": "supported"
+      }
+    },
+    "library-source/html5-games/clbobasimulator.html": {
+      "desktop": {
+        "id": "library-source/html5-games/clbobasimulator.html",
+        "title": "Boba Simulator",
+        "engine": "Godot",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:54:36.436Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Entered the shop and started a day. The inventory changed and the first order appeared.",
+        "knownIssues": [
+          "Rendering can be slow on software graphics."
+        ]
+      }
+    },
+    "library-source/html5-games/clsodasimulator.html": {
+      "desktop": {
+        "id": "library-source/html5-games/clsodasimulator.html",
+        "title": "Soda Simulator",
+        "engine": "Godot",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:52:42.228Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": false,
+        "inputEvidence": "The introduction rendered. A click captured the mouse and Escape released it.",
+        "knownIssues": [
+          "Only the introduction and mouse capture were verified."
+        ]
+      }
+    },
+    "library-source/html5-games/clcoldpines.html": {
+      "desktop": {
+        "id": "library-source/html5-games/clcoldpines.html",
+        "title": "Cold Pines",
+        "engine": "Godot",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:57:34.782Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": false,
+        "inputEvidence": "Selected Play in WebKit and reached the headphones introduction.",
+        "knownIssues": [
+          "Chromium was slow to render on software graphics. In-game movement is unverified."
+        ]
+      }
+    },
+    "library-source/html5-games/cllummm.html": {
+      "mobile": {
+        "id": "library-source/html5-games/cllummm.html",
+        "title": "Level Up - Mario Minigames Mayhem",
+        "engine": "Unity WebGL",
+        "device": "mobile",
+        "checkedAt": "2026-12-29T18:57:02.977Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": false,
+        "inputEvidence": "Chose English and tapped Start on an emulated phone. Selected a file with Enter and reached level selection.",
+        "notes": [
+          "The canvas fit all four tested screens in portrait and landscape."
+        ]
+      }
+    },
+    "library-source/html5-games/Cleaglercraftmagic.html": {
+      "desktop": {
+        "id": "library-source/html5-games/Cleaglercraftmagic.html",
+        "title": "Cleaglercraftmagic",
+        "engine": "HTML5",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:51:02.381Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": false,
+        "inputEvidence": "The asset loader reached the profile screen in Chromium 154.",
+        "knownIssues": [
+          "Preparing assets took several minutes. World entry is unverified."
+        ]
+      }
+    },
+    "library-source/html5-games/clmodernclientv2.html": {
+      "desktop": {
+        "id": "library-source/html5-games/clmodernclientv2.html",
+        "title": "Modern Client (v2)",
+        "engine": "HTML5",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:28:10.080Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": false,
+        "inputEvidence": "The profile editor appeared in Chromium 154 with JSPI.",
+        "knownIssues": [
+          "World entry is unverified."
+        ]
+      }
+    },
+    "library-source/html5-games/clreflexclient.html": {
+      "desktop": {
+        "id": "library-source/html5-games/clreflexclient.html",
+        "title": "Reflex Client",
+        "engine": "HTML5",
+        "device": "desktop",
+        "checkedAt": "2026-12-29T18:40:41.917Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": false,
+        "inputEvidence": "Chromium 154 with JSPI displayed the welcome screen.",
+        "knownIssues": [
+          "The game frame later stopped responding in this software rendering test."
+        ]
       }
     }
   },
@@ -2576,7 +3633,355 @@
         }
       ],
       "finishedAt": "2026-12-26T19:31:43.674Z"
+    },
+    {
+      "startedAt": "2026-12-29T18:38:31.288Z",
+      "device": "desktop",
+      "site": "http://127.0.0.1:8002",
+      "ids": [
+        "library-source/html5-games/tgo-snake-arena.html",
+        "library-source/html5-games/tgo-pong-duel.html",
+        "library-source/html5-games/tgo-brick-breaker-blitz.html",
+        "library-source/html5-games/tgo-star-defenders.html",
+        "library-source/html5-games/tgo-rock-blaster.html",
+        "library-source/html5-games/tgo-jetpack-ascent.html",
+        "library-source/html5-games/tgo-frogger-crossing.html",
+        "library-source/html5-games/tgo-fruit-slice.html",
+        "library-source/html5-games/tgo-whack-a-mole.html",
+        "library-source/html5-games/tgo-lunar-lander.html",
+        "library-source/html5-games/tgo-tank-duel.html",
+        "library-source/html5-games/tgo-zombie-survival.html",
+        "library-source/html5-games/tgo-dungeon-escape.html",
+        "library-source/html5-games/tgo-dark-maze.html",
+        "library-source/html5-games/tgo-match-three.html",
+        "library-source/html5-games/tgo-tic-tac-toe.html",
+        "library-source/html5-games/tgo-connect-four.html",
+        "library-source/html5-games/tgo-memory-match.html",
+        "library-source/html5-games/tgo-minesweeper.html",
+        "library-source/html5-games/tgo-lights-out.html",
+        "library-source/html5-games/tgo-simon-says.html",
+        "library-source/html5-games/tgo-mini-sudoku.html",
+        "library-source/html5-games/tgo-battleship.html",
+        "library-source/html5-games/tgo-checkers.html",
+        "library-source/html5-games/tgo-top-down-racer.html",
+        "library-source/html5-games/tgo-lane-rush.html",
+        "library-source/html5-games/tgo-stunt-rider.html",
+        "library-source/html5-games/tgo-penalty-kick.html",
+        "library-source/html5-games/tgo-hoops-shot.html",
+        "library-source/html5-games/tgo-air-hockey.html",
+        "library-source/html5-games/tgo-darts-3000.html",
+        "library-source/html5-games/tgo-rhythm-tap.html",
+        "library-source/html5-games/tgo-sokoban.html",
+        "library-source/html5-games/tgo-sliding-fifteen.html",
+        "library-source/html5-games/tgo-code-breaker.html",
+        "library-source/html5-games/tgo-peg-solitaire.html",
+        "library-source/html5-games/tgo-word-hunt.html",
+        "library-source/html5-games/tgo-block-cascade.html",
+        "library-source/html5-games/tgo-bomber-grid.html",
+        "library-source/html5-games/tgo-sky-shield.html",
+        "library-source/html5-games/tgo-neon-pinball.html",
+        "library-source/html5-games/tgo-tower-stack.html",
+        "library-source/html5-games/tgo-mini-putt.html",
+        "library-source/html5-games/tgo-bowling.html",
+        "library-source/html5-games/tgo-bullseye-archery.html",
+        "library-source/html5-games/tgo-alpine-slalom.html",
+        "library-source/html5-games/tgo-nitro-drag.html",
+        "library-source/html5-games/tgo-mancala.html"
+      ],
+      "results": [
+        {
+          "id": "library-source/html5-games/tgo-snake-arena.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-pong-duel.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-brick-breaker-blitz.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-star-defenders.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-rock-blaster.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-jetpack-ascent.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-frogger-crossing.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-fruit-slice.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-whack-a-mole.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-lunar-lander.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-tank-duel.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-zombie-survival.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-dungeon-escape.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-dark-maze.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-match-three.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-tic-tac-toe.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-connect-four.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-memory-match.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-minesweeper.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-lights-out.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-simon-says.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-mini-sudoku.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-battleship.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-checkers.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-top-down-racer.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-lane-rush.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-stunt-rider.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-penalty-kick.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-hoops-shot.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-air-hockey.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-darts-3000.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-rhythm-tap.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-sokoban.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-sliding-fifteen.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-code-breaker.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-peg-solitaire.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-word-hunt.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-block-cascade.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-bomber-grid.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-sky-shield.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-neon-pinball.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-tower-stack.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-mini-putt.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-bowling.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-bullseye-archery.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-alpine-slalom.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-nitro-drag.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        },
+        {
+          "id": "library-source/html5-games/tgo-mancala.html",
+          "opened": true,
+          "gameplayStarted": true,
+          "issues": 0
+        }
+      ],
+      "finishedAt": "2026-12-29T18:43:10.925Z",
+      "check": "tools/player-endurance-check.cjs",
+      "shell": "2026-12-29.3"
     }
   ],
-  "updatedAt": "2026-12-26T19:31:43.674Z"
+  "updatedAt": "2026-12-29T18:59:59.892Z"
 }
