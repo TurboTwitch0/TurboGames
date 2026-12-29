@@ -433,7 +433,9 @@
       </div>
       <!-- Use the browser's default gamepad policy. An explicit src-only
            declaration rejects sandboxed srcdoc games in WebKit and Firefox. -->
-      <iframe id="game-frame" title="Game window" allow="autoplay; fullscreen; clipboard-read; clipboard-write" allowfullscreen></iframe>
+      <!-- A bare fullscreen directive overrides allowfullscreen in WebKit
+           and rejects the sandbox's opaque srcdoc origin. -->
+      <iframe id="game-frame" title="Game window" allow="autoplay; clipboard-read; clipboard-write" allowfullscreen></iframe>
       </div>
     </dialog>
     <div id="action-feedback" class="action-feedback" role="status" aria-live="polite" hidden></div>

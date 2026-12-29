@@ -141,7 +141,8 @@
   saveTip.setAttribute("role", "status");
   dialogTitle.after(saveTip);
   const openTab = document.querySelector("#open-game-tab");
-  const gameSandbox = "allow-scripts allow-forms allow-pointer-lock allow-modals allow-popups allow-presentation allow-downloads";
+  const gameSandbox = "allow-scripts allow-forms allow-pointer-lock allow-modals allow-popups allow-downloads"
+    + (frame.sandbox?.supports?.("allow-presentation") ? " allow-presentation" : "");
   // This self-contained local client keeps its world and resource-pack storage
   // in native IndexedDB. The opaque sandbox replaces IndexedDB with an in-memory
   // shim that its WebAssembly runtime cannot read, so it alone gets same-origin
@@ -476,7 +477,8 @@
     }
     if (message.type === "turbogames:status" && message.code === "runtime-error") {
       const host = typeof message.assetHost === "string" && /^[a-z0-9.-]{1,160}$/i.test(message.assetHost) ? ` from ${message.assetHost}` : "";
-      runtimeIssue = `This game reported a loading error${host}. You can restart it or try Open in new tab.`;
+      const help = activeItem.sourceIssue || "You can restart it or try Open in new tab.";
+      runtimeIssue = `This game reported a loading error${host}. ${help}`;
       playerStatus.textContent = runtimeIssue;
       return;
     }

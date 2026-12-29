@@ -375,6 +375,13 @@ async function checkLoadingAndFullscreen(browser) {
   const frameHandle = await page.waitForSelector("#game-frame[srcdoc]", { timeout: 20000 });
   const frame = await frameHandle.contentFrame();
   assert.ok(frame, "Game frame exists after loading completes");
+  // Reading the capability alone can raise a policy error in WebKit if
+  // the iframe's allow attribute overrides allowfullscreen for srcdoc.
+  const nativeFullscreen = await page.evaluate(() => document.fullscreenEnabled === true);
+  const childFullscreen = await frame.evaluate(() => document.fullscreenEnabled === true);
+  if (nativeFullscreen) assert.ok(childFullscreen, "The player must delegate available fullscreen to the game");
+  assert.equal(await frame.evaluate(() => self.origin), "null", "Flash stays sandboxed");
+  report.checks.push(`Fullscreen support in the browser is ${nativeFullscreen} and in the sandbox is ${childFullscreen}.`);
   const gamepadAccess = await frame.evaluate(() => {
     if (typeof navigator.getGamepads !== "function") return "unsupported";
     return Array.isArray(navigator.getGamepads()) ? "available" : "invalid";
