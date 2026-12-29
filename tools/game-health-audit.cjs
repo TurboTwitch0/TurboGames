@@ -693,6 +693,26 @@ async function auditGame(browser, item, options) {
 }
 
 async function main() {
+  if (has("--help") || has("-h")) {
+    console.log([
+      "Usage: node tools/game-health-audit.cjs [options]",
+      "  --site URL        TurboGames site (defaults to http://127.0.0.1:8002/)",
+      "  --device TYPE     desktop or mobile (default desktop)",
+      "  --ids LIST        Comma-separated catalog IDs, filename stems or titles",
+      "  --category NAME   Filter the default selection by category",
+      "  --engine NAME     Filter the default selection by engine",
+      "  --retest          Include entries already checked on this device",
+      "  --all             Include unavailable and externally launched entries",
+      "  --skip N          Skip the first N entries after filtering",
+      "  --limit N         Check N entries (default 8). Explicit IDs override the limit.",
+      "  --timeout MS      Per-game timeout (default 30000, minimum 8000)",
+      "  --cooldown MS     Delay between entries (default 1500)",
+      "  --raw PATH        Output file (default reports/game-health-raw.json)",
+      "  --build           Rebuild the dashboard after the batch",
+      "  --dry-run, --list Show the selection without launching games or saving results"
+    ].join("\n"));
+    return;
+  }
   const site = new URL(arg("--site", process.env.TURBO_TEST_URL || "http://127.0.0.1:8002/"));
   const device = arg("--device", "desktop");
   if (!["desktop", "mobile"].includes(device)) throw new Error("--device must be desktop or mobile");
