@@ -194,6 +194,18 @@ test("content fingerprints and the release manifest match disk files", () => {
   }
 });
 
+test("offline checks accept the exact published bytes and reject a same-size substitution", async () => {
+  for (const game of core.listGames()) {
+    const parts = game.files.map(file => new Blob([fs.readFileSync(path.join(root, file))]));
+    assert.equal(await core.matchesGameRelease(game, parts), true, game.title);
+    const changed = new Uint8Array(await parts[0].arrayBuffer());
+    changed[0] ^= 1;
+    assert.equal(await core.matchesGameRelease(game, [new Blob([changed]), ...parts.slice(1)]), false, game.title);
+    assert.equal(await core.matchesGameRelease(game, parts.slice(1)), false, game.title);
+    assert.equal(await core.matchesGameRelease({ ...game, bytes: game.bytes + 1 }, parts), false, game.title);
+  }
+});
+
 test("service worker version and import stay in step with the shell version", () => {
   const sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
   const coreSource = fs.readFileSync(path.join(root, "offline-core.js"), "utf8");

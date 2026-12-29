@@ -4,10 +4,10 @@
    limits, offline play and saves, high scores, achievements, reconnect sync,
    removal safety and service worker release handoff.
 
-   Runs headless Chromium against a local test server with deterministic fault
-   injection. Offline mode uses Playwright context.setOffline(true), which
-   emulates network loss at the browser context level. No physical device is
-   used. Download and storage faults are injected by the test server/browser. */
+   TURBO_BROWSER=chromium (default), firefox or webkit. TURBO_BROWSER_PATH
+   optionally selects an installed Playwright-compatible executable. The local
+   server drops connections during outages, including service worker fetches.
+   Storage faults use browser-API emulation. No physical device is used. */
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");
@@ -17,6 +17,12 @@ const offlineCore = require("../offline-core.js");
 const baseManifest = require("../offline-manifest.json");
 const { createOfflineTestServer } = require("./offline-test-server.cjs");
 
+const engine = process.env.TURBO_BROWSER || "chromium";
+if (!["chromium", "firefox", "webkit"].includes(engine)) throw new Error("Unsupported TURBO_BROWSER: " + engine);
+// WebKit's context-level offline switch can reject a navigation before the
+// service worker can serve the cached page. Drop sockets at the server in all
+// three engines, and also exercise silent connectivity loss on WebKit.
+const silentReopen = engine === "webkit" || process.env.TURBO_SILENT_REOPEN === "1";
 const ROOT = path.resolve(__dirname, "..");
 const reportPath = process.env.TURBO_REPORT_PATH || path.join("reports", "offline-upgrade-check.json");
 const SNAKE = "library-source/html5-games/tgo-snake-arena.html";
@@ -27,7 +33,7 @@ const KEY = {
 };
 const report = {
   passed: false,
-  method: "Chromium headless against tools/offline-test-server.cjs (test-only fault injection). Offline mode: Playwright context.setOffline(true) at the browser context level, pages closed and reopened. Storage limit and quota checks use browser-API emulation and an injected Cache.put quota error. Browser-emulated tests, no physical device.",
+  method: `${engine} headless against tools/offline-test-server.cjs. The server drops all connections during offline reopens. ${silentReopen ? "No browser offline event on reopen." : "The browser also reports offline."} The mid-download test uses a browser offline event. Storage and quota faults are injected. No physical device.`,
   startedAt: new Date().toISOString(),
   scenarios: [],
   consoleErrors: [],
@@ -45,11 +51,16 @@ async function poll(check, timeout = 15000, label = "condition", interval = 100)
 }
 
 async function launch() {
-  return pw.chromium.launch({
-    executablePath: process.env.TURBO_CHROMIUM || process.env.CHROME_EXE || undefined,
+  const fallback = engine === "chromium" && (process.env.TURBO_CHROMIUM || process.env.CHROME_EXE);
+  return pw[engine].launch({
+    executablePath: process.env.TURBO_BROWSER_PATH || fallback || undefined,
     headless: true,
-    args: ["--no-sandbox"]
+    args: engine === "chromium" ? ["--no-sandbox"] : []
   });
+}
+async function disconnectForReopen(server, context) {
+  server.blackout();
+  if (!silentReopen) await context.setOffline(true);
 }
 function track(page, bucket) {
   page.on("pageerror", error => { bucket.pageErrors.push(`${bucket.label}: ${error.message}`); report.pageErrors.push(`${bucket.label}: ${error.message}`); });
@@ -85,7 +96,7 @@ async function openDialog(page) {
   await page.locator("#tg-net-status").click();
   await page.waitForSelector("#tg-offline-dialog[open]", { timeout: 8000 });
   await page.waitForSelector("#tg-offline-installed-count", { timeout: 8000 });
-  await page.waitForFunction(() => /Browser storage used: .+ of /.test(document.querySelector("#tg-offline-storage-browser")?.textContent || ""), null, { timeout: 8000 }).catch(() => {});
+  await page.waitForFunction(() => /Browser storage used: .+ of |doesn’t report available storage/.test(document.querySelector("#tg-offline-storage-browser")?.textContent || ""), null, { timeout: 8000 });
   await page.waitForTimeout(250);
 }
 async function closeDialog(page) {
@@ -195,14 +206,6 @@ async function stored(page) {
     };
   }, KEY);
 }
-async function readCacheBody(page, cacheName, filePath) {
-  return page.evaluate(async ({ cacheName, filePath }) => {
-    const cache = await caches.open(cacheName);
-    const response = await cache.match(location.origin + filePath);
-    return response ? { text: await response.text(), bytes: (await response.blob()).size } : null;
-  }, { cacheName, filePath });
-}
-
 async function playSnakeOffline(page, frame) {
   await frame.locator(".tgo-mode-btn").first().click();
   await page.waitForTimeout(150);
@@ -273,7 +276,7 @@ function fakeGlowRelease() {
   const game = offlineCore.gameById(GLOW);
   const manifest = JSON.parse(JSON.stringify(baseManifest));
   const entry = manifest.games.find(item => item.id === GLOW);
-  const version = "fabcdef123456";
+  const hash = require("node:crypto").createHash("sha256");
   const marker = "tg-offline-update-marker-2026";
   const bodies = {};
   let bytes = 0;
@@ -281,8 +284,10 @@ function fakeGlowRelease() {
     const raw = fs.readFileSync(path.join(ROOT, file.slice(1)), "utf8");
     const body = file.endsWith(".js") ? `${raw}\n/* ${marker} */\n` : `${raw}\n<!-- ${marker} -->\n`;
     bodies[file] = body;
+    hash.update(file).update("\0").update(body).update("\0");
     bytes += Buffer.byteLength(body);
   }
+  const version = "f" + hash.digest("hex").slice(0, 12);
   entry.version = version;
   entry.bytes = bytes;
   return { manifest, version, marker, bodies, bytes, game };
@@ -291,7 +296,7 @@ function fakeGlowRelease() {
 const SCENARIOS = {
   async "bulk install keeps the phone search active and limits work to one game"(server, browser) {
     server.clearFaults(); server.clearRequests();
-    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: engine !== "firefox" });
     const bucket = { pages: [], label: "bulk" };
     const [first, second, third] = offlineCore.listGames();
     const gates = [first, second, third].map(game => server.holdNext(game.files[0]));
@@ -359,7 +364,16 @@ const SCENARIOS = {
       const downloadAllText = await page.locator("#tg-offline-download-all").innerText();
       assert.match(downloadAllText, /72/, "Download all lists all 72 compatible games");
       assert.match(downloadAllText, /KB|MB/, "Download all shows a size estimate");
-      assert.match(await page.locator("#tg-offline-download-estimate").innerText(), /Estimated total .* free/);
+      const capacity = await page.evaluate(async () => (await navigator.storage?.estimate?.())?.quota || 0);
+      const estimate = await page.locator("#tg-offline-download-estimate").innerText();
+      if (capacity) {
+        assert.match(estimate, /Estimated total .* free/);
+        assert.equal(await page.locator("#tg-offline-storage-bar").isVisible(), true);
+      } else {
+        assert.match(estimate, /^Estimated total [\d.]+ (KB|MB)$/);
+        assert.match(await page.locator("#tg-offline-storage-browser").innerText(), /doesn’t report available storage/);
+        assert.equal(await page.locator("#tg-offline-storage-bar").isVisible(), false);
+      }
       const glow = offlineCore.gameById(GLOW);
       const pocket = offlineCore.gameById("pocket-putt");
       const cover = glow.files[2];
@@ -462,14 +476,12 @@ const SCENARIOS = {
       await waitInstalled(page, GLOW, offlineCore.gameById(GLOW).version, 20000);
       await closeDialog(page);
 
-      // Close the site, switch the browser context offline and reopen it.
-      // The test server also blacks out so service-worker fetches cannot reach the network.
-      server.blackout();
-      await context.setOffline(true);
+      await disconnectForReopen(server, context);
       await page.close();
       page = await newPage(context, bucket, "save-offline");
       await page.goto(origin + "/", { waitUntil: "domcontentloaded" });
-      await page.waitForFunction(() => navigator.onLine === false && document.querySelector("#tg-net-status")?.dataset.state === "offline" && !document.querySelector("#tg-offline-home")?.hidden, null, { timeout: 15000 });
+      assert.equal(await page.evaluate(() => navigator.onLine), silentReopen, "expected connection signal on reopen");
+      await page.waitForFunction(() => document.querySelector("#tg-net-status")?.dataset.state === "offline" && !document.querySelector("#tg-offline-home")?.hidden, null, { timeout: 15000 });
       await page.waitForFunction(() => document.querySelectorAll("[data-offline-home-game]").length === 2, null, { timeout: 10000 });
       assert.equal((await page.locator("#tg-net-label").innerText()).trim(), "Offline");
       assert.equal(await page.evaluate(() => document.documentElement.dataset.offline), "on");
@@ -547,11 +559,23 @@ const SCENARIOS = {
       await closeDialog(page);
 
       // Reconnect while release check is held open so the Syncing indicator is visible.
-      server.restore();
+      const manifestRequests = () => server.requestsFor("/offline-manifest.json").length;
+      const beforeRecovery = manifestRequests();
       const gate = server.holdNext("/offline-manifest.json", 1);
-      await context.setOffline(false);
-      await page.waitForFunction(() => document.querySelector("#tg-net-label")?.textContent === "Syncing" && document.querySelector("#tg-net-status")?.dataset.state === "syncing", null, { timeout: 10000 });
-      gate.release();
+      server.restore();
+      if (!silentReopen) await context.setOffline(false);
+      // With no network event the next scheduled probe can take up to 60 s.
+      await page.waitForFunction(() => document.querySelector("#tg-net-label")?.textContent === "Syncing" && document.querySelector("#tg-net-status")?.dataset.state === "syncing", null, { timeout: silentReopen ? 70000 : 10000 });
+      try {
+        await poll(() => gate.entered, 5000, "reconnect release check");
+        // Overlapping app-return notifications used to start three additional
+        // requests, risking older replies overwriting the latest registry.
+        await page.evaluate(() => {
+          for (let i = 0; i < 3; i++) document.dispatchEvent(new Event("visibilitychange"));
+        });
+        await page.waitForTimeout(250);
+        assert.equal(manifestRequests() - beforeRecovery, 1, "one manifest request during reconnect");
+      } finally { gate.release(); }
       await page.waitForFunction(() => {
         const metrics = JSON.parse(localStorage.getItem("turbogames:offline:metrics") || "{}");
         const journal = JSON.parse(localStorage.getItem("turbogames:offline:journal") || "{}");
@@ -598,7 +622,12 @@ const SCENARIOS = {
 
   async "individual update notification, interrupted update safety, staged resume and updated offline play"(server, browser) {
     server.clearFaults(); server.clearRequests();
-    const context = await browser.newContext({ viewport: { width: 1320, height: 920 } });
+    const viewport = { width: 1320, height: 920 };
+    // WebKit private contexts discard unreferenced CacheStorage entries on
+    // tab close. Use a temporary on-disk profile for the persistence check.
+    const context = engine === "webkit"
+      ? await pw.webkit.launchPersistentContext("", { executablePath: process.env.TURBO_BROWSER_PATH || undefined, headless: true, viewport })
+      : await browser.newContext({ viewport });
     const bucket = { pages: [], label: "update" };
     const origin = server.origin;
     try {
@@ -636,7 +665,8 @@ const SCENARIOS = {
       const gate = server.holdNext(game.files[1], 1);
       await updateCard.locator(".tg-offline-update").click();
       await waitJobState(page, GLOW, "running", 10000);
-      await poll(async () => Object.entries(await stageSnapshot(page)).some(([name, files]) => name.startsWith("tg-offline-stage-glow-circuit-vfabcdef123456") && files.length >= 1), 15000, "update staging cache with first file");
+      const stageName = offlineCore.stageCacheName(game.id, fake.version);
+      await poll(async () => (await stageSnapshot(page))[stageName]?.length >= 1, 15000, "update staging cache with first file");
       for (let i = 0; i < 120 && !gate.entered; i += 1) await sleep(50);
       assert.equal(gate.entered, true);
       assert.equal((await registryEntry(page, GLOW)).version, game.version, "old registry entry stays during an unfinished update");
@@ -644,8 +674,7 @@ const SCENARIOS = {
       const oldHtml = await cacheText(page, oldEntryBefore.cache, game.files[0]);
       assert.ok(!oldHtml.includes(fake.marker), "old cache still holds the old version");
       const staged = await stageSnapshot(page);
-      const updateStage = Object.entries(staged).find(([name]) => name.startsWith("tg-offline-stage-glow-circuit-vfabcdef123456"));
-      assert.ok(updateStage && updateStage[1].length === 1 && updateStage[1][0] === game.files[0], "first updated file is staged before interruption");
+      assert.deepEqual(staged[stageName], [game.files[0]], "first updated file is staged before interruption");
       await page.close();
 
       // Reopen the site: the interrupted update is detected and the old copy still plays offline.
@@ -663,11 +692,10 @@ const SCENARIOS = {
       assert.equal(await page.locator(`[data-offline-job="${GLOW}"] .tg-offline-resume`).count(), 1);
       assert.equal((await registryEntry(page, GLOW)).version, game.version, "reopened site keeps the old installed version");
       assert.equal((await cacheEntries(page, oldEntryBefore.cache)).length, 3);
-      assert.deepEqual((await stageSnapshot(page))[updateStage[0]], [game.files[0]], "only the first file survived interruption");
+      assert.deepEqual((await stageSnapshot(page))[stageName], [game.files[0]], "only the first file survived interruption");
       gate.release();
       await closeDialog(page);
-      server.blackout();
-      await context.setOffline(true);
+      await disconnectForReopen(server, context);
       await page.close();
       page = await newPage(context, bucket, "update-offline-old");
       await page.goto(origin + "/?play=" + encodeURIComponent(GLOW), { waitUntil: "domcontentloaded" });
@@ -681,8 +709,8 @@ const SCENARIOS = {
 
       // Reconnect; the interrupted job stays paused until resumed. Resume finishes the update.
       server.restore();
-      await context.setOffline(false);
-      await page.waitForFunction(() => document.querySelector("#tg-net-label")?.textContent === "Online", null, { timeout: 12000 });
+      if (!silentReopen) await context.setOffline(false);
+      await page.waitForFunction(() => document.querySelector("#tg-net-label")?.textContent === "Online", null, { timeout: silentReopen ? 70000 : 12000 });
       await page.waitForTimeout(500);
       await openDialog(page);
       await waitJobState(page, GLOW, "paused", 10000);
@@ -713,8 +741,7 @@ const SCENARIOS = {
       await closeDialog(page);
 
       // Close, go offline, reopen and play the updated copy.
-      server.blackout();
-      await context.setOffline(true);
+      await disconnectForReopen(server, context);
       await page.close();
       page = await newPage(context, bucket, "update-offline-new");
       await page.goto(origin + "/?play=" + encodeURIComponent(GLOW), { waitUntil: "domcontentloaded" });
@@ -733,6 +760,56 @@ const SCENARIOS = {
       server.restore();
       server.clearFaults();
       await context.close();
+    }
+  },
+
+  async "same-size corrupt update is rejected and the installed level still plays offline"(server, browser) {
+    server.clearFaults(); server.clearRequests();
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: engine !== "firefox" });
+    const bucket = { pages: [], label: "integrity" };
+    const game = offlineCore.gameById(GLOW);
+    const script = game.files[1];
+    try {
+      let page = await newPage(context, bucket, "integrity");
+      await page.goto(server.origin + "/", { waitUntil: "domcontentloaded" });
+      await waitOnlineReady(page);
+      await openDialog(page);
+      await (await ensureCard(page, GLOW)).locator(".tg-offline-download").click();
+      const original = await waitInstalled(page, GLOW, game.version);
+      await closeDialog(page);
+      const fake = fakeGlowRelease();
+      const bad = Buffer.from(fake.bodies[script]);
+      bad[0] ^= 1;
+      server.setManifest(fake.manifest);
+      for (const [file, body] of Object.entries(fake.bodies)) server.override(file, file === script ? bad : body);
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await waitOnlineReady(page);
+      await openDialog(page);
+      await (await ensureCard(page, GLOW)).locator(".tg-offline-update").tap();
+      await waitJobState(page, GLOW, "failed");
+      assert.match(await page.locator(`[data-offline-job="${GLOW}"]`).innerText(), /did not match the current release/);
+      assert.deepEqual(await registryEntry(page, GLOW), original, "the old version is still installed");
+      assert.deepEqual(await stageSnapshot(page), {}, "invalid stage discarded");
+      assert.equal((await cacheNames(page)).includes(offlineCore.cacheNameFor(GLOW, fake.version)), false);
+      assert.equal(await cacheText(page, original.cache, script), fs.readFileSync(path.join(ROOT, script), "utf8"));
+      await page.close();
+      await disconnectForReopen(server, context);
+      page = await newPage(context, bucket, "play-after-corruption");
+      await page.goto(server.origin + "/?play=" + GLOW, { waitUntil: "domcontentloaded" });
+      const gameFrame = page.frameLocator("#game-frame");
+      await gameFrame.getByRole("button", { name: "Play level 1" }).tap();
+      const canvas = gameFrame.locator("canvas");
+      const box = await canvas.boundingBox();
+      const height = box.height - 61;
+      const tile = Math.floor((Math.min(box.width, height) - 14) / 3);
+      await canvas.tap({ position: { x: box.width / 2 - tile, y: height / 2 - tile } });
+      await page.waitForFunction(() => JSON.parse(window.TurboGameSaves.read("glow-circuit")["glow-circuit:current"] || "null")?.moves > 0);
+      assert.deepEqual(bucket.pages.flatMap(entry => entry.pageErrors), []);
+      return { passed: true, checks: ["same-length HTTP 200 replacement rejected", "previous game and registry unchanged", "old build played and saved a move with server disconnected"] };
+    } finally {
+      await context.close();
+      server.restore();
+      server.clearFaults();
     }
   },
 
@@ -775,6 +852,26 @@ const SCENARIOS = {
       assert.equal((await cacheEntries(page, repaired.cache)).length, entry.files.length, "repair restores every missing cached file");
       assert.equal(repaired.bytes, game.bytes, "repaired cache matches the release byte size");
 
+      // Corruption can also leave all cache keys and sizes untouched.
+      const script = game.files[1];
+      await page.evaluate(async ({ name, file }) => {
+        const cache = await caches.open(name);
+        const response = await cache.match(location.origin + file);
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        bytes[0] ^= 1;
+        await cache.put(location.origin + file, new Response(bytes, { headers: response.headers }));
+      }, { name: repaired.cache, file: script });
+      await closeDialog(page);
+      await openDialog(page);
+      await page.waitForFunction(() => document.querySelector("#tg-offline-updates-count")?.textContent === "1");
+      const sameSize = await ensureCard(page, game.id);
+      assert.match(await sameSize.locator(".tg-offline-notice").innerText(), /does not match its release/);
+      assert.match(await page.locator(".tg-offline-stats").innerText(), /0 ready for offline play/);
+      assert.match(await page.locator(".tg-offline-stats").innerText(), /1 to repair/);
+      await sameSize.getByRole("button", { name: "Repair", exact: true }).click();
+      await page.waitForFunction(() => document.querySelector("#tg-offline-updates-count")?.textContent === "0" && !document.querySelector("#tg-offline-queue"));
+      assert.equal(await cacheText(page, repaired.cache, script), fs.readFileSync(path.join(ROOT, script), "utf8"));
+
       // Persistent storage button (real browser API; result depends on browser policy).
       let persistResult = "not offered";
       const persist = page.locator("#tg-offline-persist");
@@ -789,8 +886,7 @@ const SCENARIOS = {
       await closeDialog(page);
 
       // Reopen offline and boot the repaired game.
-      server.blackout();
-      await context.setOffline(true);
+      await disconnectForReopen(server, context);
       await page.close();
       page = await newPage(context, bucket, "repair-offline");
       await page.goto(origin + "/?play=pocket-putt", { waitUntil: "domcontentloaded" });
@@ -805,7 +901,7 @@ const SCENARIOS = {
       assert.equal(await page.evaluate(() => document.querySelector("#player-recovery")?.hidden), true);
       await closeGame(page);
       assert.deepEqual(bucket.pages.flatMap(entry => entry.pageErrors), [], "no uncaught page errors in repair scenario");
-      return { passed: true, checks: ["deleted cached file triggers automatic damaged detection and Repair label", "repair restores the full cache and clears the update notification", "persistent storage action is handled", "repaired game boots offline after close and reopen"], persistResult, blackoutHits: server.state.blackoutRequests.length };
+      return { passed: true, checks: ["deleted cached file triggers automatic damaged detection and Repair label", "repair restores the full cache and clears the update notification", "a modified script with unchanged length is detected and repaired", "persistent storage action is handled", "repaired game boots offline after close and reopen"], persistResult, blackoutHits: server.state.blackoutRequests.length };
     } finally {
       server.restore();
       await context.close();
@@ -824,6 +920,7 @@ const SCENARIOS = {
       await openDialog(page);
       await closeDialog(page);
       await page.evaluate(() => {
+        if (!navigator.storage) Object.defineProperty(navigator, "storage", { configurable: true, value: {} });
         Object.defineProperty(navigator.storage, "estimate", {
           configurable: true,
           value: async () => ({ usage: 100 * 1024 * 1024, quota: 100 * 1024 * 1024 + 32 * 1024 })
@@ -844,6 +941,17 @@ const SCENARIOS = {
       assert.equal((await stored(page)).queue.length, 0);
       assert.equal(await registryEntry(page, GLOW), null);
       assert.equal(server.requestsFor(offlineCore.gameById(GLOW).files[0]).length, 0, "no game file is fetched when storage is too low");
+      await closeDialog(page);
+      // If the browser stops exposing its quota, a stale low value must not
+      // permanently block downloads or show a misleading empty progress bar.
+      await page.evaluate(() => Object.defineProperty(navigator.storage, "estimate", {
+        configurable: true, value: async () => { throw new Error("Storage estimate not available"); }
+      }));
+      await openDialog(page);
+      await page.waitForFunction(() => document.querySelector("#tg-offline-storage-browser")?.textContent.includes("doesn’t report available storage"));
+      assert.equal(await page.locator("#tg-offline-storage-bar").isVisible(), false);
+      assert.equal(await page.locator("#tg-offline-storage-warning").isVisible(), false);
+      assert.doesNotMatch(await page.locator("#tg-offline-download-estimate").innerText(), /free/);
       await closeDialog(page);
       await page.evaluate(() => { delete navigator.storage.estimate; });
       await openDialog(page);
@@ -1033,8 +1141,7 @@ const SCENARIOS = {
       await closeDialog(page);
 
       // Offline close and reopen with the new release and preserved game.
-      server.blackout();
-      await context.setOffline(true);
+      await disconnectForReopen(server, context);
       await page.close();
       page = await newPage(context, bucket, "release-new-offline");
       await page.goto(origin + "/", { waitUntil: "domcontentloaded" });
@@ -1083,7 +1190,7 @@ const SCENARIOS = {
       } catch (error) {
         failed += 1;
         entry.error = String(error.stack || error);
-        console.log(`FAIL (${Date.now() - started} ms): ${error.message}`);
+        console.log(`FAIL (${Date.now() - started} ms): ${entry.error}`);
       }
       entry.ms = Date.now() - started;
       report.scenarios.push(entry);

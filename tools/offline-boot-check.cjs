@@ -6,6 +6,7 @@
    browser-emulated offline mode. No physical device is used. */
 "use strict";
 const fs = require("node:fs");
+const { createHash } = require("node:crypto");
 const path = require("node:path");
 const assert = require("node:assert/strict");
 const pw = require("playwright");
@@ -68,7 +69,7 @@ async function auditCaches(page, origin) {
     const expectedShell = new Set(expected.shellFiles.map(file => new URL(file, location.origin).href));
     const allowedGames = new Map(expected.games.map(game => [game.id, { version: game.version, files: game.files, bytes: game.bytes }]));
     const issues = [];
-    const summary = { caches: names, shellEntries: 0, gameCaches: 0, gameEntries: 0, gameBytes: 0, registryGames: 0 };
+    const summary = { caches: names, shellEntries: 0, gameCaches: 0, gameEntries: 0, exactCopies: 0, gameBytes: 0, registryGames: 0 };
     const registry = await caches.open(registryName);
     const registryKeys = (await registry.keys()).map(request => new URL(request.url).pathname).sort();
     if (registryKeys.join(",") !== "/__tg_offline__/games,/__tg_offline__/shell") issues.push(`registry keys: ${registryKeys.join(",")}`);
@@ -97,6 +98,10 @@ async function auditCaches(page, origin) {
         if (!expectedFiles.has(request.url)) issues.push(`unexpected entry ${request.url} in ${entry.cache}`);
         if (new URL(request.url).origin !== location.origin) issues.push(`cross-origin game entry ${request.url}`);
         const blob = await (await cache.match(request)).blob();
+        const digest = await crypto.subtle.digest("SHA-256", await blob.arrayBuffer());
+        const hash = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+        if (hash === expected.hashes[new URL(request.url).pathname]) summary.exactCopies += 1;
+        else issues.push(`${id} cache differs from the checkout at ${request.url}`);
         bytes += blob.size;
         summary.gameEntries += 1;
       }
@@ -113,6 +118,9 @@ async function auditCaches(page, origin) {
   }, {
     names: { shell: "tg-offline-shell-" + manifest.shell.replace(/\./g, "-") },
     shellFiles: offlineCore.SHELL_FILES,
+    hashes: Object.fromEntries(manifest.games.flatMap(game => game.files).map(file => [
+      file, createHash("sha256").update(fs.readFileSync(path.join(__dirname, "..", file))).digest("hex")
+    ])),
     games: manifest.games.map(game => ({ id: game.id, version: game.version, files: game.files, bytes: game.bytes }))
   });
 }
@@ -173,6 +181,7 @@ async function auditCaches(page, origin) {
   assert.equal(onlineState.updates, "0");
   report.cacheAudit = await auditCaches(page, site.origin);
   assert.deepEqual(report.cacheAudit.issues, [], `cache allowlist issues: ${report.cacheAudit.issues.join("; ")}`);
+  assert.equal(report.cacheAudit.summary.exactCopies, expectedGames.flatMap(game => game.files).length);
 
   await page.locator("#tg-offline-dialog").evaluate(dialog => dialog.close());
   if (testServer) testServer.blackout();

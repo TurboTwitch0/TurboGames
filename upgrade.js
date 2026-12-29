@@ -6196,27 +6196,32 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       progress.phase = "verify"; progress.percent = 100;
       job.percent = 100;
       offlineRefreshProgress(job.id);
-      const fileList = [];
-      for (const file of target.files) {
+      // Read back the staged files, including those saved by an earlier
+      // session. Verify the whole game before touching the installed copy.
+      const parts = await Promise.all(target.files.map(async file => {
         const info = saved.get(file);
-        if (!info || !info.bytes) throw Object.assign(new Error("download-incomplete"), { validation: true });
-        fileList.push({ path: file, bytes: info.bytes });
-      }
+        const response = await stage.match(offlinePath(file));
+        const blob = await response?.blob();
+        if (!blob?.size || blob.size !== info?.bytes) throw Object.assign(new Error("download-incomplete"), { validation: true });
+        return blob;
+      }));
+      if (!(await O.matchesGameRelease(target, parts))) throw Object.assign(new Error("download-mismatch"), { validation: true });
+      if (active.paused || active.cancelled) throw new DOMException("Aborted", "AbortError");
+      const fileList = target.files.map((path, index) => ({ path, bytes: parts[index].size }));
+      const entry = O.makeInstalledEntry(target, fileList, Date.now(), previous);
+      if (!entry || entry.version !== target.version || entry.cache !== cacheName) throw Object.assign(new Error("invalid-entry"), { validation: true });
       const finalCache = await caches.open(cacheName);
-      for (const request of await finalCache.keys()) await finalCache.delete(request);
-      for (const file of target.files) {
-        const cached = await stage.match(offlinePath(file));
+      for (const request of await finalCache.keys()) {
+        if (!allowedHrefs.has(request.url)) await finalCache.delete(request);
+      }
+      for (const [index, file] of target.files.entries()) {
         const info = saved.get(file);
-        if (!cached || !info) throw Object.assign(new Error("download-incomplete"), { validation: true });
-        const buffer = await cached.arrayBuffer();
-        if (!buffer.byteLength || buffer.byteLength !== info.bytes) throw Object.assign(new Error("download-mismatch"), { validation: true });
-        await finalCache.put(offlinePath(file), new Response(buffer, { status: 200, headers: { "Content-Type": info.type, "X-TG-Bytes": String(buffer.byteLength) } }));
+        await finalCache.put(offlinePath(file), new Response(parts[index], { headers: { "Content-Type": info.type, "X-TG-Bytes": String(info.bytes) } }));
       }
       const finalKeys = await finalCache.keys();
       if (finalKeys.length !== target.files.length) throw Object.assign(new Error("download-mismatch"), { validation: true });
-      const entry = O.makeInstalledEntry(target, fileList, Date.now(), previous);
-      if (!entry || entry.version !== target.version || entry.cache !== cacheName) throw Object.assign(new Error("invalid-entry"), { validation: true });
       const fresh = await offlineReadRegistry();
+      if (active.paused || active.cancelled) throw new DOMException("Aborted", "AbortError");
       await offlineWriteGames({ ...fresh.games, [job.id]: entry });
       if (!OFFLINE.metrics.everInstalled[job.id]) { OFFLINE.metrics.everInstalled[job.id] = true; offlineSaveMetrics(); }
       try { await caches.delete(stageName); } catch {}
@@ -6342,13 +6347,18 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       if (dialogIsOpen("tg-offline-dialog")) renderOfflineGames();
     }
   }
+  function offlineStorageLabel(storage) {
+    if (storage.quota > 0) return `Browser storage used: ${S.formatBytes(storage.usage)} of ${S.formatBytes(storage.quota)} (${S.formatBytes(storage.free)} free)`;
+    return OFFLINE.estimate ? "This browser doesn’t report available storage." : "Checking available storage…";
+  }
   function offlineUpdateStorageNodes() {
     if (!O) return;
     const storage = O.storageStatus(OFFLINE.estimate, 0);
     const node = $("#tg-offline-storage-browser");
-    if (node) node.textContent = storage.quota > 0 ? `Browser storage used: ${S.formatBytes(storage.usage)} of ${S.formatBytes(storage.quota)} (${S.formatBytes(storage.free)} free)` : "Browser storage used: checking…";
+    if (node) node.textContent = offlineStorageLabel(storage);
     const bar = $("#tg-offline-storage-bar");
     if (bar) {
+      bar.hidden = !storage.quota;
       bar.setAttribute("aria-valuenow", String(Math.round(storage.ratio * 100)));
       const fill = bar.querySelector("span");
       if (fill) fill.style.width = `${Math.round(storage.ratio * 100)}%`;
@@ -6359,13 +6369,23 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       warning.textContent = storage.quota > 0 && storage.low ? `Browser storage is low. ${S.formatBytes(storage.free)} is free. Remove a download or clear unfinished downloads before adding more games.` : "";
     }
   }
+  let estimateRequest = 0;
   async function offlineRefreshEstimate(refreshDialog = true) {
+    if (!refreshDialog && OFFLINE.estimate?.quota === 0) return;
+    const requestId = ++estimateRequest;
+    let estimate, timeout;
     try {
       if (navigator.storage?.estimate) {
-        const estimate = await navigator.storage.estimate();
-        OFFLINE.estimate = { usage: Number(estimate.usage) || 0, quota: Number(estimate.quota) || 0 };
+        estimate = await Promise.race([
+          navigator.storage.estimate(),
+          new Promise(resolve => { timeout = setTimeout(resolve, 3000); })
+        ]);
       }
-    } catch {}
+    } catch {} finally { clearTimeout(timeout); }
+    if (requestId !== estimateRequest) return;
+    // Some WebKit profiles allow downloads without exposing capacity. Clear
+    // old low-space readings and let actual cache quota errors report failures.
+    OFFLINE.estimate = { usage: Number(estimate?.usage) || 0, quota: Number(estimate?.quota) || 0 };
     offlineUpdateStorageNodes();
     if (refreshDialog && dialogIsOpen("tg-offline-dialog")) renderOfflineGames();
   }
@@ -6401,7 +6421,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     pill.dataset.state = state;
     const text = $("#tg-net-label");
     if (text) text.textContent = label;
-    const detail = count ? `${count} ${count === 1 ? "offline game" : "offline games"} ready` : "No offline games downloaded";
+    const detail = count ? `${count} ${count === 1 ? "offline game" : "offline games"} downloaded` : "No offline games downloaded";
     pill.setAttribute("aria-label", `Connection status: ${label}. ${detail}. Open Offline Games.`);
     pill.title = `${label} · ${detail}`;
   }
@@ -6441,6 +6461,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     if (tools) tools.hidden = !installed.length;
     grid.hidden = !installed.length;
     if (!installed.length) {
+      if (meta) meta.textContent = "";
       const reading = OFFLINE.supported && !OFFLINE.loaded;
       if (title) title.textContent = reading ? "Checking downloads…" : "No offline games yet";
       if (note) note.textContent = reading ? "" : "When you reconnect, open Offline Games to download a game for next time.";
@@ -6454,11 +6475,12 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     const pendingSync = offlineHasPendingJournal();
     const achievementsUnlocked = ACHIEVEMENTS.filter(item => item.category === "offline" && stats.unlocked[item.id]).length;
     const bestCount = installed.filter(id => offlineBest(id)).length;
-    if (title) title.textContent = "Ready to play without internet";
+    const damaged = installed.filter(id => offlineAuditInfo(id)?.state === "damaged").length;
+    if (title) title.textContent = damaged ? "Offline library" : "Ready to play without internet";
     if (note) note.textContent = `Saves stay in this browser${pendingSync ? " and sync when you reconnect" : ""}.`;
     if (meta) meta.textContent = queryText
       ? `${shown.length} of ${installed.length} downloaded games match “${OFFLINE.homeQuery.trim()}”`
-      : `${installed.length} ready · ${bestCount} high ${bestCount === 1 ? "score" : "scores"} · ${achievementsUnlocked} offline ${achievementsUnlocked === 1 ? "achievement" : "achievements"}`;
+      : `${installed.length - damaged} ready · ${damaged ? damaged + " to repair · " : ""}${bestCount} high ${bestCount === 1 ? "score" : "scores"} · ${achievementsUnlocked} offline ${achievementsUnlocked === 1 ? "achievement" : "achievements"}`;
     grid.replaceChildren();
     for (const game of shown) {
       const id = game.id;
@@ -6516,11 +6538,17 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     connectionProbe?.controller.abort();
     connectionProbe = null;
   }
+  function offlineWaitForNetwork() {
+    offlineCancelProbe();
+    offlineSetOnline(false);
+    // A page opened offline can miss the browser's online event on return.
+    // Check only the local flag while disconnected, and stop in hidden tabs.
+    if (!document.hidden) connectionTimer = setTimeout(offlineDetectConnection, 5000);
+  }
   async function offlineDetectConnection() {
     if (!O || !/^https?:$/.test(location.protocol)) return;
     if (navigator.onLine === false) {
-      offlineCancelProbe();
-      offlineSetOnline(false);
+      offlineWaitForNetwork();
       return;
     }
     if (connectionProbe) return connectionProbe.promise;
@@ -6543,8 +6571,12 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       connectionProbe = null;
       connectionCheckedAt = Date.now();
       connectionFailures = online ? 0 : Math.min(5, connectionFailures + 1);
-      offlineSetOnline(online && navigator.onLine !== false);
-      if (document.hidden || navigator.onLine === false) return;
+      if (navigator.onLine === false) {
+        offlineWaitForNetwork();
+        return;
+      }
+      offlineSetOnline(online);
+      if (document.hidden) return;
       // Back off while unreachable. Keep idle tabs quiet, and avoid probing
       // healthy connections repeatedly unless routing or downloads are active.
       if (!online || prefs.proxy || OFFLINE.active) {
@@ -6554,33 +6586,52 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     })();
     return probe.promise;
   }
-  async function offlineAuditInstalled() {
+  let startupAudit = null;
+  let auditSequence = 0;
+  async function offlineAuditInstalled(startup = false) {
     if (!O) return;
+    const games = Object.values(OFFLINE.games).map(entry => ({ entry, target: offlineTarget(O.gameById(entry.id)) }));
+    // The app, worker registration and manifest fetch all finish independently.
+    // Share the first audit only when the installed files and targets agree.
+    // Opening the library, reconnecting or explicitly checking always reads again.
+    const key = startup && JSON.stringify(games.map(({ entry, target }) => [entry, target?.version, target?.bytes]));
+    if (startup && startupAudit?.key === key) return startupAudit.promise;
+    const sequence = ++auditSequence;
+    const promise = offlineAuditFiles(games).then(next => {
+      if (sequence === auditSequence) OFFLINE.audit = next;
+    });
+    startupAudit = startup ? { key, promise } : null;
+    try { await promise; } catch (error) {
+      if (startupAudit?.promise === promise) startupAudit = null;
+      throw error;
+    }
+  }
+  async function offlineAuditFiles(games) {
     const next = {};
-    for (const id of Object.keys(OFFLINE.games)) {
-      const base = O.gameById(id), entry = OFFLINE.games[id];
-      if (!base || !entry) continue;
-      const target = offlineTarget(base);
+    for (const { entry, target } of games) {
+      if (!target) continue;
+      const id = entry.id;
       if (O.installedStatus(target, entry) === "update") {
         next[id] = { state: "outdated", missing: [], detail: "A newer version is available." };
         continue;
       }
-      let cache = null;
-      const missing = [];
-      try { cache = await caches.open(entry.cache); } catch {}
-      if (cache) {
-        for (const file of entry.files) {
-          let response = null;
-          try { response = await cache.match(offlinePath(file.path)); } catch {}
-          if (!response) { missing.push(file.path); continue; }
-          let size = 0;
-          try { size = (await response.blob()).size; } catch {}
-          if (!size || (file.bytes > 0 && size !== file.bytes)) missing.push(file.path);
-        }
-      } else for (const file of entry.files) missing.push(file.path);
+      const cache = await caches.open(entry.cache).catch(() => null);
+      const parts = await Promise.all(target.files.map(async path => {
+        try {
+          const response = await cache?.match(offlinePath(path));
+          return await response?.blob();
+        } catch { return null; }
+      }));
+      const missing = target.files.filter((path, index) => {
+        const bytes = entry.files.find(file => file.path === path)?.bytes;
+        return !parts[index]?.size || (bytes > 0 && parts[index].size !== bytes);
+      });
       if (missing.length) next[id] = { state: "damaged", missing, detail: `${missing.length} cached ${missing.length === 1 ? "file is" : "files are"} missing or damaged.` };
+      else if (!(await O.matchesGameRelease(target, parts))) {
+        next[id] = { state: "damaged", missing: [], detail: "The cached game does not match its release." };
+      }
     }
-    OFFLINE.audit = next;
+    return next;
   }
   async function offlineCleanupOrphans() {
     if (!O || OFFLINE.active) return;
@@ -6600,10 +6651,19 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       }
     } catch {}
   }
-  async function offlineCheckForRelease(options = {}) {
-    if (!O || !OFFLINE.online) return false;
+  let releaseCheck = null;
+  function offlineCheckForRelease(options = {}) {
+    if (!O || !OFFLINE.online) return Promise.resolve(false);
+    // Returning to the tab, reconnecting and the periodic update can all
+    // request the manifest together. Share one response and one file audit.
+    if (!releaseCheck) releaseCheck = offlineFetchRelease(options).finally(() => { releaseCheck = null; });
+    return releaseCheck;
+  }
+  async function offlineFetchRelease(options) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
     try {
-      const response = await fetch(offlinePath("offline-manifest.json"), { cache: "no-store", credentials: "same-origin" });
+      const response = await fetch(offlinePath("offline-manifest.json"), { cache: "no-store", credentials: "same-origin", signal: controller.signal });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const raw = await response.json();
       const manifest = O.normalizeManifest(raw);
@@ -6615,7 +6675,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       if (manifest.shell && manifest.shell !== O.SHELL_VERSION) {
         try { const registration = await navigator.serviceWorker?.getRegistration?.(); registration?.update?.().catch(() => {}); } catch {}
       }
-      await offlineAuditInstalled();
+      await offlineAuditInstalled(options.startup);
       const updates = offlineUpdateIds();
       const fresh = updates.filter(id => !OFFLINE.notifiedUpdates.has(id));
       for (const id of updates) OFFLINE.notifiedUpdates.add(id);
@@ -6630,10 +6690,10 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       if (dialogIsOpen("tg-hub-dialog")) renderHub();
       return true;
     } catch (error) {
-      if (error?.name === "TypeError") offlineDetectConnection();
+      if (error?.name === "TypeError" || error?.name === "AbortError") offlineDetectConnection();
       OFFLINE.releaseError = "Could not check for new offline versions. Installed games still work.";
       return false;
-    }
+    } finally { clearTimeout(timeout); }
   }
   async function offlineRefreshScoresFromSaves() {
     if (!O) return false;
@@ -6908,9 +6968,10 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       : offlineHasPendingJournal()
         ? (online_ ? `Offline progress is waiting to sync${pendingSaves ? ` (${pendingSaves} ${pendingSaves === 1 ? "save" : "saves"})` : ""}.` : `${pendingSaves ? `${pendingSaves} offline ${pendingSaves === 1 ? "save" : "saves"}` : "Offline play"} waiting to sync when you reconnect.`)
         : OFFLINE.journal.lastSync ? `Last synced at ${offlineReadableTime(OFFLINE.journal.lastSync)}.` : "Saves, high scores and achievements stay in this browser. Progress syncs when you reconnect.";
+    const damaged = installedIds.filter(id => offlineAuditInfo(id)?.state === "damaged").length;
     const statCards = [
-      el("div", { class: "tg-stat-card" }, el("span", { class: "tg-stat-label" }, "Installed games"), el("strong", { id: "tg-offline-installed-count" }, String(summary.installedCount)), el("span", { class: "tg-stat-note" }, summary.installedCount ? `${summary.installedCount} ready for offline play` : "No offline games yet")),
-      el("div", { class: "tg-stat-card" }, el("span", { class: "tg-stat-label" }, "Updates"), el("strong", { id: "tg-offline-updates-count" }, String(updateIds.length)), el("span", { class: "tg-stat-note" }, updateIds.length ? "New versions are ready" : "All downloaded games are current")),
+      el("div", { class: "tg-stat-card" }, el("span", { class: "tg-stat-label" }, "Installed games"), el("strong", { id: "tg-offline-installed-count" }, String(summary.installedCount)), el("span", { class: "tg-stat-note" }, summary.installedCount ? `${summary.installedCount - damaged} ready for offline play` : "No offline games yet")),
+      el("div", { class: "tg-stat-card" }, el("span", { class: "tg-stat-label" }, "Updates"), el("strong", { id: "tg-offline-updates-count" }, String(updateIds.length)), el("span", { class: "tg-stat-note" }, damaged ? `${damaged} to repair` : updateIds.length ? "New versions are ready" : "All downloaded games are current")),
       el("div", { class: "tg-stat-card" }, el("span", { class: "tg-stat-label" }, "Game downloads"), el("strong", { id: "tg-offline-storage-games" }, S.formatBytes(summary.gameBytes)), el("span", { class: "tg-stat-note" }, "Only the games you downloaded")),
       el("div", { class: "tg-stat-card" }, el("span", { class: "tg-stat-label" }, "Total offline storage"), el("strong", { id: "tg-offline-storage-total" }, S.formatBytes(summary.totalBytes)), el("span", { class: "tg-stat-note" }, `Includes ${S.formatBytes(summary.shellBytes)} of shared app files cached once`))
     ];
@@ -7047,8 +7108,8 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     body.append(availableSection);
     body.append(el("section", { class: "tg-offline-section tg-offline-storage-section", id: "tg-offline-storage-section" },
       el("h3", {}, "Storage management"),
-      el("p", { class: "tg-offline-note", id: "tg-offline-storage-browser" }, storageState.quota > 0 ? `Browser storage used: ${S.formatBytes(storageState.usage)} of ${S.formatBytes(storageState.quota)} (${S.formatBytes(storageState.free)} free)` : "Browser storage used: checking…"),
-      el("div", { class: "tg-offline-storage-bar", id: "tg-offline-storage-bar", role: "progressbar", "aria-label": "Browser storage in use", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(Math.round(storageState.ratio * 100)) },
+      el("p", { class: "tg-offline-note", id: "tg-offline-storage-browser" }, offlineStorageLabel(storageState)),
+      el("div", { class: "tg-offline-storage-bar", id: "tg-offline-storage-bar", hidden: !storageState.quota, role: "progressbar", "aria-label": "Browser storage in use", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(Math.round(storageState.ratio * 100)) },
         el("span", { style: { width: `${Math.round(storageState.ratio * 100)}%` } })),
       el("p", { class: "tg-offline-alert", id: "tg-offline-storage-warning", hidden: !(storageState.quota > 0 && storageState.low) },
         storageState.quota > 0 && storageState.low ? `Browser storage is low. ${S.formatBytes(storageState.free)} is free. Remove a download or clear unfinished downloads before adding more games.` : ""),
@@ -7115,18 +7176,18 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       });
       const registration = await navigator.serviceWorker.register("sw.js", { scope: "./", updateViaCache: "none" });
       OFFLINE.sw = "registered";
-      const sync = () => navigator.serviceWorker.ready.then(() => {
+      const sync = (startup = false) => navigator.serviceWorker.ready.then(() => {
         OFFLINE.sw = "ready";
         return offlineReadRegistry().then(async () => {
           offlineTellWorker();
-          await offlineAuditInstalled();
+          await offlineAuditInstalled(startup);
           offlineRenderHome(); offlineRenderBanner(); offlineRenderNetStatus();
           if (dialogIsOpen("tg-offline-dialog")) renderOfflineGames();
           if (dialogIsOpen("tg-hub-dialog")) renderHub();
           checkAchievements();
         });
       }).catch(() => {});
-      sync();
+      sync(true);
       registration.addEventListener("updatefound", () => {
         const installing = registration.installing;
         if (!installing) return;
@@ -7159,8 +7220,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       offlineDetectConnection();
     });
     window.addEventListener("offline", () => {
-      offlineCancelProbe();
-      if (O) offlineSetOnline(false);
+      if (O) offlineWaitForNetwork();
       else proxyConnectionChanged(false);
     });
     if (!O) return;
@@ -7236,7 +7296,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       try {
         await offlineReadRegistry();
         if (offlineGridPending) offlineRenderHome();
-        await offlineAuditInstalled();
+        await offlineAuditInstalled(true);
         await offlineRefreshScoresFromSaves();
         await offlineCleanupOrphans();
       } catch {}
@@ -7246,7 +7306,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       await connection;
       if (OFFLINE.online) {
         try {
-          await offlineCheckForRelease({ notify: false });
+          await offlineCheckForRelease({ notify: false, startup: true });
           if (offlineHasPendingJournal()) await offlineSyncPending();
         } catch {}
         offlinePumpQueue();

@@ -243,6 +243,24 @@
        the same. */
     return entry.version === game.version ? "ready" : "update";
   }
+  // Use the same ordered path / file pairs as tools/build-offline-manifest.cjs.
+  // A successful response with the right byte count can still be a stale file.
+  async function matchesGameRelease(game, blobs) {
+    if (!game || !Array.isArray(blobs) || blobs.length !== game.files.length) return false;
+    let total = 0;
+    const parts = [];
+    for (let i = 0; i < blobs.length; i += 1) {
+      const file = blobs[i];
+      if (!file?.size || file.size > MAX_FILE_BYTES) return false;
+      total += file.size;
+      parts.push(game.files[i], "\0", file, "\0");
+    }
+    if (total !== game.bytes) return false;
+    const input = await new Blob(parts).arrayBuffer();
+    const digest = await crypto.subtle.digest("SHA-256", input);
+    const version = "f" + Array.from(new Uint8Array(digest, 0, 6), b => b.toString(16).padStart(2, "0")).join("");
+    return game.version === version;
+  }
   function makeInstalledEntry(game, fileList, now, previous) {
     if (!game) return null;
     const files = [];
@@ -526,7 +544,7 @@
     MAX_VERSION_LENGTH, MAX_FILE_BYTES, SHELL_FILES, GAMES, KIND_LABELS,
     formatBytes, safeCachePart, cacheNameFor, stageCacheName, shellCacheName, isValidVersion,
     isTrustedResource, isTrustedGameFile, gameById, listGames, kindLabel, sameFileSet,
-    compareVersions, installedStatus, makeInstalledEntry, normalizeGameEntry,
+    compareVersions, installedStatus, matchesGameRelease, makeInstalledEntry, normalizeGameEntry,
     normalizeRegistry, normalizeShell, summarizeStorage,
     targetGame, normalizeManifest, downloadPlan, extractGameScore, normalizeQueue,
     normalizeScores, normalizeOfflineMetrics, normalizeJournal, storageStatus

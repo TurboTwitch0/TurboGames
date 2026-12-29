@@ -176,6 +176,23 @@ async function checkRetry(page, saved) {
     await context.setOffline(false);
     await waitForNetwork(page, true);
     assert.deepEqual(await page.evaluate(progress), saved);
+    // Firefox can update navigator.onLine on a reopened tab without notifying
+    // the page. Reproduce the missing notification independently in Chromium.
+    await context.setOffline(true);
+    await waitForNetwork(page, false);
+    await page.evaluate(() => {
+      window.addEventListener("online", event => {
+        event.stopImmediatePropagation();
+        window.__testMissedConnectionEvent = true;
+      }, { capture: true, once: true });
+    });
+    const missedAt = Date.now();
+    await context.setOffline(false);
+    await waitForNetwork(page, true, 20000);
+    assert.equal(await page.evaluate(() => window.__testMissedConnectionEvent), true);
+    assert.deepEqual(await page.evaluate(progress), saved);
+    assert.equal((await state(page)).frames, 1);
+    console.log("PASS missed online notification recovered in", Date.now() - missedAt, "ms");
     if (process.env.TURBO_IDLE_OUTAGE === "1") {
       // No navigation, focus change, clock jump, or offline/online event.
       const since = Date.now();
