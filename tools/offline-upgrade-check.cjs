@@ -207,9 +207,11 @@ async function playSnakeOffline(page, frame) {
   await frame.locator(".tgo-mode-btn").first().click();
   await page.waitForTimeout(150);
   const started = Date.now();
-  let lastHead = null, lastDir = null, score = 0;
+  let lastHead = null, lastDir = { x: 1, y: 0 }, score = 0;
   const directions = { "0,-1": "ArrowUp", "0,1": "ArrowDown", "-1,0": "ArrowLeft", "1,0": "ArrowRight" };
   const scan = () => frame.locator("canvas").evaluate(canvas => {
+    const score = Number(document.querySelector("#tgo-score").textContent) || 0;
+    if (score > 0 || !document.querySelector("#tgo-overlay").hidden) return { done: true };
     const W = canvas.width, H = canvas.height;
     const image = canvas.getContext("2d").getImageData(0, 0, W, H).data;
     let head = null, food = null;
@@ -222,12 +224,13 @@ async function playSnakeOffline(page, frame) {
     return { head, food };
   });
   while (Date.now() - started < 26000) {
-    score = Number(await frame.locator("#tgo-score").textContent().catch(() => "0")) || 0;
-    const overlayHidden = await frame.locator("#tgo-overlay").evaluate(node => node.hidden).catch(() => false);
-    if (!overlayHidden) break;
-    if (score >= 1) break;
     const grid = await scan();
-    if (grid.head && lastHead && (grid.head.x !== lastHead.x || grid.head.y !== lastHead.y)) {
+    if (grid.done) break;
+    if (grid.head && lastHead) {
+      if (grid.head.x === lastHead.x && grid.head.y === lastHead.y) {
+        await page.waitForTimeout(25);
+        continue;
+      }
       lastDir = { x: Math.sign(grid.head.x - lastHead.x), y: Math.sign(grid.head.y - lastHead.y) };
     }
     if (grid.head) lastHead = grid.head;
@@ -237,15 +240,15 @@ async function playSnakeOffline(page, frame) {
       if (dx) candidates.push({ x: dx, y: 0, distance: Math.abs(grid.food.x - grid.head.x) });
       if (dy) candidates.push({ x: 0, y: dy, distance: Math.abs(grid.food.y - grid.head.y) });
       candidates.sort((a, b) => b.distance - a.distance);
-      const notReverse = candidate => !lastDir || !(candidate.x === -lastDir.x && candidate.y === -lastDir.y);
-      let pick = candidates.find(candidate => notReverse(candidate) && (!lastDir || candidate.x !== lastDir.x || candidate.y !== lastDir.y));
+      // Continue straight toward aligned food. Turning perpendicular on
+      // every observation made the test zigzag away from easy scores.
+      const forward = candidate => candidate.x === lastDir.x && candidate.y === lastDir.y;
+      let pick = candidates.find(forward) || candidates.find(c => c.x !== -lastDir.x || c.y !== -lastDir.y);
       if (!pick) {
-        const sideways = lastDir
-          ? (lastDir.x !== 0 ? [{ x: 0, y: dy || 1 }, { x: 0, y: -(dy || 1) }] : [{ x: dx || 1, y: 0 }, { x: -(dx || 1), y: 0 }])
-          : [{ x: 1, y: 0 }, { x: -1, y: 0 }];
-        pick = sideways.find(candidate => (candidate.y === dy && dy !== 0) || (candidate.x === dx && dx !== 0)) || sideways[0];
+        // Food is behind the snake. Turn into open space before doubling back.
+        pick = lastDir.x ? { x: 0, y: grid.head.y < 10 ? 1 : -1 } : { x: grid.head.x < 16 ? 1 : -1, y: 0 };
       }
-      if (pick && (!lastDir || pick.x !== lastDir.x || pick.y !== lastDir.y)) {
+      if (!forward(pick)) {
         await page.keyboard.press(directions[`${pick.x},${pick.y}`]);
       }
     }
@@ -642,7 +645,7 @@ const SCENARIOS = {
       const jsRequests = server.requestsFor(game.files[1]).length;
       const coverRequests = server.requestsFor(game.files[2]).length;
       assert.equal(htmlRequests, 2, "staged HTML from the interrupted update was reused after reload");
-      assert.equal(jsRequests, 3, "held script was fetched again on resume");
+      assert.equal(jsRequests, 3, `expected 3 script requests across download, interruption and resume, received ${jsRequests}`);
       assert.equal(coverRequests, 2, "cover was fetched once for the interrupted update attempt and once on resume");
       await closeDialog(page);
 
