@@ -492,6 +492,7 @@
 
   function showMenu() {
     if (!overlay) return;
+    releaseInputs();
     menuOpen = true;
     overlay.hidden = false;
     overlay.innerHTML = "";
@@ -599,6 +600,7 @@
 
   function reset(modeId) {
     if (!game) return;
+    releaseInputs();
     partySent = false;
     challengeSent = false;
     challengeForced = false;
@@ -610,7 +612,7 @@
     seededRandom = challenge ? makeSeededRandom(challenge.seed) : null;
     ghostIndex = 0;
     ghostSamples = [];
-    pointer.down = false; shake = 0; menuOpen = false;
+    shake = 0; menuOpen = false;
     overlay.classList.remove("is-paused");
     TGO.sfx("click");
     if (game.reset) game.reset(state, TGO.S.mode); else if (game.init) game.init(state, TGO.S.mode);
@@ -639,9 +641,21 @@
     if (mute) mute.textContent = muted ? "🔇" : "🔊";
   }
 
+  // If focus leaves the game, keyup may go to the player or another tab.
+  // Release both polled keys and controls latched in individual games.
+  function releaseInputs() {
+    const playing = state && !menuOpen && !TGO.S.paused && !TGO.S.over;
+    for (const key of Object.keys(TGO.keys)) {
+      if (TGO.keys[key] && playing && game.key) game.key(state, key, false, false);
+    }
+    TGO.keys = {};
+    if (pointer.down && playing && game.up) game.up(state, pointer);
+    pointer.down = false;
+    wrap.querySelectorAll("#tgo-touch .down").forEach(button => button.classList.remove("down"));
+  }
+
   function setKey(name, down, repeat) {
     const k = String(name).toLowerCase() === "space" ? " " : String(name).toLowerCase();
-    TGO.keys[k] = down;
     if (down) audioCtx();
     if (menuOpen) {
       if (down && !repeat && (k === "enter" || k === " ")) {
@@ -657,11 +671,13 @@
     if (k === "r" && down && !repeat) { reset(); return; }
     if (k === "p" && down && !repeat) { togglePause(); return; }
     if (TGO.S.paused) return;
+    TGO.keys[k] = down;
     if (game.key) game.key(state, k, down, repeat);
     if (down && !repeat && game.press) game.press(state, k);
   }
   function togglePause() {
     if (TGO.S.over || menuOpen) return;
+    if (!TGO.S.paused) releaseInputs();
     TGO.S.paused = !TGO.S.paused;
     if (TGO.S.paused) showOverlay(); else hideOverlay();
     syncHud();
@@ -743,6 +759,7 @@
       <div class="tgo-hint">${game.controls || ""}</div>`;
     document.body.append(wrap);
     canvas = wrap.querySelector("#tgo-canvas");
+    canvas.tabIndex = -1;
     ctx = canvas.getContext("2d", { alpha: false });
     stage = wrap.querySelector("#tgo-stage");
     overlay = wrap.querySelector("#tgo-overlay");
@@ -766,6 +783,7 @@
       event.preventDefault();
       audioCtx();
       if (menuOpen || TGO.S.over || TGO.S.paused) return;
+      canvas.focus({ preventScroll: true });
       canvas.setPointerCapture?.(event.pointerId);
       pointer = toVirtual(event); pointer.down = true;
       if (game.down) game.down(state, pointer, event);
@@ -789,10 +807,17 @@
       const k = event.key.toLowerCase();
       const tag = event.target && event.target.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA") return;
+      // Space and Enter activate the focused choice, not the default mode.
+      if (tag === "BUTTON" && !overlay.hidden && overlay.contains(event.target)
+          && (k === " " || k === "spacebar" || k === "enter")) {
+        if (!event.isTrusted && !event.repeat) event.target.click();
+        return;
+      }
       if (["arrowup", "arrowdown", "arrowleft", "arrowright", " ", "spacebar"].includes(k)) event.preventDefault();
       setKey(k, true, event.repeat);
     });
     document.addEventListener("keyup", event => { setKey(event.key, false, false); });
+    window.addEventListener("blur", releaseInputs);
     document.addEventListener("pointerdown", () => { audioCtx(); }, { once: true });
   }
 
@@ -968,6 +993,7 @@
     document.addEventListener("visibilitychange", () => {
       publishedState.hiddenPaused = Boolean(perf.backgroundPause && document.hidden);
       if (document.hidden) {
+        releaseInputs();
         if (perf.backgroundPause && started && !menuOpen && !TGO.S.paused && !TGO.S.over) togglePause();
         if (perf.backgroundPause) { try { if (audio?.state === "running") audio.suspend().catch(() => {}); } catch {} }
       } else if (perf.backgroundPause && !muted && audio?.state === "suspended") {
