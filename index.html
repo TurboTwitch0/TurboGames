@@ -115,9 +115,16 @@
       // app.js itself failed. Successful loads need no extra requests.
       document.addEventListener("DOMContentLoaded", async () => {
         const started = () => document.documentElement.dataset.libraryStarted;
-        // Chromium can leave an empty stylesheet attached after an HTTP error.
-        const missingStyles = () => [...document.querySelectorAll("link[data-core]")]
-          .filter(link => !link.sheet?.cssRules.length);
+        const missingStyles = () => [...document.querySelectorAll("link[data-core]")].filter(link => {
+          if (!link.sheet) return true;
+          // Chromium can attach an empty sheet after an HTTP error. WebKit
+          // can apply cached CSS while denying access to its rule list.
+          try { return !link.sheet.cssRules.length; }
+          catch (error) {
+            if (error.name === "SecurityError") return false;
+            throw error;
+          }
+        });
         if (started() && !missingStyles().length) return;
 
         const notice = document.getElementById("startup-recovery");

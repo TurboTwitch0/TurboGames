@@ -11,7 +11,7 @@ const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
     ...(proxy ? { proxy: { server: proxy, bypass: "localhost,127.0.0.1" } } : {})
   });
   try {
-    async function fixture(failures, query = "?view=new") {
+    async function fixture(failures, query = "?view=new", restrictRules = false) {
       // Context routes also see pass-through requests made by the service worker
       // registered on first load, so every retry is counted exactly once.
       const context = await browser.newContext({viewport: {width: 320, height: 568}, isMobile: true, hasTouch: true});
@@ -23,6 +23,20 @@ const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
       const errors = [];
       page.setDefaultTimeout(12000);
       page.on("pageerror", error => errors.push(error.message));
+      if (restrictRules) await page.addInitScript(() => {
+        if (window !== window.top) return;
+        const sheet = CSSStyleSheet.prototype;
+        const rules = Object.getOwnPropertyDescriptor(sheet, "cssRules");
+        window.restrictedReads = 0;
+        Object.defineProperty(sheet, "cssRules", {
+          configurable: true,
+          get() {
+            if (!this.ownerNode?.hasAttribute("data-core")) return rules.get.call(this);
+            window.restrictedReads++;
+            throw new DOMException("Stylesheet access restricted", "SecurityError");
+          }
+        });
+      });
       // Keep retry counts deterministic: do not let the first-load offline
       // service worker claim the page and pass retries around the test routes.
       await page.addInitScript(() => {
@@ -43,7 +57,10 @@ const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
         const fault = failures[path];
         if (fault && attempts[path] <= fault.count) {
           return fault.abort ? route.abort("connectionreset") :
-            route.fulfill({status: fault.status || 503, contentType: "text/plain", body: "Cannot load"});
+            route.fulfill({
+              status: fault.status || 503, contentType: "text/plain", body: "Cannot load",
+              headers: fault.retryAfter ? { "Retry-After": String(fault.retryAfter) } : {}
+            });
         }
         return route.continue();
       });
@@ -56,6 +73,17 @@ const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
     }
 
     const once = { count: 1 };
+    // An attached sheet with an unreadable rule list is still applied.
+    // The recovery check must continue through to a real missing script.
+    const restricted = await fixture({ "catalog.js": once }, "?view=new", true);
+    await restricted.page.locator('[data-game-id="realmz-io"]').waitFor();
+    await restricted.page.locator("#startup-recovery").waitFor({ state: "hidden" });
+    assert.ok(await restricted.page.evaluate(() => window.restrictedReads > 0));
+    assert.equal(restricted.attempts["catalog.js"], 2);
+    assert.equal(restricted.attempts["brand.css"], 1);
+    await restricted.finish();
+    console.log("PASS unavailable stylesheet rules do not break a real startup retry");
+
     for (const failures of [
       {}, {"brand.css": once}, {"catalog.js": once, "library.css": once}, {"source-recovery.js": once, "game-categories.js": {count:2}},
       {"app.js": {count:1, abort:true}}, {"catalog.js": once, "app.js": once, "styles.css": once}
@@ -161,12 +189,19 @@ const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
       console.log("PASS missing shared file stops before starting", name);
     }
 
-    const closed = await fixture({[game]:once}, "?play=orbit-breaker");
+    // A busy browser can take longer than the default 400 ms delay to
+    // deliver a tap. Use a real server cooldown, then check on both sides
+    // of the retry deadline that the game was closed while still waiting.
+    const retryAfter = 4;
+    const closed = await fixture({[game]:{ count: 1, retryAfter }}, "?play=orbit-breaker");
     const response = await closed.firstError;
     assert.equal(response.status(), 503);
     assert.ok(response.url().endsWith(game));
+    await closed.page.waitForFunction(seconds => document.querySelector("#download-status")?.textContent.includes("Trying again in " + seconds + " s"), retryAfter);
     await closed.page.locator("#close-dialog").tap();
-    await closed.page.waitForTimeout(600);
+    await closed.page.locator("#game-dialog").waitFor({ state: "hidden" });
+    assert.equal(closed.attempts[game], 1, "player closed during the cooldown");
+    await closed.page.waitForTimeout(retryAfter * 1000 + 300);
     assert.equal(closed.attempts[game], 1);
     await closed.finish();
     console.log("PASS closing the player cancels an outstanding retry");
