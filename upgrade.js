@@ -6532,6 +6532,22 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
   let connectionTimer = 0;
   let connectionFailures = 0;
   let connectionCheckedAt = 0;
+  const connectionInterval = 90000;
+  function offlineNeedsProbe() {
+    return prefs.proxy || OFFLINE.active || T.isGameOpen() || dialogIsOpen("tg-offline-dialog");
+  }
+  function offlineWatchConnection() {
+    // A downloaded game can run for hours without a network request. The
+    // browser may never report a lost connection, even with routing off.
+    if (!OFFLINE.online || document.hidden || connectionProbe || connectionTimer || !offlineNeedsProbe()) return;
+    const elapsed = Date.now() - connectionCheckedAt;
+    const delay = elapsed < 0 ? 0 : Math.max(0, connectionInterval - elapsed);
+    connectionTimer = setTimeout(() => {
+      connectionTimer = 0;
+      // Closing the game should leave an idle catalog quiet.
+      if (!document.hidden && offlineNeedsProbe()) offlineDetectConnection();
+    }, delay);
+  }
   function offlineCancelProbe() {
     clearTimeout(connectionTimer);
     connectionTimer = 0;
@@ -6577,12 +6593,8 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       }
       offlineSetOnline(online);
       if (document.hidden) return;
-      // Back off while unreachable. Keep idle tabs quiet, and avoid probing
-      // healthy connections repeatedly unless routing or downloads are active.
-      if (!online || prefs.proxy || OFFLINE.active) {
-        const wait = online ? 90000 : Math.min(60000, 5000 * 2 ** (connectionFailures - 1));
-        connectionTimer = setTimeout(offlineDetectConnection, wait);
-      }
+      if (online) offlineWatchConnection();
+      else connectionTimer = setTimeout(offlineDetectConnection, Math.min(60000, 5000 * 2 ** (connectionFailures - 1)));
     })();
     return probe.promise;
   }
@@ -7263,6 +7275,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     window.addEventListener("pagehide", event => { if (event.persisted) suspendConnection(); });
     window.addEventListener("focus", checkOnReturn);
     window.addEventListener("pageshow", event => { if (event.persisted) checkOnReturn(); });
+    window.addEventListener("turbo:ready", offlineWatchConnection);
     window.addEventListener("turbo:fail", offlineDetectConnection);
     window.addEventListener("beforeinstallprompt", event => {
       event.preventDefault();
