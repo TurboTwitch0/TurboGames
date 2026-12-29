@@ -8,7 +8,7 @@
   "use strict";
 
   /* Bump SHELL_VERSION when a shell file or the service worker changes. */
-  const SHELL_VERSION = "2026-12-29.2";
+  const SHELL_VERSION = "2026-12-29.3";
   const REGISTRY_CACHE = "tg-offline-registry";
   const REGISTRY_KEYS = Object.freeze({ shell: "/__tg_offline__/shell", games: "/__tg_offline__/games" });
   const GAME_CACHE_PREFIX = "tg-offline-game-";
