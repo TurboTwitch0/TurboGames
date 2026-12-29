@@ -3,9 +3,9 @@
    data, tests and backups stay valid. Every other profile writes only under
    turbogames:p:<id>: so favorites, saves, records and achievements stay apart. */
 (function startTurboProfiles(root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(typeof localStorage !== "undefined" ? localStorage : null, root);
-  else root.TurboProfiles = factory(root.localStorage, root);
-})(typeof self !== "undefined" ? self : this, function createTurboProfiles(defaultStorage, root) {
+  if (typeof module === "object" && module.exports) module.exports = factory(root);
+  else root.TurboProfiles = factory(root);
+})(typeof self !== "undefined" ? self : globalThis, function createTurboProfiles(root) {
   "use strict";
   const ROOT_PREFIX = "turbogames:";
   const PROFILE_PREFIX = "turbogames:p:";
@@ -36,7 +36,8 @@
   ];
 
   function storage() {
-    try { return defaultStorage || root?.localStorage || null; } catch { return null; }
+    // The getter itself throws in a sandbox or when storage is blocked.
+    try { return root.localStorage || null; } catch { return null; }
   }
   function isProfileLogicalKey(logical) {
     if (typeof logical !== "string" || !logical || logical.length > 140) return false;

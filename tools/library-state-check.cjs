@@ -33,7 +33,12 @@ async function toggle(page, id, expected) {
   const makeContext = async init => {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, hasTouch: true });
     contexts.push(context);
-    context.on('page', page => { page.setDefaultTimeout(15000); page.on('pageerror', error => errors.push(error.message)); });
+    context.on('page', page => {
+      page.setDefaultTimeout(15000);
+      page.on('pageerror', error => errors.push(error.message));
+      // Importing the 220 favorites below can unlock a Passport level.
+      page.addLocatorHandler(page.locator('#tg-levelup-close'), button => button.click());
+    });
     if (init) await context.addInitScript(init);
     return context;
   };

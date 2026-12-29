@@ -7,6 +7,16 @@ const vm = require("node:vm");
 const root = path.join(__dirname, "..");
 const source = fs.readFileSync(path.join(root, "profile-core.js"), "utf8");
 
+test("a denied localStorage getter keeps the default profile usable", () => {
+  const context = { get localStorage() { throw new DOMException("Blocked", "SecurityError"); } };
+  vm.runInNewContext(source, context);
+  const profiles = context.TurboProfiles;
+  assert.equal(profiles.activeId(), profiles.DEFAULT_ID);
+  assert.equal(profiles.key("favorites"), "turbogames:favorites");
+  assert.equal(profiles.create({ name: "Two" }).ok, false);
+  assert.equal(profiles.list().length, 1);
+});
+
 class FakeStorage {
   constructor(initial = {}) {
     this.map = new Map(Object.entries(initial));
