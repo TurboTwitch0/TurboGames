@@ -2,7 +2,9 @@
 // Files come from the approved host. Only the failing run intercepts the
 // gateway response to simulate an outage. No remote files are changed.
 const assert = require("node:assert/strict");
-const { chromium } = require("playwright");
+const pw = require("playwright");
+const engine = process.env.TURBO_BROWSER || "chromium";
+const phone = process.env.TURBO_PHONE === "1";
 const site = new URL(process.env.TURBO_TEST_URL || "http://127.0.0.1:8002/");
 const upstream = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
 const mediaBase = "https://cdn.jsdelivr.net/gh/mdn/shared-assets@main/";
@@ -19,7 +21,9 @@ document.getElementById("play").onclick = () => {
 </script></body></html>`;
 
 async function run(browser, mode) {
-  const context = await browser.newContext({ viewport: { width: 1060, height: 890 } });
+  const context = await browser.newContext(phone ? {
+    viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: engine !== "firefox"
+  } : { viewport: { width: 1060, height: 890 } });
   const page = await context.newPage();
   const errors = [], requests = [];
   page.on("pageerror", e => errors.push(e.message));
@@ -58,7 +62,7 @@ async function run(browser, mode) {
     })));
     try {
       await surface.waitForFunction(() => [...document.querySelectorAll("audio,video")].every(el => el.readyState >= 2), null, { timeout: 18000 });
-      await play.click();
+      if (phone) await play.tap(); else await play.click();
       await surface.waitForFunction(() => [...document.querySelectorAll("audio,video")].every(el => el.currentTime >= .4), null, { timeout: 8000 });
       await surface.evaluate(() => { document.querySelector("video").currentTime = 3; });
       await surface.waitForFunction(() => document.querySelector("video").currentTime > 3.35);
@@ -83,9 +87,12 @@ async function run(browser, mode) {
   }
 }
 (async () => {
-  const browser = await chromium.launch({
-    executablePath: process.env.TURBO_CHROMIUM || process.env.CHROME_EXE,
-    args: ["--no-sandbox", "--disable-dev-shm-usage", "--mute-audio"],
+  console.log("Testing", site.origin, engine, phone ? "emulated phone" : "desktop");
+  const browser = await pw[engine].launch({
+    ...(engine === "chromium" ? {
+      executablePath: process.env.TURBO_CHROMIUM || process.env.CHROME_EXE,
+      args: ["--no-sandbox", "--disable-dev-shm-usage", "--mute-audio"]
+    } : { executablePath: process.env.TURBO_BROWSER_PATH || undefined }),
     ...(upstream ? { proxy: { server: upstream, bypass: "localhost,127.0.0.1" } } : {})
   });
   try {
