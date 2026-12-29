@@ -289,6 +289,63 @@ function fakeGlowRelease() {
 }
 
 const SCENARIOS = {
+  async "bulk install keeps the phone search active and limits work to one game"(server, browser) {
+    server.clearFaults(); server.clearRequests();
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const bucket = { pages: [], label: "bulk" };
+    const [first, second, third] = offlineCore.listGames();
+    const gates = [first, second, third].map(game => server.holdNext(game.files[0]));
+    try {
+      const page = await newPage(context, bucket, "bulk");
+      await page.goto(server.origin + "/", { waitUntil: "domcontentloaded" });
+      await waitOnlineReady(page);
+      await openDialog(page);
+      await page.locator("#tg-offline-download-all").click();
+      await poll(() => gates[0].entered && first.files.every(file => server.requestsFor(file).length === 1), 15000, "only the first game's files in flight");
+      assert.equal(gates[1].entered, false, "the next game waits for the first");
+      assert.equal(await registryEntry(page, first.id), null, "no partial install");
+      const queue = page.locator("#tg-offline-queue [data-offline-job]");
+      assert.equal(await queue.count(), 3);
+      const toggle = page.locator("#tg-offline-show-queue");
+      await toggle.tap();
+      assert.equal(await queue.count(), offlineCore.listGames().length);
+      await toggle.tap();
+      const input = page.locator("#tg-offline-search");
+      await input.fill("snake arena");
+      assert.equal(await page.locator(`[data-offline-job="${SNAKE}"] .tg-offline-cancel-job`).count(), 1, "a queued title remains reachable by search");
+      await input.fill("glw");
+      await page.keyboard.press("ArrowLeft");
+      await page.keyboard.type("o");
+      assert.equal(await input.evaluate(node => node.selectionStart), 3, "editing in the middle preserves the caret");
+      const top = await page.locator("#tg-offline-dialog-body").evaluate(body => { body.scrollTop = 200; return body.scrollTop; });
+      assert.ok(top > 0);
+      gates[0].release();
+      await waitInstalled(page, first.id, first.version);
+      await waitJobState(page, second.id, "running");
+      assert.equal(await input.evaluate(node => document.activeElement === node && node.selectionStart === 3), true,
+        "progress updates keep keyboard focus and caret");
+      const after = await page.locator("#tg-offline-dialog-body").evaluate(body => body.scrollTop);
+      assert.ok(Math.abs(after - top) <= 4, `sheet stays in place while editing (${top} → ${after}px)`);
+      await page.keyboard.type(" ");
+      assert.equal(await input.inputValue(), "glo w");
+      await input.fill("glow");
+      assert.equal(await page.locator('[data-offline-game="glow-circuit"]').count(), 1);
+      await poll(() => gates[1].entered, 10000, "second download");
+      await page.locator(`[data-offline-job="${second.id}"] .tg-offline-cancel-job`).click();
+      await waitJobState(page, third.id, "running");
+      gates[1].release();
+      assert.equal(await registryEntry(page, second.id), null);
+      assert.deepEqual(await installedIds(page), [first.id]);
+      assert.ok(!(await cacheNames(page)).includes(offlineCore.stageCacheName(second.id, second.version)));
+      assert.deepEqual(bucket.pages.flatMap(entry => entry.pageErrors), []);
+      return { passed: true, checks: ["one game in flight with concurrent small files", "keyboard, caret and scroll intact across installs", "cancelling a bulk download leaves no partial copy"] };
+    } finally {
+      await context.close();
+      gates.forEach(gate => gate.release());
+      server.clearFaults();
+    }
+  },
+
   async "queue, pause/resume, staging reuse, failure recovery and removal"(server, browser) {
     server.clearFaults(); server.clearRequests();
     const context = await browser.newContext({ viewport: { width: 1320, height: 920 } });

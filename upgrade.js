@@ -5672,7 +5672,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     shell: null, games: {}, loaded: false, sw: "unknown", swError: "",
     shellStale: false, reloadNeeded: false, hadController: false,
     remote: null, remoteCheckedAt: 0, releaseError: "",
-    queue: [], active: null, progress: {}, pumping: false,
+    queue: [], active: null, progress: {}, pumping: false, queueExpanded: false,
     audit: {}, notifiedUpdates: new Set(), confirm: null, confirmAll: false,
     status: null, installPrompt: null, estimate: null, persisted: null,
     query: "", homeQuery: "", limit: 12, syncing: false,
@@ -6035,7 +6035,6 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     offlineSaveQueue();
     try { for (const name of await caches.keys()) if (name.startsWith(O.STAGE_CACHE_PREFIX)) await caches.delete(name); } catch {}
     OFFLINE.status = { text: count ? `Cleared ${count} unfinished ${count === 1 ? "download" : "downloads"} and partial files. Installed games, saves and scores were not changed.` : "Cleared partial download files. Installed games, saves and scores were not changed.", tone: "good" };
-    await offlineRefreshEstimate();
     await offlineAfterChange();
     return { ok: true };
   }
@@ -6125,6 +6124,17 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       progress.percent = Math.round((saved.size / target.files.length) * 100);
       job.bytes = totalBytes; job.percent = progress.percent;
       offlineRefreshProgress(job.id);
+      // During a bulk install, overlap the small files of this game only.
+      // Keep a single writer, stage in order and never refetch a saved part.
+      // Settle errors immediately so a later file can fail while we read the first.
+      const request = file => fetch(offlinePath(file), { cache: "reload", credentials: "same-origin", redirect: "error", signal: controller.signal });
+      const pending = new Map();
+      if (!previous && job.action === "download" && OFFLINE.queue.length > 1 &&
+          target.files.length <= 3 && target.bytes <= 128 * 1024 && !navigator.connection?.saveData) {
+        for (const file of target.files) {
+          if (!saved.has(file)) pending.set(file, request(file).then(response => ({ response }), error => ({ error })));
+        }
+      }
       for (let index = 0; index < target.files.length; index += 1) {
         const file = target.files[index];
         if (saved.has(file)) { progress.done = index + 1; offlineRefreshProgress(job.id); continue; }
@@ -6133,7 +6143,9 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
         progress.percent = Math.round((index / target.files.length) * 100);
         progress.done = index;
         offlineRefreshProgress(job.id);
-        const response = await fetch(offlinePath(file), { cache: "reload", credentials: "same-origin", redirect: "error", signal: controller.signal });
+        const part = pending.has(file) ? await pending.get(file) : { response: await request(file) };
+        if (part.error) throw part.error;
+        const response = part.response;
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         if (new URL(response.url).origin !== location.origin) throw new Error("Blocked origin");
         const type = response.headers.get("Content-Type") || "application/octet-stream";
@@ -6180,7 +6192,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
         job.bytes = totalBytes; job.percent = progress.percent;
         offlineRefreshProgress(job.id);
       }
-      if (active.paused) throw new DOMException("Aborted", "AbortError");
+      if (active.paused || active.cancelled) throw new DOMException("Aborted", "AbortError");
       progress.phase = "verify"; progress.percent = 100;
       job.percent = 100;
       offlineRefreshProgress(job.id);
@@ -6216,10 +6228,13 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       if (OFFLINE.active === active) OFFLINE.active = null;
       offlineReleaseLock(lock);
       offlineSaveQueue();
-      await offlineAfterChange();
+      // offlineWriteGames just committed the merged registry. The pump redraws
+      // at the start of the next job or when the queue stops, including on error.
+      await offlineRefreshEstimate(false);
       checkAchievements();
       return "done";
     } catch (error) {
+      controller.abort();
       const aborted = Boolean(active.paused || active.cancelled || error?.name === "AbortError");
       const quota = !active.cancelled && (error?.name === "QuotaExceededError" || /quota/i.test(String(error?.message || "")));
       // A lost connection reports a generic fetch error on a Wi-Fi network
@@ -6265,7 +6280,6 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       offlineReleaseLock(lock);
       offlineSaveQueue();
       offlineRenderHome(); offlineRenderBanner(); offlineRenderNetStatus();
-      if (dialogIsOpen("tg-offline-dialog")) renderOfflineGames();
     }
   }
   async function offlineRemove(id) {
@@ -6345,7 +6359,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       warning.textContent = storage.quota > 0 && storage.low ? `Browser storage is low. ${S.formatBytes(storage.free)} is free. Remove a download or clear unfinished downloads before adding more games.` : "";
     }
   }
-  async function offlineRefreshEstimate() {
+  async function offlineRefreshEstimate(refreshDialog = true) {
     try {
       if (navigator.storage?.estimate) {
         const estimate = await navigator.storage.estimate();
@@ -6353,7 +6367,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       }
     } catch {}
     offlineUpdateStorageNodes();
-    if (dialogIsOpen("tg-offline-dialog")) renderOfflineGames();
+    if (refreshDialog && dialogIsOpen("tg-offline-dialog")) renderOfflineGames();
   }
   async function offlineRequestPersist() {
     try {
@@ -6376,7 +6390,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     offlineRenderHome(); offlineRenderBanner(); offlineRenderNetStatus();
     if (dialogIsOpen("tg-offline-dialog")) renderOfflineGames();
     if (dialogIsOpen("tg-hub-dialog")) renderHub();
-    await offlineRefreshEstimate();
+    await offlineRefreshEstimate(false);
   }
   function offlineRenderNetStatus() {
     const pill = $("#tg-net-status");
@@ -6859,18 +6873,35 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     const downloadAllBytes = downloadAllGames.reduce((total, game) => total + (offlineTarget(game)?.bytes || game.bytes), 0);
     const storageState = O.storageStatus(OFFLINE.estimate, 0);
     const online_ = online;
-    body.replaceChildren();
-    body.append(el("p", { class: `tg-backup-status${OFFLINE.status ? (OFFLINE.status.tone === "bad" ? " is-bad" : " is-good") : ""}`, id: "tg-offline-status", role: "status", "aria-live": "polite" }, OFFLINE.status?.text || ""));
-    if (!OFFLINE.supported) body.append(el("p", { class: "tg-offline-alert" }, "This browser cannot store offline games. It needs service workers and Cache storage. You can still play games online."));
-    else if (OFFLINE.swError) body.append(el("p", { class: "tg-offline-alert" }, OFFLINE.swError));
+    // Keep the live input attached across progress updates. Replacing it
+    // drops keyboard focus, the caret and mobile text composition.
+    const scrollTop = body.scrollTop;
+    let searchWrap = body.querySelector(".tg-offline-search");
+    if (!searchWrap) {
+      const input = el("input", { type: "search", id: "tg-offline-search", placeholder: "Search offline games", "aria-label": "Search offline games", autocomplete: "off", spellcheck: false, maxlength: 80 });
+      input.addEventListener("input", () => {
+        OFFLINE.query = input.value.slice(0, 80);
+        OFFLINE.limit = 12;
+        renderOfflineGames();
+      });
+      searchWrap = el("div", { class: "tg-offline-search" },
+        el("label", { class: "tg-field" }, el("span", {}, "Find a game"), input),
+        el("div", { class: "tg-offline-search-meta" }));
+      body.append(searchWrap);
+    }
+    for (const child of Array.from(body.children)) if (child !== searchWrap) child.remove();
+    const header = document.createDocumentFragment();
+    header.append(el("p", { class: `tg-backup-status${OFFLINE.status ? (OFFLINE.status.tone === "bad" ? " is-bad" : " is-good") : ""}`, id: "tg-offline-status", role: "status", "aria-live": "polite" }, OFFLINE.status?.text || ""));
+    if (!OFFLINE.supported) header.append(el("p", { class: "tg-offline-alert" }, "This browser cannot store offline games. It needs service workers and Cache storage. You can still play games online."));
+    else if (OFFLINE.swError) header.append(el("p", { class: "tg-offline-alert" }, OFFLINE.swError));
     if (OFFLINE.reloadNeeded || OFFLINE.shellStale) {
-      body.append(el("p", { class: "tg-offline-alert tg-offline-update-app" },
+      header.append(el("p", { class: "tg-offline-alert tg-offline-update-app" },
         OFFLINE.reloadNeeded ? "New offline app files are ready. Reload the page to use them." : "Shared offline app files have a new version. They refresh automatically when online.",
         OFFLINE.reloadNeeded
           ? el("button", { type: "button", class: "secondary-action tg-compact-action", id: "tg-offline-reload", onclick: () => location.reload() }, "Reload now")
           : el("button", { type: "button", class: "secondary-action tg-compact-action", id: "tg-offline-check-release", onclick: () => offlineCheckForRelease({ notify: true }) }, "Check now")));
     }
-    if (!online_) body.append(el("p", { class: "tg-offline-alert" }, "You are offline. Installed games work now. Connect to the internet to download or update games. Saved progress syncs when you reconnect."));
+    if (!online_) header.append(el("p", { class: "tg-offline-alert" }, "You are offline. Installed games work now. Connect to the internet to download or update games. Saved progress syncs when you reconnect."));
     const pendingSaves = offlinePendingSaveCount();
     const syncText = OFFLINE.syncing
       ? "Syncing offline progress…"
@@ -6883,7 +6914,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       el("div", { class: "tg-stat-card" }, el("span", { class: "tg-stat-label" }, "Game downloads"), el("strong", { id: "tg-offline-storage-games" }, S.formatBytes(summary.gameBytes)), el("span", { class: "tg-stat-note" }, "Only the games you downloaded")),
       el("div", { class: "tg-stat-card" }, el("span", { class: "tg-stat-label" }, "Total offline storage"), el("strong", { id: "tg-offline-storage-total" }, S.formatBytes(summary.totalBytes)), el("span", { class: "tg-stat-note" }, `Includes ${S.formatBytes(summary.shellBytes)} of shared app files cached once`))
     ];
-    body.append(el("section", { class: "tg-offline-section tg-offline-overview" },
+    header.append(el("section", { class: "tg-offline-section tg-offline-overview" },
       el("div", { class: "tg-offline-headline" },
         el("span", { class: `tg-offline-pill ${online_ ? "is-online" : "is-offline"}`, id: "tg-offline-connection" }, online_ ? "Online" : "Offline"),
         el("span", { class: "tg-offline-note" }, online_ ? "You are connected. Downloads and updates are available." : "You are offline. Installed games still work."),
@@ -6893,7 +6924,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       el("p", { class: "tg-offline-note" }, `Offline files are stored only on this device. ${OFFLINE.shell ? `Shared app files: version ${OFFLINE.shell.version}.` : "Shared app files are still being prepared in the background."} Only first-party TurboGames files are cached. Games from other sites, emulator files, Flash files, proxies and personal data are never cached.`)));
     if (updateIds.length) {
       const titles = updateIds.slice(0, 4).map(id => O.gameById(id)?.title).filter(Boolean).join(", ") + (updateIds.length > 4 ? ` and ${updateIds.length - 4} more` : "");
-      body.append(el("section", { class: "tg-offline-section tg-offline-update-banner", id: "tg-offline-update-banner" },
+      header.append(el("section", { class: "tg-offline-section tg-offline-update-banner", id: "tg-offline-update-banner" },
         el("h3", {}, `Update notifications (${updateIds.length})`),
         el("p", { class: "tg-offline-note" }, `These downloaded games have newer or damaged files: ${titles}. Your current copies keep working until each update finishes.`),
         el("div", { class: "tg-offline-batch-actions" },
@@ -6904,47 +6935,55 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
             onclick: () => offlineEnqueue(pendingUpdates, "update")
           }, pendingUpdates.length ? `Update all (${pendingUpdates.length} · ${S.formatBytes(updateBytes)})` : "Updates in queue"))));
     }
+    searchWrap.before(header);
     const queryText = normalize(OFFLINE.query || "").trim();
     const queryTokens = queryText.split(" ").filter(Boolean);
     const matchesQuery = game => !queryTokens.length || queryTokens.every(token => normalize(`${game.title} ${O.kindLabel(game.kind)} ${game.id}`).includes(token));
     const shownInstalled = installedIds.map(id => O.gameById(id)).filter(game => game && matchesQuery(game));
     const availableAll = O.listGames().filter(game => !installedSet.has(game.id) && matchesQuery(game));
     const availableShown = availableAll.slice(0, OFFLINE.limit);
-    const scrollTop = body.scrollTop;
-    const searchInput = el("input", { type: "search", id: "tg-offline-search", placeholder: "Search offline games", "aria-label": "Search offline games", autocomplete: "off", spellcheck: false, value: OFFLINE.query || "" });
-    const syncSearch = () => {
-      OFFLINE.query = searchInput.value.slice(0, 80);
-      OFFLINE.limit = 12;
-      renderOfflineGames();
-      const next = $("#tg-offline-search");
-      if (next) {
-        next.focus({ preventScroll: true });
-        try { next.setSelectionRange(next.value.length, next.value.length); } catch {}
-      }
-    };
-    searchInput.addEventListener("input", syncSearch);
-    const searchWrap = el("div", { class: "tg-offline-search" },
-      el("label", { class: "tg-field" }, el("span", {}, "Find a game"), searchInput),
-      el("div", { class: "tg-offline-search-meta" }, queryText
-        ? el("span", {}, `${shownInstalled.length + availableAll.length} ${shownInstalled.length + availableAll.length === 1 ? "match" : "matches"} for “${OFFLINE.query.trim()}”`)
-        : el("span", {}, `${installedIds.length} installed · ${availableAll.length} available to download`),
-        queryText || OFFLINE.limit > 12 ? el("button", { type: "button", class: "tg-small-ghost", onclick: () => { OFFLINE.query = ""; OFFLINE.limit = 12; renderOfflineGames(); } }, "Clear search") : null));
-    if (queryText) searchInput.value = OFFLINE.query;
-    body.append(searchWrap);
+    const searchInput = searchWrap.querySelector("input");
+    if (searchInput.value !== (OFFLINE.query || "")) searchInput.value = OFFLINE.query || "";
+    const matches = shownInstalled.length + availableAll.length;
+    const searchMeta = searchWrap.querySelector(".tg-offline-search-meta");
+    searchMeta.replaceChildren(el("span", {}, queryText
+      ? `${matches} ${matches === 1 ? "match" : "matches"} for “${OFFLINE.query.trim()}”`
+      : `${installedIds.length} installed · ${availableAll.length} available to download`));
+    if (queryText || OFFLINE.limit > 12) {
+      searchMeta.append(el("button", { type: "button", class: "tg-small-ghost", onclick: () => {
+        OFFLINE.query = ""; OFFLINE.limit = 12; renderOfflineGames();
+        searchInput.focus({ preventScroll: true });
+      } }, "Clear search"));
+    }
+    if (!OFFLINE.queue.length) OFFLINE.queueExpanded = false;
     if (OFFLINE.queue.length) {
       const waiting = OFFLINE.queue.filter(job => job.state === "queued").length;
       const paused = OFFLINE.queue.filter(job => job.state === "paused").length;
       const failed = OFFLINE.queue.filter(job => job.state === "failed").length;
       const running = OFFLINE.queue.filter(job => job.state === "running").length;
+      // Keep the library within reach on a phone during a large download.
+      // Paused, failed, active and searched-for games always retain their controls.
+      const preview = OFFLINE.queue.filter((job, index) =>
+        job.state !== "queued" || index < 3 || (queryText && matchesQuery(O.gameById(job.id))));
+      const rows = OFFLINE.queueExpanded ? OFFLINE.queue : preview;
       body.append(el("section", { class: "tg-offline-section tg-offline-queue-section", id: "tg-offline-queue-section" },
         el("h3", {}, `Download queue (${OFFLINE.queue.length})`),
         el("p", { class: "tg-offline-note tg-offline-queue-summary", id: "tg-offline-queue-summary" },
           `${running ? "Downloading 1" : "Idle"} · ${waiting} waiting · ${paused} paused · ${failed} failed · ${S.formatBytes(offlineQueueTotalBytes())} estimated`),
         el("div", { class: "tg-offline-queue-tools" },
+          preview.length < OFFLINE.queue.length ? el("button", {
+            type: "button", class: "secondary-action tg-compact-action", id: "tg-offline-show-queue",
+            "aria-controls": "tg-offline-queue", "aria-expanded": String(OFFLINE.queueExpanded),
+            onclick: () => {
+              OFFLINE.queueExpanded = !OFFLINE.queueExpanded;
+              renderOfflineGames();
+              $("#tg-offline-show-queue")?.focus({ preventScroll: true });
+            }
+          }, OFFLINE.queueExpanded ? "Show fewer" : `Show all ${OFFLINE.queue.length}`) : null,
           paused ? el("button", { type: "button", class: "secondary-action tg-compact-action", id: "tg-offline-resume-all", disabled: !online_, onclick: () => offlineResumeAll() }, "Resume paused") : null,
           failed ? el("button", { type: "button", class: "primary-action tg-compact-action", id: "tg-offline-retry-failed", disabled: !online_, onclick: () => offlineRetryFailed() }, "Retry failed") : null,
           el("button", { type: "button", class: "secondary-action tg-compact-action tg-danger-action", id: "tg-offline-clear-queue", onclick: () => offlineClearQueue() }, "Clear queue")),
-        el("div", { class: "tg-offline-queue-list", id: "tg-offline-queue" }, OFFLINE.queue.map(offlineQueueRow).filter(Boolean))));
+        el("div", { class: "tg-offline-queue-list", id: "tg-offline-queue" }, rows.map(offlineQueueRow).filter(Boolean))));
     }
     body.append(el("section", { class: "tg-offline-section tg-offline-installed-section", id: "tg-offline-library" },
       el("h3", {}, `Offline library (${shownInstalled.length}${queryText ? ` of ${installedIds.length}` : ""})`),

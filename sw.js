@@ -10,7 +10,7 @@
      the worker, so a new release is never blocked by an old worker.
    - The new shell is installed and validated before skipWaiting. Activation
      removes only old shell caches. */
-const SW_VERSION = "2026-12-29.5";
+const SW_VERSION = "2026-12-29.6";
 importScripts("/offline-core.js?v=" + SW_VERSION);
 const C = self.TurboOfflineCore;
 const ORIGIN = self.location.origin;
@@ -109,23 +109,17 @@ async function loadState() {
     const registryCache = await caches.open(REGISTRY_CACHE);
     const shell = C.normalizeShell(await readJson(registryCache, SHELL_KEY));
     const registry = C.normalizeRegistry(await readJson(registryCache, GAMES_KEY));
-    const games = new Map();
-    for (const entry of Object.values(registry.games)) games.set(entry.id, entry);
-    return { shell, games, gameByPath: new Map(), key: "" };
-  })().catch(() => ({ shell: null, games: new Map(), gameByPath: new Map(), key: "" }));
+    const gameByPath = new Map();
+    for (const entry of Object.values(registry.games)) {
+      for (const file of entry.files) gameByPath.set(file.path, entry);
+    }
+    return { shell, gameByPath };
+  })().catch(() => ({ shell: null, gameByPath: new Map() }));
   return statePromise;
 }
-/* Cache the path-to-game lookup separately when the registry changes. */
-let pathIndex = { key: "", map: new Map() };
 async function gameForPath(path) {
   const state = await loadState();
-  const key = [...state.games.entries()].map(([id, entry]) => `${id}:${entry.version}`).join("|");
-  if (pathIndex.key !== key) {
-    const map = new Map();
-    for (const entry of state.games.values()) for (const file of entry.files) map.set(file.path, entry);
-    pathIndex = { key, map };
-  }
-  return pathIndex.map.get(path) || null;
+  return state.gameByPath.get(path) || null;
 }
 
 async function matchCache(cacheName, path) {
@@ -197,6 +191,9 @@ self.addEventListener("fetch", event => {
   // Only navigation requests may carry a query string. Resource requests with
   // a query bypass the worker, so new cache-busted release files are untouched.
   if (url.search && !isNavigation) return;
+  // A fresh game download always requires the network. Avoid reading the
+  // entire installed library after each game invalidates the registry.
+  if (!isNavigation && !shellPaths.has(path) && (request.cache === "reload" || request.cache === "no-store")) return;
   event.respondWith((async () => {
     try {
       const installed = path === "/" || path === "/index.html" ? null : await gameForPath(path);
