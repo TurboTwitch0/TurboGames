@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>This Is The Only Level</title>
   <style>html, body, ruffle-player { display: block; margin: 0; width: 100%; height: 100%; overflow: hidden; background: #000 }</style>
-  <script>const SWF_URL = new URL("../../vendor/games/this-is-the-only-level.swf", document.baseURI).href;</script>
+  <link id="movie" rel="preload" as="fetch" crossorigin="anonymous" href="../../vendor/games/this-is-the-only-level.swf">
+  <script>const SWF_URL = document.getElementById("movie").href;</script>
   <script src="../../vendor/ruffle/ruffle.js" defer></script>
   <script src="../../vendor/games/flash-player.js" defer></script>
 </head>

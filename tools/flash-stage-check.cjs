@@ -6,7 +6,7 @@ const { chromium } = require("playwright");
 const root = path.resolve(__dirname, "..");
 const site = new URL(process.env.TURBO_TEST_URL || "http://127.0.0.1:8002/");
 const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
-const files = ["clrun", "clbloons", "clducklife", "clpeggle", "clflappybird", "clvex2"];
+const files = ["clrun", "clbloons", "clducklife", "clpeggle", "clflappybird", "clvex2", "clthisistheonlylevel"];
 const restored = fs.readdirSync(path.join(root, "library-source/flash")).filter(name =>
   name.endsWith(".html") && fs.readFileSync(path.join(root, "library-source/flash", name), "utf8")
     .includes("vendor/games/flash-player.js")).map(name => name.slice(0, -5));
