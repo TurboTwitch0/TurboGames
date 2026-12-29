@@ -21,16 +21,23 @@ class Resources(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.resources=[]; self.base=None; self.tags=Counter()
+        self.direct_launch=False
     def handle_starttag(self,tag,attributes):
         self.tags[tag]+=1; attrs=dict(attributes)
         if tag=='base' and attrs.get('href') and self.base is None: self.base=attrs['href']
+        if tag=='script' and 'data-turbogames-direct' in attrs: self.direct_launch=True
         attr=RESOURCE_ATTRS.get(tag)
         if attr and attrs.get(attr):
             rel=set(attrs.get('rel','').lower().split())
             optional=tag in {'img','track','audio'} or (tag=='link' and bool(rel & OPTIONAL_REL))
             if tag=='link' and not (rel & {'stylesheet','modulepreload','preload'}): optional=True
             resource={'tag':tag,'attribute':attr,'url':attrs[attr],'optional':optional}
-            if tag=='script' and 'data-turbo-local' in attrs: resource['local']=True
+            # A direct launcher is parsed at its real URL. The browser loads
+            # scripts before <base> from that URL, including unmarked helpers
+            # such as Jet Rush's audio decoder. Prepared players insert their
+            # asset base first and rewrite only explicitly marked local tags.
+            if tag=='script' and ('data-turbo-local' in attrs or (self.direct_launch and self.base is None)):
+                resource['local']=True
             self.resources.append(resource)
         if tag=='meta' and attrs.get('http-equiv','').lower()=='refresh':
             self.resources.append({'tag':'meta-refresh','attribute':'content','url':attrs.get('content',''),'optional':False})

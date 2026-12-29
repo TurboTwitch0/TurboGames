@@ -59,6 +59,25 @@ class DailyRefreshChecks(unittest.TestCase):
             "https://assets.example/game/Build/game.loader.js"
         ])
 
+    def test_direct_launcher_resolves_each_script_at_its_position(self):
+        parser = refresh.Resources()
+        parser.feed('<script src="../../player-compat.js" data-turbogames-direct="1"></script>'
+                    '<script src="../../vendor/games/jet-vorbis.js"></script>'
+                    '<base href="https://assets.example/game/">'
+                    '<script src="UnityLoader.js"></script>')
+        document = "https://turbogames.local/library-source/html5-games/title.html"
+        self.assertEqual([parser.resolve(document, r) for r in parser.resources], [
+            "https://turbogames.local/player-compat.js",
+            "https://turbogames.local/vendor/games/jet-vorbis.js",
+            "https://assets.example/game/UnityLoader.js",
+        ])
+
+    def test_prepared_launcher_uses_the_injected_asset_base(self):
+        parser = refresh.Resources()
+        parser.feed('<script src="game.js"></script><base href="https://assets.example/levels/">')
+        self.assertEqual(parser.resolve("https://turbogames.local/launcher.html", parser.resources[0]),
+                         "https://assets.example/levels/game.js")
+
     def test_success_is_rechecked_instead_of_cached(self):
         before = SourceHandler.calls["/fresh.js"]
         self.assertEqual(self.check_url("/fresh.js")["result"], "reachable")
