@@ -20,7 +20,7 @@ class FakeResponse {
   async json() { return JSON.parse(await this.text()); }
 }
 
-function boot({ cached = true, fetchResults = [] } = {}) {
+function boot({ cached = true, fetchResults = [], clock = globalThis } = {}) {
   const store = new Map();
   if (cached) {
     store.set(`${origin}/__tg_offline__/shell`, new FakeResponse(JSON.stringify({ version: "test", cache: "shell-cache" }), { url: `${origin}/__tg_offline__/shell` }));
@@ -64,6 +64,7 @@ function boot({ cached = true, fetchResults = [] } = {}) {
     clients: { claim: async () => {} }
   };
   const context = vm.createContext({
+    AbortController, setTimeout: clock.setTimeout, clearTimeout: clock.clearTimeout,
     self, caches, fetch, Response: FakeResponse, URL, console, Date, JSON, Math, Map, Set, Object, Array, Promise, Error, String, Number
   });
   context.importScripts = () => {};
@@ -78,6 +79,30 @@ test("a cached shell file wins over an HTTP error response from the network", as
   assert.equal(await result.text(), "cached app");
   assert.equal(result.status, 200);
   assert.equal(calls.length, 1, "network is asked once and the cached shell is used");
+});
+
+test("a stalled shell request gives way to the installed copy and releases the socket", async () => {
+  const clock = { setTimeout(f, delay) { assert.equal(delay, 4000); f(); }, clearTimeout() {} };
+  for (const path of ["/index.html", "/app.js"]) {
+    const { context, calls } = boot({ clock, fetchResults: [new Promise(() => {})] });
+    const result = await context.networkFirst({ mode: "same-origin" }, path);
+    assert.equal(await result.text(), path === "/app.js" ? "cached app" : "cached index");
+    assert.equal(calls.length, 1);
+    assert.ok(calls[0].init.signal.aborted);
+  }
+});
+
+test("a slow first visit without a cache keeps the original request alive", async () => {
+  const clock = { setTimeout(f) { f(); }, clearTimeout() {} };
+  let finish;
+  const response = new Promise(resolve => { finish = resolve; });
+  const { context, calls } = boot({ clock, cached: false, fetchResults: [response] });
+  const navigation = context.offlineNavigation({ mode: "navigate" }, "/");
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].init.signal.aborted, false);
+  finish(new FakeResponse("new release", { url: origin + "/" }));
+  assert.equal(await (await navigation).text(), "new release");
 });
 
 test("an HTTP error without a cached shell is returned, not hidden", async () => {

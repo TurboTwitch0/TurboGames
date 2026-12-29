@@ -167,13 +167,27 @@ async function checkTouchControls(browser) {
   const bButton = await center(page, '[data-control="b"] .tg-touch-key');
   await touch(client, "touchStart", [{ x: bButton.x, y: bButton.y, id: 3 }]);
   await touch(client, "touchEnd");
-  await page.waitForTimeout(140);
+  await frame.waitForFunction(start => window.__tgTrace.slice(start).some(e => e.type === "keyup" && e.key === "x"),
+    mark, { timeout: 1500 });
   const quick = await frame.evaluate(start => window.__tgTrace.slice(start), mark);
   const quickDown = quick.find(event => event.type === "keydown" && event.key === "x");
   const quickUp = quick.find(event => event.type === "keyup" && event.key === "x");
   assert.ok(quickDown && quickUp, "A quick tap should send both keydown and keyup");
   assert.ok(quickUp.at - quickDown.at >= 45, "A quick tap should stay held for a few frames: " + (quickUp.at - quickDown.at));
   assert.deepEqual(await heldKeys(frame), []);
+
+  // Reproduce batched delivery after a busy frame, independently of CPU speed.
+  const batched = await frame.evaluate(() => window.__tgTrace.length);
+  await page.evaluate(() => {
+    const target = document.querySelector("#game-frame").contentWindow;
+    for (const down of [true, false]) {
+      target.postMessage({ type: "turbogames:touch-key", key: "x", down, tap: !down }, "*");
+    }
+  });
+  await frame.waitForFunction(start => window.__tgTrace.length >= start + 2, batched, { timeout: 1500 });
+  const pair = await frame.evaluate(start => window.__tgTrace.slice(start), batched);
+  assert.deepEqual(pair.map(event => event.type), ["keydown", "keyup"]);
+  assert.ok(pair[1].at - pair[0].at >= 45, "Batched delivery should keep the key visible inside the game");
 
   // Cancel and stuck-key recovery.
   await touch(client, "touchStart", [{ x: right.x, y: right.y, id: 4 }]);
@@ -193,10 +207,12 @@ async function checkTouchControls(browser) {
   assert.deepEqual(await heldKeys(frame), [], "Hiding controls must release held keys");
   assert.equal(await page.evaluate(() => document.body.classList.contains("tg-touch-hidden")), true);
   assert.equal(await page.locator("#tg-touch-controls .tg-touch-layer").isVisible(), false);
+  // Lift the held finger before starting a new tap. A second contact while
+  // the first is still down is a multi-touch gesture, not a button click.
+  await touch(client, "touchEnd");
   await page.locator("#tg-touch-show").tap();
   await page.waitForFunction(() => !document.body.classList.contains("tg-touch-hidden"));
   assert.equal(await page.locator("#tg-touch-controls .tg-touch-layer").isVisible(), true);
-  await touch(client, "touchEnd");
 
   // Settings: style, handedness, size, transparency.
   await page.locator("#tg-touch-settings").tap();

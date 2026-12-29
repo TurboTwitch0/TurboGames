@@ -1,0 +1,125 @@
+// Test the actual player, service worker and network sockets. Only this browser
+// loses connectivity. The first outage deliberately leaves navigator.onLine true.
+const assert = require("node:assert/strict");
+const { chromium } = require("playwright");
+const { createBlockProxy } = require("./offline-block-proxy.cjs");
+
+const site = new URL(process.env.TURBO_TEST_URL || "http://127.0.0.1:8002/");
+const gate = createBlockProxy(site);
+
+async function state(page) {
+  return page.evaluate(() => ({
+    browser: navigator.onLine,
+    pill: document.querySelector("#tg-net-status").dataset.state,
+    offline: !document.querySelector("#tg-offline-home").hidden,
+    proxy: TurboProxy.routingStatus().state,
+    frames: document.querySelectorAll("#game-frame").length
+  }));
+}
+async function waitForNetwork(page, online, timeout = 30000) {
+  await page.waitForFunction(expected => {
+    const pill = document.querySelector("#tg-net-status")?.dataset.state;
+    return pill === (expected ? "online" : "offline")
+      && document.querySelector("#tg-offline-home")?.hidden === expected
+      && window.TurboProxy?.routingStatus().state === (expected ? "active" : "offline");
+  }, online, { timeout });
+  console.log(await state(page));
+}
+async function reachSite(page) {
+  return page.evaluate(() => fetch("/index.html", { method: "HEAD", cache: "no-store" })
+    .then(r => r.status).catch(() => -1));
+}
+function progress() {
+  const data = TurboGameSaves.read("glow-circuit");
+  const current = JSON.parse(data["glow-circuit:current"] || "null");
+  return current?.moves > 0 ? current : null;
+}
+
+(async () => {
+  const proxy = await gate.started;
+  const browser = await chromium.launch({
+    executablePath: process.env.TURBO_CHROMIUM || process.env.CHROME_EXE,
+    proxy: { server: proxy.url, bypass: "<-loopback>" },
+    args: ["--no-sandbox", "--disable-dev-shm-usage", "--disable-quic"]
+  });
+  try {
+    const errors = [];
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const newPage = async () => {
+      const page = await context.newPage();
+      page.setDefaultTimeout(30000);
+      page.on("pageerror", error => errors.push(error.message));
+      await page.addLocatorHandler(page.locator("#tg-levelup-close"), reward => reward.tap());
+      return page;
+    };
+    let page = await newPage();
+    await page.goto(new URL("?panel=proxies", site).href, { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => window.TurboProxy?.status().ok && navigator.serviceWorker.controller);
+    await page.locator("label[for=tg-proxy-toggle]").tap();
+    await waitForNetwork(page, true);
+    await page.keyboard.press("Escape");
+    if (await page.locator("#tg-net-status").isVisible()) await page.locator("#tg-net-status").tap();
+    else {
+      await page.locator("#tg-mobile-menu").tap();
+      await page.locator('#tg-nav-sheet [data-tg-open="offline"]').tap();
+    }
+    await page.locator("#tg-offline-search").fill("Glow Circuit");
+    await page.locator('#tg-offline-dialog [data-offline-game="glow-circuit"] .tg-offline-download').tap();
+    await page.waitForFunction(() => document.querySelector("#tg-offline-installed-count")?.textContent === "1");
+    gate.block();
+    assert.equal(await reachSite(page), -1, "an uncached network request must fail");
+    await page.close();
+    page = await newPage();
+    await page.goto(site.href, { waitUntil: "domcontentloaded" });
+    await waitForNetwork(page, false);
+    assert.equal((await state(page)).browser, true);
+    assert.ok(gate.state.blockedConnections > 0);
+    await page.locator('[data-offline-home-game="glow-circuit"] .tg-offline-play').tap();
+    const game = page.frameLocator("#game-frame");
+    await game.getByRole("button", { name: "Play level 1" }).tap();
+    // The middle piece may connect all four sides, so tap a corner tile.
+    const canvas = game.locator("canvas");
+    const box = await canvas.boundingBox();
+    const height = box.height - 61; // portrait toolbar
+    const tile = Math.floor((Math.min(box.width, height) - 14) / 3);
+    await canvas.tap({ position: { x: box.width / 2 - tile, y: height / 2 - tile } });
+    await page.waitForFunction(progress);
+    const saved = await page.evaluate(progress);
+    assert.ok(saved.moves > 0, "tap changed a tile and wrote a save");
+    console.log("Offline play", saved.moves, "moves,", gate.state.blockedConnections, "blocked connections");
+    const start = Date.now();
+    gate.unblock();
+    assert.equal(await reachSite(page), 200);
+    await waitForNetwork(page, true);
+    console.log("Recovered after", Date.now() - start, "ms");
+    assert.equal((await state(page)).frames, 1);
+    assert.deepEqual(await page.evaluate(progress), saved);
+    await page.locator("#close-dialog").tap();
+    await page.waitForFunction(() => !TurboApp.isGameOpen());
+    await page.goto(new URL("?play=glow-circuit", site).href, { waitUntil: "domcontentloaded" });
+    await game.getByRole("button", { name: "Resume level 1" }).tap();
+    assert.deepEqual(await page.evaluate(progress), saved);
+    await context.setOffline(true);
+    await waitForNetwork(page, false);
+    assert.equal((await state(page)).browser, false);
+    await context.setOffline(false);
+    await waitForNetwork(page, true);
+    assert.deepEqual(await page.evaluate(progress), saved);
+    if (process.env.TURBO_IDLE_OUTAGE === "1") {
+      // No navigation, focus change, clock jump, or offline/online event.
+      const since = Date.now();
+      gate.block();
+      await waitForNetwork(page, false, 110000);
+      assert.equal((await state(page)).browser, true);
+      console.log("Detected silent loss in an open game after", Date.now() - since, "ms");
+      gate.unblock();
+      await waitForNetwork(page, true);
+      assert.deepEqual(await page.evaluate(progress), saved);
+      assert.equal((await state(page)).frames, 1);
+    }
+    assert.deepEqual(errors, []);
+    console.log("PASS", site.origin, "cold offline launch, save, silent reconnection and browser offline/online events");
+  } finally {
+    await browser.close();
+  }
+})().finally(() => gate.close()).catch(error => { console.error(error); process.exitCode = 1; });

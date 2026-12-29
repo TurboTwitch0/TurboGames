@@ -146,6 +146,34 @@ const ready = page => page.waitForFunction(() => window.TurboApp && window.Turbo
     await slowContext.close();
     console.log(`PASS slow first load CLS ${slowLoad.cls.toFixed(3)} with the browse section held until shelves render`);
 
+    // A large existing library can trigger a Passport reward on first visit.
+    const rewards = await browser.newPage({ viewport: { width: 568, height: 320 }, isMobile: true, hasTouch: true });
+    rewards.on("pageerror", error => errors.push(error.message));
+    await rewards.goto(site, { waitUntil: "domcontentloaded" });
+    await ready(rewards);
+    await rewards.evaluate(() => localStorage.setItem("turbogames:favorites", JSON.stringify(TurboApp.items.slice(0, 220).map(item => item.id))));
+    await rewards.reload({ waitUntil: "domcontentloaded" });
+    const next = rewards.locator("#tg-levelup-close");
+    await next.waitFor({ timeout: 7000 });
+    await rewards.waitForFunction(() => document.querySelector(".tg-levelup-card").getAnimations()
+      .every(animation => animation.playState === "finished"));
+    for (const [width, height] of [[568, 320], [320, 568], [844, 390]]) {
+      await rewards.setViewportSize({ width, height });
+      const bounds = await next.boundingBox();
+      assert.ok(bounds && bounds.height >= 44 && bounds.x >= 0 && bounds.y >= 0 &&
+        bounds.x + bounds.width <= width && bounds.y + bounds.height <= height,
+        `Passport Continue must fit ${width}x${height}: ${JSON.stringify(bounds)}`);
+    }
+    await rewards.evaluate(() => TurboApp.openItem(TurboApp.findItem("glow-circuit")));
+    await rewards.locator("#game-dialog[open]").waitFor();
+    assert.equal(await next.count(), 0, "A reward must not trap focus behind the game");
+    await rewards.locator("#close-dialog").tap();
+    await next.waitFor({ timeout: 5000 });
+    await next.tap();
+    await next.waitFor({ state: "detached" });
+    await rewards.close();
+    console.log("PASS Passport Continue is visible and tappable after rotation");
+
     assert.deepEqual(errors, [], "No page errors during responsive checks");
     console.log("PASS responsive regression checks");
   } finally {

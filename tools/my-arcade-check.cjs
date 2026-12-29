@@ -246,6 +246,7 @@ async function waitBackupReady(page) {
     await page.waitForFunction(() => !document.querySelector("#tg-collections-dialog[open]"));
     await page.locator("#search").fill("Glow Circuit");
     await page.waitForTimeout(500);
+    await dismissLevelUp(page);
     await page.locator(".game-card").filter({ hasText: "Glow Circuit" }).first().locator(".card-collect").click();
     await page.waitForSelector("#tg-collection-picker-dialog[open]");
     await page.locator("#tg-collection-picker-dialog .tg-picker-item").filter({ hasText: "Cozy evening" }).first().click();

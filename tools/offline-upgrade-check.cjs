@@ -62,6 +62,8 @@ function track(page, bucket) {
 }
 async function newPage(context, bucket, label) {
   const page = await context.newPage();
+  // Playing or downloading can earn a Passport level after a dialog closes.
+  await page.addLocatorHandler(page.locator("#tg-levelup-close"), reward => reward.click());
   page._tgLabel = label;
   const entry = { label, pageErrors: [], consoleErrors: [] };
   page.on("pageerror", error => { entry.pageErrors.push(error.message); report.pageErrors.push(`${label}: ${error.message}`); });
@@ -257,6 +259,9 @@ async function playSnakeOffline(page, frame) {
   }
   await page.waitForTimeout(700);
   const overlayText = await frame.locator("#tgo-overlay").innerText().catch(() => "");
+  // The snake may eat another apple as it coasts into the wall. Compare
+  // the persisted score with the actual end of the round.
+  score = Number(await frame.locator("#tgo-score").textContent());
   const best = Number(await frame.locator("#tgo-best").textContent().catch(() => "0")) || 0;
   return { score, best, steeringMs, overlayText };
 }
@@ -880,6 +885,24 @@ const SCENARIOS = {
       await page.waitForFunction(() => JSON.parse(localStorage.getItem("turbogames:offline:scores") || "{}")["glow-circuit"]?.score === 12, null, { timeout: 8000 });
       const oldShellName = offlineCore.shellCacheName(offlineCore.SHELL_VERSION);
       const entryBefore = await registryEntry(page, GLOW);
+
+      // Keep a real response open. A connected browser with a stalled
+      // network should receive its installed script before we release it.
+      const installedApp = await cacheText(page, oldShellName, "/app.js");
+      assert.ok(installedApp?.length);
+      const pending = server.holdNext("/app.js");
+      try {
+        const start = Date.now();
+        await page.evaluate(() => {
+          fetch("/app.js", { cache: "no-store" }).then(response => response.text())
+            .then(text => { window.stalledResult = text; }).catch(() => { window.stalledResult = ""; });
+        });
+        await poll(() => pending.entered, 4000, "server is holding the script request");
+        await page.waitForFunction(() => typeof window.stalledResult === "string", null, { timeout: 10000 });
+        assert.ok(Date.now() - start >= 3800, "the worker gave the network a chance");
+        assert.ok(await page.evaluate(text => window.stalledResult === text, installedApp),
+          "the stalled network request returned the cached app script");
+      } finally { pending.release(); }
 
       const newVersion = "2026-12-26.4";
       const newShellName = offlineCore.shellCacheName(newVersion);

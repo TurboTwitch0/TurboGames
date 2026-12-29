@@ -10,7 +10,7 @@
      the worker, so a new release is never blocked by an old worker.
    - The new shell is installed and validated before skipWaiting. Activation
      removes only old shell caches. */
-const SW_VERSION = "2026-12-27.5";
+const SW_VERSION = "2026-12-29.1";
 importScripts("/offline-core.js?v=" + SW_VERSION);
 const C = self.TurboOfflineCore;
 const ORIGIN = self.location.origin;
@@ -140,37 +140,47 @@ async function cachedShell(path) {
   if (!shellPaths.has(path)) return null;
   return matchCache(state.shell.cache, path);
 }
+// A disconnected access point can keep a TCP request pending for minutes.
+// Prefer the live release, but give an installed copy a chance after 4 seconds.
+// A cold cache must still wait for the original network response.
 async function networkFirst(request, path) {
-  let response;
-  try {
-    response = await fetch(request);
-  } catch (error) {
+  const fallback = async () => {
     const cached = await cachedShell(path);
+    if (cached || request.mode !== "navigate" || path === "/index.html") return cached;
+    return cachedShell("/index.html");
+  };
+  const controller = new AbortController();
+  let timer;
+  try {
+    const network = fetch(request, { signal: controller.signal });
+    const timeout = new Promise(resolve => { timer = setTimeout(() => resolve(null), 4000); });
+    let response = await Promise.race([network, timeout]);
+    if (!response) {
+      const cached = await fallback();
+      if (cached) {
+        controller.abort();
+        return cached;
+      }
+      response = await network;
+    }
+    if (response.ok && new URL(response.url).origin === ORIGIN) return response;
+    return await fallback() || response;
+  } catch (error) {
+    const cached = await fallback();
     if (cached) return cached;
     throw error;
+  } finally {
+    clearTimeout(timer);
   }
-  if (response && response.ok && new URL(response.url).origin === ORIGIN) return response;
-  // A captive portal or a server/CDN error can return a non-OK page while
-  // the complete installed shell is still usable. Prefer the cached shell.
-  const cached = await cachedShell(path);
-  if (cached) return cached;
-  if (response) return response;
-  return fetch(request);
 }
-/* Navigations may carry deep-link queries such as /?play=glow-circuit. The
-   query is never cached or used as a cache key. Online always uses network. */
+// A deep link uses the cached index without storing the query.
 async function offlineNavigation(request, path) {
-  let response = null;
-  try {
-    response = await fetch(request);
-    if (response && response.ok) return response;
-  } catch { /* Offline or no network: use the cached shell. */ }
-  const target = path === "/" ? "/index.html" : path;
-  const cached = await cachedShell(target) || await cachedShell("/index.html");
-  if (cached) return cached;
-  if (response) return response;
-  try { return await fetch(request); }
-  catch { return new Response("TurboGames is offline and its offline files are not installed yet.", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } }); }
+  try { return await networkFirst(request, path === "/" ? "/index.html" : path); }
+  catch {
+    return new Response("TurboGames is offline and its offline files are not installed yet.", {
+      status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" }
+    });
+  }
 }
 
 self.addEventListener("fetch", event => {

@@ -1212,6 +1212,7 @@
   // Polished level-up card. Calm and low-power modes keep it still.
   let levelUpTimer = 0;
   let levelUpReturnFocus = null;
+  let activeLevelUp = null;
   let pendingLevelUp = null;
   function focusableIn(container) {
     return [...container.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
@@ -1231,6 +1232,7 @@
     const overlay = document.getElementById("tg-levelup");
     if (!overlay) return;
     overlay.remove();
+    activeLevelUp = null;
     const target = levelUpReturnFocus;
     levelUpReturnFocus = null;
     if (restoreFocus) {
@@ -1247,7 +1249,20 @@
       closeLevelUp();
     }, 6500);
   }
+  function showPendingLevelUp() {
+    const result = pendingLevelUp;
+    if (!result) return;
+    pendingLevelUp = null;
+    showLevelUp(result);
+  }
+  window.addEventListener("turbo:bigscreen-close", showPendingLevelUp);
   function showLevelUp(result) {
+    // Controller navigation belongs to the TV library until the player leaves
+    // it. A modal here would hide the controls but still let them fire.
+    if (root.dataset.bigscreen === "on") {
+      pendingLevelUp = result;
+      return;
+    }
     const openDialog = document.querySelector("dialog[open]");
     if (openDialog) {
       // Native modal dialogs own the top layer and focus. Wait for the dialog
@@ -1257,14 +1272,13 @@
         openDialog.dataset.tgLevelUpWait = "1";
         openDialog.addEventListener("close", () => {
           delete openDialog.dataset.tgLevelUpWait;
-          const pending = pendingLevelUp;
-          pendingLevelUp = null;
-          if (pending) setTimeout(() => { if (!document.querySelector("dialog[open]")) showLevelUp(pending); }, 30);
+          setTimeout(showPendingLevelUp, 30);
         }, { once: true });
       }
       return;
     }
     closeLevelUp(false);
+    activeLevelUp = result;
     const active = document.activeElement;
     levelUpReturnFocus = active instanceof HTMLElement && active !== document.body ? active : null;
     const info = P.levelInfo(result.xpAfter);
@@ -3073,7 +3087,7 @@
   let proxyPausedWhileOpen = false;
   let proxyNoticeTimer = null;
   let proxyLaunchStats = { ok: 0, fallback: 0, byType: CORE ? CORE.emptyResourceCounts() : {} };
-  let proxyOfflineEvent = false;
+  let proxyOfflineEvent = navigator.onLine === false;
   function proxyNetworkOnline() {
     return navigator.onLine !== false && !proxyOfflineEvent;
   }
@@ -3176,7 +3190,10 @@
         if (proxyData) saveProxyState(CORE.recordGatewayCheck(proxyData, { ok: true, checked: true, ms: proxyGateway.ms }, proxyGateway.at));
       } catch (error) {
         const code = timedOut || error?.name === "AbortError" ? "timeout" : error?.code || "network_error";
-        noteGatewayFailure(code, Number(error?.retryAfterSeconds) || 0, Date.now());
+        if (proxyNetworkOnline()) {
+          noteGatewayFailure(code, Number(error?.retryAfterSeconds) || 0, Date.now());
+          if (code === "network_error" || code === "timeout") offlineDetectConnection();
+        }
       } finally {
         clearTimeout(abortTimer);
         if (proxyGatewayController === controller) proxyGatewayController = null;
@@ -3208,7 +3225,30 @@ function report(kind,node,resource){try{var host=hostOf(node);if(!host)return;va
 function isProxied(node){return node&&node.nodeType===1&&node.hasAttribute("data-turbo-proxy")&&node.hasAttribute("data-turbo-direct")&&!node.hasAttribute("data-turbo-fallback");}
 window.__tgProxyLoad=function(node){if(!isProxied(node)||counted(node))return;node.setAttribute("data-turbo-counted","1");report("proxy-ok",node);};
 window.__tgProxyDirect=function(node){if(!node||!node.getAttribute)return;var direct=node.getAttribute("data-turbo-direct");if(!direct||node.hasAttribute("data-turbo-fallback"))return;node.onerror=null;node.setAttribute("data-turbo-fallback","1");node.removeAttribute("data-turbo-proxy");report("fallback",node);document.write('<script src="'+clean(direct)+'"><\\/script>');};
-window.__tgProxyFallback=function(node){if(!node||!node.getAttribute)return;var direct=node.getAttribute("data-turbo-direct");if(!direct||node.hasAttribute("data-turbo-fallback"))return;node.setAttribute("data-turbo-fallback","1");node.removeAttribute("data-turbo-proxy");report("fallback",node);try{if(node.tagName==="LINK"){node.href=direct;}else{node.src=direct;}}catch(e){}};
+window.__tgProxyFallback=function(node){
+  if(!isProxied(node))return;
+  var direct=node.getAttribute("data-turbo-direct");
+  if(!direct)return;
+  node.setAttribute("data-turbo-fallback","1");
+  node.removeAttribute("data-turbo-proxy");
+  report("fallback",node);
+  if(node.tagName==="LINK"){node.href=direct;return;}
+  var owner=node.tagName==="SOURCE"?node.parentElement:node;
+  var media=owner&&(owner.tagName==="AUDIO"||owner.tagName==="VIDEO");
+  var resume=media&&!owner.paused&&!owner.ended;
+  var time=media?owner.currentTime:0;
+  node.src=direct;
+  if(!media)return;
+  // Updating a child source alone leaves currentSrc pointing at the failed URL.
+  if(owner!==node)owner.load();
+  if(time>0)owner.addEventListener("loadedmetadata",function(){
+    try{owner.currentTime=Math.min(time,owner.duration||time);}catch(e){}
+  },{once:true});
+  if(resume){
+    var play=owner.play();
+    if(play&&play.catch)play.catch(function(){});
+  }
+};
 function proxiedSource(parent,current){var list=parent.querySelectorAll("source[data-turbo-proxy]");for(var i=0;i<list.length;i++){if(!list[i].hasAttribute("data-turbo-fallback")&&list[i].src===current)return list[i];}if(list.length===1&&!list[0].hasAttribute("data-turbo-fallback")&&/\\/api\\/proxy\\?/.test(current))return list[0];return null;}
 document.addEventListener("load",function(event){var node=event.target;if(!node||!node.getAttribute||!node.hasAttribute)return;if(node.tagName==="SCRIPT"){if(!node.hasAttribute("data-turbo-fallback"))window.__tgProxyLoad(node);return;}if(node.tagName==="IMG"){if(isProxied(node)){window.__tgProxyLoad(node);return;}if(!counted(node)&&node.parentElement&&node.parentElement.tagName==="PICTURE"){var source=proxiedSource(node.parentElement,node.currentSrc||"");if(source&&!counted(source)){node.setAttribute("data-turbo-counted","1");source.setAttribute("data-turbo-counted","1");report("proxy-ok",source,"image");}}return;}if(node.tagName==="LINK"&&isProxied(node))window.__tgProxyLoad(node);},true);
 function mediaLoaded(event){var node=event.target;if(!node||!node.getAttribute||!node.hasAttribute)return;if(node.tagName!=="AUDIO"&&node.tagName!=="VIDEO")return;if(counted(node))return;var type=node.tagName==="AUDIO"?"audio":"video";var target=null;if(isProxied(node)){target=node;}else{target=proxiedSource(node,node.currentSrc||"");}if(!target)return;node.setAttribute("data-turbo-counted","1");if(target!==node)target.setAttribute("data-turbo-counted","1");report("proxy-ok",target,type);}
@@ -3772,6 +3812,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
         }
         prefs.proxy = true;
         savePrefs();
+        offlineDetectConnection();
         toast("Proxy routing is saved on for approved game files. Direct fallback stays ready.", { icon: "🛡️" });
       } else {
         prefs.proxy = false;
@@ -3940,12 +3981,11 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     refreshProxyStatus();
   }
 
-  // Long sessions: keep routing fresh with one small metadata check every few
-  // minutes while visible, and recover automatically after outages or sleep.
-  if (CORE) {
-    proxyMaintenanceTimer = setInterval(() => proxyMaintenance(false), 15000);
-    window.addEventListener("online", () => {
-      proxyOfflineEvent = false;
+  function proxyConnectionChanged(online) {
+    if (!CORE || proxyOfflineEvent === !online) return;
+    const before = proxyRouting();
+    proxyOfflineEvent = !online;
+    if (online) {
       const wasPaused = Boolean(proxyPausedWhileOpen);
       const finish = () => {
         if (!wasPaused) return;
@@ -3953,6 +3993,11 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
         updatePlayerProxyNote(Date.now(), true);
       };
       const refresh = () => {
+        if (!proxyNetworkOnline()) return;
+        if (proxyData?.cooldowns.gateway?.reason === "rate_limited" && CORE.cooldownRemaining(proxyData, "gateway") > 0) {
+          proxyAfterGatewayChange(before);
+          return;
+        }
         proxyGateway.nextAutoAt = 0;
         proxyGateway.autoFailures = 0;
         proxyMaintenance(true);
@@ -3961,12 +4006,16 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       };
       if (proxyGatewayPromise) proxyGatewayPromise.finally(refresh);
       else refresh();
-    });
-    window.addEventListener("offline", () => {
-      proxyOfflineEvent = true;
+    } else {
+      proxyGateway.ok = false;
       try { proxyGatewayController?.abort(); } catch {}
-      proxyAfterGatewayChange();
-    });
+      proxyAfterGatewayChange(before);
+    }
+  }
+  // Long sessions: keep routing fresh with one small metadata check every few
+  // minutes while visible, and recover automatically after outages or sleep.
+  if (CORE) {
+    proxyMaintenanceTimer = setInterval(() => proxyMaintenance(false), 15000);
     window.addEventListener("resize", positionPlayerProxyNote);
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) { proxyHiddenAt = Date.now(); return; }
@@ -4184,14 +4233,11 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
   };
   const TOUCH_ORDER = ["up", "left", "right", "down", "stick", "a", "b", "fire", "start"];
   const TOUCH_STORE_PREFIX = "plus:touch:";
-  const TOUCH_HOLD_MS = 60;
-  const TOUCH_MIN_RELEASE_MS = 80;
   let touchPad, touchLayer, touchCtx = null;
   let touchItem = null, touchLayout = null, touchEditing = false, touchRaf = 0;
   const touchControlEls = new Map();
   const touchPointers = new Map();
   const touchKeyState = new Map();
-  const touchHeldKeys = new Set();
   const touchStick = { pointerId: null, keys: new Set() };
 
   function clampNumber(value, min, max, fallback) {
@@ -4261,26 +4307,23 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     if (!touchLayout) return "dpad";
     return touchLayout.mode === "auto" ? touchAutoMode(touchItem) : touchLayout.mode;
   }
-  function sendTouchKey(key, down) {
+  function sendTouchKey(key, down, tap = false) {
     const frame = $("#game-frame");
-    try { frame?.contentWindow?.postMessage({ type: "turbogames:touch-key", key, down: Boolean(down) }, "*"); } catch {}
+    try { frame?.contentWindow?.postMessage({ type: "turbogames:touch-key", key, down: Boolean(down), tap }, "*"); } catch {}
   }
   function sendTouchReleaseAll() {
     const frame = $("#game-frame");
     try { frame?.contentWindow?.postMessage({ type: "turbogames:touch-release-all" }, "*"); } catch {}
   }
   function touchPressKey(key, pointerId, button) {
-    if (!key || touchPointers.has(pointerId)) touchReleasePointer(pointerId, true);
-    let state = touchKeyState.get(key);
-    if (!state) { state = { count: 0, downAt: 0, timer: 0 }; touchKeyState.set(key, state); }
-    if (state.timer) { clearTimeout(state.timer); state.timer = 0; }
-    if (state.count === 0) {
-      state.downAt = performance.now();
-      touchHeldKeys.add(key);
+    if (touchPointers.has(pointerId)) touchReleasePointer(pointerId, true);
+    if (!key) return;
+    const count = touchKeyState.get(key) || 0;
+    if (count === 0) {
       sendTouchKey(key, true);
       if (touchLayout?.haptics !== false && typeof navigator.vibrate === "function") { try { navigator.vibrate(8); } catch {} }
     }
-    state.count += 1;
+    touchKeyState.set(key, count + 1);
     touchPointers.set(pointerId, { key, button });
     if (button) button.classList.add("is-down");
   }
@@ -4289,34 +4332,15 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     if (!entry) return;
     touchPointers.delete(pointerId);
     entry.button?.classList.remove("is-down");
-    const state = touchKeyState.get(entry.key);
-    if (!state) return;
-    state.count = Math.max(0, state.count - 1);
-    if (state.count > 0) return;
-    const finish = () => {
-      const current = touchKeyState.get(entry.key);
-      if (!current || current.count > 0 || current.timer) return;
-      touchKeyState.delete(entry.key);
-      touchHeldKeys.delete(entry.key);
-      sendTouchKey(entry.key, false);
-    };
-    if (immediate) {
-      if (state.timer) { clearTimeout(state.timer); state.timer = 0; }
-      finish();
+    const count = touchKeyState.get(entry.key);
+    if (count > 1) {
+      touchKeyState.set(entry.key, count - 1);
       return;
     }
-    // Keep very short taps visible for at least a few frames so games that read
-    // keys in their update loop do not miss them.
-    // Also keep the key down briefly after release: the keydown message can
-    // reach the game frame later than pointerdown, so a fixed hold from
-    // pointerdown alone can produce only one short frame in the game.
-    const wait = Math.max(0, TOUCH_HOLD_MS - (performance.now() - state.downAt), TOUCH_MIN_RELEASE_MS);
-    if (wait <= 0) { finish(); return; }
-    if (state.timer) clearTimeout(state.timer);
-    state.timer = setTimeout(() => { state.timer = 0; finish(); }, wait);
+    touchKeyState.delete(entry.key);
+    sendTouchKey(entry.key, false, !immediate);
   }
-  function releaseAllTouchKeys(immediate = true) {
-    for (const state of touchKeyState.values()) if (state.timer) clearTimeout(state.timer);
+  function releaseAllTouchKeys() {
     touchKeyState.clear();
     touchPointers.clear();
     for (const entry of touchControlEls.values()) entry.button.classList.remove("is-down");
@@ -4324,8 +4348,6 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     touchStick.keys.clear();
     const knob = touchControlEls.get("stick")?.button.querySelector(".tg-touch-stick-knob");
     if (knob) knob.style.transform = "";
-    for (const key of [...touchHeldKeys]) sendTouchKey(key, false);
-    touchHeldKeys.clear();
     sendTouchReleaseAll();
   }
   function positionTouchPad() {
@@ -4585,7 +4607,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       touchLayout.hidden = true;
       saveTouchLayout();
       setTouchEditing(false);
-      releaseAllTouchKeys(true);
+      releaseAllTouchKeys();
       syncTouchControls();
     });
     const settingsButton = el("button", { type: "button", class: "tg-touch-tool", id: "tg-touch-settings", "aria-label": "Touch control settings", title: "Touch control settings", html: svg("sliders") });
@@ -4604,6 +4626,26 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       el("button", { type: "button", class: "tg-touch-tool", id: "tg-touch-edit-reset", onclick: resetTouchLayout }, "Reset"),
       el("button", { type: "button", class: "tg-touch-tool", id: "tg-touch-edit-fullscreen", "aria-label": "Go fullscreen", title: "Go fullscreen", html: svg("fullscreen"), onclick: () => $("#fullscreen-button")?.click() }));
     touchPad.append(tools, showButton, editBar);
+    // After multi-touch, Chromium can deliver a complete tap over an
+    // iframe without generating a click. Handle just the toolbar buttons.
+    // Cancel the compatibility click so a tap cannot toggle a setting twice.
+    for (const button of touchPad.querySelectorAll(".tg-touch-tool, .tg-touch-show")) {
+      let start = null;
+      button.addEventListener("touchstart", event => {
+        start = event.changedTouches.length === 1 ? event.changedTouches[0] : null;
+      }, { passive: true });
+      button.addEventListener("touchcancel", () => { start = null; }, { passive: true });
+      button.addEventListener("touchend", event => {
+        const from = start;
+        start = null;
+        if (!from || event.defaultPrevented || !event.cancelable || button.disabled) return;
+        const end = [...event.changedTouches].find(point => point.identifier === from.identifier);
+        if (!end || Math.hypot(end.clientX - from.clientX, end.clientY - from.clientY) > 12 ||
+            !button.contains(document.elementFromPoint(end.clientX, end.clientY))) return;
+        event.preventDefault();
+        button.click();
+      }, { passive: false });
+    }
     surface.append(touchPad);
     for (const id of TOUCH_ORDER) bindTouchControl(id);
     if (typeof ResizeObserver === "function") {
@@ -4616,14 +4658,14 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     window.addEventListener("orientationchange", scheduleTouchLayout, { passive: true });
     window.visualViewport?.addEventListener("resize", scheduleTouchLayout, { passive: true });
     document.addEventListener("fullscreenchange", scheduleTouchLayout);
-    window.addEventListener("blur", () => releaseAllTouchKeys(true));
-    document.addEventListener("visibilitychange", () => { if (document.hidden) releaseAllTouchKeys(true); });
-    window.addEventListener("pagehide", () => releaseAllTouchKeys(true));
-    document.addEventListener("click", event => { if (event.target.closest?.("#reload-game")) releaseAllTouchKeys(true); });
+    window.addEventListener("blur", () => releaseAllTouchKeys());
+    document.addEventListener("visibilitychange", () => { if (document.hidden) releaseAllTouchKeys(); });
+    window.addEventListener("pagehide", () => releaseAllTouchKeys());
+    document.addEventListener("click", event => { if (event.target.closest?.("#reload-game")) releaseAllTouchKeys(); });
   }
   function setTouchEditing(on) {
     touchEditing = Boolean(on) && Boolean(touchItem);
-    releaseAllTouchKeys(true);
+    releaseAllTouchKeys();
     touchPad?.classList.toggle("is-editing", touchEditing);
     if (touchEditing) toast("Drag controls to move them. Drag the corner dot to resize.", { icon: "🎮" });
     layoutTouchControls();
@@ -4685,7 +4727,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
   }
   function openTouchSettings() {
     if (!touchItem || !touchLayout) return;
-    releaseAllTouchKeys(true);
+    releaseAllTouchKeys();
     const dialog = ensureDialog("tg-touch-dialog", "Touch controls", "Control layout");
     dialog.classList.add("tg-touch-settings");
     renderTouchSettings();
@@ -4697,13 +4739,13 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     const applicable = Boolean(touchEnabled() && active && !ownsNativeTouch(active));
     const id = active?.id || null;
     if (id !== (touchItem?.id || null)) {
-      releaseAllTouchKeys(true);
+      releaseAllTouchKeys();
       touchEditing = false;
       touchItem = active || null;
       touchLayout = active ? loadTouchLayout(active.id) : null;
     }
     if (!applicable) {
-      releaseAllTouchKeys(true);
+      releaseAllTouchKeys();
       touchEditing = false;
     }
     document.body.classList.toggle("tg-touch-active", applicable);
@@ -6167,6 +6209,9 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     } catch (error) {
       const aborted = Boolean(active.paused || active.cancelled || error?.name === "AbortError");
       const quota = !active.cancelled && (error?.name === "QuotaExceededError" || /quota/i.test(String(error?.message || "")));
+      // A lost connection reports a generic fetch error on a Wi-Fi network
+      // with no internet. A single broken file must still offer a manual retry.
+      if (!aborted && !quota && error?.name === "TypeError" && OFFLINE.online) await offlineDetectConnection();
       const connectionLost = !OFFLINE.online || navigator.onLine === false;
       job.bytes = progress.bytes || job.bytes || 0;
       job.percent = progress.percent || job.percent || 0;
@@ -6175,12 +6220,12 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
         offlineRemoveJob(job.id, false);
         try { await caches.delete(stageName); } catch {}
         OFFLINE.status = { text: `${target.title} was removed from the queue. Installed games and saves were not changed.`, tone: "good" };
-      } else if (aborted) {
-        job.state = "paused"; job.error = ""; job.reason = active.paused ? (connectionLost ? "offline" : "paused") : "interrupted";
-        OFFLINE.status = { text: `${target.title} paused. ${job.reason === "offline" ? "It will resume when you reconnect." : "Resume when you are ready."}`, tone: "good" };
-      } else if (connectionLost) {
+      } else if (connectionLost && !active.paused) {
         job.state = "paused"; job.error = ""; job.reason = "offline";
         OFFLINE.status = { text: `${target.title} paused because the connection was lost. It will resume when you reconnect.`, tone: "good" };
+      } else if (aborted) {
+        job.state = "paused"; job.error = ""; job.reason = active.paused ? "paused" : "interrupted";
+        OFFLINE.status = { text: `${target.title} paused. Resume when you are ready.`, tone: "good" };
       } else if (quota) {
         job.state = "failed"; job.reason = "";
         job.error = "Browser storage is full. Free space by removing a download or clearing unfinished downloads, then retry.";
@@ -6410,20 +6455,64 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     if (dialogIsOpen("tg-hub-dialog")) renderHub();
   }
   function offlineSetOnline(value) {
-    OFFLINE.online = value !== false;
+    if (OFFLINE.online === value) return;
+    OFFLINE.online = value;
+    proxyConnectionChanged(value);
+    if (!value && OFFLINE.active && !OFFLINE.active.paused && !OFFLINE.active.cancelled) {
+      OFFLINE.active.controller.abort();
+    }
     offlineApplyConnection();
+    if (value) offlineHandleReconnect().catch(() => {});
   }
-  // navigator.onLine can be stale in some browsers. Trust offline/online
-  // events and confirm the first state with one tiny same-origin HEAD request.
+  // A Wi-Fi connection can outlive its internet access. HEAD bypasses the
+  // service worker and a cached shell, even when the browser stays "online".
+  let connectionProbe = null;
+  let connectionTimer = 0;
+  let connectionFailures = 0;
+  let connectionCheckedAt = 0;
+  function offlineCancelProbe() {
+    clearTimeout(connectionTimer);
+    connectionTimer = 0;
+    connectionProbe?.controller.abort();
+    connectionProbe = null;
+  }
   async function offlineDetectConnection() {
-    if (navigator.onLine === false) { offlineSetOnline(false); return; }
-    try {
-      const response = await fetch(offlinePath("index.html"), { method: "HEAD", cache: "no-store", credentials: "omit" });
-      if (!response.ok) throw new Error("offline");
-      const becameOnline = !OFFLINE.online;
-      offlineSetOnline(true);
-      if (becameOnline) offlineHandleReconnect().catch(() => {});
-    } catch { offlineSetOnline(false); }
+    if (!O || !/^https?:$/.test(location.protocol)) return;
+    if (navigator.onLine === false) {
+      offlineCancelProbe();
+      offlineSetOnline(false);
+      return;
+    }
+    if (connectionProbe) return connectionProbe.promise;
+    clearTimeout(connectionTimer);
+    connectionTimer = 0;
+    const controller = new AbortController();
+    const probe = connectionProbe = { controller };
+    const timeout = setTimeout(() => controller.abort(), 6000);
+    probe.promise = (async () => {
+      let online = false;
+      try {
+        const response = await fetch(offlinePath("index.html"), {
+          method: "HEAD", cache: "no-store", credentials: "omit", redirect: "error", signal: controller.signal
+        });
+        online = response.ok;
+      } catch { /* A network failure or a timeout may have no browser event. */ }
+      finally { clearTimeout(timeout); }
+      // An older HEAD must never undo a newer browser offline event.
+      if (connectionProbe !== probe) return;
+      connectionProbe = null;
+      connectionCheckedAt = Date.now();
+      connectionFailures = online ? 0 : Math.min(5, connectionFailures + 1);
+      offlineSetOnline(online && navigator.onLine !== false);
+      if (document.hidden || navigator.onLine === false) return;
+      // Back off while unreachable. Keep idle tabs quiet, and avoid probing
+      // healthy connections repeatedly unless routing or downloads are active.
+      if (!online || prefs.proxy || OFFLINE.active) {
+        const wait = online ? 90000 : Math.min(60000, 5000 * 2 ** (connectionFailures - 1));
+        connectionTimer = setTimeout(offlineDetectConnection, wait);
+      }
+    })();
+    return probe.promise;
   }
   async function offlineAuditInstalled() {
     if (!O) return;
@@ -6500,7 +6589,8 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       if (dialogIsOpen("tg-offline-dialog")) renderOfflineGames();
       if (dialogIsOpen("tg-hub-dialog")) renderHub();
       return true;
-    } catch {
+    } catch (error) {
+      if (error?.name === "TypeError") offlineDetectConnection();
       OFFLINE.releaseError = "Could not check for new offline versions. Installed games still work.";
       return false;
     }
@@ -6929,6 +7019,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
   }
   async function openOfflineGames() {
     if (!O) return;
+    offlineDetectConnection();
     const dialog = ensureDialog("tg-offline-dialog", "Play without internet", "Offline Games");
     const shell = dialog.querySelector(".tg-sheet-shell");
     shell?.classList.remove("tg-sheet-small");
@@ -6997,6 +7088,16 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     }
   }
   function initOffline() {
+    window.addEventListener("online", () => {
+      if (!O || !/^https?:$/.test(location.protocol)) { proxyConnectionChanged(true); return; }
+      offlineCancelProbe();
+      offlineDetectConnection();
+    });
+    window.addEventListener("offline", () => {
+      offlineCancelProbe();
+      if (O) offlineSetOnline(false);
+      else proxyConnectionChanged(false);
+    });
     if (!O) return;
     offlineLoadLocalData();
     offlineRestoreQueue();
@@ -7007,8 +7108,13 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       if (homeSearch) { homeSearch.value = ""; homeSearch.focus({ preventScroll: true }); }
       offlineRenderHome();
     });
-    window.addEventListener("online", () => { offlineSetOnline(true); offlineHandleReconnect().catch(() => {}); });
-    window.addEventListener("offline", () => offlineSetOnline(false));
+    const checkOnReturn = () => {
+      if (!document.hidden && (!OFFLINE.online || Date.now() - connectionCheckedAt > 30000 ||
+          (prefs.proxy && !connectionTimer))) offlineDetectConnection();
+    };
+    window.addEventListener("focus", checkOnReturn);
+    window.addEventListener("pageshow", event => { if (event.persisted) checkOnReturn(); });
+    window.addEventListener("turbo:fail", offlineDetectConnection);
     window.addEventListener("beforeinstallprompt", event => {
       event.preventDefault();
       OFFLINE.installPrompt = event;
@@ -7020,11 +7126,13 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     });
     // A closing tab must not leave its download lock behind for the next visit.
     window.addEventListener("pagehide", () => {
+      offlineCancelProbe();
       const owner = OFFLINE.active && OFFLINE.active.owner;
       if (owner) offlineReleaseLock(owner);
     });
     window.addEventListener("turbo:save-written", event => { if (event.detail?.id) offlineHandleSaveWritten(event.detail.id).catch(() => {}); });
     document.addEventListener("visibilitychange", () => {
+      checkOnReturn();
       if (document.visibilityState !== "visible" || !OFFLINE.online) return;
       if (Date.now() - (OFFLINE.remoteCheckedAt || 0) > 5 * 60 * 1000) offlineCheckForRelease({ notify: true }).catch(() => {});
     });
@@ -7041,6 +7149,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       offlineRenderHome(); offlineRenderBanner(); offlineRenderNetStatus();
       if (dialogIsOpen("tg-hub-dialog")) renderHub();
       if (dialogIsOpen("tg-offline-dialog")) renderOfflineGames();
+      await offlineDetectConnection();
       if (OFFLINE.online) {
         try {
           await offlineCheckForRelease({ notify: false });
@@ -7049,7 +7158,6 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
         offlinePumpQueue();
         checkAchievements();
       }
-      offlineDetectConnection();
     })();
     if (!OFFLINE.supported) return;
     offlineSetupWorker();
@@ -9176,7 +9284,8 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
 
   // Track storage changes from other tabs for our own data.
   window.addEventListener("storage", event => {
-    if (event.storageArea !== localStorage) return;
+    try { if (event.storageArea !== localStorage) return; }
+    catch { return; }
     if (event.key === null || event.key === profileKey("plus:playlists")) {
       playlists = loadPlaylists();
       updatePlusBadges();
@@ -9225,7 +9334,15 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
   document.addEventListener("keydown", event => { if (event.key === "Escape" && document.getElementById("tg-levelup")) closeLevelUp(); });
   window.addEventListener("turbo:open", event => {
     if (event.detail?.item) { beginPlay(event.detail.item); hideSuggestions(); }
-    releaseAllTouchKeys(true);
+    // Back/Forward and rapid game switches can open the native player just
+    // as a reward appears. Keep its focus trap out of the running game.
+    if (activeLevelUp) {
+      pendingLevelUp = activeLevelUp;
+      closeLevelUp(false);
+      // The player calls showModal immediately after dispatching turbo:open.
+      queueMicrotask(showPendingLevelUp);
+    }
+    releaseAllTouchKeys();
     syncTouchControls();
     setTimeout(syncTouchControls, 90);
   });
@@ -9236,12 +9353,12 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
   window.addEventListener("turbo:close", () => {
     finishSession();
     setFocusMode(false);
-    releaseAllTouchKeys(true);
+    releaseAllTouchKeys();
     syncTouchControls();
   });
   window.addEventListener("turbo:leave-focus", () => setFocusMode(false));
   window.addEventListener("turbo:focus-toggle", () => { if (T.isGameOpen()) toggleFocusMode(); });
-  window.addEventListener("turbo:fail", event => { releaseAllTouchKeys(true); cancelFailedLaunch(event.detail?.item); syncTouchControls(); });
+  window.addEventListener("turbo:fail", event => { releaseAllTouchKeys(); cancelFailedLaunch(event.detail?.item); syncTouchControls(); });
   window.addEventListener("turbo:library", () => {
     checkAchievements();
     renderShelves();

@@ -127,7 +127,7 @@ async function auditCaches(page, origin) {
   if (!reportPath) reportPath = path.join("reports", `offline-boot-check-${testServer ? "local" : site.hostname + (site.port ? "-" + site.port : "")}.json`);
   report.site = site.origin;
   if (!testServer && site.protocol === "https:" && process.env.TURBO_NO_PROXY !== "1") {
-    blockProxy = createBlockProxy();
+    blockProxy = createBlockProxy(site);
     const proxyInfo = await blockProxy.started;
     report.proxy = proxyInfo.url;
   }

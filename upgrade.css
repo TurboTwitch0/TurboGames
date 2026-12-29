@@ -1441,6 +1441,42 @@ html[data-motion="on"]:not([data-lowpower="on"]) .tg-shelf-track > * { animation
 .tg-levelup-rewards li span { font-size: 15px; }
 .tg-levelup-bar { width: 100%; height: 7px; border-radius: 99px; background: var(--panel-raised); overflow: hidden; }
 .tg-levelup-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--lime), var(--violet)); transition: width .6s ease .15s; }
+/* Keep Continue and the reward list reachable above phone browser controls. */
+.tg-levelup {
+  grid-template-rows: minmax(0, 1fr);
+  padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  overflow: hidden;
+}
+.tg-levelup-card {
+  max-height: 100%;
+  min-height: 0;
+  min-width: 0;
+  grid-auto-rows: max-content;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+@media (max-height: 480px) {
+  .tg-levelup-card { gap: 6px; padding: 14px 16px; }
+  .tg-levelup-burst { display: none; }
+  .tg-levelup-card h2 { font-size: 24px; }
+  .tg-levelup-rewards { max-height: 26dvh; }
+}
+@media (max-height: 480px) and (min-width: 490px) {
+  .tg-levelup-card:has(.tg-levelup-rewards) {
+    width: min(640px, 100%);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    column-gap: 16px;
+    align-items: center;
+  }
+  .tg-levelup-card:has(.tg-levelup-rewards) > :not(.tg-levelup-rewards) { grid-column: 1; }
+  .tg-levelup-card .tg-levelup-rewards {
+    grid-area: 1 / 2 / span 6;
+    max-height: min(220px, 70dvh);
+    margin: 0;
+    align-content: center;
+    align-content: safe center;
+  }
+}
 @keyframes tg-levelup-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes tg-levelup-pop { 0% { opacity: 0; transform: translateY(18px) scale(.86); } 60% { opacity: 1; transform: translateY(-4px) scale(1.03); } 100% { opacity: 1; transform: none; } }
 @keyframes tg-levelup-star { 0% { transform: scale(.2) rotate(-40deg); opacity: 0; } 70% { transform: scale(1.18) rotate(10deg); opacity: 1; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
@@ -1769,7 +1805,7 @@ body.tg-keyboard-open .tg-sheet-head, body.tg-keyboard-open .mobile-filter-heade
   .tg-nav-sheet { margin-top: 4px; margin-bottom: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tg-nav-sheet[open] { animation: none; }
+  .tg-nav-sheet[open], .mobile-filter-dialog[open] { animation: none !important; transition: none !important; }
 }
 
 /* Larger, easier touch targets across new panels. */

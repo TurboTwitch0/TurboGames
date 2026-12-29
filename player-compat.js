@@ -796,15 +796,27 @@
     window.__turboMemoryIndexedDB = true;
   }
   // On-screen touch controls from the TurboGames player send key events here.
-  const touchPressed = new Set();
+  const touchPressed = new Map();
   const touchCodes = { ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Enter: 13, " ": 32, Escape: 27, Shift: 16, Tab: 9, z: 90, x: 88, Z: 90, X: 88, c: 67, C: 67, v: 86, V: 86 };
-  function dispatchTouchKey(key, down) {
+  function dispatchTouchKey(key, down, tap = false) {
     if (typeof key !== "string" || !key || key.length > 20) return;
+    const pressed = touchPressed.get(key);
     if (down) {
-      if (touchPressed.has(key)) return;
-      touchPressed.add(key);
+      // A second quick tap must produce a separate press, never a stale keyup.
+      if (pressed?.timer) dispatchTouchKey(key, false);
+      else if (pressed) return;
+      touchPressed.set(key, { since: performance.now(), timer: 0 });
     } else {
-      if (!touchPressed.has(key)) return;
+      if (!pressed) return;
+      if (pressed.timer) clearTimeout(pressed.timer);
+      // The sender and game run on different schedules. A busy game may
+      // receive both messages in the same frame. Measure the minimum hold
+      // here, without delaying long presses, gamepads or cancellations.
+      const remaining = tap ? 60 - (performance.now() - pressed.since) : 0;
+      if (remaining > 0) {
+        pressed.timer = setTimeout(() => dispatchTouchKey(key, false), remaining);
+        return;
+      }
       touchPressed.delete(key);
     }
     const code = key.length === 1 ? (key === " " ? "Space" : `Key${key.toUpperCase()}`) : key;
@@ -820,7 +832,7 @@
     } catch {}
   }
   function releaseTouchKeys() {
-    for (const key of [...touchPressed]) dispatchTouchKey(key, false);
+    for (const key of [...touchPressed.keys()]) dispatchTouchKey(key, false);
   }
   window.addEventListener("message", event => {
     if (event.source !== window.parent || event.origin !== config.parentOrigin) return;
@@ -828,7 +840,7 @@
     if (!data || typeof data.type !== "string") return;
     if (data.type === "turbogames:touch-release-all") { releaseTouchKeys(); return; }
     if (data.type !== "turbogames:touch-key" || typeof data.key !== "string") return;
-    dispatchTouchKey(data.key, Boolean(data.down));
+    dispatchTouchKey(data.key, Boolean(data.down), data.tap === true);
   });
   window.addEventListener("blur", releaseTouchKeys);
   window.addEventListener("pagehide", releaseTouchKeys);

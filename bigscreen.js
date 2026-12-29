@@ -313,24 +313,10 @@
   // Entry points.
   // ---------------------------------------------------------------------------
   function injectEntryPoints() {
-    const nav = $(".library-shortcuts");
-    if (nav && !$("#tg-bigscreen-button")) {
-      const button = el("button", {
-        type: "button", id: "tg-bigscreen-button", class: "library-shortcut tg-bigscreen-button",
-        title: "Open Big Screen Mode (B)", "aria-label": "Open Big Screen Mode", "aria-haspopup": "dialog"
-      });
-      button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span class="shortcut-label">Big Screen</span>';
-      button.addEventListener("click", () => openBigScreen());
-      const hubButton = $("#tg-hub-button");
-      if (hubButton && hubButton.parentElement === nav) nav.insertBefore(button, hubButton);
-      else nav.append(button);
-    }
-    const heroLinks = $(".hero-links");
-    if (heroLinks && !$("#tg-bigscreen-hero-button")) {
-      const button = el("button", { type: "button", id: "tg-bigscreen-hero-button", class: "starter-link tg-bigscreen-hero-button" }, "Big Screen Mode");
-      button.addEventListener("click", () => openBigScreen());
-      heroLinks.append(button);
-    }
+    // The header and hero reserve their buttons in the initial HTML so the
+    // surrounding controls stay in place while deferred scripts load.
+    $("#tg-bigscreen-button")?.addEventListener("click", () => openBigScreen());
+    $("#tg-bigscreen-hero-button")?.addEventListener("click", () => openBigScreen());
     const footerTools = $(".tg-footer-tools");
     if (footerTools && !$("[data-tg-bigscreen]")) {
       const button = el("button", { type: "button", "data-tg-bigscreen": "1", title: "Open Big Screen Mode" }, "Big Screen Mode");
@@ -1516,6 +1502,7 @@
     const entry = $("#tg-bigscreen-button") || $("#tg-bigscreen-hero-button");
     entry?.focus?.({ preventScroll: true });
     announce("Big Screen Mode closed.");
+    window.dispatchEvent(new CustomEvent("turbo:bigscreen-close"));
   }
 
   // ---------------------------------------------------------------------------

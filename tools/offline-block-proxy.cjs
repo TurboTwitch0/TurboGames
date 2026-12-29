@@ -7,7 +7,14 @@
 const http = require("node:http");
 const net = require("node:net");
 
-function createBlockProxy() {
+function createBlockProxy(site) {
+  const target = new URL(site);
+  // Keep the runner's configured HTTPS route. The local test switch closes
+  // the browser's sockets without changing the host network or reading TLS.
+  const relay = target.protocol === "https:" && process.env.HTTPS_PROXY ? new URL(process.env.HTTPS_PROXY) : null;
+  if (relay && (relay.protocol !== "http:" || relay.username || relay.password)) {
+    throw new Error("The offline test switch requires an HTTP CONNECT transport without credentials.");
+  }
   const state = { blocked: false, blockedConnections: 0, tunnels: 0, sockets: new Set() };
   const track = socket => {
     state.sockets.add(socket);
@@ -19,29 +26,34 @@ function createBlockProxy() {
       req.socket.destroy();
       return;
     }
-    let target;
-    try { target = new URL(req.url); } catch { res.writeHead(400, { "Content-Type": "text/plain" }); res.end("Bad proxy request"); return; }
-    if (target.protocol !== "http:") { res.writeHead(502, { "Content-Type": "text/plain" }); res.end("Only http and CONNECT are supported"); return; }
+    let url;
+    try { url = new URL(req.url); } catch { res.writeHead(400, { "Content-Type": "text/plain" }); res.end("Bad proxy request"); return; }
+    if (url.protocol !== "http:" || url.origin !== target.origin) { res.writeHead(403); res.end(); return; }
     const headers = { ...req.headers, host: target.host };
-    const upstream = http.request({ hostname: target.hostname, port: target.port || 80, path: target.pathname + target.search, method: req.method, headers }, response => {
+    const upstream = http.request({ hostname: target.hostname, port: target.port || 80, path: url.pathname + url.search, method: req.method, headers }, response => {
       res.writeHead(response.statusCode || 502, response.headers);
       response.pipe(res);
     });
     upstream.on("error", () => { try { res.writeHead(502, { "Content-Type": "text/plain" }); res.end("Proxy upstream error"); } catch {} });
     req.pipe(upstream);
   });
+  server.on("connection", track);
   server.on("connect", (req, clientSocket, head) => {
-    track(clientSocket);
     if (state.blocked) {
       state.blockedConnections += 1;
       clientSocket.end("HTTP/1.1 502 Bad Gateway\r\nConnection: close\r\n\r\n");
       return;
     }
-    const [host, portText] = String(req.url).split(":");
-    const port = Number(portText) || 443;
+    const host = target.hostname;
+    const port = Number(target.port) || 443;
+    if (target.protocol !== "https:" || req.url !== host + ":" + port) {
+      clientSocket.end("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n");
+      return;
+    }
     state.tunnels += 1;
-    const upstream = net.connect(port, host, () => {
-      clientSocket.write("HTTP/1.1 200 Connection Established\r\n\r\n");
+    const upstream = net.connect(relay ? Number(relay.port) || 80 : port, relay ? relay.hostname : host, () => {
+      if (relay) upstream.write(`CONNECT ${req.url} HTTP/1.1\r\nHost: ${req.url}\r\n\r\n`);
+      else clientSocket.write("HTTP/1.1 200 Connection Established\r\n\r\n");
       if (head && head.length) upstream.write(head);
       upstream.pipe(clientSocket);
       clientSocket.pipe(upstream);
@@ -50,6 +62,8 @@ function createBlockProxy() {
     const closeBoth = () => { try { clientSocket.destroy(); } catch {} try { upstream.destroy(); } catch {} };
     upstream.on("error", closeBoth);
     clientSocket.on("error", closeBoth);
+    upstream.on("close", closeBoth);
+    clientSocket.on("close", closeBoth);
   });
   const started = new Promise((resolve, reject) => {
     server.once("error", reject);

@@ -53,9 +53,13 @@ async function clickSetting(page, key, value) {
   await page.waitForFunction(({ key, value }) => window.TurboPerformance.getState().settings[key] === value, { key, value }, { timeout: 3000, polling: 50 });
 }
 async function openGame(page, id, title) {
-  await page.locator('#search').fill(title);
-  await page.waitForSelector(`#game-grid .game-card[data-game-id="${id}"] .card-launch`, { timeout: 10000, polling: 100 });
-  await page.locator(`#game-grid .game-card[data-game-id="${id}"] .card-launch`).first().click();
+  await Promise.all([
+    page.evaluate(() => new Promise(resolve => window.addEventListener('turbo:render', () => resolve(true), { once: true }))),
+    page.locator('#search').fill(title)
+  ]);
+  const card = page.locator(`#game-grid .game-card[data-game-id="${id}"]`).first();
+  await card.scrollIntoViewIfNeeded({ timeout: 10000 });
+  await card.locator('.card-launch').click();
   const handle = await page.waitForSelector('#game-dialog[open] #game-frame[srcdoc]', { timeout: 20000 });
   const frame = await handle.contentFrame();
   await frame.waitForFunction(() => window.__TURBO_PERF_STATE__, null, { timeout: 12000, polling: 100 });
@@ -120,7 +124,13 @@ async function testPresetsAndPersistence(browser) {
   const page = await context.newPage();
   const errors = trackErrors(page, []);
   await openHome(page);
-  check('61 supported original canvas games are reported', await page.evaluate(() => TurboPerformance.supportedCount()) === 61);
+  const canvasIds = require('../offline-manifest.json').games.filter(game => game.id !== 'little-match').map(game => game.id);
+  const supported = await page.evaluate(() => ({
+    count: TurboPerformance.supportedCount(),
+    items: TurboApp.items.map(({ id, playerAssets }) => ({ id, playerAssets }))
+  }));
+  assert.deepEqual(supported.items.filter(PF.supportsCanvasControls).map(item => item.id).sort(), canvasIds.sort());
+  check('All canvas games in the offline library are supported', supported.count === canvasIds.length);
   await openPerfPanel(page);
   const ui = await page.evaluate(() => ({
     presets: document.querySelectorAll('#tg-performance-dialog button[data-perf-preset]').length,

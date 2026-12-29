@@ -46,7 +46,7 @@ async function launch() {
       args: ["--no-sandbox"]
     });
   }
-  return pw[browserName].launch({ headless: true });
+  return pw[browserName].launch({ headless: true, executablePath: process.env.TURBO_BROWSER_PATH || undefined });
 }
 async function press(locator) {
   await locator.scrollIntoViewIfNeeded();
@@ -373,7 +373,14 @@ async function checkLoadingAndFullscreen(browser) {
   assert.ok(loading.fits, "Loading indicator fits the phone viewport");
   await page.locator("#player-loading").waitFor({ state: "hidden", timeout: 45000 });
   const frameHandle = await page.waitForSelector("#game-frame[srcdoc]", { timeout: 20000 });
-  assert.ok(await frameHandle.contentFrame(), "Game frame exists after loading completes");
+  const frame = await frameHandle.contentFrame();
+  assert.ok(frame, "Game frame exists after loading completes");
+  const gamepadAccess = await frame.evaluate(() => {
+    if (typeof navigator.getGamepads !== "function") return "unsupported";
+    return Array.isArray(navigator.getGamepads()) ? "available" : "invalid";
+  });
+  assert.notEqual(gamepadAccess, "invalid");
+  report.checks.push(`Flash gamepad API in the sandboxed player is ${gamepadAccess}. No hardware controller required.`);
   report.checks.push(`Loading indicator: shown during a delayed load (browser-throttled network), clock "${loading.elapsed}", tip shown, then hides when the game is ready.`);
 
   // Pseudo-fullscreen fallback in portrait and landscape.

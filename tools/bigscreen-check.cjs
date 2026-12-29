@@ -309,7 +309,8 @@ async function runBigScreenChecks({ page, baseUrl = site.href, outputPath = repo
     assert.equal((await info()).settingsOpen, false, "Escape should close button settings");
 
     await page.keyboard.press("g");
-    await page.waitForFunction(() => Boolean(document.fullscreenElement), null, { timeout: 5000 }).catch(() => {});
+    await page.waitForFunction(() => document.fullscreenElement &&
+      document.querySelector("#tg-bs-fullscreen").textContent === "Exit fullscreen", null, { timeout: 5000 });
     const fullOn = await page.evaluate(() => ({ full: Boolean(document.fullscreenElement), label: document.querySelector("#tg-bs-fullscreen").textContent }));
     assert.equal(fullOn.full, true, "Keyboard G should enter fullscreen when the browser allows it");
     assert.equal(fullOn.label, "Exit fullscreen");
@@ -675,6 +676,7 @@ async function runBigScreenChecks({ page, baseUrl = site.href, outputPath = repo
     assert.equal((await info()).selected, "skyline-sprint");
     report.details.gamesPlayed = ["glow-circuit", "skyline-sprint"];
     passed("A second game launches, plays with the controller and exits with keyboard menu navigation");
+    assert.equal(await page.locator("#tg-levelup").count(), 0, "A Passport level must not cover the controller library");
 
     // ------------------------------------------------------------ Native controller game
     await page.locator("#tg-bs-tab-native").click({ timeout: 5000 });

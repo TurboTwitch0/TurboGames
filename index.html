@@ -177,6 +177,7 @@
           <a id="tg-challenge-button" class="library-shortcut tg-challenge-button" href="challenge.html" aria-label="Open TurboGames Challenge a Friend" title="Challenge a Friend"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 12 20 5M18 3l2 2-2 2"/></svg><span class="shortcut-label">Challenge</span></a>
           <a id="tg-workshop-button" class="library-shortcut tg-workshop-button" href="workshop.html" aria-label="Open TurboGames Workshop" title="Workshop"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></svg><span class="shortcut-label">Workshop</span></a>
           <button id="tg-my-arcade-button" class="library-shortcut tg-my-arcade-button" type="button" data-tg-open="arcade" aria-label="Open My Arcade dashboard" aria-haspopup="dialog" title="My Arcade"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 8v8l8 5 8-5V8Zm0 0v18M4 8l8 5 8-5"/></svg><span class="shortcut-label">My Arcade</span></button>
+          <button type="button" id="tg-bigscreen-button" class="library-shortcut tg-bigscreen-button" title="Open Big Screen Mode (B)" aria-label="Open Big Screen Mode" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span class="shortcut-label">Big Screen</span></button>
           <button id="tg-hub-button" class="library-shortcut tg-hub-button" type="button" aria-label="Open Turbo Hub" aria-haspopup="dialog" title="Turbo Hub"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.6"/><rect x="14" y="4" width="6" height="6" rx="1.6"/><rect x="4" y="14" width="6" height="6" rx="1.6"/><rect x="14" y="14" width="6" height="6" rx="1.6"/></svg><span class="shortcut-label">Hub</span></button>
         </nav>
         <button id="tg-mobile-menu" class="tg-mobile-menu" type="button" aria-label="Open navigation menu" aria-controls="tg-nav-sheet" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
@@ -222,6 +223,7 @@
               <button id="hero-saved" class="starter-link" type="button" data-library-view="saved">Your saved picks</button>
               <button id="hero-stats" class="starter-link tg-open-stats" type="button">Your stats</button>
               <button id="hero-theme" class="starter-link tg-open-themes" type="button">Change theme</button>
+              <button type="button" id="tg-bigscreen-hero-button" class="starter-link tg-bigscreen-hero-button">Big Screen Mode</button>
             </div>
           </div>
           <div class="hero-showcase">
@@ -429,7 +431,9 @@
           <button id="return-to-collection" class="text-button" type="button">Back to collection</button>
         </div>
       </div>
-      <iframe id="game-frame" title="Game window" allow="autoplay; fullscreen; gamepad; clipboard-read; clipboard-write" allowfullscreen></iframe>
+      <!-- Use the browser's default gamepad policy. An explicit src-only
+           declaration rejects sandboxed srcdoc games in WebKit and Firefox. -->
+      <iframe id="game-frame" title="Game window" allow="autoplay; fullscreen; clipboard-read; clipboard-write" allowfullscreen></iframe>
       </div>
     </dialog>
     <div id="action-feedback" class="action-feedback" role="status" aria-live="polite" hidden></div>
