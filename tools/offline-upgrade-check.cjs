@@ -33,7 +33,7 @@ const KEY = {
 };
 const report = {
   passed: false,
-  method: `${engine} headless against tools/offline-test-server.cjs. The server drops all connections during offline reopens. ${silentReopen ? "No browser offline event on reopen." : "The browser also reports offline."} The mid-download test uses a browser offline event. Storage and quota faults are injected. No physical device.`,
+  method: `${engine} headless against tools/offline-test-server.cjs. The server drops all connections during offline reopens. ${silentReopen ? "No browser offline event on reopen." : "The browser also reports offline."} ${engine === "webkit" ? "Reopens use a disposable disk profile." : ""} The mid-download test uses a browser offline event. Storage and quota faults are injected. No physical device.`,
   startedAt: new Date().toISOString(),
   scenarios: [],
   consoleErrors: [],
@@ -56,6 +56,15 @@ async function launch() {
     executablePath: process.env.TURBO_BROWSER_PATH || fallback || undefined,
     headless: true,
     args: engine === "chromium" ? ["--no-sandbox"] : []
+  });
+}
+function contextForReopen(browser, options = { viewport: { width: 1320, height: 920 } }) {
+  // WebKit's private profiles can discard CacheStorage bodies when the last
+  // tab closes. Persistence tests need a temporary on-disk profile. Keep the
+  // same-tab tests in private mode to exercise unavailable storage APIs.
+  if (engine !== "webkit") return browser.newContext(options);
+  return pw.webkit.launchPersistentContext("", {
+    executablePath: process.env.TURBO_BROWSER_PATH || undefined, headless: true, ...options
   });
 }
 async function disconnectForReopen(server, context) {
@@ -374,6 +383,9 @@ const SCENARIOS = {
         assert.match(await page.locator("#tg-offline-storage-browser").innerText(), /doesn’t report available storage/);
         assert.equal(await page.locator("#tg-offline-storage-bar").isVisible(), false);
       }
+      if (!await page.evaluate(() => typeof navigator.storage?.persisted === "function")) {
+        assert.match(await page.locator("#tg-offline-persist-note").innerText(), /Private browsing can clear/);
+      }
       const glow = offlineCore.gameById(GLOW);
       const pocket = offlineCore.gameById("pocket-putt");
       const cover = glow.files[2];
@@ -457,7 +469,7 @@ const SCENARIOS = {
 
   async "offline play, real saved progress, offline high score, achievement, reconnect sync and removal safety"(server, browser) {
     server.clearFaults(); server.clearRequests();
-    const context = await browser.newContext({ viewport: { width: 1320, height: 920 } });
+    const context = await contextForReopen(browser);
     const bucket = { pages: [], label: "offline-save" };
     const origin = server.origin;
     try {
@@ -622,12 +634,7 @@ const SCENARIOS = {
 
   async "individual update notification, interrupted update safety, staged resume and updated offline play"(server, browser) {
     server.clearFaults(); server.clearRequests();
-    const viewport = { width: 1320, height: 920 };
-    // WebKit private contexts discard unreferenced CacheStorage entries on
-    // tab close. Use a temporary on-disk profile for the persistence check.
-    const context = engine === "webkit"
-      ? await pw.webkit.launchPersistentContext("", { executablePath: process.env.TURBO_BROWSER_PATH || undefined, headless: true, viewport })
-      : await browser.newContext({ viewport });
+    const context = await contextForReopen(browser);
     const bucket = { pages: [], label: "update" };
     const origin = server.origin;
     try {
@@ -765,7 +772,7 @@ const SCENARIOS = {
 
   async "same-size corrupt update is rejected and the installed level still plays offline"(server, browser) {
     server.clearFaults(); server.clearRequests();
-    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: engine !== "firefox" });
+    const context = await contextForReopen(browser, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: engine !== "firefox" });
     const bucket = { pages: [], label: "integrity" };
     const game = offlineCore.gameById(GLOW);
     const script = game.files[1];
@@ -815,7 +822,7 @@ const SCENARIOS = {
 
   async "damaged cache detection, repair and persistent storage"(server, browser) {
     server.clearFaults(); server.clearRequests();
-    const context = await browser.newContext({ viewport: { width: 1320, height: 920 } });
+    const context = await contextForReopen(browser);
     const bucket = { pages: [], label: "repair" };
     const origin = server.origin;
     try {
@@ -1041,7 +1048,7 @@ const SCENARIOS = {
 
   async "service worker release handoff, future-file bypass and preserved offline games"(server, browser) {
     server.clearFaults(); server.clearRequests();
-    const context = await browser.newContext({ viewport: { width: 1320, height: 920 } });
+    const context = await contextForReopen(browser);
     const bucket = { pages: [], label: "release" };
     const origin = server.origin;
     try {

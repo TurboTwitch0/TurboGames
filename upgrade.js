@@ -7116,7 +7116,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       el("p", { class: "tg-offline-note", id: "tg-offline-persist-note" },
         OFFLINE.persisted === true ? "Persistent storage is on. The browser keeps offline games when space is needed."
           : OFFLINE.persisted === false ? "Persistent storage is off. The browser may remove offline files when storage runs low."
-            : "Persistent storage status is not checked yet."),
+            : "This browser hasn’t confirmed it will keep downloads. Private browsing can clear them when you close the tab."),
       el("div", { class: "tg-offline-storage-actions" },
         navigator.storage?.persist && OFFLINE.persisted !== true ? el("button", { type: "button", class: "secondary-action tg-compact-action", id: "tg-offline-persist", onclick: offlineRequestPersist }, "Keep offline games on this device") : null,
         el("button", { type: "button", class: "secondary-action tg-compact-action", id: "tg-offline-clear-unfinished", disabled: Boolean(OFFLINE.active || OFFLINE.pumping), onclick: offlineClearUnfinished }, OFFLINE.queue.length ? `Clear unfinished downloads (${OFFLINE.queue.length})` : "Clear partial download files"),

@@ -66,7 +66,7 @@ The boot check starts its own local server when `TURBO_TEST_URL` is unset. It ve
 )
 ```
 
-This suite always uses a private local server. It can drop requests, serve a changed byte and hold an update halfway through. Tests check the previous game and saved progress, resumed downloads, storage limits and the service worker upgrade. The WebKit interruption check uses a temporary disk profile because a private tab may drop staging files on close. WebKit reopens pages during a server outage while the browser still reports a connection. Set `TURBO_SILENT_REOPEN=1` to exercise that case on other engines.
+This suite always uses a private local server. It can drop requests, serve a changed byte and hold an update halfway through. Tests check the previous game and saved progress, resumed downloads, storage limits and the service worker upgrade. WebKit tests that reopen pages use disposable disk profiles because closing a private tab can discard stored files. The same-tab tests use private contexts. WebKit reopens pages during a server outage while the browser still reports a connection. Set `TURBO_SILENT_REOPEN=1` to exercise that case on other engines.
 
 ## Elapsed time
 
