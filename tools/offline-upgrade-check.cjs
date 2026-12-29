@@ -590,9 +590,11 @@ const SCENARIOS = {
       const updateStage = Object.entries(staged).find(([name]) => name.startsWith("tg-offline-stage-glow-circuit-vfabcdef123456"));
       assert.ok(updateStage && updateStage[1].length === 1 && updateStage[1][0] === game.files[0], "first updated file is staged before interruption");
       await page.close();
-      gate.release();
 
       // Reopen the site: the interrupted update is detected and the old copy still plays offline.
+      // page.close() can return while the old renderer still handles network
+      // responses. Keep the file pending until the next page has restored
+      // the queue, so the test actually interrupts the second download.
       page = await newPage(context, bucket, "update-reopen");
       await page.goto(origin + "/", { waitUntil: "domcontentloaded" });
       await waitOnlineReady(page);
@@ -604,6 +606,8 @@ const SCENARIOS = {
       assert.equal(await page.locator(`[data-offline-job="${GLOW}"] .tg-offline-resume`).count(), 1);
       assert.equal((await registryEntry(page, GLOW)).version, game.version, "reopened site keeps the old installed version");
       assert.equal((await cacheEntries(page, oldEntryBefore.cache)).length, 3);
+      assert.deepEqual((await stageSnapshot(page))[updateStage[0]], [game.files[0]], "only the first file survived interruption");
+      gate.release();
       await closeDialog(page);
       server.blackout();
       await context.setOffline(true);
@@ -637,8 +641,10 @@ const SCENARIOS = {
       assert.notEqual(newEntry.cache, oldEntryBefore.cache);
       assert.equal((await cacheNames(page)).includes(oldEntryBefore.cache), false, "old cache is deleted only after the update succeeds");
       assert.equal((await cacheEntries(page, newEntry.cache)).length, 3);
-      const newHtml = await cacheText(page, newEntry.cache, game.files[0]);
-      assert.ok(newHtml.includes(fake.marker), "updated cache holds freshly fetched files");
+      for (const file of game.files) {
+        const cached = await cacheText(page, newEntry.cache, file);
+        assert.ok(cached === fake.bodies[file], "complete updated file in offline cache: " + file);
+      }
       assert.equal(newEntry.bytes, fake.bytes);
       assert.deepEqual(await stageSnapshot(page), {}, "update staging cache is removed after completion");
       const htmlRequests = server.requestsFor(game.files[0]).length;
@@ -646,7 +652,7 @@ const SCENARIOS = {
       const coverRequests = server.requestsFor(game.files[2]).length;
       assert.equal(htmlRequests, 2, "staged HTML from the interrupted update was reused after reload");
       assert.equal(jsRequests, 3, `expected 3 script requests across download, interruption and resume, received ${jsRequests}`);
-      assert.equal(coverRequests, 2, "cover was fetched once for the interrupted update attempt and once on resume");
+      assert.equal(coverRequests, 2, "cover was fetched once on initial install and once on resume");
       await closeDialog(page);
 
       // Close, go offline, reopen and play the updated copy.
