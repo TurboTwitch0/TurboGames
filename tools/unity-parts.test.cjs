@@ -333,6 +333,39 @@ function godotLoader(fetch) {
   return sandbox;
 }
 
+test("Godot mouse capture starts on click, handles denial and stays released after Escape", async () => {
+  const player = godotLoader(async () => new Response("ok"));
+  const events = new EventTarget();
+  player.document.addEventListener = events.addEventListener.bind(events);
+  const button = Object.assign(new EventTarget(), { textContent: "Click to control", hidden: true });
+  let attempts = 0;
+  const canvas = {
+    focus() {},
+    async requestPointerLock() {
+      if (++attempts === 1) throw new DOMException("Blocked", "NotAllowedError");
+      player.document.pointerLockElement = this;
+      events.dispatchEvent(new Event("pointerlockchange"));
+    }
+  };
+  player.offerGodotMouseCapture(canvas, button);
+  canvas.requestPointerLock();
+  assert.equal(attempts, 0);
+  assert.equal(button.hidden, false);
+  button.dispatchEvent(new Event("click"));
+  await delay(0);
+  assert.equal(attempts, 1);
+  assert.match(button.textContent, /retry/);
+  button.dispatchEvent(new Event("click"));
+  assert.equal(attempts, 2);
+  assert.equal(button.hidden, true);
+  player.document.pointerLockElement = null;
+  events.dispatchEvent(new Event("pointerlockchange"));
+  canvas.requestPointerLock();
+  assert.equal(attempts, 2);
+  assert.equal(button.hidden, false);
+  assert.equal(button.textContent, "Click to control");
+});
+
 test("Godot gets the original file names at startup and other fetches pass through", async () => {
   const requested = [];
   const progress = [];

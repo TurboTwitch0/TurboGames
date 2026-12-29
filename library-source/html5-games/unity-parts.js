@@ -374,6 +374,67 @@ async function startGodotBuild(engine, files, options) {
   }
 }
 
+// These standalone Godot exports request capture while booting. Godot does
+// not await the request. Offer a real user gesture instead of letting the
+// browser reject it. Only the game canvas opts in, never the parent page.
+function offerGodotMouseCapture(canvas, button) {
+  if (typeof canvas.requestPointerLock !== "function") return;
+  const request = canvas.requestPointerLock.bind(canvas);
+  const prompt = button.textContent;
+  let asked = false;
+  let pending = false;
+  function sync() {
+    pending = false;
+    button.hidden = !asked || document.pointerLockElement === canvas;
+    button.textContent = prompt;
+  }
+  function denied() {
+    sync();
+    button.textContent = "Mouse capture was blocked. Click to retry.";
+  }
+  canvas.requestPointerLock = () => {
+    if (asked) return;
+    asked = true;
+    sync();
+  };
+  button.addEventListener("click", () => {
+    if (pending || !asked || document.pointerLockElement === canvas) return;
+    pending = true;
+    canvas.focus({ preventScroll: true });
+    try { request()?.catch(denied); }
+    catch { denied(); }
+  });
+  document.addEventListener("pointerlockchange", sync);
+  document.addEventListener("pointerlockerror", denied);
+}
+
+// Use the same retryable download and exact URL matching as the regular
+// Godot player. An omitted part count denotes an unsplit file.
+function startSplitGodot({ executable, packParts, wasmParts, config = {} }) {
+  const canvas = document.getElementById("canvas");
+  const overlay = document.getElementById("status");
+  const notice = document.getElementById("status-notice");
+  const mouse = document.getElementById("capture-mouse");
+  if (mouse) offerGodotMouseCapture(canvas, mouse);
+  readyGodotEngine(async () => {
+    try {
+      notice.style.display = "block";
+      notice.textContent = "Starting " + document.title + "…";
+      const engine = new Engine({ args: [], canvasResizePolicy: 2, executable, ...config });
+      await startGodotBuild(engine, [
+        { path: executable + ".pck", count: packParts },
+        { path: executable + ".wasm", count: wasmParts }
+      ], { canvas, title: document.title });
+      overlay.hidden = true;
+      window.dispatchEvent(new Event("resize"));
+    } catch (error) {
+      console.error("Godot startup failed", error);
+      notice.textContent = "The game could not start. Use Restart game to try again.";
+      if (mouse) mouse.hidden = true;
+    }
+  });
+}
+
 // An early SDK callback is insufficient if the actual Unity build still
 // needs several files. Wait for both the loader script and the data.
 async function prepareUnityBuild(script, build, status, ready, controller) {
