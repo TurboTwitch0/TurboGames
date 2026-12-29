@@ -19,6 +19,7 @@ const REGISTRY_CACHE = C.REGISTRY_CACHE;
 const SHELL_KEY = new URL(C.REGISTRY_KEYS.shell, ORIGIN).href;
 const GAMES_KEY = new URL(C.REGISTRY_KEYS.games, ORIGIN).href;
 const shellPaths = new Set(C.SHELL_FILES);
+const gamePaths = new Set(C.GAMES.flatMap(game => game.files));
 
 function abs(path) { return new URL(path, ORIGIN).href; }
 function jsonResponse(value) {
@@ -191,12 +192,15 @@ self.addEventListener("fetch", event => {
   // Only navigation requests may carry a query string. Resource requests with
   // a query bypass the worker, so new cache-busted release files are untouched.
   if (url.search && !isNavigation) return;
+  // Ordinary catalog covers and online-only launchers have no offline copy.
+  // Leave those requests to the browser, including its normal image error path.
+  if (!isNavigation && !shellPaths.has(path) && !gamePaths.has(path)) return;
   // A fresh game download always requires the network. Avoid reading the
   // entire installed library after each game invalidates the registry.
   if (!isNavigation && !shellPaths.has(path) && (request.cache === "reload" || request.cache === "no-store")) return;
   event.respondWith((async () => {
     try {
-      const installed = path === "/" || path === "/index.html" ? null : await gameForPath(path);
+      const installed = gamePaths.has(path) ? await gameForPath(path) : null;
       if (installed) {
         // A fresh download or update asks for the network copy. Never return
         // the old cached file to an explicit reload/no-store request.
@@ -214,6 +218,12 @@ self.addEventListener("fetch", event => {
       if (isNavigation) {
         const cached = await cachedShell("/index.html");
         if (cached) return cached;
+      }
+      // A downloadable title can appear in a shelf before it is installed.
+      // Signal an ordinary image load failure to the card's fallback handler
+      // without rejecting respondWith() in WebKit when the network is down.
+      if (request.destination === "image" && error?.name === "TypeError") {
+        return new Response(null, { status: 503, headers: { "Cache-Control": "no-store" } });
       }
       throw error;
     }

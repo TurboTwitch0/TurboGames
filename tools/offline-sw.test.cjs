@@ -15,6 +15,7 @@ class FakeResponse {
     this.status = init.status ?? 200;
     this.ok = this.status >= 200 && this.status < 300;
     this.url = init.url || "";
+    this.headers = new Headers(init.headers);
   }
   async text() { return String(this.body ?? ""); }
   async json() { return JSON.parse(await this.text()); }
@@ -51,6 +52,7 @@ function boot({ cached = true, fetchResults = [], clock = globalThis } = {}) {
     TurboOfflineCore: {
       SHELL_VERSION: "test",
       SHELL_FILES: ["/index.html", "/app.js"],
+      GAMES: [{ files: ["/games/glow-circuit.html", "/assets/covers/arcade/glow-circuit.svg"] }],
       shellCacheName: version => `shell-${version}`,
       REGISTRY_CACHE: "tg-offline-registry",
       REGISTRY_KEYS: { shell: "/__tg_offline__/shell", games: "/__tg_offline__/games" },
@@ -69,8 +71,46 @@ function boot({ cached = true, fetchResults = [], clock = globalThis } = {}) {
   });
   context.importScripts = () => {};
   vm.runInContext(source, context, { filename: "sw.js" });
-  return { context, calls, store };
+  return { context, calls, store, listeners };
 }
+
+test("the service worker leaves online thumbnails and fresh game downloads to the browser", async () => {
+  const { listeners, calls } = boot();
+  const intercept = (path, cache = "default", mode = "same-origin") => {
+    let response;
+    listeners.fetch({
+      request: { url: origin + path, method: "GET", cache, mode },
+      respondWith(value) { response = value; }
+    });
+    return response;
+  };
+  assert.equal(intercept("/assets/covers/thumbs/other.webp"), undefined);
+  assert.equal(intercept("/library-source/html5-games/other.html"), undefined);
+  assert.equal(intercept("/assets/covers/arcade/glow-circuit.svg", "reload"), undefined);
+  assert.equal(intercept("/games/glow-circuit.html", "no-store"), undefined);
+  assert.equal(calls.length, 0);
+  assert.equal((await intercept("/assets/covers/arcade/glow-circuit.svg")).status, 200);
+  assert.equal((await intercept("/app.js", "reload")).status, 200);
+  assert.equal((await intercept("/?play=glow-circuit", "default", "navigate")).status, 200);
+  assert.equal(calls.length, 3);
+});
+
+test("an uninstalled cover fails as an image when offline and a game code error still propagates", async () => {
+  const { listeners } = boot({ fetchResults: [new TypeError("Load failed"), new TypeError("Load failed")] });
+  const read = (destination, path) => {
+    let response;
+    listeners.fetch({
+      request: { url: origin + path, method: "GET", cache: "default", mode: "no-cors", destination },
+      respondWith(value) { response = value; }
+    });
+    return response;
+  };
+  const result = await read("image", "/assets/covers/arcade/glow-circuit.svg");
+  assert.equal(result.status, 503);
+  assert.equal(result.headers.get("cache-control"), "no-store");
+  assert.equal(result.ok, false);
+  await assert.rejects(read("", "/games/glow-circuit.html"), /Load failed/);
+});
 
 test("a cached shell file wins over an HTTP error response from the network", async () => {
   const failing = new FakeResponse("server error", { status: 503, url: `${origin}/app.js` });
