@@ -14,6 +14,7 @@
     #loading.hidden { display: none; }
   </style>
   <script data-turbo-local src="unity-parts.js"></script>
+  <script src="../../vendor/games/leaf-storage.js"></script>
   <script>
     supportWindowedGameMaker();
     var SHA = '83ad015d330009ba801f662bce541bae5edb9e34';
@@ -91,29 +92,7 @@
         },
         delete: function() { return Promise.resolve(); }
       },
-      gameStorage: {
-        open: function(path) {
-          var prefix = 'gmsave:' + path + ':';
-          return {
-            path: path,
-            list: function() {
-              var entries = {};
-              for (var i = 0; i < localStorage.length; i++) {
-                var k = localStorage.key(i);
-                if (k && k.indexOf(prefix) === 0) {
-                  var name = k.slice(prefix.length);
-                  entries[name] = { timestamp: new Date(0), contents: localStorage.getItem(k) };
-                }
-              }
-              return Promise.resolve(entries);
-            },
-            getItem: function(name) { return Promise.resolve(localStorage.getItem(prefix + name)); },
-            setItem: function(name, data) { localStorage.setItem(prefix + name, data); return Promise.resolve(); },
-            removeItem: function(name) { localStorage.removeItem(prefix + name); return Promise.resolve(); },
-            close: function() {}
-          };
-        }
-      }
+      gameStorage: window.TurboLeafStorage
     };
 
     (function() {
