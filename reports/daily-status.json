@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-28T21:36:21.349090+00:00",
+  "checked_at": "2026-12-29T18:57:18.789558+00:00",
   "result": "attention",
   "catalog_entries": 3179,
   "local": {
@@ -9,165 +9,85 @@
     "launcher_files_scanned": 3163
   },
   "remote": {
-    "discovered": 3342,
-    "checked": 3342,
+    "discovered": 3306,
+    "checked": 3306,
     "skipped": 0,
     "counts": {
-      "reachable": 3284,
-      "connection-error": 17,
-      "http-error": 41
+      "reachable": 3292,
+      "http-error": 6,
+      "connection-error": 8
     },
-    "issues": 58
+    "issues": 14
   },
   "errors": [],
   "remote_issue_examples": [
     {
-      "source": "library-source/emulated/segaMD/clgarfcaughtinact.html",
+      "source": "library-source/html5-games/clblockblast.html",
+      "result": "http-error",
+      "status": 404
+    },
+    {
+      "source": "library-source/html5-games/clclashofvikings.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/html5-games/clsupersantakicker.html",
+      "result": "http-error",
+      "status": 404
+    },
+    {
+      "source": "library-source/html5-games/clkanyezone.html",
       "result": "connection-error",
       "status": null
     },
     {
-      "source": "library-source/html5-games/cljetrush.html",
-      "result": "http-error",
-      "status": 400
+      "source": "library-source/emulated/psx/clgta.html",
+      "result": "connection-error",
+      "status": null
     },
     {
-      "source": "library-source/html5-games/cljetrush.html",
-      "result": "http-error",
-      "status": 404
+      "source": "library-source/emulated/psx/clwipeout2097.html",
+      "result": "connection-error",
+      "status": null
     },
     {
-      "source": "library-source/html5-games/cljetrush.html",
-      "result": "http-error",
-      "status": 404
+      "source": "library-source/emulated/nds/clpokeblack.html",
+      "result": "connection-error",
+      "status": null
     },
     {
-      "source": "library-source/html5-games/cldtm.html",
-      "result": "http-error",
-      "status": 404
+      "source": "library-source/emulated/psx/clbushidoblade.html",
+      "result": "connection-error",
+      "status": null
     },
     {
-      "source": "library-source/html5-games/cldtm.html",
-      "result": "http-error",
-      "status": 404
+      "source": "library-source/html5-games/clnetattack.html",
+      "result": "connection-error",
+      "status": null
     },
     {
-      "source": "library-source/html5-games/Vs. Among Us Skeld Symphony.html",
-      "result": "http-error",
-      "status": 400
+      "source": "library-source/html5-games/clbottlecracks.html",
+      "result": "connection-error",
+      "status": null
     },
     {
-      "source": "library-source/html5-games/Vs. Among Us Skeld Symphony.html",
-      "result": "http-error",
-      "status": 404
+      "source": "library-source/emulated/pokemon/clpokeremnantsofwah.html",
+      "result": "connection-error",
+      "status": null
     },
     {
-      "source": "library-source/html5-games/clcamilla.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clcamilla.html",
+      "source": "library-source/html5-games/clcreaturecardidle.html",
       "result": "http-error",
       "status": 404
     },
     {
-      "source": "library-source/html5-games/clLSE.html",
+      "source": "library-source/html5-games/clcreaturecardidle.html",
       "result": "http-error",
       "status": 404
     },
     {
-      "source": "library-source/html5-games/clLSE.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clanemonesfall.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clanemonesfall.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clmonsterswing.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clmonsterswing.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clbill.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clbill.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clsayorisnotebook.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clsayorisnotebook.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clshaggy.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clshaggy.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clsilver.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clsilver.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clmegacd.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clmegacd.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/claftertheweek.html",
-      "result": "http-error",
-      "status": 400
-    },
-    {
-      "source": "library-source/html5-games/claftertheweek.html",
-      "result": "http-error",
-      "status": 404
-    },
-    {
-      "source": "library-source/html5-games/clfnfstridentcrisis.html",
-      "result": "http-error",
-      "status": 400
-    },
-    {
-      "source": "library-source/html5-games/clfnfstridentcrisis.html",
+      "source": "library-source/html5-games/clcreaturecardidle.html",
       "result": "http-error",
       "status": 404
     }
