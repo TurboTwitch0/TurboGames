@@ -1,6 +1,8 @@
 // Play the pinned GameMaker build through TurboGames. Only real pointer
 // input changes game state. Capture the menus for visual verification.
 const assert = require("node:assert/strict");
+const { createHash } = require("node:crypto");
+const { gunzipSync } = require("node:zlib");
 const { existsSync, mkdirSync, mkdtempSync, rmSync } = require("node:fs");
 const { join } = require("node:path");
 const { tmpdir } = require("node:os");
@@ -61,6 +63,43 @@ const routing = process.env.TURBO_ROUTING !== "off";
     await wait(160);
     await page.mouse.click(x, y, { delay: 320 });
   };
+  const reachField = async (label, allowMenu = true) => {
+    // The idle game may show rewards even on the first visit if software
+    // rendering stalls. Close the panel and wait for the live HUD.
+    for (let i = 0; i < 8; i++) {
+      const view = await screen();
+      if (view === "field") return;
+      if (view === "menu") {
+        assert.ok(allowMenu, "Gameplay unexpectedly returned to the menu");
+        await click(532, 597);
+      }
+      if (view === "panel") {
+        await capture(label);
+        await click(965, 218);
+      }
+      await wait(1800);
+    }
+    assert.equal(await screen(), "field", "Expected the playable field and its HUD");
+  };
+  const leafCounter = async () => {
+    // Only the white digits in the leaf counter. Discard the animated
+    // blades of grass and leaves behind the transparent HUD.
+    const bytes = await page.screenshot({ clip: { x: 998, y: 193, width: 60, height: 16 } });
+    const pixels = await page.evaluate(async data => {
+      const image = await createImageBitmap(new Blob([Uint8Array.from(atob(data), c => c.charCodeAt(0))]));
+      const ctx = new OffscreenCanvas(image.width, image.height).getContext("2d");
+      ctx.drawImage(image, 0, 0);
+      const rgba = ctx.getImageData(0, 0, image.width, image.height).data;
+      image.close();
+      const positions = [];
+      for (let i = 0; i < rgba.length; i += 4) {
+        if (Math.min(rgba[i], rgba[i+1], rgba[i+2]) > 215) positions.push(i / 4);
+      }
+      return positions;
+    }, bytes.toString("base64"));
+    assert.ok(pixels.length, "Leaf counter should be visible");
+    return pixels;
+  };
   const open = async () => {
     if (routing) await page.waitForFunction(() => TurboProxy.routingStatus().active);
     await page.evaluate(id => TurboApp.openItem(TurboApp.findItem(id)), id);
@@ -90,15 +129,17 @@ const routing = process.env.TURBO_ROUTING !== "off";
     }
     await open();
     await capture("start");
-    await click(532, 597);
-    await wait(1000);
-    await click(532, 597);
-    await wait(1400);
+    await reachField("initial-rewards");
+    await capture("field");
+    const initial = await leafCounter();
     // Sweep falling leaves off both edges of the field.
     for (const [i, y] of [220, 280, 340, 405, 478, 530, 610, 710].entries()) {
       await page.mouse.move(i % 2 ? 1052 : 220, y, { steps: 18 });
     }
+    await reachField("play-rewards", false);
     await capture("played");
+    assert.notDeepEqual(await leafCounter(), initial, "Sweeping the field should change the visible leaf count");
+    console.log("Leaf counter changed during play");
     await click(274, 165); // Options
     await wait(650);
     for (let i = 0; i < 2; i++) {
@@ -127,29 +168,33 @@ const routing = process.env.TURBO_ROUTING !== "off";
     page = await newPage("");
     assert.ok(await snapshot() === saved, "Save or backup changed across a full browser restart");
     const frame = await open();
-    // Check the complete binary file, including decompression, in the new game.
-    const restored = await frame.evaluate(async name => {
+    // Decode the stored copies independently and compare both complete
+    // files with what GameMaker receives from its filesystem adapter.
+    const expected = Object.entries(JSON.parse(saved)).filter(([name]) => /\/save\.dat(?:-1)?$/.test(name))
+      .map(([name, entry]) => {
+        const bytes = Buffer.from(entry.data, "base64");
+        const decoded = entry.gzip ? gunzipSync(bytes) : bytes;
+        assert.equal(decoded.length, entry.size);
+        return { name, size: entry.size, time: entry.time, digest: createHash("sha256").update(decoded).digest("hex") };
+      });
+    assert.equal(expected.length, 2);
+    const restored = await frame.evaluate(async names => {
       const storage = await window.oprt.gameStorage.open("/_savedata");
-      const file = await storage.get(name);
-      await storage.close();
-      return [file.contents.length, file.timestamp.getTime()];
-    }, primary.name);
-    assert.deepEqual(restored, [primary.size, primary.time]);
+      try {
+        return await Promise.all(names.map(async name => {
+          const file = await storage.get(name);
+          const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", file.contents));
+          const digest = Array.from(hash, n => n.toString(16).padStart(2, "0")).join("");
+          return { name, size: file.contents.length, time: file.timestamp.getTime(), digest };
+        }));
+      } finally { await storage.close(); }
+    }, expected.map(file => file.name));
+    assert.deepEqual(restored, expected);
+    console.log("Main save and backup matched after decompression and restart");
     await capture("load-menu");
-    // A slow first frame may swallow the click. A file on disk alone does
-    // not prove that the game accepted it. Require the playable HUD again.
-    let view = await screen();
-    for (let i = 0; i < 8 && view !== "field"; i++) {
-      if (view === "menu") await click(532, 597); // Load local save
-      if (view === "panel") {
-        await capture("rewards");
-        await click(965, 218); // Close Offline Rewards
-      }
-      await wait(1800);
-      view = await screen();
-    }
+    await reachField("rewards");
     await capture("resumed");
-    assert.equal(view, "field", "resuming must leave the menu and return to the playable field");
+    assert.notDeepEqual(await leafCounter(), initial, "The restored field should retain the collected leaves");
     assert.doesNotMatch(await page.locator("#game-dialog").innerText(), /loading error|failed to load/i);
     assert.deepEqual(errors, []);
     console.log("PASS", site.host, "routing", routing, "saved, reopened and read", primary.size, "bytes");
