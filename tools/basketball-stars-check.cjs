@@ -128,7 +128,7 @@ function readCourt() {
     async function startMatch() {
       await pause(900);
       await clickUntilState('gameplay', 1100, 760);
-      await waitForClock(56.5, true);
+      await waitForClock(59.6, true);
     }
     async function waitForClock(maxSeconds, dismissHelp = false) {
       const start = Date.now();
@@ -151,11 +151,18 @@ function readCourt() {
     await pause(700);
     await clickUntilState('randomstate', 640, 465);
     await startMatch();
+    // Anchor the opening drive to the visible clock. Software rendering
+    // can run slower than real time, even in a visible, focused tab.
+    const tipoff = await frame.evaluate(readCourt);
+    await page.keyboard.down('ArrowLeft');
+    try { await waitForClock(tipoff.clock - 1.1); }
+    finally { await page.keyboard.up('ArrowLeft'); }
+    await hold('l', 230);
+    await waitForClock(56.5);
     await capture('first-match');
-    await hold('ArrowLeft', 1000);
-    await hold('l', 270);
     await waitForClock(40);
     for (const move of [620, 360, 150]) {
+      if ((await frame.evaluate(readCourt)).score?.some(Boolean)) break;
       await hold('ArrowLeft', move);
       await hold('k', 100);
       await pause(2300);
@@ -167,6 +174,20 @@ function readCourt() {
       if ((await frame.evaluate(readCourt)).score?.some(Boolean)) break;
     }
 
+    // A tied clock starts another overtime period. Keep playing in that
+    // case instead of leaving both players idle through repeated ties.
+    for (let turn = 0; turn < 15 && await state() === 'gameplay'; turn++) {
+      const court = await frame.evaluate(readCourt);
+      if (court.score && court.score[0] !== court.score[1]) break;
+      if (!court.clock || court.clock < 1) { await pause(1200); continue; }
+      const right = turn % 2 === 0;
+      // Move the defender aside, then drive at the basket and try a shot.
+      await hold(right ? 'ArrowRight' : 'a', 830);
+      await hold(right ? 'd' : 'ArrowLeft', 1150);
+      await hold(right ? 'v' : 'k', 140);
+      await hold(right ? 'b' : 'l', 360);
+      await pause(1400);
+    }
     await waitForState('postmatchstate', 140000);
     const result = await (await frame.waitForFunction(() => {
       const state = window.Phaser.GAMES[0].state.getCurrentState();
@@ -195,6 +216,7 @@ function readCourt() {
       return;
     }
     await startMatch();
+    await waitForClock(56.5);
     await capture('rematch');
     assert.deepEqual(errors, []);
     assert.equal(new URL(page.url()).searchParams.get('play'), gameId);
