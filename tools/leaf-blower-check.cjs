@@ -1,7 +1,7 @@
 // Play the pinned GameMaker build through TurboGames. Only real pointer
 // input changes game state. Capture the menus for visual verification.
 const assert = require("node:assert/strict");
-const { existsSync, mkdirSync } = require("node:fs");
+const { existsSync, mkdirSync, mkdtempSync, rmSync } = require("node:fs");
 const { join } = require("node:path");
 const { tmpdir } = require("node:os");
 const { chromium } = require("playwright");
@@ -12,13 +12,15 @@ const directory = process.env.TURBO_ARTIFACT_DIR || tmpdir();
 const routing = process.env.TURBO_ROUTING !== "off";
 
 (async () => {
-  const browser = await chromium.launch({
+  const profile = mkdtempSync(join(tmpdir(), "tg-leaf-"));
+  const launch = () => chromium.launchPersistentContext(profile, {
+    viewport: { width: 1280, height: 834 }, deviceScaleFactor: 1,
     executablePath: process.env.TURBO_CHROMIUM || process.env.CHROME_EXE ||
       (existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : undefined),
     args: ["--no-sandbox", "--disable-dev-shm-usage", "--enable-unsafe-swiftshader", "--mute-audio"],
     ...(upstream ? { proxy: { server: upstream, bypass: "localhost,127.0.0.1" } } : {})
   });
-  const context = await browser.newContext({ viewport: { width: 1280, height: 834 }, deviceScaleFactor: 1 });
+  let context;
   const errors = [];
   const newPage = async route => {
     const page = await context.newPage();
@@ -69,13 +71,17 @@ const routing = process.env.TURBO_ROUTING !== "off";
     await wait(3800);
     return frame;
   };
-  const stored = () => page.evaluate(id => {
+  const snapshot = () => page.evaluate(id => {
     const item = JSON.parse(localStorage.getItem(TurboGameSaves.keyFor(id)) || "{}");
-    const files = JSON.parse(item.__turbo_leaf_files_v1 || "{}");
+    return item.__turbo_leaf_files_v1 || "{}";
+  }, id);
+  const stored = async () => {
+    const files = JSON.parse(await snapshot());
     return Object.entries(files).filter(([, entry]) => entry.data)
       .map(([name, entry]) => ({ name, size: entry.size, time: entry.time, chars: entry.data.length }));
-  }, id);
+  };
   try {
+    context = await launch();
     page = await newPage(routing ? "?panel=proxies" : "");
     if (routing) {
       await page.waitForFunction(() => TurboProxy.status().ok);
@@ -104,14 +110,22 @@ const routing = process.env.TURBO_ROUTING !== "off";
       const data = TurboGameSaves.read(id).__turbo_leaf_files_v1;
       return data && Object.keys(JSON.parse(data)).some(key => key.endsWith("/save.dat-1"));
     }, id, { timeout: 12000 });
-    const files = await stored();
-    const primary = files.find(file => file.name.endsWith("/save.dat"));
-    assert.ok(primary?.size > 0 && files.some(file => file.name.endsWith("/save.dat-1") && file.size > 0));
-    console.log("Saved", files.map(file => [file.name.split("/").pop(), file.size, file.chars]));
+    const before = (await stored()).find(file => file.name.endsWith("/save.dat"));
+    assert.ok(before?.size > 0);
+    // A new backup can arrive before the corresponding primary. Closing the
+    // player flushes pending writes, so compare the final snapshot on disk.
     await page.locator("#close-dialog").click();
-    await page.close();
+    await page.locator("#game-frame").waitFor({ state: "detached" });
+    const files = await stored();
+    const primary = files.find(file => file.name === before.name);
+    assert.ok(primary?.size > 0 && primary.time >= before.time);
+    assert.ok(files.some(file => file.name.endsWith("/save.dat-1") && file.size > 0));
+    const saved = await snapshot();
+    console.log("Saved", files.map(file => [file.name.split("/").pop(), file.size, file.chars]));
+    await context.close();
+    context = await launch();
     page = await newPage("");
-    assert.deepEqual((await stored()).find(file => file.name === primary.name), primary);
+    assert.ok(await snapshot() === saved, "Save or backup changed across a full browser restart");
     const frame = await open();
     // Check the complete binary file, including decompression, in the new game.
     const restored = await frame.evaluate(async name => {
@@ -143,5 +157,8 @@ const routing = process.env.TURBO_ROUTING !== "off";
     if (page) await capture("failed").catch(() => {});
     console.error(errors);
     throw error;
-  } finally { await browser.close(); }
+  } finally {
+    await context?.close();
+    rmSync(profile, { recursive: true, force: true });
+  }
 })().catch(error => { console.error(error); process.exitCode = 1; });
