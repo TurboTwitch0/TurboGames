@@ -5,6 +5,44 @@ const { chromium } = require("playwright");
 const site = process.env.TURBO_TEST_URL || "http://127.0.0.1:8002/";
 const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
 
+async function checkInterruptedLaunch(browser) {
+  // Hold one shared dependency until the player changes games. The second
+  // game must be able to fetch its own copy without waiting for the first.
+  const context = await browser.newContext({ serviceWorkers: "block" });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  let release;
+  const blocked = new Promise(resolve => { release = resolve; });
+  try {
+    const dependency = "**/vendor/games/source-recovery.js";
+    await page.route(dependency, async route => {
+      await blocked;
+      await route.continue().catch(() => {});
+    }, { times: 1 });
+    await page.goto(site, { waitUntil: "domcontentloaded" });
+    const open = slug => page.evaluate(id => {
+      TurboApp.openItem(TurboApp.findItem(id));
+    }, `library-source/html5-games/tgo-${slug}.html`);
+    const loading = page.waitForRequest(dependency);
+    await open("dark-maze");
+    await loading;
+    await open("darts-3000");
+    const frame = page.frameLocator("#game-frame");
+    const start = frame.locator(".tgo-mode-btn").first();
+    await start.press("Enter", { timeout: 15000 });
+    const canvas = frame.locator("#tgo-canvas");
+    await canvas.waitFor();
+    assert.equal(await canvas.evaluate(() => window.ORIGINAL_GAME), "darts-3000");
+    assert.equal(await page.locator("#game-frame").count(), 1);
+    assert.deepEqual(errors, []);
+    console.log("PASS", site, "switched games during an interrupted support download");
+  } finally {
+    release();
+    await context.close();
+  }
+}
+
 async function check(browser) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 834 } });
   const errors = [];
@@ -55,6 +93,9 @@ async function check(browser) {
     args: ["--no-sandbox", "--disable-dev-shm-usage", "--mute-audio"],
     ...(proxy ? { proxy: { server: proxy, bypass: "localhost,127.0.0.1" } } : {})
   });
-  try { await check(browser); }
+  try {
+    await checkInterruptedLaunch(browser);
+    await check(browser);
+  }
   finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

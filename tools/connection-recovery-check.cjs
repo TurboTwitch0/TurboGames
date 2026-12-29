@@ -66,8 +66,31 @@ function progress() {
     await page.locator("#tg-offline-search").fill("Glow Circuit");
     await page.locator('#tg-offline-dialog [data-offline-game="glow-circuit"] .tg-offline-download').tap();
     await page.waitForFunction(() => document.querySelector("#tg-offline-installed-count")?.textContent === "1");
+    const hockey = "library-source/html5-games/tgo-air-hockey.html";
+    await page.locator("#tg-offline-search").fill("Air Hockey Duel");
+    await page.locator(`#tg-offline-dialog [data-offline-game="${hockey}"] .tg-offline-download`).tap();
+    await page.waitForFunction(() => document.querySelector("#tg-offline-installed-count")?.textContent === "2");
     gate.block();
     assert.equal(await reachSite(page), -1, "an uncached network request must fail");
+    await page.close();
+    page = await newPage();
+    // Open a saved link before any page can discover the outage. The
+    // browser still reports online, and the sandbox cannot use the worker.
+    const link = new URL(site);
+    link.searchParams.set("play", hockey);
+    await page.goto(link.href, { waitUntil: "domcontentloaded" });
+    const air = page.frameLocator("#game-frame");
+    await air.locator(".tgo-mode-btn").first().tap();
+    await air.locator("#tgo-overlay").waitFor({ state: "hidden" });
+    const sheet = air.locator("#tgo-canvas");
+    await sheet.tap();
+    await page.waitForTimeout(500);
+    const match = await sheet.evaluate(() => [ORIGINAL_GAME, TGO.S.time, document.querySelectorAll("script[src]").length]);
+    assert.equal(match[0], "air-hockey");
+    assert.ok(match[1] > 0, "Air Hockey did not start");
+    assert.equal(match[2], 0, "A sandboxed script still needs the network");
+    assert.equal((await state(page)).browser, true);
+    console.log("PASS Air Hockey Duel cold offline deep link and touch input");
     await page.close();
     page = await newPage();
     await page.goto(site.href, { waitUntil: "domcontentloaded" });

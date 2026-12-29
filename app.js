@@ -1668,7 +1668,10 @@
     path => [new URL(path, document.baseURI).href, path]));
   async function playerAsset(path, signal) {
     if (playerAssets.has(path)) return playerAssets.get(path);
-    if (playerAssetLoads.has(path)) return playerAssetLoads.get(path);
+    // Switching games aborts the old fetch synchronously. Its rejected
+    // promise can still be in the map until the next microtask.
+    const prior = playerAssetLoads.get(path);
+    if (prior && !prior.signal?.aborted) return prior.load;
     const load = (async () => {
       const css = path.endsWith(".css");
       const mime = css ? /^text\/css\b/i : /^(?:application|text)\/(?:x-)?javascript\b/i;
@@ -1683,8 +1686,11 @@
       playerAssets.set(path, tag);
       return tag;
     })();
-    playerAssetLoads.set(path, load);
-    try { return await load; } finally { playerAssetLoads.delete(path); }
+    const pending = { load, signal };
+    playerAssetLoads.set(path, pending);
+    try { return await load; } finally {
+      if (playerAssetLoads.get(path) === pending) playerAssetLoads.delete(path);
+    }
   }
 
   // A hovered or focused card starts its page download early. The text is
@@ -2066,10 +2072,19 @@
           .replace(`<script defer src="arcade/${item.id}.js"><\/script>`, "")
           .replace("</body>", () => support.controls + support.game + "</body>");
       }
-      // In offline mode the service worker cannot serve requests made by a
-      // sandboxed frame. Inline same-origin game scripts that the offline
-      // cache already holds, so original games start without a network.
-      if (document.documentElement.dataset.offline === "on" || navigator.onLine === false) {
+      // A deep link can launch before the network probe has noticed an outage.
+      // Only the parent can read the installed scripts through the service
+      // worker. Resolve these first-party scripts there even when "online".
+      // Older downloaded launchers reference all seven bundles. Keep their
+      // original execution order while sharing each download across launches.
+      const arcadePath = "library-source/original-arcade/";
+      if (/^library-source\/html5-games\/tgo-[a-z0-9-]+\.html$/.test(item.source)
+          && base === new URL(arcadePath, document.baseURI).href) {
+        const scripts = [...html.matchAll(/<script src="(core|games-[a-z0-9-]+)\.js"><\/script>/g)];
+        const code = await Promise.all(scripts.map(tag => playerAsset(arcadePath + tag[1] + ".js", signal)));
+        if (activeNonce !== nonce) return;
+        scripts.forEach((tag, index) => { html = html.replace(tag[0], () => code[index]); });
+      } else if (document.documentElement.dataset.offline === "on" || navigator.onLine === false) {
         const tags = [...html.matchAll(/<script\b([^>]*?)\bsrc\s*=\s*["']([^"']+)["']([^>]*?)>\s*<\/script>/gi)];
         for (const tag of tags) {
           const attrs = tag[1] + tag[3];

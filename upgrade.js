@@ -6395,11 +6395,17 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     const count = Object.keys(OFFLINE.games).length;
     if (text) text.textContent = count ? `You are offline. ${count} downloaded ${count === 1 ? "game is" : "games are"} ready to play.` : "You are offline. Connect to the internet to download offline games.";
   }
+  let offlineGridPending = false;
   function offlineRenderHome() {
     const home = $("#tg-offline-home");
     if (!home) return;
     const offlineNow = !OFFLINE.online;
     home.hidden = !offlineNow;
+    // A deep link can start the game before the library finishes its audit.
+    // Keep the cards ready for Back, but don't decode the downloaded covers
+    // or replace an existing grid behind the player. Refresh it on close.
+    offlineGridPending = offlineNow && T.isGameOpen();
+    if (offlineGridPending && (!OFFLINE.loaded || home.querySelector("[data-offline-home-game]"))) return;
     const search = $("#tg-offline-home-search");
     if (search && search.value !== (OFFLINE.homeQuery || "")) search.value = OFFLINE.homeQuery || "";
     const clear = $("#tg-offline-home-clear");
@@ -6433,7 +6439,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       const best = offlineBest(id);
       const label = audit && audit.state === "damaged" ? "Repair when online" : ready ? "Ready offline" : "Update available";
       grid.append(el("article", { class: `tg-offline-home-card${ready ? "" : " is-update"}`, "data-offline-home-game": id },
-        el("img", { src: offlineCoverPath(game), alt: "", width: 56, height: 56, loading: "lazy" }),
+        el("img", { alt: "", width: 56, height: 56, loading: "lazy", decoding: "async", src: offlineGridPending ? null : offlineCoverPath(game) }),
         el("div", { class: "tg-offline-home-copy" },
           el("strong", {}, game.title),
           el("span", { class: "tg-offline-badges" },
@@ -7144,11 +7150,15 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       if (Date.now() - (OFFLINE.remoteCheckedAt || 0) > 5 * 60 * 1000) offlineCheckForRelease({ notify: true }).catch(() => {});
     });
     offlineApplyConnection();
+    // A full integrity check can read hundreds of files. Test the live
+    // connection in parallel so a silent disconnect is visible promptly.
+    const connection = offlineDetectConnection();
     offlineRefreshEstimate();
     if (navigator.storage?.persisted) navigator.storage.persisted().then(value => { OFFLINE.persisted = Boolean(value); if (dialogIsOpen("tg-offline-dialog")) renderOfflineGames(); }).catch(() => {});
     (async () => {
       try {
         await offlineReadRegistry();
+        if (offlineGridPending) offlineRenderHome();
         await offlineAuditInstalled();
         await offlineRefreshScoresFromSaves();
         await offlineCleanupOrphans();
@@ -7156,7 +7166,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       offlineRenderHome(); offlineRenderBanner(); offlineRenderNetStatus();
       if (dialogIsOpen("tg-hub-dialog")) renderHub();
       if (dialogIsOpen("tg-offline-dialog")) renderOfflineGames();
-      await offlineDetectConnection();
+      await connection;
       if (OFFLINE.online) {
         try {
           await offlineCheckForRelease({ notify: false });
@@ -9362,6 +9372,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     setFocusMode(false);
     releaseAllTouchKeys();
     syncTouchControls();
+    if (offlineGridPending) offlineRenderHome();
   });
   window.addEventListener("turbo:leave-focus", () => setFocusMode(false));
   window.addEventListener("turbo:focus-toggle", () => { if (T.isGameOpen()) toggleFocusMode(); });

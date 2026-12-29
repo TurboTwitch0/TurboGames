@@ -236,6 +236,7 @@ async function auditCaches(page, origin) {
       const details = await page.evaluate(() => ({
         title: document.querySelector("#dialog-title")?.textContent || "",
         recoveryHidden: Boolean(document.querySelector("#player-recovery")?.hidden),
+        coverRequests: performance.getEntriesByType("resource").filter(e => new URL(e.name).pathname.startsWith("/assets/covers/")).length,
         srcdocBytes: (document.querySelector("#game-frame")?.srcdoc || "").length,
         offline: document.documentElement.dataset.offline === "on",
         onlineLabel: document.querySelector("#tg-net-label")?.textContent
@@ -253,6 +254,7 @@ async function auditCaches(page, origin) {
       entry.title = details.title;
       entry.ms = Date.now() - started;
       entry.srcdocBytes = details.srcdocBytes;
+      entry.coverRequests = details.coverRequests;
       entry.check = { recoveryHidden: details.recoveryHidden, offline: details.offline, label: details.onlineLabel, ...visual };
       const rendered = visual.canvas || visual.bodyChildren >= 2;
       entry.ok = Boolean(details.offline && details.recoveryHidden && details.srcdocBytes > 0 && rendered && visual.hasContent && details.title);
@@ -260,12 +262,26 @@ async function auditCaches(page, origin) {
     } catch (error) {
       entry.ms = Date.now() - started;
       entry.reason = String(error.message || error).split("\n")[0].slice(0, 200);
+      entry.diagnostics = await page.evaluate(() => ({
+        player: document.querySelector("#game-dialog")?.innerText.slice(0, 240),
+        label: document.querySelector("#tg-net-label")?.textContent,
+        scriptBytes: document.querySelector("#game-frame")?.srcdoc?.length,
+        resources: performance.getEntriesByType("resource").length
+      })).catch(() => null);
     }
     report.games.push(entry);
     if (!entry.ok) report.failed.push(entry);
     console.log(`${entry.ok ? "PASS" : "FAIL"} ${game.id} ${entry.title ? `(${entry.title}) ` : ""}${entry.ms}ms${entry.reason ? " " + entry.reason : ""}`);
   }
   report.verifiedCount = report.games.filter(game => game.ok).length;
+  if (report.games.at(-1)?.ok) {
+    await page.locator("#close-dialog").click();
+    await page.waitForFunction(count => document.querySelectorAll("[data-offline-home-game] img[src]").length === count,
+      expectedGames.length, { timeout: 15000 });
+    report.offlineHome.cardsAfterPlay = await page.locator("[data-offline-home-game]").count();
+    assert.ok(report.games.every(game => !game.ok || game.coverRequests < expectedGames.length),
+      "The player downloaded an entire library of covers behind the game");
+  }
   report.verifiedTitles = report.games.filter(game => game.ok).map(game => ({ id: game.id, title: game.title }));
   report.networkCut = {
     contextOffline: true,

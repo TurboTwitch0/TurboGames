@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Add the original TurboGames Arcade games, covers and catalog metadata."""
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -56,7 +57,21 @@ GAMES = [
     ("mancala", "Mancala", ["puzzle", "strategy"], "Sow stones around fourteen pits and collect them in your store. Capture your opponent's side and finish with the most stones.", "Click or tap one of your six bottom pits to sow the stones."),
 ]
 
-SCRIPTS = ["core.js", "games-arcade.js", "games-action2.js", "games-puzzle1.js", "games-puzzle2.js", "games-racing.js", "games-sports.js", "games-extra.js"]
+def game_bundles():
+    """Find each game's registration so launchers only load their own code."""
+    bundles = {}
+    for path in sorted((ROOT / "library-source/original-arcade").glob("games-*.js")):
+        source = path.read_text(encoding="utf-8")
+        for game in re.findall(r'TGO\.def\(\{\s*id:\s*"([a-z0-9-]+)"', source):
+            if game in bundles:
+                raise ValueError(f"Duplicate game registration for {game}")
+            bundles[game] = path.name
+    missing = {game[0] for game in GAMES} - bundles.keys()
+    if missing:
+        raise ValueError(f"No game script found for {sorted(missing)}")
+    return bundles
+
+
 PALETTES = [
     ("#0b1b2b", "#0e5b66", "#d6ff64"), ("#160b24", "#55238a", "#ff8fd8"), ("#0a1b16", "#126b52", "#8cff98"),
     ("#1c0e12", "#7b2735", "#ffb86b"), ("#101426", "#273d7a", "#6ee7f2"), ("#1a1307", "#805a18", "#ffe66d"),
@@ -130,10 +145,11 @@ def main():
     art_path = ROOT / "artwork.json"
     artwork = json.loads(art_path.read_text(encoding="utf-8"))
     added = 0
+    bundles = game_bundles()
     for idx, (gid, title, genres, desc, controls) in enumerate(GAMES):
         item_id = f"library-source/html5-games/tgo-{gid}.html"
         wrapper = ROOT / "library-source/html5-games" / f"tgo-{gid}.html"
-        scripts = "".join(f'<script src="{name}"></script>' for name in SCRIPTS)
+        scripts = "".join(f'<script src="{name}"></script>' for name in ("core.js", bundles[gid]))
         wrapper.write_text(f'''<!doctype html>
 <html lang="en">
 <head>

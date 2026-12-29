@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "shell": "2026-12-29.1",
+  "shell": "2026-12-29.2",
   "games": [
     {
       "id": "pulsar-hockey",
@@ -267,8 +267,8 @@
     {
       "id": "library-source/html5-games/tgo-snake-arena.html",
       "title": "Snake Arena",
-      "version": "f34b3ddd7b2e3",
-      "bytes": 2345,
+      "version": "f579e956f6f1d",
+      "bytes": 2109,
       "files": [
         "/library-source/html5-games/tgo-snake-arena.html",
         "/assets/covers/arcade/tgo-snake-arena.svg"
@@ -277,8 +277,8 @@
     {
       "id": "library-source/html5-games/tgo-pong-duel.html",
       "title": "Pong Duel",
-      "version": "f6faecbecee23",
-      "bytes": 2337,
+      "version": "fb8a233a3b3de",
+      "bytes": 2101,
       "files": [
         "/library-source/html5-games/tgo-pong-duel.html",
         "/assets/covers/arcade/tgo-pong-duel.svg"
@@ -287,8 +287,8 @@
     {
       "id": "library-source/html5-games/tgo-brick-breaker-blitz.html",
       "title": "Brick Breaker Blitz",
-      "version": "f021688b1ab58",
-      "bytes": 2377,
+      "version": "f63eea7ea6ff9",
+      "bytes": 2141,
       "files": [
         "/library-source/html5-games/tgo-brick-breaker-blitz.html",
         "/assets/covers/arcade/tgo-brick-breaker-blitz.svg"
@@ -297,8 +297,8 @@
     {
       "id": "library-source/html5-games/tgo-star-defenders.html",
       "title": "Star Defenders",
-      "version": "f32c3ff8cd98f",
-      "bytes": 2357,
+      "version": "fc74b592d95e9",
+      "bytes": 2121,
       "files": [
         "/library-source/html5-games/tgo-star-defenders.html",
         "/assets/covers/arcade/tgo-star-defenders.svg"
@@ -307,8 +307,8 @@
     {
       "id": "library-source/html5-games/tgo-rock-blaster.html",
       "title": "Rock Blaster",
-      "version": "fa74df6a39e82",
-      "bytes": 2349,
+      "version": "fb612799e3bfa",
+      "bytes": 2113,
       "files": [
         "/library-source/html5-games/tgo-rock-blaster.html",
         "/assets/covers/arcade/tgo-rock-blaster.svg"
@@ -317,8 +317,8 @@
     {
       "id": "library-source/html5-games/tgo-jetpack-ascent.html",
       "title": "Jetpack Ascent",
-      "version": "fee6a7a416213",
-      "bytes": 2357,
+      "version": "fcbd79919af2a",
+      "bytes": 2121,
       "files": [
         "/library-source/html5-games/tgo-jetpack-ascent.html",
         "/assets/covers/arcade/tgo-jetpack-ascent.svg"
@@ -327,8 +327,8 @@
     {
       "id": "library-source/html5-games/tgo-frogger-crossing.html",
       "title": "Frogger Crossing",
-      "version": "f3f2ce901e70d",
-      "bytes": 2365,
+      "version": "f4c8e293e2037",
+      "bytes": 2129,
       "files": [
         "/library-source/html5-games/tgo-frogger-crossing.html",
         "/assets/covers/arcade/tgo-frogger-crossing.svg"
@@ -337,8 +337,8 @@
     {
       "id": "library-source/html5-games/tgo-fruit-slice.html",
       "title": "Fruit Slice",
-      "version": "f33fe56dc021e",
-      "bytes": 2345,
+      "version": "fd4d3ab53d90f",
+      "bytes": 2110,
       "files": [
         "/library-source/html5-games/tgo-fruit-slice.html",
         "/assets/covers/arcade/tgo-fruit-slice.svg"
@@ -347,8 +347,8 @@
     {
       "id": "library-source/html5-games/tgo-whack-a-mole.html",
       "title": "Whack-a-Mole",
-      "version": "f1a208992704c",
-      "bytes": 2203,
+      "version": "fa4977225ae41",
+      "bytes": 1968,
       "files": [
         "/library-source/html5-games/tgo-whack-a-mole.html",
         "/assets/covers/arcade/tgo-whack-a-mole.svg"
@@ -357,8 +357,8 @@
     {
       "id": "library-source/html5-games/tgo-lunar-lander.html",
       "title": "Lunar Lander",
-      "version": "f1377ab05661e",
-      "bytes": 2349,
+      "version": "f11f117276dfd",
+      "bytes": 2114,
       "files": [
         "/library-source/html5-games/tgo-lunar-lander.html",
         "/assets/covers/arcade/tgo-lunar-lander.svg"
@@ -367,8 +367,8 @@
     {
       "id": "library-source/html5-games/tgo-tank-duel.html",
       "title": "Tank Duel",
-      "version": "fa467927ea961",
-      "bytes": 2337,
+      "version": "f67a8ec359126",
+      "bytes": 2102,
       "files": [
         "/library-source/html5-games/tgo-tank-duel.html",
         "/assets/covers/arcade/tgo-tank-duel.svg"
@@ -377,8 +377,8 @@
     {
       "id": "library-source/html5-games/tgo-zombie-survival.html",
       "title": "Zombie Survival",
-      "version": "f13d6e3c70cd1",
-      "bytes": 2260,
+      "version": "f625434f1c053",
+      "bytes": 2025,
       "files": [
         "/library-source/html5-games/tgo-zombie-survival.html",
         "/assets/covers/arcade/tgo-zombie-survival.svg"
@@ -387,8 +387,8 @@
     {
       "id": "library-source/html5-games/tgo-dungeon-escape.html",
       "title": "Dungeon Escape",
-      "version": "f6a552d01294d",
-      "bytes": 2256,
+      "version": "f551de8623290",
+      "bytes": 2021,
       "files": [
         "/library-source/html5-games/tgo-dungeon-escape.html",
         "/assets/covers/arcade/tgo-dungeon-escape.svg"
@@ -397,8 +397,8 @@
     {
       "id": "library-source/html5-games/tgo-dark-maze.html",
       "title": "Dark Maze",
-      "version": "f5cae53c95b81",
-      "bytes": 2236,
+      "version": "fd6188fa2cad4",
+      "bytes": 2001,
       "files": [
         "/library-source/html5-games/tgo-dark-maze.html",
         "/assets/covers/arcade/tgo-dark-maze.svg"
@@ -407,8 +407,8 @@
     {
       "id": "library-source/html5-games/tgo-match-three.html",
       "title": "Match Three Gems",
-      "version": "f97bd61f7a48a",
-      "bytes": 3309,
+      "version": "f0d4d5a4107bb",
+      "bytes": 3074,
       "files": [
         "/library-source/html5-games/tgo-match-three.html",
         "/assets/covers/arcade/tgo-match-three.svg"
@@ -417,8 +417,8 @@
     {
       "id": "library-source/html5-games/tgo-tic-tac-toe.html",
       "title": "Tic-Tac-Toe",
-      "version": "f1402edfb11d8",
-      "bytes": 3148,
+      "version": "f6f9ce86a0dd3",
+      "bytes": 2913,
       "files": [
         "/library-source/html5-games/tgo-tic-tac-toe.html",
         "/assets/covers/arcade/tgo-tic-tac-toe.svg"
@@ -427,8 +427,8 @@
     {
       "id": "library-source/html5-games/tgo-connect-four.html",
       "title": "Connect Four",
-      "version": "f8b77181f9031",
-      "bytes": 3298,
+      "version": "f3c6e3bf9f317",
+      "bytes": 3063,
       "files": [
         "/library-source/html5-games/tgo-connect-four.html",
         "/assets/covers/arcade/tgo-connect-four.svg"
@@ -437,8 +437,8 @@
     {
       "id": "library-source/html5-games/tgo-memory-match.html",
       "title": "Memory Match",
-      "version": "f176aee6111b9",
-      "bytes": 3298,
+      "version": "f9856b0537a58",
+      "bytes": 3063,
       "files": [
         "/library-source/html5-games/tgo-memory-match.html",
         "/assets/covers/arcade/tgo-memory-match.svg"
@@ -447,8 +447,8 @@
     {
       "id": "library-source/html5-games/tgo-minesweeper.html",
       "title": "Minesweeper",
-      "version": "f194b77e36836",
-      "bytes": 3148,
+      "version": "f16cef04d6171",
+      "bytes": 2913,
       "files": [
         "/library-source/html5-games/tgo-minesweeper.html",
         "/assets/covers/arcade/tgo-minesweeper.svg"
@@ -457,8 +457,8 @@
     {
       "id": "library-source/html5-games/tgo-lights-out.html",
       "title": "Lights Out",
-      "version": "fa67881e3501e",
-      "bytes": 3290,
+      "version": "f93d96dc0953b",
+      "bytes": 3055,
       "files": [
         "/library-source/html5-games/tgo-lights-out.html",
         "/assets/covers/arcade/tgo-lights-out.svg"
@@ -467,8 +467,8 @@
     {
       "id": "library-source/html5-games/tgo-simon-says.html",
       "title": "Simon Says",
-      "version": "fa0167256fd29",
-      "bytes": 3290,
+      "version": "ffdb68e19c1f3",
+      "bytes": 3055,
       "files": [
         "/library-source/html5-games/tgo-simon-says.html",
         "/assets/covers/arcade/tgo-simon-says.svg"
@@ -477,8 +477,8 @@
     {
       "id": "library-source/html5-games/tgo-mini-sudoku.html",
       "title": "Mini Sudoku 4×4",
-      "version": "fa781f8d6ae09",
-      "bytes": 3304,
+      "version": "f9008075371fb",
+      "bytes": 3069,
       "files": [
         "/library-source/html5-games/tgo-mini-sudoku.html",
         "/assets/covers/arcade/tgo-mini-sudoku.svg"
@@ -487,8 +487,8 @@
     {
       "id": "library-source/html5-games/tgo-battleship.html",
       "title": "Battleship Grid",
-      "version": "f31fad610574f",
-      "bytes": 3305,
+      "version": "f1ede96482d6d",
+      "bytes": 3070,
       "files": [
         "/library-source/html5-games/tgo-battleship.html",
         "/assets/covers/arcade/tgo-battleship.svg"
@@ -497,8 +497,8 @@
     {
       "id": "library-source/html5-games/tgo-checkers.html",
       "title": "Checkers Classic",
-      "version": "fe89e78269006",
-      "bytes": 3306,
+      "version": "fe402467f9e7b",
+      "bytes": 3071,
       "files": [
         "/library-source/html5-games/tgo-checkers.html",
         "/assets/covers/arcade/tgo-checkers.svg"
@@ -507,8 +507,8 @@
     {
       "id": "library-source/html5-games/tgo-top-down-racer.html",
       "title": "Top-Down Racer",
-      "version": "f6d8c7b9f958d",
-      "bytes": 2400,
+      "version": "f25c9cf7bb56b",
+      "bytes": 2164,
       "files": [
         "/library-source/html5-games/tgo-top-down-racer.html",
         "/assets/covers/arcade/tgo-top-down-racer.svg"
@@ -517,8 +517,8 @@
     {
       "id": "library-source/html5-games/tgo-lane-rush.html",
       "title": "Lane Rush",
-      "version": "f61f484313267",
-      "bytes": 2380,
+      "version": "f6fd288f0495a",
+      "bytes": 2144,
       "files": [
         "/library-source/html5-games/tgo-lane-rush.html",
         "/assets/covers/arcade/tgo-lane-rush.svg"
@@ -527,8 +527,8 @@
     {
       "id": "library-source/html5-games/tgo-stunt-rider.html",
       "title": "Stunt Rider",
-      "version": "fc59f36be0638",
-      "bytes": 2388,
+      "version": "ff5c6369c2a6b",
+      "bytes": 2152,
       "files": [
         "/library-source/html5-games/tgo-stunt-rider.html",
         "/assets/covers/arcade/tgo-stunt-rider.svg"
@@ -537,8 +537,8 @@
     {
       "id": "library-source/html5-games/tgo-penalty-kick.html",
       "title": "Penalty Kick",
-      "version": "ff9ba2a078671",
-      "bytes": 2069,
+      "version": "fc0c495f755cb",
+      "bytes": 1833,
       "files": [
         "/library-source/html5-games/tgo-penalty-kick.html",
         "/assets/covers/arcade/tgo-penalty-kick.svg"
@@ -547,8 +547,8 @@
     {
       "id": "library-source/html5-games/tgo-hoops-shot.html",
       "title": "Hoops Shot",
-      "version": "f8ac760551c85",
-      "bytes": 2061,
+      "version": "f38b6f9ccec54",
+      "bytes": 1825,
       "files": [
         "/library-source/html5-games/tgo-hoops-shot.html",
         "/assets/covers/arcade/tgo-hoops-shot.svg"
@@ -557,8 +557,8 @@
     {
       "id": "library-source/html5-games/tgo-air-hockey.html",
       "title": "Air Hockey Duel",
-      "version": "ff958264e01fb",
-      "bytes": 2071,
+      "version": "f932881504a14",
+      "bytes": 1835,
       "files": [
         "/library-source/html5-games/tgo-air-hockey.html",
         "/assets/covers/arcade/tgo-air-hockey.svg"
@@ -567,8 +567,8 @@
     {
       "id": "library-source/html5-games/tgo-darts-3000.html",
       "title": "Darts 3000",
-      "version": "fa1be7a8326e5",
-      "bytes": 2061,
+      "version": "f7a7b83ff2d0a",
+      "bytes": 1825,
       "files": [
         "/library-source/html5-games/tgo-darts-3000.html",
         "/assets/covers/arcade/tgo-darts-3000.svg"
@@ -577,8 +577,8 @@
     {
       "id": "library-source/html5-games/tgo-rhythm-tap.html",
       "title": "Rhythm Tap",
-      "version": "ff01a5617552d",
-      "bytes": 2536,
+      "version": "fdf396925d88b",
+      "bytes": 2300,
       "files": [
         "/library-source/html5-games/tgo-rhythm-tap.html",
         "/assets/covers/arcade/tgo-rhythm-tap.svg"
@@ -587,8 +587,8 @@
     {
       "id": "library-source/html5-games/tgo-sokoban.html",
       "title": "Sokoban Warehouse",
-      "version": "f87ca406d8912",
-      "bytes": 3308,
+      "version": "fb834b3e32b5e",
+      "bytes": 3071,
       "files": [
         "/library-source/html5-games/tgo-sokoban.html",
         "/assets/covers/arcade/tgo-sokoban.svg"
@@ -597,8 +597,8 @@
     {
       "id": "library-source/html5-games/tgo-sliding-fifteen.html",
       "title": "Sliding Fifteen",
-      "version": "f41e4fe4bb1d2",
-      "bytes": 3310,
+      "version": "ffc38620e6a5b",
+      "bytes": 3073,
       "files": [
         "/library-source/html5-games/tgo-sliding-fifteen.html",
         "/assets/covers/arcade/tgo-sliding-fifteen.svg"
@@ -607,8 +607,8 @@
     {
       "id": "library-source/html5-games/tgo-code-breaker.html",
       "title": "Code Breaker",
-      "version": "fbd3e9cd3e6de",
-      "bytes": 3298,
+      "version": "f2620d56903b4",
+      "bytes": 3061,
       "files": [
         "/library-source/html5-games/tgo-code-breaker.html",
         "/assets/covers/arcade/tgo-code-breaker.svg"
@@ -617,8 +617,8 @@
     {
       "id": "library-source/html5-games/tgo-peg-solitaire.html",
       "title": "Peg Solitaire",
-      "version": "fa619be955671",
-      "bytes": 3302,
+      "version": "f0d6f905294f7",
+      "bytes": 3065,
       "files": [
         "/library-source/html5-games/tgo-peg-solitaire.html",
         "/assets/covers/arcade/tgo-peg-solitaire.svg"
@@ -627,8 +627,8 @@
     {
       "id": "library-source/html5-games/tgo-word-hunt.html",
       "title": "Word Hunt",
-      "version": "fcef956238a15",
-      "bytes": 3286,
+      "version": "f3c88e95b5151",
+      "bytes": 3049,
       "files": [
         "/library-source/html5-games/tgo-word-hunt.html",
         "/assets/covers/arcade/tgo-word-hunt.svg"
@@ -637,8 +637,8 @@
     {
       "id": "library-source/html5-games/tgo-block-cascade.html",
       "title": "Block Cascade",
-      "version": "ff911ccad70bf",
-      "bytes": 3302,
+      "version": "ffb218be45930",
+      "bytes": 3065,
       "files": [
         "/library-source/html5-games/tgo-block-cascade.html",
         "/assets/covers/arcade/tgo-block-cascade.svg"
@@ -647,8 +647,8 @@
     {
       "id": "library-source/html5-games/tgo-bomber-grid.html",
       "title": "Bomber Grid",
-      "version": "fc5f27300c4bc",
-      "bytes": 2345,
+      "version": "fd236cfeaf04a",
+      "bytes": 2108,
       "files": [
         "/library-source/html5-games/tgo-bomber-grid.html",
         "/assets/covers/arcade/tgo-bomber-grid.svg"
@@ -657,8 +657,8 @@
     {
       "id": "library-source/html5-games/tgo-sky-shield.html",
       "title": "Sky Shield",
-      "version": "f621213b21290",
-      "bytes": 2341,
+      "version": "fa3a58daaeb95",
+      "bytes": 2104,
       "files": [
         "/library-source/html5-games/tgo-sky-shield.html",
         "/assets/covers/arcade/tgo-sky-shield.svg"
@@ -667,8 +667,8 @@
     {
       "id": "library-source/html5-games/tgo-neon-pinball.html",
       "title": "Neon Pinball",
-      "version": "fe8ac10f402ee",
-      "bytes": 2349,
+      "version": "f6da96d3bc109",
+      "bytes": 2112,
       "files": [
         "/library-source/html5-games/tgo-neon-pinball.html",
         "/assets/covers/arcade/tgo-neon-pinball.svg"
@@ -677,8 +677,8 @@
     {
       "id": "library-source/html5-games/tgo-tower-stack.html",
       "title": "Tower Stack",
-      "version": "f853fb51bd973",
-      "bytes": 2345,
+      "version": "fa2500d47b0c9",
+      "bytes": 2108,
       "files": [
         "/library-source/html5-games/tgo-tower-stack.html",
         "/assets/covers/arcade/tgo-tower-stack.svg"
@@ -687,8 +687,8 @@
     {
       "id": "library-source/html5-games/tgo-mini-putt.html",
       "title": "Mini Putt",
-      "version": "f585d50d4dea0",
-      "bytes": 2057,
+      "version": "fe57058b88aeb",
+      "bytes": 1820,
       "files": [
         "/library-source/html5-games/tgo-mini-putt.html",
         "/assets/covers/arcade/tgo-mini-putt.svg"
@@ -697,8 +697,8 @@
     {
       "id": "library-source/html5-games/tgo-bowling.html",
       "title": "Ten Pin Bowling",
-      "version": "fd23541cc60d9",
-      "bytes": 2065,
+      "version": "ffdb2a94378e7",
+      "bytes": 1828,
       "files": [
         "/library-source/html5-games/tgo-bowling.html",
         "/assets/covers/arcade/tgo-bowling.svg"
@@ -707,8 +707,8 @@
     {
       "id": "library-source/html5-games/tgo-bullseye-archery.html",
       "title": "Bullseye Archery",
-      "version": "fd1d4dd9ebab8",
-      "bytes": 2085,
+      "version": "f0c41a9495fc4",
+      "bytes": 1848,
       "files": [
         "/library-source/html5-games/tgo-bullseye-archery.html",
         "/assets/covers/arcade/tgo-bullseye-archery.svg"
@@ -717,8 +717,8 @@
     {
       "id": "library-source/html5-games/tgo-alpine-slalom.html",
       "title": "Alpine Slalom",
-      "version": "f78e26240b010",
-      "bytes": 2396,
+      "version": "f8e2a7013c150",
+      "bytes": 2159,
       "files": [
         "/library-source/html5-games/tgo-alpine-slalom.html",
         "/assets/covers/arcade/tgo-alpine-slalom.svg"
@@ -727,8 +727,8 @@
     {
       "id": "library-source/html5-games/tgo-nitro-drag.html",
       "title": "Nitro Drag",
-      "version": "f83be5b15c749",
-      "bytes": 2384,
+      "version": "f4dea6101af91",
+      "bytes": 2147,
       "files": [
         "/library-source/html5-games/tgo-nitro-drag.html",
         "/assets/covers/arcade/tgo-nitro-drag.svg"
@@ -737,8 +737,8 @@
     {
       "id": "library-source/html5-games/tgo-mancala.html",
       "title": "Mancala",
-      "version": "f645177cadced",
-      "bytes": 3132,
+      "version": "f20680dced35a",
+      "bytes": 2895,
       "files": [
         "/library-source/html5-games/tgo-mancala.html",
         "/assets/covers/arcade/tgo-mancala.svg"

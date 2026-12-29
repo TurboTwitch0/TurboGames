@@ -36,6 +36,23 @@ test("offline game list has at least ten original games and every file exists", 
   assert.equal(glasses.length, 0, "no emulator, Flash, third-party or native IndexedDB games are listed");
 });
 
+test("each shared arcade launcher references only the core and the bundle that registers it", () => {
+  const games = core.listGames().filter(game => game.id.includes("/tgo-"));
+  assert.ok(games.length >= 48);
+  for (const game of games) {
+    const html = fs.readFileSync(path.join(root, game.id), "utf8");
+    const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(match => match[1]);
+    assert.equal(scripts.length, 2, game.title);
+    assert.equal(scripts[0], "core.js");
+    assert.match(scripts[1], /^games-[a-z0-9-]+\.js$/);
+    for (const file of scripts) assert.ok(core.SHELL_FILES.includes("/library-source/original-arcade/" + file));
+    const source = fs.readFileSync(path.join(root, "library-source/original-arcade", scripts[1]), "utf8");
+    const id = path.basename(game.id, ".html").slice(4);
+    assert.ok(html.includes(`window.ORIGINAL_GAME="${id}"`), game.title);
+    assert.ok(source.includes(`id: "${id}", title:`), game.title);
+  }
+});
+
 test("shell list exists and contains only first-party app files", () => {
   assert.ok(core.SHELL_FILES.length > 20);
   let bytes = 0;
