@@ -152,7 +152,15 @@ async function setup(fixture, options = {}) {
 const proxyPath = raw => `/api/proxy?url=${encodeURIComponent(raw)}`;
 
 let fixture;
-test.before(async () => { fixture = await startFixture(); });
+test.before(async () => {
+  fixture = await startFixture();
+  // Node loads its fetch implementation lazily. Verify the loopback fixture
+  // before timing gateway requests so initialization on busy CI does not use
+  // up the 250 ms reserved for the upstream and its response body.
+  const probe = await fetch(`http://127.0.0.1:${fixture.port}/probe.js`);
+  assert.equal(probe.status, 200);
+  assert.equal(await probe.text(), "/* probe ok */");
+});
 test.after(async () => { await stopServer(fixture.server); });
 
 test("target validation blocks schemes, credentials, ports, private hosts, bad paths and active files", async () => {
