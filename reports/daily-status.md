@@ -1,6 +1,6 @@
 # Daily TurboGames refresh
 
-Checked at: 2026-12-29T18:57:18.789558+00:00
+Checked at: 2026-12-30T23:19:48.855509+00:00
 
 Result: **attention**.
 
@@ -10,8 +10,8 @@ Result: **attention**.
 | Local catalog/source/image problems | 0 |
 | Required launcher resource problems | 0 |
 | Inline JavaScript syntax failures | 0 |
-| Fresh remote URL checks | 3306 / 3306 |
-| Remote URLs requiring attention | 14 |
+| Fresh remote URL checks | 3285 / 3285 |
+| Remote URLs requiring attention | 3 |
 | Remote URLs deferred or skipped | 0 |
 
 The existing catalog and local artwork mappings are rebuilt. No new games are imported.
@@ -22,17 +22,6 @@ Full reports are attached to the GitHub Actions run as the daily-refresh-reports
 
 ## Remote issues (sample)
 
-- library-source/html5-games/clblockblast.html: http-error (HTTP 404)
-- library-source/html5-games/clclashofvikings.html: http-error (HTTP 403)
-- library-source/html5-games/clsupersantakicker.html: http-error (HTTP 404)
-- library-source/html5-games/clkanyezone.html: connection-error
-- library-source/emulated/psx/clgta.html: connection-error
-- library-source/emulated/psx/clwipeout2097.html: connection-error
 - library-source/emulated/nds/clpokeblack.html: connection-error
-- library-source/emulated/psx/clbushidoblade.html: connection-error
 - library-source/html5-games/clnetattack.html: connection-error
 - library-source/html5-games/clbottlecracks.html: connection-error
-- library-source/emulated/pokemon/clpokeremnantsofwah.html: connection-error
-- library-source/html5-games/clcreaturecardidle.html: http-error (HTTP 404)
-- library-source/html5-games/clcreaturecardidle.html: http-error (HTTP 404)
-- library-source/html5-games/clcreaturecardidle.html: http-error (HTTP 404)
