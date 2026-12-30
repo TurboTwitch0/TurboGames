@@ -342,13 +342,46 @@
       window.requestAnimationFrame(forceRefresh);
     }
 
+    // The game's periodic save runs every ten ticks. Commit completed
+    // purchases and card moves too, before the player can close the frame.
+    let actionSave;
+    function saveAction() {
+      clearTimeout(actionSave);
+      const app = window.AppComponent?.instance;
+      if (!app?.gameState || app.isProcessingOfflineProgress || !app.gameTickInterval) return;
+      try {
+        const previous = localStorage.getItem('gameData');
+        // Reset clears this key just before navigating away.
+        if (previous === '') return;
+        if (previous && !JSON.parse(previous)?.saveDataVersion) return;
+        app.saveGame();
+      } catch { window.dispatchEvent(new Event('turbogames:temporary-saves')); }
+    }
+    for (const type of ['click', 'change', 'drop', 'dragend']) {
+      document.addEventListener(type, () => {
+        clearTimeout(actionSave);
+        actionSave = setTimeout(saveAction, 0);
+      }, true);
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) saveAction();
+    });
+
     function updateScaleFactor() {
       const outerContainer = document.getElementById('outer-container');
       const windowHeight = window.innerHeight;
       const windowWidth = window.innerWidth;
 
-      // Calculate the scale factor based on the window dimensions
-      window.scaleFactor = Math.min(windowWidth / 1024, windowHeight / 576);
+      // Only rearrange the intro arena and its shop. Other realms have
+      // their own grids, dialogs and drag targets.
+      const board = outerContainer.querySelector('.cards-in-play-container');
+      const arena = outerContainer.querySelector('#arenaTab.active') && board?.style.marginLeft === '500px';
+      const shop = outerContainer.querySelector('#shopTab.active') && outerContainer.querySelector('shop-arena1');
+      const stack = windowWidth < 720 && windowHeight > windowWidth * 1.12 && (arena || shop);
+      outerContainer.classList.toggle('card-stack', !!stack);
+      window.scaleFactor = stack
+        ? Math.min(windowWidth / 570, windowHeight / 1110)
+        : Math.min(windowWidth / 1024, windowHeight / 576);
 
       // Apply the scale to the container
       outerContainer.style.setProperty('--scale-factor', window.scaleFactor);
@@ -361,10 +394,44 @@
 
       // Add your event listeners here
       window.addEventListener('resize', updateScaleFactor);
-      updateScaleFactor(); // Trigger scale factor calculation on load
+      updateScaleFactor();
+      const root = document.getElementById('outer-container');
+      // Ignore card animations, income counters and our own scaling changes.
+      const layout = new MutationObserver(changes => {
+        if (changes.some(({ target }) => target.matches('#arenaTab, #shopTab, .cards-in-play-container, .main-container, .app-container, app-root'))) {
+          updateScaleFactor();
+        }
+      });
+      layout.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style'] });
     });
   </script>
   <link rel="stylesheet" href="styles.107409f11aa7878723d0.css">
+  <style>
+    #outer-container.card-stack, #outer-container.card-stack .app-container { width: 570px; height: 1110px; }
+    #outer-container.card-stack .app-container { background-size:cover; background-position:center }
+    #outer-container.card-stack .header { width:546px; height:72px; flex-flow:row wrap; gap:6px; align-content: center; }
+    #outer-container.card-stack .main-container { width:570px; top:94px; height:980px; }
+    #outer-container.card-stack .main-container .card-collection-container { left:70px; top:536px; height:357px; background:#ffffff36; }
+    #outer-container.card-stack .main-container .collection-controls-container { left:70px; top:904px; }
+    #outer-container.card-stack .tooltip-container { width:566px; top:1078px; }
+    #outer-container.card-stack .playmat-controls-container { left:135px; }
+    #outer-container.card-stack .dimBackground, #outer-container.card-stack .income-popup-div { width:570px; height:1110px; }
+    #outer-container.card-stack .header .header-resource { min-width:135px; width:158px; }
+    #outer-container.card-stack .header .progress-bar-header { width:360px; height:28px; }
+    #outer-container.card-stack .main-container .cards-in-play-container { width:510px; transform:translateX(85px); }
+    #outer-container.card-stack shop-arena1 .purchase-multiplier { left:160px; top:18px; transform:scale(1.35); transform-origin:top left; width:200px; }
+    #outer-container.card-stack shop-arena1 > div:has(booster-pack-purchaser) {
+      display:grid !important; grid-template-columns:repeat(3, 1fr); gap:32px 0;
+      padding:90px 22px 58px !important; justify-items:center;
+    }
+    #outer-container.card-stack shop-arena1 booster-pack-purchaser { transform:scale(1.16); }
+    #outer-container.card-stack shop-arena1 > .nine-sliced-framed-button { margin-left:55px !important; }
+    #outer-container.card-stack .dimBackground .offline-progress { left:50%; top:50%; transform:translate(-50%, -50%); width:340px; max-height:876px; }
+    #outer-container.card-stack .dimBackground .offline-progress .close-div { transform:scale(1.45); }
+    #outer-container.card-stack .booster-pack-cards-received { left:50%; top:37%; transform:translate(-50%, -50%) scale(.84); }
+    #outer-container.card-stack shop-arena1 .booster-pack-opening { left:235px; }
+
+  </style>
 </head>
 
 <body onload="forceRefresh();">
@@ -468,11 +535,8 @@
   </script>
   <script src="runtime-es2015.858f8dd898b75fe86926.js" type="module"></script>
   <script src="polyfills-es2015.27661dfa98f6332c27dc.js" type="module"></script>
-  <script src="runtime-es5.741402d1d47331ce975c.js" nomodule></script>
-  <script src="polyfills-es5.4e06eb653a3c8a2d581f.js" nomodule></script>
   <script src="scripts.f5aff390d16a45f85571.js"></script>
   <script src="main-es2015.fd0d993ee3c3f8a75003.js" type="module"></script>
-  <script src="main-es5.737585da9b34a82c2957.js" nomodule></script>
 </body>
 
 </html>

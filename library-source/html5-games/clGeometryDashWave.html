@@ -1,63 +1,24 @@
-<!DOCTYPE html>
-<html lang="en-us">
+<!doctype html>
+<html lang="en">
 <head>
-<meta charset="utf-8"/>
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Ryguy1375/RyGuy1375.github.io@main/style.css"/>
-<style>
-    canvas:focus { outline: none; }
-    html, body {
-        padding: 0; margin: 0; overflow: hidden;
-        overscroll-behavior: none;
-        -webkit-touch-callout: none; -webkit-user-select: none;
-        -khtml-user-select: none; -moz-user-select: none;
-        -ms-user-select: none; user-select: none;
-        -webkit-tap-highlight-color: rgba(0,0,0,0);
-        height: 100%; min-height: 100%;
-        height: 100vh; min-height: 100vh;
-        position: fixed; left: 0; top: 0; right: 0; bottom: 0;
-        touch-action: none; width: 100%;
-        -webkit-overflow-scrolling: auto;
-    }
-    #unity-container, #loading-cover {
-        overflow: hidden;
-        touch-action: none;
-    }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Also Geometry Dash Wave</title>
+  <script data-turbo-local src="unity-parts.js"></script>
+  <base href="https://cdn.jsdelivr.net/gh/bodrumkat/67@2a16bcdeb73a0b698561c85a28da120828bf791e/">
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #080a0f; }
+    canvas { display: block; touch-action: none; outline: 0; }
+  </style>
 </head>
-<body class="dark" style="background: rgb(0,0,0);">
-
-<div id="unity-container" class="unity-desktop">
-    <canvas id="unity-canvas" tabindex="-1"></canvas>
-</div>
-
-<div id="loading-cover" style="display:none;">
-    <div id="unity-loading-bar">
-        <div id="unity-logo">
-            <img src="https://cdn.jsdelivr.net/gh/RyGuy1375/RyGuy1375.github.io@main/Images/Logo.gif"/>
-        </div>
-        <div id="unity-progress-bar-empty" style="display:none;">
-            <div id="unity-progress-bar-full"></div>
-        </div>
-        <div class="spinner"></div>
-    </div>
-</div>
-
+<body>
+  <div id="unity-container">
+    <canvas id="unity-canvas" width="960" height="540" tabindex="0" aria-label="Also Geometry Dash Wave"></canvas>
+  </div>
+  <div id="loading-text">Loading Also Geometry Dash Wave…</div>
 <script>
-alert("Known issue: this game crashes after finishing any level. Reports about this will be ignored. Your progress still gets saved. Also this does not work on CodeBeautify for reasons that I don't know.");
-/* ============================================================
-   CONFIG
-   ============================================================ */
-const BUILD_URL  = "https://cdn.jsdelivr.net/gh/RyGuy1375/RyGuy1375.github.io@main/Build";
-const DATA_FILE  = "attNew2026 (49).data.br";
-const WASM_FILE  = "attNew2026 (49).wasm.br";
-const DATA_PARTS = 8;
-const WASM_PARTS = 6;
+const canvas = document.getElementById('unity-canvas');
 
-/* ============================================================
-   GLOBALS
-   ============================================================ */
 const NO_DATA = 'no data';
 
 var initYSDK      = true;
@@ -66,9 +27,12 @@ var isVisibility  = true;
 var isPausedGame  = false;
 var nowFullAdOpen = false;
 
-var cloudSaves      = NO_DATA;
-var environmentData = NO_DATA;
-var playerData      = NO_DATA;
+// Unity reads these fields as soon as it starts. The site stores this
+// launcher's progress inside its normal per-profile, per-game save.
+const progressKey = 'wave.progress.v1';
+var cloudSaves      = readProgress();
+var environmentData = environmentJSON();
+var playerData      = NotAuthorized();
 var statsSaves      = NO_DATA;
 var paymentsData    = NO_DATA;
 var allGamesData    = NO_DATA;
@@ -79,7 +43,7 @@ var payments = null;
 
 let ygGameInstance = null;
 
-/* ysdk stub — v2.008, features.LoadingAPI dahil */
+// Offline host callbacks used by this export of the game.
 var ysdk = {
     environment: {
         i18n:    { lang: 'en', tld: 'com' },
@@ -160,8 +124,44 @@ function SetVisibility(visibility) {
     }
 }
 
-function SaveCloud()  {}
-function LoadCloud()  { YG2Instance('SetLoadSaves', NO_DATA); return Promise.resolve(NO_DATA); }
+function readProgress() {
+    try {
+        const raw = localStorage.getItem(progressKey);
+        if (raw && validProgress(raw)) return JSON.stringify([raw]);
+    } catch { /* Storage is optional on a first visit. */ }
+    return NO_DATA;
+}
+
+function validProgress(raw) {
+    try {
+        const save = JSON.parse(raw);
+        return !!save && typeof save === 'object' && !Array.isArray(save)
+            && Number.isSafeInteger(save.idSave) && save.idSave >= 0
+            && Array.isArray(save.completedLevels)
+            && Array.isArray(save.collectedStars) && save.collectedStars.length > 0;
+    } catch { return false; }
+}
+
+function SaveCloud(raw) {
+    // The game saves its level arrays, then immediately requests them
+    // again. Returning "no data" here leaves the finish handler without
+    // a collectedStars array, even on a brand new run.
+    if (!validProgress(raw)) return;
+    // YG2 accepts a plain JSON string on write but reads the serialized
+    // one-element "saves" array from its host, including at startup.
+    cloudSaves = JSON.stringify([raw]);
+    try {
+        const prior = localStorage.getItem(progressKey);
+        if (prior !== null && !validProgress(prior)) throw new Error('Keep damaged save for recovery.');
+        localStorage.setItem(progressKey, raw);
+    }
+    catch { window.dispatchEvent(new Event('turbogames:temporary-saves')); }
+}
+
+function LoadCloud() {
+    YG2Instance('SetLoadSaves', cloudSaves);
+    return Promise.resolve(cloudSaves);
+}
 
 function RewardedAdvShow(id) {
     YG2Instance('OpenRewardedAdv');
@@ -228,184 +228,96 @@ function InitPlayer() {
 function OpenAuthDialog() {}
 
 /* Environment */
-function RequestingEnvironmentData() {
-    const j = JSON.stringify({
+function environmentJSON() {
+    return JSON.stringify({
         language:'en', domain:'com', deviceType:'desktop',
         isMobile:false, isDesktop:true, isTablet:false, isTV:false,
         appID:'0', browserLang:'en', payload:'', platform:'', browser:'Other'
     });
-    environmentData = j;
-    YG2Instance('SetEnvirData', j);
-    return Promise.resolve(j);
+}
+function RequestingEnvironmentData() {
+    YG2Instance('SetEnvirData', environmentData);
+    return Promise.resolve(environmentData);
 }
 
-/* ============================================================
-   POINTER LOCK FIX
-   ============================================================ */
-const oRequestPointerLock = Element.prototype.requestPointerLock;
-Element.prototype.requestPointerLock = async function(...args) {
-    try { (args[0] ||= {}).unadjustedMovement = true; await oRequestPointerLock.apply(this, args); } catch(e) {}
+document.addEventListener('visibilitychange', () => SetVisibility(!document.hidden));
+window.addEventListener('blur', () => SetVisibility(false));
+window.addEventListener('focus', () => SetVisibility(true));
+canvas.addEventListener('pointerdown', () => { FocusGame(); SetVisibility(true); });
+canvas.addEventListener('contextmenu', event => event.preventDefault());
+
+// The standalone build uses the same guest ID for everyone. Keep its
+// private level library on this device. Public level browsing stays online.
+const levelKey = 'wave.editor.v1';
+const requestFile = window.fetch.bind(window);
+async function levelLibrary(body) {
+    // Uploads contain a compressed envelope. Downloads contain the inner
+    // levels document. Bound the expansion of imported backup data.
+    if (body === null) return { levels: [] };
+    if (!body || body.length > 8 * 1024 * 1024) throw new Error('Invalid editor save size.');
+    const bytes = Uint8Array.from(atob(body), c => c.charCodeAt(0));
+    const decoded = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const reader = decoded.getReader();
+    const parts = [];
+    let total = 0;
+    for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > 16 * 1024 * 1024) {
+            await reader.cancel();
+            throw new Error('Editor library is too large.');
+        }
+        parts.push(value);
+    }
+    const payload = JSON.parse(await new Blob(parts).text());
+    const library = JSON.parse(payload.levelsJson);
+    if (!Array.isArray(library?.levels)) throw new Error('Invalid editor library.');
+    return library;
+}
+window.fetch = async (input, init) => {
+    const url = new URL(input instanceof Request ? input.url : input, document.baseURI);
+    if (url.origin === 'https://functions.yandexcloud.net' && url.pathname === '/d4e1o2kuk062a4lmbani') {
+        const action = url.searchParams.get('action');
+        if (action === 'load-levels' || action === 'save-levels') {
+            try {
+                if (action === 'load-levels') {
+                    return Response.json(await levelLibrary(localStorage.getItem(levelKey)));
+                }
+                const body = await new Request(input, init).text();
+                await levelLibrary(body);
+                // Do not replace an unreadable imported library with the
+                // empty list the game creates after a failed download.
+                await levelLibrary(localStorage.getItem(levelKey));
+                localStorage.setItem(levelKey, body);
+                return Response.json({ success: true });
+            } catch {
+                window.dispatchEvent(new Event('turbogames:temporary-saves'));
+                return Response.json({ success: false }, { status: 507 });
+            }
+        }
+    }
+    return requestFile(input, init);
 };
 
-/* ============================================================
-   onResize — 1080x1920 aspect ratio
-   ============================================================ */
-const container = document.querySelector("#unity-container");
-const canvas    = document.querySelector("#unity-canvas");
-
-function onResize() {
-    let w, h;
-    const r = 1080 / 1920;
-    w = window.innerWidth;
-    h = window.innerHeight;
-    if (w * r > window.innerHeight) {
-        w = Math.min(w, Math.ceil(h / r));
+// This is the original Unity export, separate from the TurboWarp game.
+// The host serves the .br parts as plain Unity data and WebAssembly.
+const build = 'Build/attNew2026 (49)';
+startSplitUnity({
+    loader: build + '.loader.js',
+    data: { path: build + '.data.br', count: 8, start: 0, expectedMagic: [85, 110, 105, 116, 121, 87, 101, 98] },
+    code: { path: build + '.wasm.br', count: 6, start: 0, expectedMagic: 'wasm' },
+    fit: true,
+    config: {
+        frameworkUrl: build + '.framework.js',
+        companyName: 'DefaultCompany', productName: 'gpt2d', productVersion: '1.0'
     }
-    h = Math.floor(w * r);
-    container.style.width  = canvas.style.width  = w + "px";
-    container.style.height = canvas.style.height = h + "px";
-    container.style.top    = Math.floor((window.innerHeight - h) / 2) + "px";
-    container.style.left   = Math.floor((window.innerWidth  - w) / 2) + "px";
-}
-window.addEventListener('resize', onResize);
-onResize();
-
-/* ============================================================
-   SETUP
-   ============================================================ */
-const loadingCover     = document.querySelector("#loading-cover");
-const progressBarEmpty = document.querySelector("#unity-progress-bar-empty");
-const progressBarFull  = document.querySelector("#unity-progress-bar-full");
-const spinner          = document.querySelector('.spinner');
-
-loadingCover.style.display = "";
-
-if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-    container.className = "unity-mobile";
-}
-
-/* iOS scroll prevention */
-(function preventPageScroll() {
-    document.body.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
-    if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-        document.documentElement.style.cssText = 'position:fixed;overflow:hidden;height:100%';
-    }
-})();
-
-document.addEventListener('contextmenu', e => e.preventDefault());
-document.addEventListener('visibilitychange', () => SetVisibility(!document.hidden));
-window.addEventListener('blur',        () => SetVisibility(false));
-window.addEventListener('focus',       () => SetVisibility(true));
-window.addEventListener('pointerdown', () => { FocusGame(); SetVisibility(true); });
-
-/* blur blocker */
-function InstallBlurFocusBlocker() {
-    if (!('onblur' in document) || window.blurFocusHandlersInstalled) return;
-    window.addEventListener('blur', function() {
-        const btn = document.createElement('button');
-        btn.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;z-index:9999;background:rgba(0,0,0,0);border:none;cursor:default;';
-        document.body.appendChild(btn);
-        function remove() { btn.parentNode && btn.parentNode.removeChild(btn); window.removeEventListener('focus', remove); }
-        window.addEventListener('focus', remove);
-    });
-    window.blurFocusHandlersInstalled = true;
-}
-
-/* ============================================================
-   PART LOADER
-   ============================================================ */
-function setProgress(pct) {
-    spinner.style.display          = "none";
-    progressBarEmpty.style.display = "";
-    progressBarFull.style.width    = Math.min(pct, 100) + "%";
-}
-
-async function fetchParts(filename, count, startPct, endPct) {
-    const step   = (endPct - startPct) / count;
-    const chunks = [];
-    for (let i = 0; i < count; i++) {
-        const resp = await fetch(`${BUILD_URL}/${filename}.part${i}`);
-        if (!resp.ok) throw new Error(`HTTP ${resp.status} - ${BUILD_URL}/${filename}.part${i}`);
-        chunks.push(new Uint8Array(await resp.arrayBuffer()));
-        setProgress(Math.round(startPct + step * (i + 1)));
-    }
-    const total  = chunks.reduce((s, c) => s + c.length, 0);
-    const merged = new Uint8Array(total);
-    let offset = 0;
-    for (const c of chunks) { merged.set(c, offset); offset += c.length; }
-    return URL.createObjectURL(new Blob([merged]));
-}
-
-/* ============================================================
-   MAIN
-   ============================================================ */
-(async () => {
-    try {
-        setProgress(2);
-
-        const [dataUrl, wasmUrl] = await Promise.all([
-            fetchParts(DATA_FILE, DATA_PARTS, 2,  50),
-            fetchParts(WASM_FILE, WASM_PARTS, 50, 88),
-        ]);
-
-        setProgress(92);
-
-        const config = {
-            dataUrl:            dataUrl,
-            frameworkUrl:       `${BUILD_URL}/attNew2026 (49).framework.js`,  /* .br yok */
-            codeUrl:            wasmUrl,
-            streamingAssetsUrl: "StreamingAssets",
-            companyName:        "DefaultCompany",
-            productName:        "gpt2d",
-            productVersion:     "1.0",
-        };
-
-        /* yandexcloud fetch engelle */
-        const _origFetch = window.fetch;
-        window.fetch = function(url, opts) {
-            if (typeof url === 'string' && url.includes('yandexcloud.net')) {
-                console.warn('[BLOCKED] yandexcloud fetch:', url);
-                return Promise.reject(new Error('blocked'));
-            }
-            return _origFetch.apply(this, arguments);
-        };
-
-        const loaderScript  = document.createElement("script");
-        loaderScript.src    = `${BUILD_URL}/attNew2026 (49).loader.js`;
-        loaderScript.onload = () => {
-            InstallBlurFocusBlocker();
-            createUnityInstance(canvas, config, (p) => {
-                setProgress(Math.round(88 + p * 10));
-            }).then((inst) => {
-                ygGameInstance = inst;
-                loadingCover.style.background = "";
-                loadingCover.style.display    = "none";
-
-                setTimeout(() => YG2Instance('InitSDKComplete'), 300);
-                setTimeout(() => {
-                    YG2Instance('SetEnvirData',    JSON.stringify({ language:'en', domain:'com', deviceType:'desktop', isMobile:false, isDesktop:true, isTablet:false, isTV:false, appID:'0', browserLang:'en', payload:'', platform:'', browser:'Other' }));
-                    YG2Instance('SetAuth',         NotAuthorized());
-                    YG2Instance('SetLoadSaves',    NO_DATA);
-                    YG2Instance('ReceiveStats',    NO_DATA);
-                    YG2Instance('PaymentsEntries', NO_DATA);
-                }, 600);
-
-                canvas.focus();
-            }).catch(e => {
-                console.error(e);
-                progressBarFull.textContent = "Hata: " + e;
-            });
-        };
-        document.body.appendChild(loaderScript);
-
-    } catch (err) {
-        console.error("Yukleme hatasi:", err);
-        progressBarFull.style.width = "100%";
-        progressBarFull.textContent = "Yukleme hatasi: " + err.message;
-    }
-})();
+}).then(() => {
+    if (!window.gameInstance) return;
+    ygGameInstance = window.gameInstance;
+    canvas.focus();
+    setTimeout(() => YG2Instance('InitSDKComplete'), 300);
+});
 </script>
 </body>
 </html>
-]]></Content>
-</Module>

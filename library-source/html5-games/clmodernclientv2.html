@@ -24,7 +24,10 @@
         
           async function fetchAndCombineZip(binUrls) {
     const responses = await Promise.all(binUrls.map(url => fetch(url)));
-    const buffers = await Promise.all(responses.map(res => res.arrayBuffer()));
+    const buffers = await Promise.all(responses.map(res => {
+        if (!res.ok) throw new Error("Game download failed (" + res.status + ")");
+        return res.arrayBuffer();
+    }));
     let totalLength = buffers.reduce((acc, buf) => acc + buf.byteLength, 0);
     let combined = new Uint8Array(totalLength);
     let offset = 0;
@@ -211,24 +214,35 @@ function rewriteURL(original) {
   if (trimmed.includes("?")) trimmed = trimmed.split("?")[0]
   return blobUrlss[trimmed] || original;
 }
-        var scriptPaths = ["mobile-addon.min.js", "launcher-back.min.js", "loading-background.min.js", "boot1.min.js"];
-        
-        let loaded = 0;
-
-scriptPaths.forEach(src => {
+const scriptPaths = ["mobile-addon.min.js", "launcher-back.min.js", "loading-background.min.js", "boot1.min.js"];
+const scripts = scriptPaths.map(src => new Promise((resolve, reject) => {
     const script = document.createElement("script");
     script.src = src;
-    script.onload = () => {
-        loaded++;
-        if (loaded === scriptPaths.length) {
-            window.start3();
-        }
-    };
+    script.onload = resolve;
+    script.onerror = () => reject(new Error("Could not load " + src));
     document.head.appendChild(script);
-});
-        
-        
+}));
+return Promise.all([...scripts, window.__TURBO_WORLDS_READY__]);
+}).then(() => {
+    if (window.__TURBO_WORLDS_READY__) {
+        // boot1 supplies the options immediately before loading the runtime.
+        // Its default server worker only has volatile storage in this frame.
+        Object.defineProperty(window, "__eaglercraftXLoaderContext", {
+            configurable: true,
+            set(loader) {
+                Object.defineProperty(this, "__eaglercraftXLoaderContext", {
+                    value: loader, configurable: true, writable: true
+                });
+                loader.getEaglercraftXOpts().singleThreadMode = true;
+            }
         });
+    }
+    return window.start3();
+}).catch(error => {
+    console.error(error);
+    document.body.textContent = "Modern Client could not load. Check your connection and restart the game.";
+    document.body.style.cssText = "background:#151521;color:white;display:grid;place-items:center;font:16px system-ui";
+});
         </script>
         
         

@@ -54,7 +54,7 @@ for item in items:
  # Identify these launchers before entering a direct or srcdoc player.
  if b'<base' in header and b'https://cdn.jsdelivr.net/gh/' in header and re.search(rb'\blime\.embed\s*\(',header):item['openFL']=True
  else:item.pop('openFL',None)
- # Isolated Godot exports can opt into saving known user files only.
+ # Isolated IDBFS exports can opt into saving known user files only.
  for flag,key in [(b'userfs','userFiles'),(b'pad','touchPad')]:
   profile=re.search(rb'<head [^>]*?\bdata-turbo-'+flag+rb'="([a-z0-9-]+)"',header)
   if profile:item[key]=profile[1].decode('ascii')

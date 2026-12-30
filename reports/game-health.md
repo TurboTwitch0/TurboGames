@@ -1,10 +1,10 @@
 # TurboGames Game Health
 
-Generated: 2026-12-29T19:00:00.644Z
+Generated: 2026-12-30T03:50:21.158Z
 
 ## Scope
 
-This report covers all 3179 catalog entries. 98 entries have a recorded browser check in this report. The other 3080 entries stay **untested** until a real check records evidence.
+This report covers all 3179 catalog entries. 110 entries have a recorded browser check in this report. The other 3068 entries stay **untested** until a real check records evidence.
 
 1 entries are marked unavailable from the existing catalog source record without a new browser check. All other status values come from measured browser checks.
 
@@ -14,14 +14,14 @@ A game is **working** only when the correct game opened and input confirmed game
 
 | Status | Entries |
 | --- | ---: |
-| Working | 86 |
-| Partially working | 10 |
+| Working | 102 |
+| Partially working | 7 |
 | Slow loading | 1 |
 | Incompatible device | 0 |
-| Unavailable | 2 |
-| Untested | 3080 |
+| Unavailable | 1 |
+| Untested | 3068 |
 
-Tested entries: 98 (3.1% of the catalog). Tested entries with known issues: 20.
+Tested entries: 110 (3.5% of the catalog). Tested entries with known issues: 19.
 
 ## Method
 
@@ -43,10 +43,12 @@ Tested entries: 98 (3.1% of the catalog). Tested entries with known issues: 20.
 | Air Hockey Duel | `library-source/html5-games/tgo-air-hockey.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
 | Aladdin | `library-source/emulated/snes/claladdinsnes.html` | EmulatorJS (SNES) | Working | 2026-12-26 | 982 ms | 8.7 MB | Yes | Yes | Supported | Untested | Supported | Supported | Supported | None recorded |
 | Alpine Slalom | `library-source/html5-games/tgo-alpine-slalom.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
+| Also Geometry Dash Wave | `library-source/html5-games/clGeometryDashWave.html` | Unity WebGL | Working | 2026-12-30 | Not measured | Not measured | Yes | Yes | Supported | Supported | Untested | Supported | Untested | None recorded |
 | Ancient Sins | `library-source/html5-games/clancientsins.html` | Unity WebGL | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Supported | Untested | Untested | Untested | Untested | None recorded |
 | Basketball Stars | `library-source/html5-games/clbasketballstars.html` | HTML5 | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Supported | Untested | Untested | Untested | Untested | None recorded |
 | Battleship Grid | `library-source/html5-games/tgo-battleship.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
 | Beat Harbor | `beat-harbor` | TurboGames original (HTML5) | Working | 2026-12-26 | 648 ms | 371 KB | Yes | Yes | Supported | Untested | Supported | Not detected | Supported | None recorded |
+| Block Blast | `library-source/html5-games/clblockblast.html` | Unity WebGL | Working | 2026-12-30 | Not measured | Not measured | Yes | Yes | Untested | Supported | Untested | Supported | Untested | None recorded |
 | Block Cascade | `library-source/html5-games/tgo-block-cascade.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
 | Bloons | `library-source/flash/clbloons.html` | Flash (Ruffle) | Working | 2026-12-26 | 982 ms | 14.1 MB | Yes | Yes | Not detected | Supported | Untested | Supported | Supported | Page error: console: Failed to load resource: net::ERR_CONNECTION_REFUSED; Request failed: core.swf?mv=7&fv=8&v=undefined&swfid=7d26fcdc&l=10301&f=_lev (net::ERR_CONNECTION_REFUSED) |
 | Boba Simulator | `library-source/html5-games/clbobasimulator.html` | Godot | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | Rendering can be slow on software graphics. |
@@ -55,11 +57,14 @@ Tested entries: 98 (3.1% of the catalog). Tested entries with known issues: 20.
 | Bullseye Archery | `library-source/html5-games/tgo-bullseye-archery.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
 | Checkers Classic | `library-source/html5-games/tgo-checkers.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
 | Cheese Chompers 3D | `library-source/html5-games/clcheesechompers3d.html` | Unity WebGL | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Supported | Untested | Untested | Untested | Untested | The Unity build logged a NullReferenceException during this session. The single-player round still started. |
+| Clash Of Vikings | `library-source/html5-games/clclashofvikings.html` | HTML5 | Working | 2026-12-30 | Not measured | Not measured | Yes | Yes | Untested | Supported | Untested | Untested | Untested | None recorded |
+| Cleaglercraftmagic | `library-source/html5-games/Cleaglercraftmagic.html` | HTML5 | Working | 2026-12-30 | Not measured | Not measured | Yes | Yes | Supported | Untested | Untested | Supported | Untested | Loading the modpack can take several minutes with software graphics. Some optional mod textures are missing. |
 | Coastline Rally | `coastline-rally` | TurboGames original (HTML5) | Working | 2026-12-26 | 717 ms | 378 KB | Yes | Yes | Supported | Untested | Supported | Not detected | Supported | None recorded |
 | Code Breaker | `library-source/html5-games/tgo-code-breaker.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
 | Connect Four | `library-source/html5-games/tgo-connect-four.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
 | Crazy Cattle 3D | `library-source/html5-games/clcrazycattle3d.html` | Godot | Working | 2026-12-26 | 4849 ms | 38.5 MB | Yes | Yes | Not detected | Untested | Untested | Supported | Supported | Page error: console: ERROR: Cannot open file 'user://crazysavefile.tres'.; Page error: console: ERROR: Failed loading resource: user://crazysavefile.tres. Make sure resources have been imported by opening the project in the edi; Page error: console: ERROR: Error loading resource: 'user://crazysavefile.tres'.; Page error: console: ERROR: Playback can only happen when a node is inside the scene tree |
 | Crazy Chicken 3D | `library-source/html5-games/clcrazychicken3D.html` | Godot | Working | 2026-12-26 | 6021 ms | 36.5 MB | Yes | Yes | Not detected | Supported | Untested | Supported | Supported | Mobile check: Page error: console: ERROR: Playback can only happen when a node is inside the scene tree; Mobile check: Page error: console: ERROR: Condition "!is_inside_tree()" is true. Returning: false |
+| Creature Card Idle | `library-source/html5-games/clcreaturecardidle.html` | HTML5 | Working | 2026-12-30 | Not measured | Not measured | Yes | Yes | Untested | Supported | Untested | Supported | Untested | None recorded |
 | Dark Maze | `library-source/html5-games/tgo-dark-maze.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
 | Darts 3000 | `library-source/html5-games/tgo-darts-3000.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
 | Doge Miner 2 | `library-source/html5-games/cldogeminer2.html` | HTML5 | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Supported | Untested | Supported | Untested | None recorded |
@@ -77,6 +82,8 @@ Tested entries: 98 (3.1% of the catalog). Tested entries with known issues: 20.
 | Harbor Rescue | `harbor-rescue` | TurboGames original (HTML5) | Working | 2026-12-26 | 527 ms | 404 KB | Yes | Yes | Supported | Limited | Untested | Not detected | Supported | Mobile check: Gameplay not confirmed: The screen changed by itself, but pointer/touch and keyboard input did not confirm an input-driven change. |
 | Hoops Shot | `library-source/html5-games/tgo-hoops-shot.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
 | Jetpack Ascent | `library-source/html5-games/tgo-jetpack-ascent.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
+| Jetski Race | `library-source/html5-games/cljetskiracing.html` | Unity WebGL | Working | 2026-12-30 | Not measured | Not measured | Yes | Yes | Untested | Supported | Untested | Untested | Untested | None recorded |
+| Kanye Zone | `library-source/html5-games/clkanyezone.html` | HTML5 | Working | 2026-12-30 | Not measured | Not measured | Yes | Yes | Untested | Supported | Untested | Untested | Untested | None recorded |
 | Lane Rush | `library-source/html5-games/tgo-lane-rush.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
 | Lantern Depths | `lantern-depths` | TurboGames original (HTML5) | Working | 2026-12-26 | 998 ms | 401 KB | Yes | Yes | Not detected | Untested | Untested | Supported | Supported | None recorded |
 | Leaf Blower Revolution | `library-source/html5-games/clleafblower.html` | GameMaker | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Supported | Untested | None recorded |
@@ -85,11 +92,15 @@ Tested entries: 98 (3.1% of the catalog). Tested entries with known issues: 20.
 | Lunar Lander | `library-source/html5-games/tgo-lunar-lander.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
 | Mancala | `library-source/html5-games/tgo-mancala.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
 | Match Three Gems | `library-source/html5-games/tgo-match-three.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
+| Mega Man 5 | `library-source/emulated/gba/clmegaman5gb.html` | EmulatorJS (Game Boy Advance) | Working | 2026-12-30 | Not measured | Not measured | Yes | Yes | Supported | Untested | Supported | Untested | Untested | None recorded |
 | Memory Match | `library-source/html5-games/tgo-memory-match.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
 | Minesweeper | `library-source/html5-games/tgo-minesweeper.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
 | Mini Putt | `library-source/html5-games/tgo-mini-putt.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
 | Mini Sudoku 4×4 | `library-source/html5-games/tgo-mini-sudoku.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
-| Modern Client | `library-source/html5-games/clmodernclient.html` | HTML5 | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Supported | Untested | Untested | Untested | Untested | Requires WebAssembly JSPI. World saves can be temporary in the player. Export important worlds before closing.; World rendering was slow on a software GPU. |
+| Modern Client | `library-source/html5-games/clmodernclient.html` | HTML5 | Working | 2026-12-30 | Not measured | Not measured | Yes | Yes | Supported | Untested | Untested | Supported | Untested | Requires WebAssembly JSPI. World saves can be temporary in the player. Export important worlds before closing.; Startup can be slow with software graphics. Some optional sounds are missing. |
+| Modern Client (v2) | `library-source/html5-games/clmodernclientv2.html` | HTML5 | Working | 2026-12-30 | Not measured | Not measured | Yes | Yes | Supported | Untested | Untested | Supported | Untested | The profile screen can take several minutes to appear. Use a current browser with WebAssembly JSPI.; Startup can be slow with software graphics. Some optional sounds are missing. |
+| NBA Jam Tournament Edition | `library-source/emulated/arcade/clnbajamte.html` | EmulatorJS (Arcade) | Working | 2026-12-30 | Not measured | Not measured | Yes | Yes | Supported | Untested | Supported | Untested | Untested | None recorded |
+| NBA Jam Tournament Edition | `library-source/emulated/snes/clnbajamte.html` | EmulatorJS (SNES) | Working | 2026-12-30 | Not measured | Not measured | Yes | Yes | Supported | Untested | Supported | Untested | Untested | None recorded |
 | Neon Pinball | `library-source/html5-games/tgo-neon-pinball.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
 | Nitro Drag | `library-source/html5-games/tgo-nitro-drag.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
 | Noob Miner | `library-source/html5-games/clnoobminer.html` | HTML5 | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Supported | Untested | Untested | Untested | Untested | None recorded |
@@ -99,6 +110,8 @@ Tested entries: 98 (3.1% of the catalog). Tested entries with known issues: 20.
 | Pocket Putt | `pocket-putt` | TurboGames original (HTML5) | Working | 2026-12-26 | 924 ms | 371 KB | Yes | Yes | Supported | Untested | Supported | Supported | Supported | None recorded |
 | Pong Duel | `library-source/html5-games/tgo-pong-duel.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
 | Pulsar Hockey | `pulsar-hockey` | TurboGames original (HTML5) | Working | 2026-12-26 | 607 ms | 362 KB | Yes | Yes | Supported | Limited | Supported | Not detected | Supported | Mobile check: Gameplay not confirmed: The screen changed by itself, but pointer/touch and keyboard input did not confirm an input-driven change. |
+| Reflex Client | `library-source/html5-games/clreflexclient.html` | HTML5 | Working | 2026-12-30 | Not measured | Not measured | Yes | Yes | Supported | Untested | Untested | Supported | Untested | Requires WebAssembly JSPI. The welcome screen can take several minutes to appear.; Startup can be slow with software graphics. Some optional sounds are missing. |
+| Retro Ping Pong | `library-source/html5-games/clretropingpong.html` | HTML5 | Working | 2026-12-30 | Not measured | Not measured | Yes | Yes | Untested | Supported | Untested | Untested | Untested | None recorded |
 | Rhythm Tap | `library-source/html5-games/tgo-rhythm-tap.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
 | Rock Blaster | `library-source/html5-games/tgo-rock-blaster.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
 | Simon Says | `library-source/html5-games/tgo-simon-says.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
@@ -112,8 +125,10 @@ Tested entries: 98 (3.1% of the catalog). Tested entries with known issues: 20.
 | Star Defenders | `library-source/html5-games/tgo-star-defenders.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
 | Stickman Hook | `library-source/html5-games/clstickmanhook.html` | HTML5 | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
 | Stunt Rider | `library-source/html5-games/tgo-stunt-rider.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
+| Super Santa Kicker | `library-source/html5-games/clsupersantakicker.html` | Phaser (HTML5) | Working | 2026-12-30 | Not measured | Not measured | Yes | Yes | Untested | Supported | Untested | Supported | Untested | None recorded |
 | Switchyard Express | `switchyard-express` | TurboGames original (HTML5) | Working | 2026-12-26 | 1238 ms | 401 KB | Yes | Yes | Supported | Untested | Untested | Not detected | Supported | None recorded |
 | Tank Duel | `library-source/html5-games/tgo-tank-duel.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
+| Tempestarcade | `library-source/emulated/arcade/cltempestarcade.html` | EmulatorJS (Arcade) | Working | 2026-12-30 | Not measured | Not measured | Yes | Yes | Supported | Untested | Supported | Untested | Untested | None recorded |
 | Ten Pin Bowling | `library-source/html5-games/tgo-bowling.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
 | Tetris | `library-source/emulated/nes/cltetris.html` | EmulatorJS (NES) | Working | 2026-12-26 | 491 ms | 6.1 MB | Yes | Yes | Supported | Supported | Supported | Supported | Supported | None recorded |
 | Tic-Tac-Toe | `library-source/html5-games/tgo-tic-tac-toe.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
@@ -121,21 +136,18 @@ Tested entries: 98 (3.1% of the catalog). Tested entries with known issues: 20.
 | Top-Down Racer | `library-source/html5-games/tgo-top-down-racer.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
 | Tower Stack | `library-source/html5-games/tgo-tower-stack.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
 | Townscraper | `library-source/html5-games/cltownscraper.html` | Unity WebGL | Working | 2026-12-26 | 1480 ms | At least 80.3 MB | Yes | Yes | Not detected | Untested | Untested | Supported | Supported | None recorded |
+| We Become What We Behold | `library-source/html5-games/clwebecomewhatwebehold.html` | RPG Maker | Working | 2026-12-30 | Not measured | Not measured | Yes | Yes | Untested | Supported | Untested | Untested | Untested | None recorded |
 | Whack-a-Mole | `library-source/html5-games/tgo-whack-a-mole.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
 | Word Hunt | `library-source/html5-games/tgo-word-hunt.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
 | Zombie Survival | `library-source/html5-games/tgo-zombie-survival.html` | TurboGames original (HTML5) | Working | 2026-12-29 | Not measured | Not measured | Yes | Yes | Untested | Untested | Untested | Untested | Untested | None recorded |
 | 20 Small Mazes | `library-source/html5-games/cl20smallmazes.html` | Godot | Partially working | 2026-12-26 | 8693 ms | 32.5 MB | Yes | No | Untested | Untested | Untested | Untested | Untested | Gameplay not confirmed: The check hit its time limit before gameplay input probes finished.; The browser check hit its time limit during later probes; some compatibility fields may be incomplete. |
-| Cleaglercraftmagic | `library-source/html5-games/Cleaglercraftmagic.html` | HTML5 | Partially working | 2026-12-29 | Not measured | Not measured | Yes | No | Untested | Untested | Untested | Untested | Untested | Preparing assets took several minutes. World entry is unverified. |
 | Cold Pines | `library-source/html5-games/clcoldpines.html` | Godot | Partially working | 2026-12-29 | Not measured | Not measured | Yes | No | Untested | Untested | Untested | Untested | Untested | Chromium was slow to render on software graphics. In-game movement is unverified. |
 | EB Client | `library-source/html5-games/clebclient.html` | HTML5 | Partially working | 2026-12-26 | 4122 ms | 36.5 MB | Yes | No | Not detected | Untested | Untested | Supported | Supported | Gameplay not confirmed: A launcher countdown was skipped and one later screen change was seen, but gameplay was not confirmed. |
 | Kart Bros | `library-source/html5-games/clkartbros.html` | Unity WebGL | Partially working | 2026-12-26 | 758 ms | 82.5 MB | Yes | No | Not detected | Untested | Untested | Not detected | Supported | Gameplay not confirmed: No input-driven change was detected after pointer/touch and keyboard probes.; Page error: console: Invalid update type: Default; Page error: console: Failed to load resource: net::ERR_CERT_COMMON_NAME_INVALID; Request failed: ping?t=3.099 (net::ERR_CERT_COMMON_NAME_INVALID); Request failed: ping?t=3.1 (net::ERR_CERT_COMMON_NAME_INVALID) |
 | Level Up - Mario Minigames Mayhem | `library-source/html5-games/cllummm.html` | Unity WebGL | Partially working | 2026-12-29 | Not measured | Not measured | Yes | No | Untested | Limited | Untested | Untested | Untested | None recorded |
-| Modern Client (v2) | `library-source/html5-games/clmodernclientv2.html` | HTML5 | Partially working | 2026-12-29 | Not measured | Not measured | Yes | No | Untested | Untested | Untested | Untested | Untested | The profile screen can take several minutes to appear. Use a current browser with WebAssembly JSPI.; World entry is unverified. |
-| Reflex Client | `library-source/html5-games/clreflexclient.html` | HTML5 | Partially working | 2026-12-29 | Not measured | Not measured | Yes | No | Untested | Untested | Untested | Untested | Untested | Requires WebAssembly JSPI. The welcome screen can take several minutes to appear.; The game frame later stopped responding in this software rendering test. |
 | Soda Simulator | `library-source/html5-games/clsodasimulator.html` | Godot | Partially working | 2026-12-29 | Not measured | Not measured | Yes | No | Untested | Untested | Untested | Untested | Untested | Only the introduction and mouse capture were verified. |
 | Subway Surfers: New orleans | `library-source/html5-games/clsubwaysurfersneworeleans.html` | HTML5 | Partially working | 2026-12-26 | 4829 ms | 79.2 MB | Yes | No | Not detected | Untested | Untested | Not detected | Not detected | Gameplay not confirmed: No input-driven change was detected after pointer/touch and keyboard probes.; The browser check hit its time limit during later probes; some compatibility fields may be incomplete.; Page error: Event; HTTP 404: torus-bold-webfont.woff2; Request failed: 1-small.jpg (net::ERR_BLOCKED_BY_ORB); Request failed: 1-small.png (net::ERR_BLOCKED_BY_ORB); Request failed: 1.jpg (net::ERR_BLOCKED_BY_ORB) |
 | Kirby ~ Soft and Wet | `library-source/html5-games/clkirbysoftandwet.html` | GameMaker | Slow loading | 2026-12-26 | Not measured | 280.4 MB | No | No | Untested | Untested | Untested | Untested | Untested | The game was still loading after 20 seconds. |
-| Also Geometry Dash Wave | `library-source/html5-games/clGeometryDashWave.html` | Unity WebGL | Unavailable | 2026-12-26 | Not measured | 193 KB | No | No | Untested | Untested | Untested | Untested | Untested | Game source unavailable: This title needs a new source — The original game files were removed from public hosting. No working copy of this version was found. |
 
 ## Known issues and next steps
 
@@ -147,16 +159,15 @@ Tested entries: 98 (3.1% of the catalog). Tested entries with known issues: 20.
 - **Crazy Cattle 3D** (Working): Page error: console: ERROR: Cannot open file 'user://crazysavefile.tres'.; Page error: console: ERROR: Failed loading resource: user://crazysavefile.tres. Make sure resources have been imported by opening the project in the edi; Page error: console: ERROR: Error loading resource: 'user://crazysavefile.tres'.; Page error: console: ERROR: Playback can only happen when a node is inside the scene tree
 - **Crazy Chicken 3D** (Working): Mobile check: Page error: console: ERROR: Playback can only happen when a node is inside the scene tree; Mobile check: Page error: console: ERROR: Condition "!is_inside_tree()" is true. Returning: false
 - **FNAF 4** (Working): HTTP 404: /gh/bubblfan/fnaf@latest/4/null
-- **Also Geometry Dash Wave** (Unavailable): Game source unavailable: This title needs a new source — The original game files were removed from public hosting. No working copy of this version was found.
 - **Kart Bros** (Partially working): Gameplay not confirmed: No input-driven change was detected after pointer/touch and keyboard probes.; Page error: console: Invalid update type: Default; Page error: console: Failed to load resource: net::ERR_CERT_COMMON_NAME_INVALID; Request failed: ping?t=3.099 (net::ERR_CERT_COMMON_NAME_INVALID); Request failed: ping?t=3.1 (net::ERR_CERT_COMMON_NAME_INVALID)
 - **Kirby ~ Soft and Wet** (Slow loading): The game was still loading after 20 seconds.
 - **Soda Simulator** (Partially working): Only the introduction and mouse capture were verified.
 - **Subway Surfers: New orleans** (Partially working): Gameplay not confirmed: No input-driven change was detected after pointer/touch and keyboard probes.; The browser check hit its time limit during later probes; some compatibility fields may be incomplete.; Page error: Event; HTTP 404: torus-bold-webfont.woff2; Request failed: 1-small.jpg (net::ERR_BLOCKED_BY_ORB); Request failed: 1-small.png (net::ERR_BLOCKED_BY_ORB); Request failed: 1.jpg (net::ERR_BLOCKED_BY_ORB)
 - **EB Client** (Partially working): Gameplay not confirmed: A launcher countdown was skipped and one later screen change was seen, but gameplay was not confirmed.
-- **Cleaglercraftmagic** (Partially working): Preparing assets took several minutes. World entry is unverified.
-- **Modern Client** (Working): Requires WebAssembly JSPI. World saves can be temporary in the player. Export important worlds before closing.; World rendering was slow on a software GPU.
-- **Modern Client (v2)** (Partially working): The profile screen can take several minutes to appear. Use a current browser with WebAssembly JSPI.; World entry is unverified.
-- **Reflex Client** (Partially working): Requires WebAssembly JSPI. The welcome screen can take several minutes to appear.; The game frame later stopped responding in this software rendering test.
+- **Cleaglercraftmagic** (Working): Loading the modpack can take several minutes with software graphics. Some optional mod textures are missing.
+- **Modern Client** (Working): Requires WebAssembly JSPI. World saves can be temporary in the player. Export important worlds before closing.; Startup can be slow with software graphics. Some optional sounds are missing.
+- **Modern Client (v2)** (Working): The profile screen can take several minutes to appear. Use a current browser with WebAssembly JSPI.; Startup can be slow with software graphics. Some optional sounds are missing.
+- **Reflex Client** (Working): Requires WebAssembly JSPI. The welcome screen can take several minutes to appear.; Startup can be slow with software graphics. Some optional sounds are missing.
 - **Pulsar Hockey** (Working): Mobile check: Gameplay not confirmed: The screen changed by itself, but pointer/touch and keyboard input did not confirm an input-driven change.
 - **Harbor Rescue** (Working): Mobile check: Gameplay not confirmed: The screen changed by itself, but pointer/touch and keyboard input did not confirm an input-driven change.
 

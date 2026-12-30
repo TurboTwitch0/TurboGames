@@ -123,6 +123,41 @@ async function checkLaunch(browser, touch) {
     console.log(touch ? "Touch + rotation" : "Keyboard", "passed with Tetris, Saved, Recent and deferred cards");
   } finally { await page.close(); }
 }
+async function checkModuleLaunch(browser) {
+  const page = await browser.newPage({
+    viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, reducedMotion: "reduce"
+  });
+  const requests = [], errors = [];
+  page.on("request", request => requests.push(request.url()));
+  page.on("pageerror", e => errors.push(e.message));
+  page.on("response", r => {
+    if (r.status() >= 400 && /\/(?:emu@|EmulatorJS@)|NBA%20Jam/i.test(r.url())) errors.push(r.status() + " " + r.url());
+  });
+  try {
+    const url = new URL(site);
+    url.searchParams.set("play", "library-source/emulated/snes/clnbajamte.html");
+    await page.goto(url.href, { waitUntil: "domcontentloaded" });
+    const frame = await (await page.waitForSelector("#game-frame[srcdoc]")).contentFrame();
+    await frame.waitForFunction(() => document.getElementById("startButton")?.disabled === false);
+    assert.equal(await frame.locator('link[rel="modulepreload"][href$="/emulator.min.js"]').count(), 1);
+    assert.ok(!requests.some(url => /\.zip|cloak\.js|\/cores\//.test(url)), "wait for Play before fetching the core and cartridge");
+    await frame.locator("#startButton").tap();
+    await frame.waitForFunction(() => window.EJS_emulator?.started, null, { timeout: 60000 });
+    await frame.locator("canvas.ejs_canvas").waitFor();
+    await frame.locator(".ejs_virtualGamepad_button.b_start").tap();
+    // Chromium can omit early srcdoc preloads from page.on("request").
+    // Resource Timing in the frame includes the preload and any duplicate.
+    const resources = await frame.evaluate(() => performance.getEntriesByType("resource").map(r => r.name));
+    for (const file of ["loader.js", "emulator.min.js", "emulator.min.css"]) {
+      assert.equal(resources.filter(url => url.endsWith("/" + file)).length, 1, file);
+    }
+    assert.equal(requests.filter(url => /NBA%20Jam.*\.zip/i.test(url)).length, 1);
+    assert.equal(requests.filter(url => /\/cores\/snes9x(?:-legacy)?-wasm\.data/.test(url)).length, 1);
+    assert.deepEqual(errors, []);
+    console.log("NBA Jam Tournament Edition on SNES started with one download each for module, style, core and cartridge");
+  } finally { await page.close(); }
+}
+
 async function checkLibraryLaunchers(browser) {
   const page = await browser.newPage({
     viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: "reduce"
@@ -181,6 +216,7 @@ async function checkLibraryLaunchers(browser) {
     ...(proxy ? { proxy: { server: proxy, bypass: "localhost,127.0.0.1" } } : {})
   });
   try {
+    await checkModuleLaunch(browser);
     await checkLaunch(browser, false);
     await checkLaunch(browser, true);
     await checkLibraryLaunchers(browser);

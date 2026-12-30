@@ -227,6 +227,19 @@ test("compatibility classes cover bridge, Godot, originals, arcade, emulators, n
   assert.match(core.engineInfo("native-idb").note, /NOT listed, exported, imported or included/i);
 });
 
+test("Unity file backups include progress while world client backups cover only settings", () => {
+  const block = core.classifyItem({ userFiles: "unity-block-blast" });
+  assert.equal(block.engine, "unity");
+  assert.equal(block.fullBackup, true);
+  assert.deepEqual(core.userFiles({ __turbo_userfs_v1: '{"PlayerPrefs":{"time":148,"bytes":"YQ=="}}' }),
+    [{ name: "PlayerPrefs", time: 148, size: 1, signed: false }]);
+  const reflex = core.classifyItem({ source: "library-source/html5-games/clreflexclient.html" });
+  assert.equal(reflex.engine, "worlds");
+  assert.equal(reflex.fullBackup, false);
+  assert.equal(reflex.badge, "Settings only");
+  assert.match(reflex.note, /Export your worlds/);
+});
+
 test("Godot save files decode names, sizes and the three native maze slots", () => {
   const files = {
     "game.res": { time: 1760000000000, bytes: Buffer.from([1, 2, 3, 4]).toString("base64"), signed: false },

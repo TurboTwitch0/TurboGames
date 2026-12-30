@@ -778,6 +778,7 @@
   } catch { databaseDenied = true; }
   if (databaseDenied && window.TurboIDB) {
     let announced = false;
+    let worldFiles;
     function manualSaves() {
       if (announced) return;
       announced = true;
@@ -787,7 +788,11 @@
     const database = new Proxy(window.TurboIDB.indexedDB, {
       get(target, property) {
         if (property === "open") return (...args) => {
-          if (args[0] !== "/userfs" || !window.__TURBOGAMES_USERFS__) manualSaves();
+          // These two caches contain game assets, never the player's saves.
+          const background = config.worldFiles === "modern" && args[0] === "modernclient-loading-background";
+          const assets = config.worldFiles === "magic" && args[0] === "_net_lax1dude_eaglercraft_internal_PlatformFilesystem_modpack_1_6_4_magic_assetRepository";
+          const unityCache = window.__TURBOGAMES_USERFS__ === "/idbfs" && args[0] === "UnityCache";
+          if (!background && !assets && !unityCache && args[0] !== window.__TURBOGAMES_USERFS__ && !worldFiles?.handles(args[0])) manualSaves();
           return target.open(...args);
         };
         const value = target[property];
@@ -799,6 +804,38 @@
     }
     try { Object.defineProperty(window, "indexedDB", { configurable: true, value: database }); } catch {}
     window.__turboMemoryIndexedDB = true;
+    if (config.worldFiles && !config.temporary) {
+      const warn = () => {
+        announced = true;
+        parent.postMessage({ type: "turbogames:status", nonce: config.nonce, code: "worlds-unavailable" }, config.parentOrigin);
+      };
+      const start = () => {
+        try {
+          worldFiles = window.TurboWorldFiles.start(config, warn);
+          return worldFiles.ready;
+        } catch { warn(); }
+      };
+      // Prepared pages already include the helper. Direct pages load it
+      // next to player-compat before the client's load listener runs.
+      const ready = nativeLaunch ? new Promise(resolve => {
+        const helper = document.createElement("script");
+        helper.src = new URL("vendor/games/world-files.js", document.currentScript.src).href;
+        helper.onload = () => resolve(start());
+        helper.onerror = () => { warn(); resolve(); };
+        document.head.appendChild(helper);
+      }) : start();
+      if (!nativeLaunch) window.__TURBO_WORLDS_READY__ = ready;
+      else window.addEventListener("load", () => {
+        // The integrated server's worker cannot reach the frame's
+        // IndexedDB. Use the client's own single-thread option.
+        if (config.worldFiles === "reflex" && window.eaglercraftXOpts) window.eaglercraftXOpts.singleThreadMode = true;
+        const main = window.main;
+        if (typeof main === "function") window.main = async function (...args) {
+          await ready;
+          return main.apply(this, args);
+        };
+      }, { once: true });
+    }
   }
   // On-screen touch controls from the TurboGames player send key events here.
   const touchPressed = new Map();

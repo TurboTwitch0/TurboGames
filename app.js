@@ -148,6 +148,12 @@
   // shim that its WebAssembly runtime cannot read, so it alone gets same-origin
   // storage. It loads no external scripts.
   const nativeStorageGames = new Set(["library-source/html5-games/cleaglercraft262.html"]);
+  const isolatedWorldGames = new Map([
+    ["library-source/html5-games/Cleaglercraftmagic.html", "magic"],
+    ["library-source/html5-games/clreflexclient.html", "reflex"],
+    ["library-source/html5-games/clmodernclient.html", "modern"],
+    ["library-source/html5-games/clmodernclientv2.html", "modern"]
+  ]);
   const sandboxFor = item => nativeStorageGames.has(item?.source) ? `${gameSandbox} allow-same-origin` : gameSandbox;
   const creatorPage = item => window.TurboSourceRecovery.creatorHref(item.externalUrl);
   const officialPage = item => item.launchMode === "official" && creatorPage(item);
@@ -333,6 +339,7 @@
   let activeItem;
   let playerReturnFocus;
   let activeNonce;
+  let worldSession;
   let searchTimer;
   let saveTimer;
   let pendingSave;
@@ -431,6 +438,20 @@
     // A same-origin sandboxed frame can expose a distinct WindowProxy here.
     // The per-launch nonce already authenticates its messages.
     if (event.source !== frame.contentWindow && !nativeStorageGames.has(activeItem.source)) return;
+    if (message.type === "turbogames:world-files") {
+      // Own the scope in the parent. Neither the iframe nor imported saves
+      // can select another game's database or another local profile.
+      const port = event.ports?.[0];
+      if (!port || worldSession === activeNonce || !isolatedWorldGames.has(activeItem.source)
+          || frame.hasAttribute("data-file-player") || loadController?.signal.aborted) return;
+      worldSession = activeNonce;
+      const scope = profileStorageKey("worlds:" + activeItem.id);
+      const { signal } = loadController;
+      import("./vendor/games/world-store.mjs")
+        .then(store => store.connectWorldStore(scope, port, signal))
+        .catch(() => { port.postMessage({ type: "temporary" }); port.close(); });
+      return;
+    }
     if (message.type === "turbogames:focus-toggle") {
       window.dispatchEvent(new CustomEvent("turbo:focus-toggle"));
       return;
@@ -480,6 +501,11 @@
       const help = activeItem.sourceIssue || "You can restart it or try Open in new tab.";
       runtimeIssue = `This game reported a loading error${host}. ${help}`;
       playerStatus.textContent = runtimeIssue;
+      return;
+    }
+    if (message.type === "turbogames:status" && message.code === "worlds-unavailable" && isolatedWorldGames.has(activeItem.source)) {
+      clearTimeout(saveTipTimer);
+      saveTip.textContent = "World saves unavailable. Export your world before closing.";
       return;
     }
     if (message.type === "turbogames:status" && message.code === "manual-saves") {
@@ -1537,8 +1563,8 @@
     if (coinOp && !html.includes(css.href) && matchMedia("(pointer: coarse)").matches) {
       html = html.replace(/<head\b[^>]*>/i, head => head + `<link rel="stylesheet" href="${css.href}">`);
     }
-    // This engine version loads its own JS, then CSS, serially. Preload those
-    // exact files together, without requesting any game data ahead of Play.
+    // Start the engine scripts and CSS together, without requesting
+    // any game data ahead of Play.
     const dataPath = html.match(/\bEJS_pathtodata\s*=\s*["'](https:\/\/cdn\.jsdelivr\.net\/gh\/[\w.@/-]+)["']/)?.[1];
     if (!dataPath) return html;
     const engine = dataPath.endsWith("/") ? dataPath : dataPath + "/";
@@ -1565,8 +1591,13 @@
       }
     }
     if (html.includes(engine + "loader.js") && !dataSaver()) {
-      const hints = ["loader.js", "emulator.min.js", "emulator.min.css"].map(file =>
-        `<link rel="preload" as="${file.endsWith(".css") ? "style" : "script"}" href="${engine + file}">`).join("");
+      // This loader uses import(). A classic preload would download the
+      // same module twice because the browser uses different credentials.
+      const modules = engine.startsWith("https://cdn.jsdelivr.net/gh/ap-math-class/emu@");
+      const hints = ["loader.js", "emulator.min.js", "emulator.min.css"].map(file => {
+        if (modules && file === "emulator.min.js") return `<link rel="modulepreload" href="${engine + file}">`;
+        return `<link rel="preload" as="${file.endsWith(".css") ? "style" : "script"}" href="${engine + file}">`;
+      }).join("");
       html = html.replace(/<head\b[^>]*>/i, head => head + hints);
     }
     return html;
@@ -1814,7 +1845,7 @@
     const cabinet = item.playerAssets === "cabinet";
     const touch = matchMedia("(pointer: coarse)").matches;
     const helper = (!cabinet || touch) && playerHelpers.get(item.playerAssets);
-    const [storage, recovery, compatibility, styles, controls, game, support, save, pad, viewport] = await Promise.all([
+    const [storage, recovery, compatibility, styles, controls, game, support, save, pad, viewport, worlds] = await Promise.all([
       playerAsset("vendor/indexeddb/indexeddb.js", signal),
       playerAsset("vendor/games/source-recovery.js", signal),
       playerAsset("player-compat.js", signal),
@@ -1824,10 +1855,11 @@
       helper && playerAsset(helper, signal),
       profileScript("vendor/games/godot-saves.js", "userfs", item.userFiles, signal),
       profileScript("vendor/games/touch-pad.js", "pad", touch && item.touchPad, signal),
-      item.playerAssets === "clickteam" && import("./vendor/games/canvas-player.mjs")
+      item.playerAssets === "clickteam" && import("./vendor/games/canvas-player.mjs"),
+      isolatedWorldGames.has(item.source) ? playerAsset("vendor/games/world-files.js", signal) : ""
     ]);
     const input = support && usesEmulator(item) && (cabinet || item.playerAssets === "nds") ? support : "";
-    return { bootstrap: storage + recovery + compatibility + save + pad + input, styles, controls, game, touch, viewport };
+    return { bootstrap: storage + recovery + worlds + compatibility + save + pad + input, styles, controls, game, touch, viewport };
   }
 
   function supportsLocalFile(item) {
@@ -1859,6 +1891,7 @@
       focusMode: document.body.classList.contains("tg-focus-mode"),
       local: localCopy ? {} : readSave(item), session: localCopy ? {} : sessionSaves.get(item.id) || {} };
     if (performanceOriginal(item)) config.performance = performanceFrameConfig();
+    if (!localCopy && isolatedWorldGames.has(item.source)) config.worldFiles = isolatedWorldGames.get(item.source);
     // Set srcdoc before insertion: a fresh iframe replaces its initial blank
     // document instead of adding child navigations to the browser Back stack.
     // Clear the old frame first so its large game document is released before

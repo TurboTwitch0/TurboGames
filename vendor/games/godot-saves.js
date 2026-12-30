@@ -1,9 +1,12 @@
-/* Keep the selected Godot user files in the player's existing per-game save.
+/* Keep selected Godot and Unity IDBFS files in the player's per-game save.
    A browser with native database access already persists its own files. */
 (() => {
   "use strict";
   const idb = window.TurboIDB;
   if (!idb || !(indexedDB instanceof idb.IDBFactory)) return;
+  // Unity stores PlayerPrefs under a directory derived from about:srcdoc.
+  // Each game still has its own isolated database and save.
+  const preferences = ["42fb6da8932a376855d42a0296b2b158", ["PlayerPrefs"], "/idbfs"];
   const profiles = new Map([
     ["tower-wizard", ["Tower Wizard", ["game.res", "device_settings.res"]]],
     ["crazy-cattle", ["CrazyCattle3D", ["crazysavefile.tres"]]],
@@ -13,12 +16,15 @@
       "Saves/savegame1.save", "Saves/savegame2.save", "Saves/savegame3.save"
     ]]],
     ["liquid-soccer", ["", ["slssettings.cfg", "slsstats.stat", "slsteams.cfg"]]],
-    ["let-it-consume", ["Let It Consume", ["savegame.json"]]]
+    ["let-it-consume", ["Let It Consume", ["savegame.json"]]],
+    ["unity-block-blast", preferences],
+    ["unity-jetski", preferences]
   ]);
   const profile = profiles.get(document.currentScript.dataset.userfs);
   if (!profile) return;
-  const [title, files] = profile;
-  const folder = title ? "/userfs/godot/app_userdata/" + title : "/userfs";
+  const [title, files, database = "/userfs"] = profile;
+  const unity = database === "/idbfs";
+  const folder = unity ? database + "/" + title : title ? "/userfs/godot/app_userdata/" + title : database;
   // IDBFS needs each parent directory before it can populate a file. Only
   // make paths from the explicit list above, never from imported save keys.
   const directories = new Set();
@@ -75,11 +81,11 @@
   const create = db.createObjectStore;
   db.createObjectStore = function (name) {
     const store = create.apply(this, arguments);
-    if (this.name !== "/userfs" || name !== "FILE_DATA" || !saved.length) return store;
+    if (this.name !== database || name !== "FILE_DATA" || !saved.length) return store;
     try {
       store.transaction.addEventListener("abort", temporary);
       for (const dir of directories) {
-        store.put({ mode: 16893, timestamp: new Date() }, dir);
+        store.put({ mode: unity ? 16877 : 16893, timestamp: new Date() }, dir);
       }
       for (const [file, value] of saved) store.put(value, folder + "/" + file);
       saved = [];
@@ -119,10 +125,10 @@
   }
   db.transaction = function (stores, mode) {
     const tx = transaction.apply(this, arguments);
-    if (active && this.name === "/userfs" && mode === "readwrite" && tx.objectStoreNames.contains("FILE_DATA")) {
+    if (active && this.name === database && mode === "readwrite" && tx.objectStoreNames.contains("FILE_DATA")) {
       tx.addEventListener("complete", () => snapshot(this));
     }
     return tx;
   };
-  window.__TURBOGAMES_USERFS__ = true;
+  window.__TURBOGAMES_USERFS__ = database;
 })();

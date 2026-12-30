@@ -5449,18 +5449,18 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
   function saveGuideNode() {
     const counts = {};
     for (const item of items) { const engine = S.classifyItem(item).engine; counts[engine] = (counts[engine] || 0) + 1; }
-    const order = ["bridge", "godot", "tgo", "arcade", "emulator", "native-idb", "online"];
+    const order = ["bridge", "godot", "unity", "tgo", "arcade", "emulator", "worlds", "native-idb", "online"];
     const yes = value => value ? "Yes" : "No";
     const table = el("div", { class: "tg-save-guide-scroll" }, el("table", { class: "tg-save-guide-table" },
       el("thead", {}, el("tr", {}, ["Save type", "Titles", "Save list", "Checkpoints & slots", "Export / import", "Full backup", "Recovery points"].map(text => el("th", { scope: "col" }, text)))),
       el("tbody", {}, order.map(engine => { const info = S.ENGINES[engine]; return el("tr", {},
-        el("th", { scope: "row" }, info.label), el("td", {}, String(counts[engine] || 0)), el("td", {}, yes(info.autoSave)), el("td", {}, yes(info.checkpoints)), el("td", {}, yes(info.exportImport)), el("td", {}, yes(info.fullBackup)), el("td", {}, yes(info.recovery))); }))));
+        el("th", { scope: "row" }, info.label), el("td", {}, String(counts[engine] || 0)), el("td", {}, yes(info.autoSave)), el("td", {}, yes(info.checkpoints)), el("td", {}, yes(info.exportImport)), el("td", {}, engine === "worlds" ? "Settings only" : yes(info.fullBackup)), el("td", {}, yes(info.recovery))); }))));
     return el("section", { class: "tg-save-section tg-save-guide", id: "tg-save-guide" },
       el("h3", {}, "Save compatibility"),
       el("p", { class: "tg-save-note" }, "Only games that actually write browser storage appear in the saved list. Most of the catalog titles do not write save data, so the list can be much shorter than the catalog."),
       table,
       el("div", { class: "tg-save-guide-notes" }, order.map(engine => el("p", {}, el("strong", {}, `${S.ENGINES[engine].label}: `), S.ENGINES[engine].note))),
-      el("p", { class: "tg-save-note" }, "Bridge saves are limited to 8 MB per game. A full library backup includes only browser-storage game saves and Save Manager copies. Emulator battery saves, emulator save states and Eaglercraft 26.2 worlds in native IndexedDB are not included."));
+      el("p", { class: "tg-save-note" }, "Bridge saves are limited to 8 MB per game. A full library backup includes only browser-storage game saves and Save Manager copies. Export emulator saves and local worlds separately inside each game."));
   }
   function saveGameDetail(row, manager, storageEnabled) {
     const wrap = el("div", { class: "tg-save-detail", "data-game-id": row.id });
@@ -5484,9 +5484,9 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       el("button", { type: "button", class: "secondary-action tg-compact-action tg-save-import", onclick: () => fileInput.click() }, "Import save"),
       fileInput,
       el("button", { type: "button", class: "secondary-action tg-compact-action tg-danger-action tg-save-delete", onclick: () => confirmDeleteGame(row) }, "Delete save")));
-    if (compat.id === "godot") {
-      const files = S.godotFiles(row.parsed.data);
-      if (files.length) wrap.append(el("div", { class: "tg-save-godot" }, el("span", { class: "tg-save-label" }, "Godot user files"), el("ul", {}, files.slice(0, 20).map(file => el("li", {}, `${file.name} · ${S.formatBytes(file.size)} · ${formatSaveStamp(file.time)}`)))));
+    if (compat.id === "godot" || compat.id === "unity") {
+      const files = S.userFiles(row.parsed.data);
+      if (files.length) wrap.append(el("div", { class: "tg-save-godot" }, el("span", { class: "tg-save-label" }, compat.label), el("ul", {}, files.slice(0, 20).map(file => el("li", {}, `${file.name} · ${S.formatBytes(file.size)} · ${formatSaveStamp(file.time)}`)))));
       const native = S.nativeSlots(row.item, row.parsed.data);
       if (native.length) wrap.append(el("div", { class: "tg-save-native" }, el("span", { class: "tg-save-label" }, "Native game save files"), el("p", {}, native.map(slot => `Slot ${slot.slot}: ${slot.present ? `present (${S.formatBytes(slot.size)})` : "empty"}`).join(" · "))));
     }
@@ -5608,7 +5608,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
         el("button", { type: "button", class: "secondary-action tg-compact-action", id: "tg-save-import-backup", onclick: () => backupFileInput.click() }, "Import library backup"),
         el("button", { type: "button", class: "secondary-action tg-compact-action", id: "tg-save-import-game", onclick: () => gameFileInput.click() }, "Import game save"),
         backupFileInput, gameFileInput),
-      el("p", { class: "tg-save-note" }, "Full backup includes supported game saves, Save Manager checkpoints and slots, plus library data (favorites, collections, stats, Passport and look). It does not include emulator battery saves or save states, or Eaglercraft 26.2 worlds in native IndexedDB. Imports show a preview first.")));
+      el("p", { class: "tg-save-note" }, "Full backup includes supported game saves, Save Manager checkpoints and slots, plus library data (favorites, collections, stats, Passport and look). Emulator battery saves, save states and local worlds are excluded. Export them inside each game. Imports show a preview first.")));
     const corruptRows = rows.filter(row => row.corrupt);
     if (corruptRows.length || manager.quarantine.length) {
       const section = el("section", { class: "tg-save-section tg-save-damaged" });

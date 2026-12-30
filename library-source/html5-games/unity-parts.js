@@ -20,7 +20,9 @@ function unityBuildSpecs(files, expectedMagic) {
       specs.push({
         url,
         name: count == null ? (name || R.fileNameFromUrl(url)) : (name ? name + ".part" + number : R.fileNameFromUrl(url)),
-        expectedMagic: magic || (file === 0 && index === 0 ? expectedMagic || files[0].expectedMagic || null : null)
+        // A file signature starts its first chunk. The other chunks are
+        // continuations, even when the export starts numbering at zero.
+        expectedMagic: index === 0 ? magic || (file === 0 ? expectedMagic : null) : null
       });
     }
   });
@@ -256,6 +258,10 @@ async function downloadUnityBuild(files, status, controller, options = {}) {
     catch { return false; }
   })();
   if (canPanel) {
+    // The recovery panel owns progress and retry actions until it closes.
+    // A second fixed label underneath can cover the game on short screens.
+    const wasHidden = status.hidden;
+    status.hidden = true;
     try {
       const blobs = await loadGameFiles(files, {
         status,
@@ -269,6 +275,8 @@ async function downloadUnityBuild(files, status, controller, options = {}) {
       if (error?.code === "cancelled") throw error;
       status.textContent = (error?.message || "A game file couldn’t load.") + " Use Restart game to try again.";
       throw error;
+    } finally {
+      status.hidden = wasHidden;
     }
   }
   try {

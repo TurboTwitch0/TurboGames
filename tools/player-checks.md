@@ -32,11 +32,17 @@ TURBO_RETURN_TO_MENU=1 TURBO_ARTIFACT_DIR="$(mktemp -d)" node tools/basketball-s
 node tools/leaf-blower-check.cjs
 TURBO_ROUTING=off TURBO_ARTIFACT_DIR="$(mktemp -d)" node tools/leaf-blower-check.cjs
 node tools/original-controls-check.cjs
+node tools/touch-repairs-check.cjs
+node tools/emulator-start-check.cjs
 ```
 
 Basketball Stars must score in two-player mode, count down at normal speed, display the final score and accept the next action. The first run starts a rematch. The second returns to the menu.
 
 Leaf Blower Revolution must change its on-screen leaf count during play and show the field again after a full Chromium restart. The test closes the rewards panel if it appears. It decodes the main save and backup independently in Node and compares their full contents, sizes and timestamps with the files the game reads after restart.
+
+The touch checks drag pieces in Block Blast, place and buy cards in Creature Card Idle, unlock level 2 in Super Santa Kicker and aim a photo in We Become What We Behold after rotating the screen. Each game runs in a fresh browser context. The first three checks reload the page to verify saved progress.
+
+The emulator checks cover desktop and touch input, including a Super Nintendo launch that checks for duplicate downloads of the emulator and game. Set `TURBO_LARGE_GAMES=1` to include large downloads in the library checks.
 
 ## Connection loss and media
 

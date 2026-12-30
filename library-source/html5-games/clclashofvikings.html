@@ -8,6 +8,12 @@
 <html>
 <base href="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@9cf433220236bb0471ab3a68ec8fe3e0a2799e36/clashofvikings/">
 <head>
+<style>#canvas { touch-action: none; }</style>
+<script>
+// Impact tests for this legacy property before registering drag listeners.
+// Chromium still delivers TouchEvents on touchscreens without the property.
+if (navigator.maxTouchPoints > 0 && !("ontouchstart" in window)) window.ontouchstart = null;
+</script>
 <script data-turbogames-safe-focus>
 try {
   let focusHandler = null;
@@ -37,11 +43,6 @@ try {
   <link rel="stylesheet" type="text/css" href="game.css">
   <link rel="shortcut icon" href="media/graphics/favicon.ico" />
   <script type="text/javascript" src="game.js"></script>
-
-  <!-- AnalyticsCode -->
-
-  <!-- APICode -->
-  <script type="text/javascript" src="https://s3.amazonaws.com/marketjs-us/en/patch/webaudio-context-patch.js"></script>
 </head>
 
 <div class="gamecenter-activator"></div>

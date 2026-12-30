@@ -10,7 +10,7 @@ const helper = read("vendor/games/godot-saves.js");
 const root = "/userfs/godot/app_userdata/Tower Wizard/";
 const key = "__turbo_userfs_v1";
 
-async function launch(data, title = "tower-wizard") {
+async function launch(data, title = "tower-wizard", database = "/userfs") {
   const events = [];
   const context = vm.createContext({
     setTimeout, clearTimeout, setImmediate, queueMicrotask, structuredClone, Date, Uint8Array, Int8Array,
@@ -28,7 +28,7 @@ async function launch(data, title = "tower-wizard") {
   context.indexedDB = context.TurboIDB.indexedDB;
   vm.runInContext(helper, context);
   const db = await new Promise((resolve, reject) => {
-    const req = context.indexedDB.open("/userfs", 21);
+    const req = context.indexedDB.open(database, 21);
     req.onupgradeneeded = () => req.result.createObjectStore("FILE_DATA").createIndex("timestamp", "timestamp");
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
@@ -71,6 +71,26 @@ test("A new game frame restores settings and progress without logs and shaders",
   assert.equal(await get(next.db, "logs/godot.log"), undefined);
   const other = await launch(data, "Unlisted");
   assert.equal(await get(other.db, "game.res"), undefined);
+});
+
+test("Block Blast restores its Unity preferences and never mirrors unrelated files", async () => {
+  const data = new Map();
+  const directory = "/idbfs/42fb6da8932a376855d42a0296b2b158";
+  const file = directory + "/PlayerPrefs";
+  const start = () => launch(data, "unity-block-blast", "/idbfs");
+  const first = await start();
+  await write(first.db, store => {
+    store.put(record([1, 2, 3]), file);
+    store.put(record([6]), directory + "/cache");
+    store.put(record([7]), "/idbfs/other/PlayerPrefs");
+  });
+  assert.deepEqual(Object.keys(JSON.parse(data.get(key))), ["PlayerPrefs"]);
+  const next = await start();
+  assert.equal((await get(next.db, directory, "")).mode, 16877);
+  assert.deepEqual([...(await get(next.db, file, "")).contents], [1, 2, 3]);
+  assert.equal(await get(next.db, directory + "/cache", ""), undefined);
+  const wrong = await launch(data, "unity-block-blast", "/userfs");
+  assert.equal(await get(wrong.db, file, ""), undefined);
 });
 
 test("Aborted writes leave the old snapshot intact and committed deletes stay deleted", async () => {

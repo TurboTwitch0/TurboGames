@@ -50,6 +50,54 @@ test("Unity downloads each part once, limits concurrency and assembles each file
   assert.deepEqual(progress.at(-1), [6, 6, data.size + code.size + framework.size]);
 });
 
+test("split files only check their own signature on the first part", async () => {
+  const data = [85, 110, 105, 116, 121];
+  const wasm = [0, 97, 115, 109];
+  const files = [
+    { path: "data.br", count: 2, start: 0, expectedMagic: data },
+    { path: "code.wasm.br", count: 2, start: 0, expectedMagic: "wasm" }
+  ];
+  const bytes = {
+    "data.br.part0": data, "data.br.part1": [45, 46],
+    "code.wasm.br.part0": wasm, "code.wasm.br.part1": [1, 0, 0, 0]
+  };
+  const player = loader(async url => new Response(new Uint8Array(bytes[url])));
+  const [content, code] = await player.loadUnityParts(files, undefined, undefined, fast);
+  assert.deepEqual([...new Uint8Array(await content.arrayBuffer())], [...data, 45, 46]);
+  assert.deepEqual([...new Uint8Array(await code.arrayBuffer())], [...wasm, 1, 0, 0, 0]);
+  assert.equal(code.type, "application/wasm");
+  for (const key of ["data.br.part0", "code.wasm.br.part0"]) {
+    const original = bytes[key];
+    bytes[key] = [1, 2, 3, 4, 5];
+    await assert.rejects(player.loadUnityParts(files, undefined, undefined, fast), /unexpected file contents/);
+    bytes[key] = original;
+  }
+});
+
+test("the recovery panel replaces the fixed loading label only for the download", async () => {
+  const status = { hidden: false };
+  let removed = false;
+  const player = loader(async () => {
+    assert.equal(status.hidden, true);
+    return new Response("ready");
+  });
+  player.document = { body: {}, createElement: () => ({ style: {}, setAttribute() {} }) };
+  player.TurboSourceRecovery = {
+    ...player.TurboSourceRecovery,
+    createPanel() {
+      return {
+        onRetryAll() {}, onRetryFile() {}, onCancel() {}, showRetryAll() {}, showCancel() {},
+        setTitle() {}, setBytes() {}, setStage() {}, setFile() {}, remove() { removed = true; }
+      };
+    }
+  };
+  const [data] = await player.downloadUnityBuild([{ path: "x", count: 1 }], status);
+  assert.equal(await data.text(), "ready");
+  assert.equal(removed, true);
+  assert.equal(status.hidden, false);
+  assert.equal(status.textContent, "Starting game…");
+});
+
 test("numbered Unity files preserve the publisher's zero padding", async () => {
   const player = loader(async url => new Response(url + "|"));
   const [data, code] = await player.loadUnityParts([

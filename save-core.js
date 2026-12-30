@@ -22,6 +22,12 @@
   const MAX_QUARANTINE = 5;
   const TYPICAL_STORAGE_LIMIT = 5 * 1024 * 1024;
   const NATIVE_IDB_SOURCES = Object.freeze(["library-source/html5-games/cleaglercraft262.html"]);
+  const WORLD_SOURCES = Object.freeze([
+    "library-source/html5-games/Cleaglercraftmagic.html",
+    "library-source/html5-games/clreflexclient.html",
+    "library-source/html5-games/clmodernclient.html",
+    "library-source/html5-games/clmodernclientv2.html"
+  ]);
 
   const FEATURE = Object.freeze({
     autoSave: "Automatic save list",
@@ -41,6 +47,16 @@
       id: "godot", label: "Godot user files", badge: "Godot save files",
       autoSave: true, checkpoints: true, slots: true, exportImport: true, fullBackup: true, recovery: true,
       note: "The game's user files (save files, options and records) sync through the save bridge. 20 Small Mazes keeps 3 native save files (savegame1-3.save) inside its Godot save. Save Manager slots are separate copies."
+    }),
+    unity: Object.freeze({
+      id: "unity", label: "Unity player preferences", badge: "Game save",
+      autoSave: true, checkpoints: true, slots: true, exportImport: true, fullBackup: true, recovery: true,
+      note: "For supported games, TurboGames saves the PlayerPrefs file containing your settings and progress. Block Blast stores the board and scores here."
+    }),
+    worlds: Object.freeze({
+      id: "worlds", label: "World client settings", badge: "Settings only",
+      autoSave: true, checkpoints: true, slots: true, exportImport: true, fullBackup: false, recovery: true,
+      note: "Save Manager copies only the settings for this game. Worlds stay separately in this browser and profile. Use Save and Quit before closing the player. Export your worlds in the game before switching sites or clearing browser data."
     }),
     tgo: Object.freeze({
       id: "tgo", label: "TurboGames original", badge: "Original save",
@@ -511,13 +527,15 @@
     let engine = "bridge";
     if (item.category === "emulator" || item.emulatorLauncher) engine = "emulator";
     else if (NATIVE_IDB_SOURCES.includes(item.source)) engine = "native-idb";
+    else if (WORLD_SOURCES.includes(item.source)) engine = "worlds";
+    else if (typeof item.userFiles === "string" && item.userFiles.startsWith("unity-")) engine = "unity";
     else if (item.userFiles) engine = "godot";
     else if (item.playerAssets === "arcade" || item.id === "orbit-breaker" || item.id === "little-match") engine = "arcade";
     else if (/\/tgo-/.test(item.source || "") || /^library-source\/html5-games\/tgo-/.test(item.id || "")) engine = "tgo";
     else if (item.launchMode === "official" || item.sourceStatus === "unavailable") engine = "online";
     return { ...ENGINES[engine], engine };
   }
-  function godotFiles(data) {
+  function userFiles(data) {
     const map = data && typeof data === "object" ? data : {};
     const raw = map.__turbo_userfs_v1;
     if (typeof raw !== "string") return [];
@@ -536,7 +554,7 @@
   }
   function nativeSlots(item, data) {
     if (!item || item.userFiles !== "small-mazes") return [];
-    const files = godotFiles(data);
+    const files = userFiles(data);
     const slots = [];
     for (let index = 1; index <= 3; index += 1) {
       const match = files.find(file => new RegExp(`(?:^|/)savegame${index}\\.save$`).test(file.name));
@@ -659,14 +677,14 @@
   return Object.freeze({
     SAVE_PREFIX, BACKUP_VERSION, SAVE_FORMAT, SAVE_FORMAT_VERSION, MAX_SAVE_BYTES, MAX_KEYS, MAX_IMPORT_BYTES, MAX_BACKUP_BYTES,
     MAX_GAME_ID, MAX_SLOTS, MAX_CHECKPOINTS_PER_GAME, MAX_CHECKPOINTS_TOTAL_BYTES, MAX_RECOVERY_POINTS,
-    MAX_QUARANTINE, TYPICAL_STORAGE_LIMIT, NATIVE_IDB_SOURCES, ENGINES, FEATURE,
+    MAX_QUARANTINE, TYPICAL_STORAGE_LIMIT, NATIVE_IDB_SOURCES, WORLD_SOURCES, ENGINES, FEATURE,
     isPlainObject, clampInt, utf8Bytes, formatBytes, checksum, isValidGameId,
     cleanSaveData, validateSaveData, parseSaveRecord, savesEqual, diffSaves, mergeSaveData, previewSaveChange,
     buildGameExport, parseGameExport,
     normalizeMeta, normalizeEntry, makeEntry, normalizeSlots, normalizeCheckpoints, totalCheckpointBytes,
     setSlot, clearSlot, addCheckpoint, removeCheckpoint, mergeSlots, mergeCheckpoints,
     makeRecoveryPoint, normalizeRecoveryPoints, pushRecovery, normalizeQuarantine,
-    summarizeStorage, engineInfo, classifyItem, godotFiles, nativeSlots,
+    summarizeStorage, engineInfo, classifyItem, userFiles, godotFiles: userFiles, nativeSlots,
     buildLibraryItem, buildLibrarySaves, parseLibrarySaves, previewLibrarySaves, mergeLibraryMeta
   });
 });

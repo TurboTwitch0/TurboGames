@@ -11,10 +11,10 @@
   <base href="https://cdn.jsdelivr.net/gh/bubbls/UGS-Assets@9cf433220236bb0471ab3a68ec8fe3e0a2799e36/super-santa-kicker/">
   <meta charset="utf-8" />
   <meta http-equiv="pragma" content="no-cache" />
-  <meta name="viewport" content="width=720px, user-scalable=0, minimal-ui" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Game 19655</title>
+  <title>Super Santa Kicker</title>
   <script type="text/javascript" src="js/phaser2.js"></script>
   <script type="text/javascript" src="js/loader.js"></script>
   <script type="text/javascript" src="js/title2.js"></script> 
@@ -38,19 +38,47 @@
       padding: 0px;
       margin: 0px;
       background: #000000;
-      width: 720px;
-      overflow-y: hidden;
-      padding-bottom: 280px;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
     }
   </style>
   <link rel="canonical" href="https://gamaverse.com/super-santa-kicker-game/" />
   <script>
     window.yaContextCb = window.yaContextCb || []
   </script>
-  <script src="https://yandex.ru/ads/system/cont  ext.js" async></script>
 </head>
 
 <body>
+  <script>
+    // The final screen PNG is an HTML error page in this release. Keep
+    // the original end scene and controls over its level-select backdrop.
+    // Phaser can deliver touchstart and touchend within a single tick.
+    // Consume a pending aim before the release handler clears it.
+    const releaseAim = controlUp;
+    controlUp = function (pointer) {
+      if (game.state.current === 'Level' && !game.paused && ctrl && launcher?.santa) controls();
+      return releaseAim.call(this, pointer);
+    };
+    const preload = LoaderState.preload;
+    LoaderState.preload = function () {
+      const loader = this.load;
+      const image = loader.image;
+      loader.image = function (key, url, ...options) {
+        return image.call(this, key, key === 'bgGo' ? 'assets/pics/bgLS.png' : url, ...options);
+      };
+      try { return preload.call(this); }
+      finally { loader.image = image; }
+    };
+    const complete = GameOverState.create;
+    GameOverState.create = function () {
+      complete.call(this);
+      const label = this.add.text(this.game.width / 2, this.game.height / 2, 'All levels complete!', {
+        font: '32px gameFont, sans-serif', fill: '#fff', stroke: '#122047', strokeThickness: 6
+      });
+      label.anchor.set(0.5);
+    };
+  </script>
   <script src="js/main3.js"></script>
 </body>
 

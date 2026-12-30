@@ -1597,36 +1597,27 @@
         "title": "Also Geometry Dash Wave",
         "engine": "Unity WebGL",
         "device": "desktop",
-        "checkedAt": "2026-12-26T19:19:24.897Z",
+        "checkedAt": "2026-12-30T02:52:21.851Z",
         "site": "http://127.0.0.1:8002",
-        "timeoutMs": 20000,
-        "opened": false,
-        "correctGame": false,
-        "titleShown": "Also Geometry Dash Wave",
-        "gameplayStarted": false,
-        "startupMs": null,
-        "startupTimedOut": false,
-        "recoveryVisible": true,
-        "recoveryText": "This title needs a new source — The original game files were removed from public hosting. No working copy of this version was found.",
-        "unavailable": true,
-        "incompatible": false,
-        "keyboard": "untested",
-        "saves": "untested",
-        "fullscreen": "untested",
-        "downloadBytes": 197131,
-        "downloadBytesComplete": true,
-        "downloadResponses": 14,
-        "downloadMissingLength": 0,
-        "knownIssues": [
-          "Game source unavailable: This title needs a new source — The original game files were removed from public hosting. No working copy of this version was found."
-        ],
-        "environmentNotices": [],
-        "notes": [],
-        "pageErrors": [],
-        "failedRequests": [],
-        "badResponses": [],
-        "inputEvidence": "",
-        "durationMs": 492
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Completed the first level, reloaded at 100%, replayed without duplicate rewards and reopened a saved custom level.",
+        "saves": "supported",
+        "keyboard": "supported"
+      },
+      "mobile": {
+        "id": "library-source/html5-games/clGeometryDashWave.html",
+        "title": "Also Geometry Dash Wave",
+        "engine": "Unity WebGL",
+        "device": "mobile",
+        "checkedAt": "2026-12-30T03:45:43.352Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Played by touch, then completed the level using keyboard input and verified 100% after reload.",
+        "saves": "supported"
       }
     },
     "library-source/html5-games/clslenderman.html": {
@@ -2679,18 +2670,19 @@
         "title": "Modern Client",
         "engine": "HTML5",
         "device": "desktop",
-        "checkedAt": "2026-12-29T18:07:39.640Z",
+        "checkedAt": "2026-12-30T03:42:13.577Z",
         "site": "http://127.0.0.1:8002",
         "opened": true,
         "correctGame": true,
         "gameplayStarted": true,
-        "inputEvidence": "Created a local single-player world and moved and jumped in it.",
+        "inputEvidence": "Created a single-player world, moved, saved, reloaded the whole page and rejoined the saved world.",
+        "saves": "supported",
         "keyboard": "supported",
         "knownIssues": [
-          "World rendering was slow on a software GPU."
+          "Startup can be slow with software graphics. Some optional sounds are missing."
         ],
         "notes": [
-          "Tested in Chromium 154 with WebAssembly JSPI."
+          "Tested in Chromium 154 with software WebGL. World data stays in this browser profile. Use the game to export worlds."
         ]
       }
     },
@@ -2783,14 +2775,19 @@
         "title": "Cleaglercraftmagic",
         "engine": "HTML5",
         "device": "desktop",
-        "checkedAt": "2026-12-29T18:51:02.381Z",
+        "checkedAt": "2026-12-30T03:39:40.180Z",
         "site": "http://127.0.0.1:8002",
         "opened": true,
         "correctGame": true,
-        "gameplayStarted": false,
-        "inputEvidence": "The asset loader reached the profile screen in Chromium 154.",
+        "gameplayStarted": true,
+        "inputEvidence": "Created a single-player world, moved, saved, reloaded the whole page and rejoined the saved world.",
+        "saves": "supported",
+        "keyboard": "supported",
         "knownIssues": [
-          "Preparing assets took several minutes. World entry is unverified."
+          "Loading the modpack can take several minutes with software graphics. Some optional mod textures are missing."
+        ],
+        "notes": [
+          "Tested in Chromium 154 with software WebGL. World data stays in this browser profile. Use the game to export worlds."
         ]
       }
     },
@@ -2800,14 +2797,19 @@
         "title": "Modern Client (v2)",
         "engine": "HTML5",
         "device": "desktop",
-        "checkedAt": "2026-12-29T18:28:10.080Z",
+        "checkedAt": "2026-12-30T03:24:18.574Z",
         "site": "http://127.0.0.1:8002",
         "opened": true,
         "correctGame": true,
-        "gameplayStarted": false,
-        "inputEvidence": "The profile editor appeared in Chromium 154 with JSPI.",
+        "gameplayStarted": true,
+        "inputEvidence": "Created a single-player world, moved, saved, reloaded the whole page and rejoined the saved world.",
+        "saves": "supported",
+        "keyboard": "supported",
         "knownIssues": [
-          "World entry is unverified."
+          "Startup can be slow with software graphics. Some optional sounds are missing."
+        ],
+        "notes": [
+          "Tested in Chromium 154 with software WebGL. World data stays in this browser profile. Use the game to export worlds."
         ]
       }
     },
@@ -2817,15 +2819,196 @@
         "title": "Reflex Client",
         "engine": "HTML5",
         "device": "desktop",
-        "checkedAt": "2026-12-29T18:40:41.917Z",
+        "checkedAt": "2026-12-30T03:06:06.118Z",
         "site": "http://127.0.0.1:8002",
         "opened": true,
         "correctGame": true,
-        "gameplayStarted": false,
-        "inputEvidence": "Chromium 154 with JSPI displayed the welcome screen.",
+        "gameplayStarted": true,
+        "inputEvidence": "Created a single-player world, moved, saved, reloaded the whole page and rejoined the saved world.",
+        "saves": "supported",
+        "keyboard": "supported",
         "knownIssues": [
-          "The game frame later stopped responding in this software rendering test."
+          "Startup can be slow with software graphics. Some optional sounds are missing."
+        ],
+        "notes": [
+          "Tested in Chromium 154 with software WebGL. World data stays in this browser profile. Use the game to export worlds."
         ]
+      }
+    },
+    "library-source/html5-games/clblockblast.html": {
+      "mobile": {
+        "id": "library-source/html5-games/clblockblast.html",
+        "title": "Block Blast",
+        "engine": "Unity WebGL",
+        "device": "mobile",
+        "checkedAt": "2026-12-30T03:42:55.511Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Placed two pieces using touch, reloaded after each and kept the board and score of 156.",
+        "saves": "supported"
+      }
+    },
+    "library-source/html5-games/clcreaturecardidle.html": {
+      "mobile": {
+        "id": "library-source/html5-games/clcreaturecardidle.html",
+        "title": "Creature Card Idle",
+        "engine": "HTML5",
+        "device": "mobile",
+        "checkedAt": "2026-12-30T03:41:46.664Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Placed and recovered two cards with two gold per second after a quick close and reopen.",
+        "saves": "supported"
+      }
+    },
+    "library-source/html5-games/clwebecomewhatwebehold.html": {
+      "mobile": {
+        "id": "library-source/html5-games/clwebecomewhatwebehold.html",
+        "title": "We Become What We Behold",
+        "engine": "RPG Maker",
+        "device": "mobile",
+        "checkedAt": "2026-12-30T03:34:20.826Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Rotated to landscape, aimed and took a photo by touch."
+      }
+    },
+    "library-source/html5-games/clsupersantakicker.html": {
+      "mobile": {
+        "id": "library-source/html5-games/clsupersantakicker.html",
+        "title": "Super Santa Kicker",
+        "engine": "Phaser (HTML5)",
+        "device": "mobile",
+        "checkedAt": "2026-12-30T02:56:16.986Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Used short taps to launch Santa and unlock level 2.",
+        "saves": "supported"
+      }
+    },
+    "library-source/html5-games/clkanyezone.html": {
+      "mobile": {
+        "id": "library-source/html5-games/clkanyezone.html",
+        "title": "Kanye Zone",
+        "engine": "HTML5",
+        "device": "mobile",
+        "checkedAt": "2026-12-30T03:47:38.580Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Moved, warped and restarted using the on-screen buttons."
+      }
+    },
+    "library-source/html5-games/clretropingpong.html": {
+      "mobile": {
+        "id": "library-source/html5-games/clretropingpong.html",
+        "title": "Retro Ping Pong",
+        "engine": "HTML5",
+        "device": "mobile",
+        "checkedAt": "2026-12-30T03:15:55.361Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Played a rally on the touch screen in landscape and saw a point scored."
+      }
+    },
+    "library-source/html5-games/clclashofvikings.html": {
+      "mobile": {
+        "id": "library-source/html5-games/clclashofvikings.html",
+        "title": "Clash Of Vikings",
+        "engine": "HTML5",
+        "device": "mobile",
+        "checkedAt": "2026-12-30T03:11:01.148Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Dragged a card to place a unit on the battlefield."
+      }
+    },
+    "library-source/html5-games/cljetskiracing.html": {
+      "mobile": {
+        "id": "library-source/html5-games/cljetskiracing.html",
+        "title": "Jetski Race",
+        "engine": "Unity WebGL",
+        "device": "mobile",
+        "checkedAt": "2026-12-30T03:19:18.524Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Started a race and drove with touch and keyboard input.",
+        "keyboard": "supported"
+      }
+    },
+    "library-source/emulated/gba/clmegaman5gb.html": {
+      "desktop": {
+        "id": "library-source/emulated/gba/clmegaman5gb.html",
+        "title": "Mega Man 5",
+        "engine": "EmulatorJS (Game Boy Advance)",
+        "device": "desktop",
+        "checkedAt": "2026-12-30T03:25:11.044Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Started play and jumped in a stage.",
+        "keyboard": "supported"
+      }
+    },
+    "library-source/emulated/arcade/cltempestarcade.html": {
+      "desktop": {
+        "id": "library-source/emulated/arcade/cltempestarcade.html",
+        "title": "Tempestarcade",
+        "engine": "EmulatorJS (Arcade)",
+        "device": "desktop",
+        "checkedAt": "2026-12-30T03:27:01.475Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Added a credit and started arcade play.",
+        "keyboard": "supported"
+      }
+    },
+    "library-source/emulated/arcade/clnbajamte.html": {
+      "desktop": {
+        "id": "library-source/emulated/arcade/clnbajamte.html",
+        "title": "NBA Jam Tournament Edition",
+        "engine": "EmulatorJS (Arcade)",
+        "device": "desktop",
+        "checkedAt": "2026-12-30T03:31:12.636Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Selected a team and started a match on the court.",
+        "keyboard": "supported"
+      }
+    },
+    "library-source/emulated/snes/clnbajamte.html": {
+      "desktop": {
+        "id": "library-source/emulated/snes/clnbajamte.html",
+        "title": "NBA Jam Tournament Edition",
+        "engine": "EmulatorJS (SNES)",
+        "device": "desktop",
+        "checkedAt": "2026-12-30T03:36:39.654Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Selected a team and started a match on the court.",
+        "keyboard": "supported"
       }
     }
   },
@@ -3983,5 +4166,5 @@
       "shell": "2026-12-29.3"
     }
   ],
-  "updatedAt": "2026-12-29T18:59:59.892Z"
+  "updatedAt": "2026-12-30T03:50:19.149Z"
 }
