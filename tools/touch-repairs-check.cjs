@@ -62,7 +62,15 @@ async function blockBlast({ page, open, id, shot, drag }) {
     const frame = await open();
     await frame.waitForFunction(() => document.querySelector("#unity-progress-bar-full")?.style.width === "100%" &&
       document.querySelector("#unity-loading-bar")?.style.display === "none");
-    await page.waitForTimeout(2800);
+    // Unity hides its loader before the tray finishes sliding into position.
+    // Keep the minimum animation time and allow slow renderers enough frames.
+    const clock = await frame.evaluateHandle(() => ({ start: performance.now(), frames: 0 }));
+    try {
+      await frame.waitForFunction(t => ++t.frames >= 45 && performance.now() - t.start >= 2800,
+        clock, { polling: "raf", timeout: 45000 });
+    } finally {
+      await clock.dispose();
+    }
     return frame;
   }
   // UnityPrf scalar integer fields use a 0xfe marker and a little-endian value.
@@ -149,8 +157,12 @@ async function santa({ page, open, id, shot }) {
   await frame.waitForFunction(() => game.state.current === "Level" &&
     !window.screenShot && !game.physics.p2.paused && window.launcher?.ct === 1);
   await shot("first");
+  const started = Date.now();
   await tap(.477, .481);
-  await frame.waitForFunction(() => Number(localStorage.getItem("ldatSSK")) >= 2, null, { timeout: 19000 });
+  // The chimney animation finishes before the game writes the next level.
+  // On software graphics this took over 21 seconds after a successful kick.
+  await frame.waitForFunction(() => Number(localStorage.getItem("ldatSSK")) >= 2, null, { timeout: 60000 });
+  console.log("Super Santa Kicker saved the unlock after", Date.now() - started, "ms");
   await page.waitForFunction(id => Number(TurboGameSaves.read(id).ldatSSK) >= 2, id);
   await shot("unlocked");
   const next = await open();

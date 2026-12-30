@@ -238,7 +238,7 @@ async function check(browser, name, phone) {
           await layout("Intro");
           await select(.5, .79);
           await layout("Menu");
-          await page.waitForTimeout(1600);
+          await advance(1.6);
           await select(.125, .11);
           await layout("Champ");
         } else if (name === "clmountainbikeracer") {
