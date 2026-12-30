@@ -23,6 +23,8 @@ const ORIGINAL_IDS = ["snake-arena","pong-duel","brick-breaker-blitz","star-defe
     } catch {}
   });
   const page = await context.newPage();
+  // Finishing the darts round can earn a level and open the player reward.
+  await page.addLocatorHandler(page.locator('#tg-levelup-close'), button => button.click());
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   const waitHome = async () => {
