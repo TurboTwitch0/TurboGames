@@ -861,8 +861,8 @@
       }
       touchPressed.delete(key);
     }
-    const code = key.length === 1 ? (key === " " ? "Space" : `Key${key.toUpperCase()}`) : key;
-    const keyCode = touchCodes[key] || 0;
+    const code = key === "/" ? "Slash" : key.length === 1 ? (key === " " ? "Space" : `Key${key.toUpperCase()}`) : key;
+    const keyCode = key === "/" ? 191 : touchCodes[key] || (/^[a-z]$/i.test(key) ? key.toUpperCase().charCodeAt(0) : 0);
     const type = down ? "keydown" : "keyup";
     const init = { key, code, keyCode, which: keyCode, bubbles: true, cancelable: true, composed: true };
     try {

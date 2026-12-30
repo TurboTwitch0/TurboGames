@@ -4,11 +4,14 @@ const assert = require("node:assert/strict");
 const { chromium, devices } = require("playwright");
 const site = process.env.TURBO_TEST_URL || "http://127.0.0.1:8002/";
 const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
+const mainThread = ["clmountainbikeracer", "clshotout4", "clthrowapotatoagain"];
+const transitions = ["clbabychiccoadventure", "clsoccerrandomgood", "clsuperoliverworld", "cltankpixel"];
 const construct = [
   "clblumgirocket", "clNutsandBoltsScrewingPuzzle", "clbearsus", "clfallguys",
   "cldandysworldclicker", "cldoomgallery", "clescalatingduel",
   "clfisheatgettingbig", "clmomoscrushers", "clsmc", "clsquidplayground",
-  "clminecraftcasesim", "clwheeliebike", "clvolleyrandom", "clsoccerrandomgood", "clbasketrandom", "clboxingrandom"
+  "clminecraftcasesim", "clwheeliebike", "clvolleyrandom", "clbasketrandom", "clboxingrandom",
+  ...mainThread, ...transitions
 ];
 
 async function check(browser, name, phone) {
@@ -19,6 +22,15 @@ async function check(browser, name, phone) {
   });
   const errors = [];
   const parts = new Set();
+  if (transitions.includes(name)) {
+    page.on("request", request => {
+      const url = new URL(request.url());
+      if (/\/gh\/st39\/sdk(?:@|\/)/i.test(url.pathname) ||
+          /(?:^|\.)(?:gamemonetize|googlevideo)\.com$/i.test(url.hostname)) {
+        errors.push("Unexpected ad request to " + url.hostname);
+      }
+    });
+  }
   if (name === "cljetpackjoyride") {
     page.on("response", response => {
       const path = new URL(response.url()).pathname;
@@ -162,7 +174,106 @@ async function check(browser, name, phone) {
           [...document.querySelectorAll("canvas")].some(c => c.width > 300 &&
             c.clientWidth > 210 && c.clientHeight > 110 && getComputedStyle(c).visibility === "visible");
       });
-      if (name === "clbasketrandom" || name === "clboxingrandom") {
+      if (mainThread.includes(name) || transitions.includes(name)) {
+        await wait(() => window.c3_runtimeInterface?._localRuntime?.GetTickCount() > 30);
+        const first = await frame.evaluate(() => window.c3_runtimeInterface._localRuntime.GetTickCount());
+        const layout = target => frame.waitForFunction(expected =>
+          window.c3_runtimeInterface._localRuntime.GetCurrentLayout()?.GetName() === expected,
+          target, { timeout: 45000 });
+        // The menu buttons animate into place on Construct's clock. A fixed
+        // wall-clock delay can hit the old position on software renderers.
+        const advance = async seconds => {
+          const gameTime = await frame.evaluate(() => window.c3_runtimeInterface._localRuntime.GetGameTime());
+          await frame.waitForFunction(until =>
+            window.c3_runtimeInterface._localRuntime.GetGameTime() >= until, gameTime + seconds);
+        };
+        const select = async (x, y) => {
+          const rect = await frame.locator("canvas").first().boundingBox();
+          const position = [rect.x + x * rect.width, rect.y + y * rect.height];
+          if (phone) await page.touchscreen.tap(...position);
+          else await page.mouse.click(...position, { delay: 150 });
+        };
+        if (mainThread.includes(name)) {
+          assert.equal(await frame.evaluate(() => window.c3_runtimeInterface._useWorker), false);
+        }
+        await frame.waitForFunction(start => window.c3_runtimeInterface._localRuntime.GetTickCount() > start + 30, first);
+        if (name === "clshotout4") {
+          await layout("start page");
+          // Select both fighters and the first non-random arena.
+          await select(.83, .56);
+          await page.waitForTimeout(700);
+          await select(.12, .41);
+          await page.waitForTimeout(900);
+          await select(.44, .58);
+          await layout("1");
+          if (phone) {
+            // Use two simultaneous fingers. A keyboard probe would also
+            // pass with the original single pad, which only moves player 2.
+            const session = await page.context().newCDPSession(page);
+            const points = await Promise.all(["p1right", "p2left"].map(async (key, id) => {
+              const button = page.locator(`[data-control="${key}"] button`);
+              await button.waitFor({ state: "visible" });
+              const rect = await button.boundingBox();
+              assert.ok(rect.width >= 43 && rect.height >= 43);
+              return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2, id };
+            }));
+            try {
+              await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: points });
+              await frame.waitForFunction(() => {
+                const x = name => window.c3_runtimeInterface._localRuntime.GetObjectClassByName(name)
+                  ?.GetInstances()[0]?.GetWorldInfo().GetX();
+                return x("celestialBoxer") > 25 && x("gunner") < 295;
+              }, null, { timeout: 4500 });
+            } finally {
+              await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+              await session.detach();
+            }
+          } else {
+            await page.keyboard.press("d", { delay: 480 });
+            await page.keyboard.press("ArrowUp", { delay: 310 });
+          }
+        } else if (name === "clthrowapotatoagain") {
+          await layout("Intro");
+          await select(.5, .79);
+          await layout("Menu");
+          await page.waitForTimeout(1600);
+          await select(.125, .11);
+          await layout("Champ");
+        } else if (name === "clmountainbikeracer") {
+          await select(.5, .78);
+          await page.keyboard.press("ArrowRight", { delay: 1700 });
+        } else if (name === "clsoccerrandomgood") {
+          await advance(2);
+          await select(.5, .5);
+          await layout("game");
+        } else if (name === "clbabychiccoadventure" || name === "clsuperoliverworld") {
+          if (name === "clsuperoliverworld") {
+            await layout("loading");
+            await advance(2);
+            await select(.5, .5);
+          }
+          await layout("menu");
+          await advance(4);
+          await select(.5, name === "clsuperoliverworld" ? .52 : .45);
+          await layout("level_select");
+          await advance(2);
+          if (phone) await select(.14, .2);
+          else await page.keyboard.press("Enter", { delay: 165 });
+          // A level can have several timed intro scenes on a slow renderer.
+          await frame.waitForFunction(() =>
+            window.c3_runtimeInterface._localRuntime.GetCurrentLayout()?.GetName() === "level 1",
+            null, { timeout: 90000 });
+          await page.keyboard.press("ArrowRight", { delay: 1350 });
+          await page.keyboard.press("ArrowUp", { delay: 320 });
+        } else if (name === "cltankpixel") {
+          await advance(2);
+          await select(.4, .49);
+          await page.waitForTimeout(2200);
+          await page.keyboard.press("w");
+          await page.keyboard.press("ArrowUp");
+          await page.waitForTimeout(800);
+        }
+      } else if (name === "clbasketrandom" || name === "clboxingrandom") {
         // The broken exports drew Play exactly once. Verify that game time
         // advances and that the first user action actually leaves the intro.
         await wait(() => window.c3_runtimeInterface?._localRuntime?.GetTickCount() > 12);

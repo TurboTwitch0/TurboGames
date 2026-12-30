@@ -4,7 +4,10 @@
 <!-- For the regularly updating doc go to https://docs.google.com/document/d/1_FmH3BlSBQI7FGgAQL59-ZPe8eCxs35wel6JUyVaG8Q/ -->
 
 
-</script><link href="https://372518406-153950463925106749.preview.editmysite.com/uploads/b/139890129-156013607588663671/files/style.css" rel="stylesheet" type="text/css">
+<!doctype html>
+<html>
+<head>
+<link href="https://372518406-153950463925106749.preview.editmysite.com/uploads/b/139890129-156013607588663671/files/style.css" rel="stylesheet" type="text/css">
 <meta charset="UTF-8">
 <title>Baby Chicco Adventures</title>
 <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no" name="viewport">
@@ -14,7 +17,20 @@
 
 
 
-</head><body dir="ltr"><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-MENBM6GSNY"></script><script>function gtag(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],gtag("js",new Date),gtag("config","G-MENBM6GSNY")</script>
+<script>
+  if (!document.getElementById("gamedistribution-jssdk")) document.currentScript.id = "gamedistribution-jssdk";
+  // Construct's optional ad plugin checks the literal string "undefined".
+  // Keep normal level changes working without reporting a reward as available.
+  if (!window.gdsdk) {
+    window.gdsdk = {
+      showAd: () => Promise.resolve(false),
+      preloadAd: () => Promise.reject(new Error("No ad provider available"))
+    };
+  }
+</script>
+<script data-turbo-local data-control="fullscreen" src="../../vendor/games/construct-touch.js"></script>
+</head>
+<body dir="ltr">
 <div id="fb-root"></div>
 
 	<noscript>
@@ -35,6 +51,5 @@ e.preventDefault();
 	<script src="https://372518406-153950463925106749.preview.editmysite.com/uploads/b/139890129-156013607588663671/files/scripts/offlineclient.js" type="module"></script>
 	<script src="https://372518406-153950463925106749.preview.editmysite.com/uploads/b/139890129-156013607588663671/files/scripts/main.js" type="module"></script>
 	<script src="https://372518406-153950463925106749.preview.editmysite.com/uploads/b/139890129-156013607588663671/files/scripts/register-sw.js" type="module"></script>
-	
-
-
+</body>
+</html>

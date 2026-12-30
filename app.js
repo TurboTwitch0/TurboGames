@@ -151,6 +151,7 @@
   const isolatedWorldGames = new Map([
     ["library-source/html5-games/Cleaglercraftmagic.html", "magic"],
     ["library-source/html5-games/clreflexclient.html", "reflex"],
+    ["library-source/html5-games/clebclient.html", "eb"],
     ["library-source/html5-games/clmodernclient.html", "modern"],
     ["library-source/html5-games/clmodernclientv2.html", "modern"]
   ]);
@@ -158,7 +159,8 @@
   const creatorPage = item => window.TurboSourceRecovery.creatorHref(item.externalUrl);
   const officialPage = item => item.launchMode === "official" && creatorPage(item);
   const recoveryPage = item => item.sourceStatus === "unavailable" && creatorPage(item);
-  function externalLabel(item) {
+  function editionLabel(item) {
+    if (item.source === "library-source/html5-games/clslitherio.html") return "Snake variant";
     if (officialPage(item)) return item.externalKind === "disc" ? "Disc required" : "Online";
     if (recoveryPage(item)) return item.externalKind === "desktop" ? "Desktop demo" : "Official site";
     return "";
@@ -1317,7 +1319,7 @@
     const playMode = genre === "multiplayer" && item.tags?.includes("multiplayer")
       ? item.tags.includes("online") ? "Online" : "Local play"
       : "";
-    art.children[2].textContent = externalLabel(item) || (unavailable ? "Needs source" : playMode || item.category);
+    art.children[2].textContent = editionLabel(item) || (unavailable ? "Needs source" : playMode || item.category);
     if (item.sourceBytes > 2 * 1024 * 1024) {
       const size = document.createElement("span");
       size.className = "card-size";
@@ -1509,7 +1511,7 @@
     closeSharePanel();
     updateSaveButton(playerSave, item);
     document.querySelector("#player-save-feedback").textContent = "";
-    document.querySelector("#player-category").textContent = externalLabel(item) || categoryNames[item.category] || "Game";
+    document.querySelector("#player-category").textContent = editionLabel(item) || categoryNames[item.category] || "Game";
     const link = new URL(location.href);
     link.search = "";
     link.hash = "";
@@ -2084,6 +2086,12 @@
           flashHead += "<style>#flash-container{width:100%!important;height:100%!important}.black-box{display:none!important}</style>";
           flashConfig = 'letterbox:"on",scale:"showAll",';
         }
+        // Software WebGL spends most of its frame budget compositing these
+        // vector movies. Keep Ruffle's default for untested and Stage3D titles.
+        if (document.documentElement.dataset.perfPreset === "ultra-low" &&
+            /^library-source\/flash\/cl(?:run|bloons|ducklife|flappybird|vex2|thisistheonlylevel)\.html$/.test(item.source)) {
+          flashConfig += 'preferredRenderer:"canvas",';
+        }
       }
       // The original helper tag now has its absolute URL. Preserve data
       // attributes read through document.currentScript by Construct and audio.
@@ -2140,7 +2148,12 @@
       config.refreshOnReload = true;
       const serialized = JSON.stringify(config).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
       const rufflePath = JSON.stringify(new URL("vendor/ruffle/", document.baseURI).href);
-      const bootstrap = `<base href="${escapeAttribute(base)}">${flashHead}<script id="gamedistribution-jssdk"></script><script>window.__TURBOGAMES_CONFIG__=${serialized};window.RufflePlayer=window.RufflePlayer||{};window.RufflePlayer.config={...(window.RufflePlayer.config||{}),${flashConfig}publicPath:${rufflePath}};<\/script>${support.bootstrap}`;
+      // Some Construct exports insert a new ad script after startup. The
+      // loaders check these ids before fetching. Keep their existing markers.
+      const sdkHosts = ["gamedistribution-jssdk", "gamemonetize-sdk"]
+        .filter(id => !html.includes(`id="${id}"`) && !html.includes(`id='${id}'`))
+        .map(id => `<script id="${id}"></script>`).join("");
+      const bootstrap = `<base href="${escapeAttribute(base)}">${flashHead}${sdkHosts}<script>window.__TURBOGAMES_CONFIG__=${serialized};window.RufflePlayer=window.RufflePlayer||{};window.RufflePlayer.config={...(window.RufflePlayer.config||{}),${flashConfig}publicPath:${rufflePath}};<\/script>${support.bootstrap}`;
       const doctype = html.match(/^\uFEFF?\s*<!doctype[^>]*>/i);
       html = doctype ? html.slice(0, doctype[0].length) + bootstrap + html.slice(doctype[0].length) : bootstrap + html;
       // Before rewriting, make sure the gateway result is current. A stale or

@@ -1101,63 +1101,16 @@
         "title": "Kart Bros",
         "engine": "Unity WebGL",
         "device": "desktop",
-        "checkedAt": "2026-12-26T19:01:41.255Z",
+        "checkedAt": "2026-12-30T05:04:34.763Z",
         "site": "http://127.0.0.1:8002",
-        "timeoutMs": 30000,
         "opened": true,
         "correctGame": true,
-        "titleShown": "Kart Bros",
-        "gameplayStarted": false,
-        "startupMs": 758,
-        "startupTimedOut": false,
-        "recoveryVisible": false,
-        "recoveryText": "",
-        "unavailable": false,
-        "incompatible": false,
-        "keyboard": "not_detected",
-        "saves": "not_detected",
-        "fullscreen": "supported",
-        "downloadBytes": 86495495,
-        "downloadBytesComplete": true,
-        "downloadResponses": 37,
-        "downloadMissingLength": 0,
-        "knownIssues": [
-          "Gameplay not confirmed: No input-driven change was detected after pointer/touch and keyboard probes.",
-          "Page error: console: Invalid update type: Default ",
-          "Page error: console: Failed to load resource: net::ERR_CERT_COMMON_NAME_INVALID",
-          "Request failed: ping?t=3.099 (net::ERR_CERT_COMMON_NAME_INVALID)",
-          "Request failed: ping?t=3.1 (net::ERR_CERT_COMMON_NAME_INVALID)"
-        ],
-        "environmentNotices": [
-          "Page environment notice: Failed to load because no supported source was found."
-        ],
+        "gameplayStarted": true,
+        "inputEvidence": "Selected Quick Play, chose the first driver and the City track, started lap 1, accelerated and steered around the bend.",
+        "keyboard": "supported",
         "notes": [
-          "No save write was observed during this short check."
-        ],
-        "pageErrors": [
-          "console: Invalid update type: Default ",
-          "console: Failed to load resource: net::ERR_CERT_COMMON_NAME_INVALID"
-        ],
-        "failedRequests": [
-          {
-            "url": "/ping?t=3.099",
-            "error": "net::ERR_CERT_COMMON_NAME_INVALID",
-            "type": "fetch"
-          },
-          {
-            "url": "/ping?t=3.1",
-            "error": "net::ERR_CERT_COMMON_NAME_INVALID",
-            "type": "fetch"
-          },
-          {
-            "url": "/ping?t=3.1",
-            "error": "net::ERR_CERT_COMMON_NAME_INVALID",
-            "type": "fetch"
-          }
-        ],
-        "badResponses": [],
-        "inputEvidence": "No input-driven change was detected after pointer/touch and keyboard probes.",
-        "durationMs": 104005
+          "Verified Quick Play against AI opponents. Online multiplayer was not tested."
+        ]
       }
     },
     "library-source/html5-games/clcheesechompers3d.html": {
@@ -1184,41 +1137,14 @@
         "title": "20 Small Mazes",
         "engine": "Godot",
         "device": "desktop",
-        "checkedAt": "2026-12-26T19:29:00.505Z",
+        "checkedAt": "2026-12-30T03:55:27.855Z",
         "site": "http://127.0.0.1:8002",
-        "timeoutMs": 20000,
         "opened": true,
         "correctGame": true,
-        "titleShown": "20 Small Mazes",
-        "gameplayStarted": false,
-        "startupMs": 8693,
-        "startupTimedOut": false,
-        "recoveryVisible": false,
-        "recoveryText": "",
-        "unavailable": false,
-        "incompatible": false,
-        "keyboard": "untested",
-        "saves": "untested",
-        "fullscreen": "untested",
-        "downloadBytes": 34095805,
-        "downloadBytesComplete": true,
-        "downloadResponses": 24,
-        "downloadMissingLength": 0,
-        "knownIssues": [
-          "Gameplay not confirmed: The check hit its time limit before gameplay input probes finished.",
-          "The browser check hit its time limit during later probes; some compatibility fields may be incomplete."
-        ],
-        "environmentNotices": [],
-        "notes": [
-          "The check hit its per-game time limit and was stopped.",
-          "Audit error: page.waitForTimeout: Target page, context or browser has been closed",
-          "Game surface stopped responding; the check stopped after 58 seconds."
-        ],
-        "pageErrors": [],
-        "failedRequests": [],
-        "badResponses": [],
-        "inputEvidence": "The check hit its time limit before gameplay input probes finished.",
-        "durationMs": 58160
+        "gameplayStarted": true,
+        "inputEvidence": "Moved through the first rooms, folded a maze with Space and reopened the save slot after reloading.",
+        "keyboard": "supported",
+        "saves": "supported"
       }
     },
     "library-source/html5-games/clcrazycattle3d.html": {
@@ -1275,39 +1201,17 @@
         "title": "Kirby ~ Soft and Wet",
         "engine": "GameMaker",
         "device": "desktop",
-        "checkedAt": "2026-12-26T19:31:23.103Z",
+        "checkedAt": "2026-12-30T04:05:30.731Z",
         "site": "http://127.0.0.1:8002",
-        "timeoutMs": 20000,
-        "opened": false,
-        "correctGame": false,
-        "titleShown": "Kirby ~ Soft and Wet",
-        "gameplayStarted": false,
-        "startupMs": null,
-        "startupTimedOut": true,
-        "recoveryVisible": false,
-        "recoveryText": "",
-        "unavailable": false,
-        "incompatible": false,
-        "keyboard": "untested",
-        "saves": "untested",
-        "fullscreen": "untested",
-        "downloadBytes": 293983561,
-        "downloadBytesComplete": true,
-        "downloadResponses": 33,
-        "downloadMissingLength": 0,
-        "knownIssues": [
-          "The game was still loading after 20 seconds."
-        ],
-        "environmentNotices": [
-          "Console environment notice: Permissions policy violation: accelerometer is not allowed in this document.",
-          "Console environment notice: warning: FS.syncfs operations in flight at once, probably just doing extra work"
-        ],
-        "notes": [],
-        "pageErrors": [],
-        "failedRequests": [],
-        "badResponses": [],
-        "inputEvidence": "",
-        "durationMs": 20449
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Fished with the keyboard. Verified the same save file and settings on disk after a full page reload.",
+        "keyboard": "supported",
+        "saves": "supported",
+        "notes": [
+          "First launch may take some time."
+        ]
       }
     },
     "library-source/html5-games/clfnfcrunchin.html": {
@@ -1554,41 +1458,17 @@
         "title": "EB Client",
         "engine": "HTML5",
         "device": "desktop",
-        "checkedAt": "2026-12-26T19:28:29.225Z",
+        "checkedAt": "2026-12-30T04:52:17.108Z",
         "site": "http://127.0.0.1:8002",
-        "timeoutMs": 20000,
         "opened": true,
         "correctGame": true,
-        "titleShown": "EB Client",
-        "gameplayStarted": false,
-        "startupMs": 4122,
-        "startupTimedOut": false,
-        "recoveryVisible": false,
-        "recoveryText": "",
-        "unavailable": false,
-        "incompatible": false,
-        "keyboard": "not_detected",
+        "gameplayStarted": true,
+        "inputEvidence": "Created a world and walked away from spawn. Used Save and Quit, reloaded TurboGames, selected the same world and resumed at the saved position.",
+        "keyboard": "supported",
         "saves": "supported",
-        "fullscreen": "supported",
-        "downloadBytes": 38237780,
-        "downloadBytesComplete": true,
-        "downloadResponses": 1440,
-        "downloadMissingLength": 0,
-        "knownIssues": [
-          "Gameplay not confirmed: A launcher countdown was skipped and one later screen change was seen, but gameplay was not confirmed."
-        ],
-        "environmentNotices": [
-          "Console environment notice: Blocked autofocusing on a <button> element in a cross-origin subframe."
-        ],
         "notes": [
-          "Dismissed a launcher countdown screen before probing.",
-          "Observed save storage write during the check."
-        ],
-        "pageErrors": [],
-        "failedRequests": [],
-        "badResponses": [],
-        "inputEvidence": "A launcher countdown was skipped and one later screen change was seen, but gameplay was not confirmed.",
-        "durationMs": 18363
+          "Tested in Chromium 154. Use Save and Quit before closing the game. Back up worlds in the game separately from Save Manager. Some sound effects are missing."
+        ]
       }
     },
     "library-source/html5-games/clGeometryDashWave.html": {
@@ -1664,78 +1544,17 @@
       "desktop": {
         "id": "library-source/html5-games/clsubwaysurfersneworeleans.html",
         "title": "Subway Surfers: New orleans",
-        "engine": "HTML5",
+        "engine": "Unity WebGL",
         "device": "desktop",
-        "checkedAt": "2026-12-26T19:19:57.152Z",
+        "checkedAt": "2026-12-30T05:02:31.367Z",
         "site": "http://127.0.0.1:8002",
-        "timeoutMs": 20000,
         "opened": true,
         "correctGame": true,
-        "titleShown": "Subway Surfers: New orleans",
         "gameplayStarted": false,
-        "startupMs": 4829,
-        "startupTimedOut": false,
-        "recoveryVisible": false,
-        "recoveryText": "",
-        "unavailable": false,
-        "incompatible": false,
-        "keyboard": "not_detected",
-        "saves": "not_detected",
-        "fullscreen": "not_detected",
-        "downloadBytes": 83039123,
-        "downloadBytesComplete": true,
-        "downloadResponses": 31,
-        "downloadMissingLength": 0,
+        "inputEvidence": "Loaded the original Unity build and used the profile controls. The game did not advance with the advertising checkbox left unchecked.",
         "knownIssues": [
-          "Gameplay not confirmed: No input-driven change was detected after pointer/touch and keyboard probes.",
-          "The browser check hit its time limit during later probes; some compatibility fields may be incomplete.",
-          "Page error: Event",
-          "HTTP 404: torus-bold-webfont.woff2",
-          "Request failed: 1-small.jpg (net::ERR_BLOCKED_BY_ORB)",
-          "Request failed: 1-small.png (net::ERR_BLOCKED_BY_ORB)",
-          "Request failed: 1.jpg (net::ERR_BLOCKED_BY_ORB)"
-        ],
-        "environmentNotices": [
-          "Console environment notice: Permissions policy violation: accelerometer is not allowed in this document."
-        ],
-        "notes": [
-          "The check hit its per-game time limit and was stopped.",
-          "No save write was observed during this short check.",
-          "Game surface stopped responding; the check stopped after 58 seconds."
-        ],
-        "pageErrors": [
-          "Event"
-        ],
-        "failedRequests": [
-          {
-            "url": "/gh/bubbls/subwaysurfersmerge/screenshots/1-small.jpg",
-            "error": "net::ERR_BLOCKED_BY_ORB",
-            "type": "image"
-          },
-          {
-            "url": "/gh/bubbls/subwaysurfersmerge/screenshots/1-small.png",
-            "error": "net::ERR_BLOCKED_BY_ORB",
-            "type": "image"
-          },
-          {
-            "url": "/gh/bubbls/subwaysurfersmerge/screenshots/1.jpg",
-            "error": "net::ERR_BLOCKED_BY_ORB",
-            "type": "image"
-          },
-          {
-            "url": "/gh/bubbls/subwaysurfersmerge/screenshots/1.png",
-            "error": "net::ERR_BLOCKED_BY_ORB",
-            "type": "image"
-          }
-        ],
-        "badResponses": [
-          {
-            "status": 404,
-            "url": "/gh/bubbls/subwaysurfersmerge/fonts/torus-bold-webfont.woff2"
-          }
-        ],
-        "inputEvidence": "No input-driven change was detected after pointer/touch and keyboard probes.",
-        "durationMs": 58112
+          "This edition asks for advertising consent in the game. Play beyond the prompt was not verified."
+        ]
       }
     },
     "library-source/html5-games/tgo-snake-arena.html": {
@@ -2611,12 +2430,12 @@
         "title": "Noob Miner",
         "engine": "HTML5",
         "device": "desktop",
-        "checkedAt": "2026-12-29T18:34:50.273Z",
-        "site": "http://127.0.0.1:8002",
+        "checkedAt": "2026-12-30T04:23:25.643Z",
+        "site": "https://turbogames.vercel.app",
         "opened": true,
         "correctGame": true,
         "gameplayStarted": true,
-        "inputEvidence": "Started a new game and moved the character using the right arrow.",
+        "inputEvidence": "Entered the mine from the title screen and moved the player with the arrow keys.",
         "keyboard": "supported"
       }
     },
@@ -2724,14 +2543,15 @@
         "title": "Soda Simulator",
         "engine": "Godot",
         "device": "desktop",
-        "checkedAt": "2026-12-29T18:52:42.228Z",
+        "checkedAt": "2026-12-30T04:39:02.909Z",
         "site": "http://127.0.0.1:8002",
         "opened": true,
         "correctGame": true,
-        "gameplayStarted": false,
-        "inputEvidence": "The introduction rendered. A click captured the mouse and Escape released it.",
-        "knownIssues": [
-          "Only the introduction and mouse capture were verified."
+        "gameplayStarted": true,
+        "inputEvidence": "Opened the letter, started Day 1, captured the pointer, walked down the hallway and released the pointer.",
+        "keyboard": "supported",
+        "notes": [
+          "Slow on software-rendered WebGL. The desktop-only mouse confinement mode is unsupported in the browser. Use Enable mouse to capture the pointer."
         ]
       }
     },
@@ -2741,14 +2561,15 @@
         "title": "Cold Pines",
         "engine": "Godot",
         "device": "desktop",
-        "checkedAt": "2026-12-29T18:57:34.782Z",
+        "checkedAt": "2026-12-30T04:42:45.088Z",
         "site": "http://127.0.0.1:8002",
         "opened": true,
         "correctGame": true,
-        "gameplayStarted": false,
-        "inputEvidence": "Selected Play in WebKit and reached the headphones introduction.",
+        "gameplayStarted": true,
+        "inputEvidence": "Selected Start Game, captured the mouse, walked toward the building, turned and released the pointer.",
+        "keyboard": "supported",
         "knownIssues": [
-          "Chromium was slow to render on software graphics. In-game movement is unverified."
+          "Very slow on software graphics. The Godot build reports missing collision nodes on doors and drawers. Interactions with those objects remain unverified."
         ]
       }
     },
@@ -2758,14 +2579,15 @@
         "title": "Level Up - Mario Minigames Mayhem",
         "engine": "Unity WebGL",
         "device": "mobile",
-        "checkedAt": "2026-12-29T18:57:02.977Z",
+        "checkedAt": "2026-12-30T05:10:13.187Z",
         "site": "http://127.0.0.1:8002",
         "opened": true,
         "correctGame": true,
-        "gameplayStarted": false,
-        "inputEvidence": "Chose English and tapped Start on an emulated phone. Selected a file with Enter and reached level selection.",
+        "gameplayStarted": true,
+        "inputEvidence": "Selected a language and slot A, entered a level and used the phone direction pad. After reload the game restored its language and all 275 bytes of the same slot.",
+        "saves": "supported",
         "notes": [
-          "The canvas fit all four tested screens in portrait and landscape."
+          "Tested slot A with browser touch emulation. The optional Discord integration is unavailable in the browser."
         ]
       }
     },
@@ -3009,6 +2831,217 @@
         "gameplayStarted": true,
         "inputEvidence": "Selected a team and started a match on the court.",
         "keyboard": "supported"
+      }
+    },
+    "library-source/html5-games/clnubbysnumberfactory.html": {
+      "desktop": {
+        "id": "library-source/html5-games/clnubbysnumberfactory.html",
+        "title": "Nubby’s Number Factory",
+        "engine": "GameMaker",
+        "device": "desktop",
+        "checkedAt": "2026-12-30T04:08:25.513Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Changed the music and effects controls, reopened the game with the new values, then aimed and fired a ball at the pegs.",
+        "knownIssues": [
+          "The publisher’s sound effects file is missing on this mirror. Some effects may be silent."
+        ],
+        "notes": [
+          "Verified settings. Restoring a round in progress was not tested."
+        ]
+      },
+      "mobile": {
+        "id": "library-source/html5-games/clnubbysnumberfactory.html",
+        "title": "Nubby’s Number Factory",
+        "engine": "GameMaker",
+        "device": "mobile",
+        "checkedAt": "2026-12-30T04:16:00.924Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Dragged to aim and released to shoot, cleared round one, then launched a ball in the next round.",
+        "knownIssues": [
+          "The publisher’s sound effects file is missing on this mirror. Some effects may be silent."
+        ]
+      }
+    },
+    "library-source/flash/clthisistheonlylevel.html": {
+      "desktop": {
+        "id": "library-source/flash/clthisistheonlylevel.html",
+        "title": "This is the Only Level",
+        "engine": "Flash (Ruffle)",
+        "device": "desktop",
+        "checkedAt": "2026-12-30T04:21:00.570Z",
+        "site": "https://turbouniversegames.vercel.app",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Started the first stage in Ruffle, moved right onto the next platform and jumped.",
+        "keyboard": "supported",
+        "notes": [
+          "Software graphics can be slow."
+        ]
+      }
+    },
+    "library-source/flash/clflappybird.html": {
+      "desktop": {
+        "id": "library-source/flash/clflappybird.html",
+        "title": "Flappy Bird",
+        "engine": "Flash (Ruffle)",
+        "device": "desktop",
+        "checkedAt": "2026-12-30T04:30:02.147Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Played to Game Over, returned to the menu and started a new flight using Space with Ultra Low enabled.",
+        "keyboard": "supported"
+      }
+    },
+    "library-source/html5-games/clmountainbikeracer.html": {
+      "desktop": {
+        "id": "library-source/html5-games/clmountainbikeracer.html",
+        "title": "Mountain Bike Racer",
+        "engine": "Construct",
+        "device": "desktop",
+        "checkedAt": "2026-12-30T04:32:50.181Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Started a run with Space and held the right arrow. Distance advanced from 0 to 2 metres.",
+        "keyboard": "supported",
+        "notes": [
+          "The host is missing the loading logo. Gameplay still starts."
+        ]
+      }
+    },
+    "library-source/html5-games/clshotout4.html": {
+      "desktop": {
+        "id": "library-source/html5-games/clshotout4.html",
+        "title": "Shot Out 4",
+        "engine": "Construct",
+        "device": "desktop",
+        "checkedAt": "2026-12-30T04:33:35.051Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Chose both fighters and an arena, then moved both players and jumped with the keyboard.",
+        "keyboard": "supported"
+      },
+      "mobile": {
+        "id": "library-source/html5-games/clshotout4.html",
+        "title": "Shot Out 4",
+        "engine": "Construct",
+        "device": "mobile",
+        "checkedAt": "2026-12-30T04:56:56.281Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Tapped both fighters and the arena, then moved both fighters with separate direction pads. Also checked simultaneous input in landscape."
+      }
+    },
+    "library-source/html5-games/clthrowapotatoagain.html": {
+      "desktop": {
+        "id": "library-source/html5-games/clthrowapotatoagain.html",
+        "title": "Throw a Potato Again",
+        "engine": "Construct",
+        "device": "desktop",
+        "checkedAt": "2026-12-30T04:34:20.740Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Selected Start and Potato, then drew a line on the field to throw. The game offered another throw."
+      }
+    },
+    "library-source/html5-games/clsoccerrandomgood.html": {
+      "desktop": {
+        "id": "library-source/html5-games/clsoccerrandomgood.html",
+        "title": "Soccer Random",
+        "engine": "Construct",
+        "device": "desktop",
+        "checkedAt": "2026-12-30T04:35:04.946Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Opened the two-player match and used W and the up arrow to jump. No video ad request interrupted play.",
+        "keyboard": "supported"
+      },
+      "mobile": {
+        "id": "library-source/html5-games/clsoccerrandomgood.html",
+        "title": "Soccer Random",
+        "engine": "Construct",
+        "device": "mobile",
+        "checkedAt": "2026-12-30T04:55:38.578Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Selected 2P, held the left side of the pitch and saw the team jump during the match."
+      }
+    },
+    "library-source/html5-games/clbabychiccoadventure.html": {
+      "desktop": {
+        "id": "library-source/html5-games/clbabychiccoadventure.html",
+        "title": "Baby Chicco Adventure",
+        "engine": "Construct",
+        "device": "desktop",
+        "checkedAt": "2026-12-30T04:36:54.613Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Entered level one, moved, jumped, broke a block and collected coins without a transition error.",
+        "keyboard": "supported"
+      }
+    },
+    "library-source/html5-games/clsuperoliverworld.html": {
+      "desktop": {
+        "id": "library-source/html5-games/clsuperoliverworld.html",
+        "title": "Super Oliver World",
+        "engine": "HTML5",
+        "device": "desktop",
+        "checkedAt": "2026-12-30T04:38:14.624Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Selected Play and level one, watched the intro, moved right and jumped towards the first coins.",
+        "keyboard": "supported"
+      }
+    },
+    "library-source/html5-games/cltankpixel.html": {
+      "desktop": {
+        "id": "library-source/html5-games/cltankpixel.html",
+        "title": "Tank Pixel",
+        "engine": "HTML5",
+        "device": "desktop",
+        "checkedAt": "2026-12-30T04:37:31.378Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Chose Play, opened the arena and used W and the up arrow in a two-player match.",
+        "keyboard": "supported"
+      },
+      "mobile": {
+        "id": "library-source/html5-games/cltankpixel.html",
+        "title": "Tank Pixel",
+        "engine": "HTML5",
+        "device": "mobile",
+        "checkedAt": "2026-12-30T04:55:01.233Z",
+        "site": "http://127.0.0.1:8002",
+        "opened": true,
+        "correctGame": true,
+        "gameplayStarted": true,
+        "inputEvidence": "Tapped Play and used the arena touch zones during a match. The score changed to 0–1."
       }
     }
   },
@@ -4166,5 +4199,5 @@
       "shell": "2026-12-29.3"
     }
   ],
-  "updatedAt": "2026-12-30T03:50:19.149Z"
+  "updatedAt": "2026-12-30T05:11:10.715Z"
 }

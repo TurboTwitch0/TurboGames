@@ -460,6 +460,70 @@
 
   // Real, non-fabricated control guidance from catalog metadata and known engines.
   const KNOWN_INFO = {
+    "library-source/html5-games/cllummm.html": {
+      controls: "Select a language, choose Start and pick a file. Select a level, then Play. Use the direction pad to move.",
+      tips: "The three save files stay separate. In landscape, the controls sit beside the game."
+    },
+    "library-source/html5-games/clkartbros.html": {
+      controls: "Choose Quick Play, select a driver and press Ready. Choose a track and press Ready again. Drive with WASD or the arrow keys.",
+      tips: "Space uses a power-up. Hold left Shift to look behind you."
+    },
+    "library-source/html5-games/clebclient.html": {
+      controls: "Select Singleplayer, then Continue on the single-thread message. Use WASD to walk, Space to jump and Esc to pause.",
+      tips: "Use Save and Quit to Title before closing the player. Worlds stay in this browser profile. Use the world's Backup button to keep a separate copy."
+    },
+    "library-source/html5-games/clshotout4.html": {
+      controls: "Tap each fighter, then an arena. Player 1 uses WASD and Space. Player 2 uses the arrow keys and /.",
+      tips: "On phones, rotate to landscape and set touch controls to Auto. Each player gets a direction pad and an action button."
+    },
+    "library-source/html5-games/clsoccerrandomgood.html": {
+      controls: "Tap Play and choose 1P or 2P. Hold your half of the pitch to jump. On a keyboard, use W and the up arrow.",
+      tips: "Wait for kickoff before jumping."
+    },
+    "library-source/html5-games/cltankpixel.html": {
+      controls: "Hold your side of the arena to move. On a keyboard, use W and the up arrow.",
+      tips: "Rotate your phone to landscape for more room on each side."
+    },
+    "library-source/html5-games/clslitherio.html": {
+      controls: "Choose Play Now to start Snake. Use the steering control shown in the game.",
+      tips: "This entry contains a separate Snake game. It does not connect to the official Slither.io servers."
+    },
+    "library-source/html5-games/clnubbysnumberfactory.html": {
+      controls: "Hold the right mouse button to aim. While holding it, click the left button to launch Nubby. On a touch screen, drag to aim and lift to launch.",
+      tips: "Tap menu buttons without dragging. The music volume and sound effects volume are saved separately. Some effects are missing from this web edition."
+    },
+    "library-source/html5-games/clkirbysoftandwet.html": {
+      controls: "Use the arrow keys to choose a game. Press Z to select or advance and X to go back. In Fish, press Z to cast.",
+      tips: "If the game asks about an update, press X to play the current web edition."
+    },
+    "library-source/html5-games/cl20smallmazes.html": {
+      controls: "Use the arrow keys or WASD to move the blue dot, including on the menu. Guide it to a save slot to start.",
+      tips: "Follow the instructions on each maze. In the folding maze, press Space to change the path."
+    },
+    "library-source/html5-games/clGeometryDashWave.html": {
+      controls: "Hold Space or press and hold the screen to climb. Release to dive. Short taps help in narrow gaps.",
+      tips: "Level progress and your editor creations are saved to this browser profile. Browsing community levels needs an internet connection."
+    },
+    "library-source/html5-games/clblockblast.html": {
+      controls: "Drag a piece from the tray onto an empty space and release it to place it.",
+      tips: "Fill a row or column to clear it. Your board and score return when you reopen the game in this profile."
+    },
+    "library-source/html5-games/clcreaturecardidle.html": {
+      controls: "Select a creature card and tap an empty space to place it. Tap the shop to buy another pack.",
+      tips: "Keep the income display in view to see how a placement changes your earnings."
+    },
+    "library-source/html5-games/clwebecomewhatwebehold.html": {
+      controls: "Move the viewfinder and click to take a photo. On a phone, drag to frame your shot and lift your finger to take it.",
+      tips: "Turn your phone sideways to make the picture larger."
+    },
+    "library-source/html5-games/clkanyezone.html": {
+      controls: "Use Left and Right to circle the zone, Space to warp and Enter for a new game. On a phone, use the buttons below the board.",
+      tips: "Warp moves you to the other side of the circle."
+    },
+    "library-source/html5-games/clleafblower.html": {
+      controls: "Sweep the pointer across the field to push leaves off the edges. Close the rewards panel to get back to the field.",
+      tips: "Open Options and choose Save before you close the game. Your progress and the game's backup stay in this profile."
+    },
     "library-source/html5-games/clclassof09.html": { controls: "Mouse or touch to choose dialogue options. Click the game once to focus keyboard input.", tips: "Progress saves inside the game while it stays open. Use fullscreen for the best view." },
     "library-source/html5-games/clcoldfront.html": { controls: "Arrow keys or WASD to move, Z or Enter to confirm or interact, X or Esc to open the menu. Click the game first to focus input.", tips: "Use the game's own save command so progress is written to this browser." },
     "library-source/html5-games/cldeadplate.html": { controls: "Arrow keys to move, Z or Enter to confirm or interact, X to cancel or open the menu.", tips: "Click inside the game first so keyboard input reaches the story." },
@@ -4237,7 +4301,21 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     fire: { key: " ", label: "Fire or jump button", text: "Fire", cls: "fire", w: 50, h: 50, minW: 36, maxW: 140, round: true },
     start: { key: "Enter", label: "Start", text: "Start", cls: "start", w: 62, h: 46, minW: 48, maxW: 160 }
   };
-  const TOUCH_ORDER = ["up", "left", "right", "down", "stick", "a", "b", "fire", "start"];
+  // Shot Out 4 needs two independent groups of keys. Keep their layout
+  // separate so a saved single-player layout is still available in D-pad mode.
+  const DUEL_KEYS = [];
+  for (const [player, keys] of [[1, ["w", "a", "d", "s", " "]], [2, ["ArrowUp", "ArrowLeft", "ArrowRight", "ArrowDown", "/"]]]) {
+    ["up", "left", "right", "down", "fire"].forEach((control, index) => {
+      const id = "p" + player + control;
+      const base = TOUCH_CONTROLS[control];
+      TOUCH_CONTROLS[id] = {
+        ...base, key: keys[index], label: "Player " + player + " " + (control === "fire" ? "action" : control),
+        text: control === "fire" ? "P" + player : base.text, w: 46, h: 46
+      };
+      DUEL_KEYS.push(id);
+    });
+  }
+  const TOUCH_ORDER = ["up", "left", "right", "down", "stick", "a", "b", "fire", "start", ...DUEL_KEYS];
   const TOUCH_STORE_PREFIX = "plus:touch:";
   let touchPad, touchLayer, touchCtx = null;
   let touchItem = null, touchLayout = null, touchEditing = false, touchRaf = 0;
@@ -4295,6 +4373,9 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     if (!item) return false;
     const source = item.source || item.id || "";
     if (item.touchPad) return true;
+    // These exports have their own phone controls. A second pad covers
+    // the native movement buttons and the touch zones for the second player.
+    if (/^library-source\/html5-games\/cl(?:tankpixel|soccerrandomgood|babychiccoadventure)\.html$/.test(source)) return true;
     if (/library-source\/html5-games\/tgo-/.test(source)) return true;
     if (item.category === "emulator" || item.playerAssets === "arcade") return true;
     // Local TurboGames arcade pages (Orbit Breaker, Little Match, ...) have their own pointer and touch input.
@@ -4304,6 +4385,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     return Array.isArray(item.tags) && item.tags.some(tag => String(tag).toLowerCase() === "touch");
   }
   function touchAutoMode(item) {
+    if (item?.source === "library-source/html5-games/clshotout4.html") return "duel";
     const genres = (genresById.get(item?.id) || []).map(String);
     const tags = (item?.tags || []).map(tag => String(tag).toLowerCase());
     const words = genres.concat(tags);
@@ -4382,7 +4464,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     touchCtx = ctx;
     const mode = touchMode();
     const dirLeft = touchLayout.hand !== "left";
-    const shown = mode === "joystick" ? ["stick", "a", "b", "fire", "start"] : ["up", "left", "right", "down", "a", "b", "fire", "start"];
+    const shown = mode === "duel" ? DUEL_KEYS : mode === "joystick" ? ["stick", "a", "b", "fire", "start"] : ["up", "left", "right", "down", "a", "b", "fire", "start"];
     const dims = {};
     for (const id of TOUCH_ORDER) {
       const def = TOUCH_CONTROLS[id];
@@ -4410,6 +4492,23 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       fire: { x: actX + sign * 16 * u, y: ctx.H - 136 * u },
       start: { x: actX - sign * 48 * u, y: ctx.H - 48 * u }
     };
+    if (mode === "duel") {
+      const limit = Math.max(44, Math.min((ctx.W - 32) / 6, (ctx.H - 24) / 3));
+      for (const id of shown) dims[id].w = dims[id].h = Math.min(dims[id].w, limit);
+      const side = Math.max(...shown.map(id => dims[id].w));
+      const spacing = side + 4;
+      const edge = spacing + side / 2 + 6;
+      const y = ctx.H - edge;
+      for (const player of ["p1", "p2"]) {
+        const left = (player === "p1") === dirLeft;
+        const x = left ? edge : ctx.W - edge;
+        defaults[player + "up"] = { x, y: y - spacing };
+        defaults[player + "left"] = { x: x - spacing, y };
+        defaults[player + "right"] = { x: x + spacing, y };
+        defaults[player + "down"] = { x, y: y + spacing };
+        defaults[player + "fire"] = { x: x + (left ? spacing : -spacing), y: y - spacing };
+      }
+    }
     for (const id of TOUCH_ORDER) {
       const entry = touchControlEls.get(id);
       const dim = dims[id];
@@ -4689,7 +4788,9 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     const dialog = body.closest("dialog");
     const sheetView = captureSheetView(dialog);
     body.replaceChildren();
-    const intro = el("p", { class: "tg-muted-note" }, `These settings and positions save for ${touchItem.title} only. Right-handed puts movement on the left; left-handed puts movement on the right.`);
+    const intro = el("p", { class: "tg-muted-note" }, touchAutoMode(touchItem) === "duel"
+      ? "Auto gives each player a separate pad. Left-handed swaps the two players. D-pad and Joystick use single-player controls."
+      : `These settings and positions save for ${touchItem.title} only. Right-handed puts movement on the left. Left-handed puts movement on the right.`);
     const modeRow = segment("Control style", "touch-mode", [["auto", "Auto"], ["dpad", "D-pad"], ["joystick", "Joystick"]], touchLayout.mode, value => {
       touchLayout.mode = value;
       saveTouchLayout();
@@ -5449,7 +5550,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
   function saveGuideNode() {
     const counts = {};
     for (const item of items) { const engine = S.classifyItem(item).engine; counts[engine] = (counts[engine] || 0) + 1; }
-    const order = ["bridge", "godot", "unity", "tgo", "arcade", "emulator", "worlds", "native-idb", "online"];
+    const order = ["bridge", "godot", "unity", "gamemaker", "tgo", "arcade", "emulator", "worlds", "native-idb", "online"];
     const yes = value => value ? "Yes" : "No";
     const table = el("div", { class: "tg-save-guide-scroll" }, el("table", { class: "tg-save-guide-table" },
       el("thead", {}, el("tr", {}, ["Save type", "Titles", "Save list", "Checkpoints & slots", "Export / import", "Full backup", "Recovery points"].map(text => el("th", { scope: "col" }, text)))),
@@ -5484,7 +5585,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       el("button", { type: "button", class: "secondary-action tg-compact-action tg-save-import", onclick: () => fileInput.click() }, "Import save"),
       fileInput,
       el("button", { type: "button", class: "secondary-action tg-compact-action tg-danger-action tg-save-delete", onclick: () => confirmDeleteGame(row) }, "Delete save")));
-    if (compat.id === "godot" || compat.id === "unity") {
+    if (["godot", "unity", "gamemaker"].includes(compat.id)) {
       const files = S.userFiles(row.parsed.data);
       if (files.length) wrap.append(el("div", { class: "tg-save-godot" }, el("span", { class: "tg-save-label" }, compat.label), el("ul", {}, files.slice(0, 20).map(file => el("li", {}, `${file.name} · ${S.formatBytes(file.size)} · ${formatSaveStamp(file.time)}`)))));
       const native = S.nativeSlots(row.item, row.parsed.data);
@@ -7781,7 +7882,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
       body.append(el("section", { class: "tg-perf-group", "aria-labelledby": `tg-perf-group-${group.id}` },
         el("div", { class: "tg-perf-group-head" }, el("span", { class: "tg-inline-icon", html: svg(group.icon) }), el("h3", { id: `tg-perf-group-${group.id}` }, group.label)),
         settings,
-        group.id === "games" ? el("p", { class: "tg-muted-note" }, `Frame-rate limit, graphics quality, particle effects, background-tab pausing and audio performance apply only to ${supportedCount} supported TurboGames original canvas games. Other games keep their own settings and are never wrapped or changed.`) : null));
+        group.id === "games" ? el("p", { class: "tg-muted-note" }, `These game settings apply to ${supportedCount} TurboGames originals. Ultra Low also uses Canvas for select Flash games on their next launch. Other games keep their own settings.`) : null));
     }
     const overlayOn = PERF.state.overlay;
     const overlayCard = el("section", { class: "tg-perf-overlay-card", "aria-labelledby": "tg-perf-overlay-heading" },

@@ -108,6 +108,14 @@
       font-family: Arial, sans-serif;
     }
 
+    /* The host page already supplies the game guide. Empty advertising
+       containers in the embedded copy can otherwise intercept track picks. */
+    /* A hidden frame can report innerHeight = 0 during the first fit(). */
+    html[data-embedded], html[data-embedded] body { overflow: hidden; height: 100%; }
+    html[data-embedded] .game-section, html[data-embedded] #unity-canvas { height: 100%; }
+    html[data-embedded] .info-section,
+    html[data-embedded] [id^="adContainer"] { display: none !important; }
+
     .body::-webkit-scrollbar {
       /* WebKit */
       width: 0px;
@@ -404,6 +412,7 @@
     // keep the game's existing unavailable-provider path in ShowVideo.
     const kartPublisher = ["https://kartbros.io", "https://www.kartbros.io"].includes(window.origin);
     // The Unity display callback appends to this queue even when offline.
+    if (window !== window.parent) document.documentElement.dataset.embedded = "true";
     window.aiptag = window.aiptag || { cmd: [] };
     aiptag.cmd.display = aiptag.cmd.display || [];
     if (kartPublisher) {

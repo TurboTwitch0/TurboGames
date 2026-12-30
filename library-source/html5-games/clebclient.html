@@ -8,6 +8,7 @@
   <title>eb client</title>
 </head>
 <body>
+  <p id="status" role="status">Loading EB Client…</p>
   <script>
     async function loadAndRun() {
       const urls = [
@@ -15,19 +16,27 @@
         "https://cdn.jsdelivr.net/gh/larpinguser/fixed-games@98804f8e4b094c4ff254ca32fc12a58c1407a9f6/eagler-clients/eb/eb.html.part2"
 
       ];
-      let fullHtml = "";
       const parts = await Promise.all(urls.map(u => fetch(u).then(res => {
         if (!res.ok) throw new Error('Part request failed: ' + res.status);
-        return res.text();
+        return res.arrayBuffer();
       })));
-      fullHtml = parts.join('');
+      const fullHtml = await new Blob(parts).text();
+      const worlds = window.__TURBO_WORLDS_READY__;
+      if (worlds) await worlds;
 
       document.open();
       document.write(fullHtml);
+      // The integrated server in a separate sandboxed worker falls back to a
+      // RAM disk. Use the frame's restored filesystem before the load event.
+      if (worlds && window.eaglercraftXOpts) window.eaglercraftXOpts.singleThreadMode = true;
       document.close();
     }
 
-    loadAndRun();
+    loadAndRun().catch(error => {
+      console.error("EB Client failed to start", error);
+      const status = document.querySelector("#status");
+      if (status) status.textContent = "EB Client could not start. Check your connection and choose Restart.";
+    });
   </script>
 </body>
 </html>

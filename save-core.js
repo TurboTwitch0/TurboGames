@@ -25,6 +25,7 @@
   const WORLD_SOURCES = Object.freeze([
     "library-source/html5-games/Cleaglercraftmagic.html",
     "library-source/html5-games/clreflexclient.html",
+    "library-source/html5-games/clebclient.html",
     "library-source/html5-games/clmodernclient.html",
     "library-source/html5-games/clmodernclientv2.html"
   ]);
@@ -48,10 +49,15 @@
       autoSave: true, checkpoints: true, slots: true, exportImport: true, fullBackup: true, recovery: true,
       note: "The game's user files (save files, options and records) sync through the save bridge. 20 Small Mazes keeps 3 native save files (savegame1-3.save) inside its Godot save. Save Manager slots are separate copies."
     }),
+    gamemaker: Object.freeze({
+      id: "gamemaker", label: "GameMaker save files", badge: "Game save",
+      autoSave: true, checkpoints: true, slots: true, exportImport: true, fullBackup: true, recovery: true,
+      note: "TurboGames saves this game's progress and settings in the current browser profile. Export a copy to move them to another browser."
+    }),
     unity: Object.freeze({
       id: "unity", label: "Unity player preferences", badge: "Game save",
       autoSave: true, checkpoints: true, slots: true, exportImport: true, fullBackup: true, recovery: true,
-      note: "For supported games, TurboGames saves the PlayerPrefs file containing your settings and progress. Block Blast stores the board and scores here."
+      note: "TurboGames saves PlayerPrefs for supported games. This includes the board and scores in Block Blast. Level Up also saves the three in-game files."
     }),
     worlds: Object.freeze({
       id: "worlds", label: "World client settings", badge: "Settings only",
@@ -529,6 +535,7 @@
     else if (NATIVE_IDB_SOURCES.includes(item.source)) engine = "native-idb";
     else if (WORLD_SOURCES.includes(item.source)) engine = "worlds";
     else if (typeof item.userFiles === "string" && item.userFiles.startsWith("unity-")) engine = "unity";
+    else if (typeof item.userFiles === "string" && item.userFiles.startsWith("gamemaker-")) engine = "gamemaker";
     else if (item.userFiles) engine = "godot";
     else if (item.playerAssets === "arcade" || item.id === "orbit-breaker" || item.id === "little-match") engine = "arcade";
     else if (/\/tgo-/.test(item.source || "") || /^library-source\/html5-games\/tgo-/.test(item.id || "")) engine = "tgo";
@@ -553,12 +560,15 @@
     return files.sort((a, b) => a.name.localeCompare(b.name));
   }
   function nativeSlots(item, data) {
-    if (!item || item.userFiles !== "small-mazes") return [];
+    const levelUp = item?.userFiles === "unity-lummm";
+    if (!levelUp && item?.userFiles !== "small-mazes") return [];
     const files = userFiles(data);
     const slots = [];
     for (let index = 1; index <= 3; index += 1) {
-      const match = files.find(file => new RegExp(`(?:^|/)savegame${index}\\.save$`).test(file.name));
-      slots.push({ slot: index, present: Boolean(match), size: match ? match.size : 0, time: match ? match.time : 0, name: match ? match.name : `Saves/savegame${index}.save` });
+      const name = levelUp ? `Saves/save_slot_${index - 1}.lummm` : `Saves/savegame${index}.save`;
+      const match = files.find(file => levelUp ? file.name === name : file.name.split("/").pop() === `savegame${index}.save`);
+      slots.push({ slot: levelUp ? "ABC"[index - 1] : index, present: Boolean(match),
+        size: match?.size || 0, time: match?.time || 0, name: match?.name || name });
     }
     return slots;
   }

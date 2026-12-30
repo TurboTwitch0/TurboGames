@@ -586,6 +586,14 @@ function supportLocalUnityPopupEvents() {
 // tickworker, index and the engine in the order specified by each export.
 async function startGameMakerBuild(files, scripts) {
   unityRecovery();
+  // Mobile runners unconditionally hide this panel in index.js. Some
+  // releases omit the desktop debug UI but still dereference its parent.
+  if (!document.getElementById("output-container")) {
+    const panel = document.createElement("div");
+    panel.id = "output-container";
+    panel.hidden = true;
+    document.body.appendChild(panel);
+  }
   const loading = document.getElementById("loading-text");
   const status = loading || document.getElementById("status");
   const total = files.reduce((n, file) => n + (file.count ?? 1), 0);

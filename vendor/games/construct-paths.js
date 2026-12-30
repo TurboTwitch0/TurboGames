@@ -1,7 +1,7 @@
 /* Construct needs a real asset folder for its workers. Some builds already
    use complete URLs and just need recovery for interrupted downloads. */
 (() => {
-  const {project: mainProject, pathfinding, workersOnly, frameCallbacks} = document.currentScript.dataset;
+  const {project: mainProject, pathfinding, workersOnly, frameCallbacks, mainThread} = document.currentScript.dataset;
   // The Basket Random and Boxing Random exports use cancelAnimationFrame for
   // both scheduling (callback) and cancellation (numeric handle). Without a
   // new frame their intro is visible but the Play button never responds.
@@ -25,6 +25,10 @@
           // Construct changed the name of this option between engine releases.
           // The worker code appends scriptFolder, which must be relative.
           const settings = { baseUrl: root, runtimeBaseUrl: root, ...options };
+          // These exports fail in the sandbox's blob module worker before the
+          // first engine import. Construct can run its main runtime on the page
+          // while still using the separate dispatch and job workers.
+          if (mainThread === "1") settings.useWorker = false;
           if (settings.scriptFolder?.startsWith("https://")) settings.scriptFolder = "scripts/";
           if (mainProject && settings.projectScripts) {
             settings.projectScripts = settings.projectScripts.map(entry =>

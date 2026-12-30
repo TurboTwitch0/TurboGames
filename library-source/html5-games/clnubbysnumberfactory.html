@@ -4,7 +4,7 @@
 
 <!DOCTYPE html>
 <html lang="en-us">
-  <head>
+  <head data-turbo-userfs="gamemaker-number-factory">
         <script data-turbo-local src="unity-parts.js"></script>
         <base href="https://cdn.jsdelivr.net/gh/bubblfan/biologyexams@main/nubbys-number-factory/">
     <meta charset="utf-8" />
@@ -559,6 +559,66 @@
      const adBreak =  adConfig = function(o) {adsbygoogle.push(o);}
    </script>
     <script type="javascript/worker" id="tick-worker" src="tickWorker.js"></script>
+    <script id="nubby-touch">
+    // GameMaker expects the right button to stay down while the left
+    // button launches. A tap still selects menu items normally.
+    (() => {
+      const canvas = document.getElementById("canvas");
+      canvas.style.touchAction = "none";
+      let finger, start, point, aiming = false, pressed = false, releaseTimer;
+      function mouse(type, button, buttons) {
+        canvas.dispatchEvent(new MouseEvent(type, {
+          bubbles: true, cancelable: true, view: window, button, buttons,
+          clientX: point.clientX, clientY: point.clientY
+        }));
+      }
+      function reset() {
+        clearTimeout(releaseTimer);
+        if (pressed) mouse("mouseup", 0, aiming ? 2 : 0);
+        if (aiming) mouse("mouseup", 2, 0);
+        aiming = pressed = false;
+        finger = start = point = null;
+      }
+      function handle(event) {
+        if (event.target !== canvas && finger == null) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (event.type === "touchstart") {
+          if (finger != null || event.touches.length !== 1) return;
+          reset();
+          start = point = event.changedTouches[0];
+          finger = point.identifier;
+          canvas.focus({ preventScroll: true });
+          mouse("mousemove", 0, 0);
+          return;
+        }
+        const current = Array.from(event.changedTouches).find(t => t.identifier === finger);
+        if (!current) return;
+        if (event.type === "touchcancel") return reset();
+        point = current;
+        const bounds = canvas.getBoundingClientRect();
+        const inside = point.clientX >= bounds.left && point.clientX <= bounds.right &&
+          point.clientY >= bounds.top && point.clientY <= bounds.bottom;
+        if (event.type === "touchend" && !inside) return reset();
+        if (!aiming && Math.hypot(point.clientX - start.clientX, point.clientY - start.clientY) >= 9) {
+          aiming = true;
+          mouse("mousedown", 2, 2);
+        }
+        mouse("mousemove", 0, aiming ? 2 : 0);
+        if (event.type !== "touchend") return;
+        finger = null;
+        pressed = true;
+        mouse("mousedown", 0, aiming ? 3 : 1);
+        // The runner samples button state on the next game tick.
+        releaseTimer = setTimeout(reset, 120);
+      }
+      for (const type of ["touchstart", "touchmove", "touchend", "touchcancel"]) {
+        window.addEventListener(type, handle, { capture: true, passive: false });
+      }
+      window.addEventListener("blur", reset);
+      document.addEventListener("visibilitychange", reset);
+    })();
+    </script>
     <script>
       startGameMakerBuild([
         { path: "game.unx", count: 2 },

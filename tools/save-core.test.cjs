@@ -230,6 +230,7 @@ test("compatibility classes cover bridge, Godot, originals, arcade, emulators, n
 test("Unity file backups include progress while world client backups cover only settings", () => {
   const block = core.classifyItem({ userFiles: "unity-block-blast" });
   assert.equal(block.engine, "unity");
+  assert.equal(core.classifyItem({ userFiles: "gamemaker-soft-wet" }).engine, "gamemaker");
   assert.equal(block.fullBackup, true);
   assert.deepEqual(core.userFiles({ __turbo_userfs_v1: '{"PlayerPrefs":{"time":148,"bytes":"YQ=="}}' }),
     [{ name: "PlayerPrefs", time: 148, size: 1, signed: false }]);
@@ -264,6 +265,15 @@ test("Godot save files decode names, sizes and the three native maze slots", () 
   assert.equal(slots[2].present, true);
   assert.equal(slots[2].size, 2);
   assert.deepEqual(core.nativeSlots({ userFiles: "tower-wizard" }, mazeData), []);
+});
+
+test("Level Up maps zero-based file names to the game's A, B and C slots", () => {
+  const files = {
+    PlayerPrefs: { bytes: "YQ==" }, "Saves/save_slot_1.lummm": { bytes: "YWI=" },
+    "Other/save_slot_2.lummm": { bytes: "YQ==" }
+  };
+  const slots = core.nativeSlots({ userFiles: "unity-lummm" }, { __turbo_userfs_v1: JSON.stringify(files) });
+  assert.deepEqual(slots.map(s => [s.slot, s.size, s.present]), [["A", 0, false], ["B", 2, true], ["C", 0, false]]);
 });
 
 test("library save sections export, validate and preview new, changed and damaged saves", () => {

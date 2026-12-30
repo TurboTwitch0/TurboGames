@@ -414,6 +414,30 @@ test("Godot mouse capture starts on click, handles denial and stays released aft
   assert.equal(button.textContent, "Click to control");
 });
 
+test("Soda Simulator groups only the exact repeated mouse trace and keeps different errors", () => {
+  const html = fs.readFileSync(path.join(__dirname, "../library-source/html5-games/clsodasimulator.html"), "utf8");
+  const errors = [];
+  const warnings = [];
+  let print;
+  vm.runInNewContext(html.match(/<script>([\s\S]*?)<\/script>/)[1], {
+    console: { error: (...args) => errors.push(args.join(" ")), warn: (...args) => warnings.push(args) },
+    startSplitGodot: options => { print = options.config.onPrintError; }
+  });
+  const trace = [
+    "ERROR: MOUSE_MODE_CONFINED is not supported for the Web platform.",
+    "   at: _mouse_update_mode (platform/web/display_server_web.cpp:553)",
+    "   GDScript backtrace (most recent call first):",
+    "       [0] _physics_process (res://game/player.gd:102)"
+  ];
+  for (let i = 0; i < 1000; i++) for (const line of trace) print(line);
+  assert.deepEqual(errors, [trace.join("\n")]);
+  assert.deepEqual(warnings.map(entry => entry[1]), [1, 250, 500, 750]);
+  print(trace[0]);
+  print("another stack");
+  print("unrelated error", "with details");
+  assert.deepEqual(errors.slice(1), [trace[0], "another stack", "unrelated error with details"]);
+});
+
 test("Godot gets the original file names at startup and other fetches pass through", async () => {
   const requested = [];
   const progress = [];
@@ -497,6 +521,11 @@ test("GameMaker mounts only requested files, runs scripts in order and preserves
       createElement() { return {}; },
       head: { appendChild(link) { events.push(link.rel + ":" + link.href); } },
       body: { appendChild(script) {
+        if (script.id === "output-container") {
+          assert.equal(script.hidden, true);
+          events.push("mobile-panel");
+          return;
+        }
         events.push("start:" + script.src);
         setImmediate(() => {
           events.push("done:" + script.src);
@@ -508,7 +537,7 @@ test("GameMaker mounts only requested files, runs scripts in order and preserves
   });
   await page.startGameMakerBuild([{ path: "game.unx", count: 2 }], ["index.js", "runner.js"]);
   assert.deepEqual(events.splice(0), [
-    "preload:index.js", "preload:runner.js", "game.unx.part1", "game.unx.part2",
+    "mobile-panel", "preload:index.js", "preload:runner.js", "game.unx.part1", "game.unx.part2",
     "start:index.js", "done:index.js", "start:runner.js", "done:runner.js"
   ]);
   assert.ok(progress.textContent.includes("2/2"));

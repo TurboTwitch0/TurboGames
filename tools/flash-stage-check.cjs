@@ -7,6 +7,8 @@ const root = path.resolve(__dirname, "..");
 const site = new URL(process.env.TURBO_TEST_URL || "http://127.0.0.1:8002/");
 const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
 const files = ["clrun", "clbloons", "clducklife", "clpeggle", "clflappybird", "clvex2", "clthisistheonlylevel"];
+const ultraLow = process.env.TURBO_FLASH_LOW === "1";
+const canvasMovies = new Set(["clrun", "clbloons", "clducklife", "clflappybird", "clvex2", "clthisistheonlylevel"]);
 const restored = fs.readdirSync(path.join(root, "library-source/flash")).filter(name =>
   name.endsWith(".html") && fs.readFileSync(path.join(root, "library-source/flash", name), "utf8")
     .includes("vendor/games/flash-player.js")).map(name => name.slice(0, -5));
@@ -40,6 +42,16 @@ async function checkStage(frame) {
   try {
     const context = await browser.newContext({ viewport: { width: 1200, height: 820 } });
     const page = await context.newPage();
+    if (ultraLow) {
+      await page.addInitScript(state => {
+        if (self === top) localStorage.setItem("turbogames:performance", JSON.stringify(state));
+      }, require("../performance-core.js").setPreset(null, "ultra-low"));
+    }
+    let renderer;
+    page.on("console", message => {
+      const match = message.text().match(/New Ruffle instance created.*Used renderer: ([\w-]+)/);
+      if (match) renderer = match[1];
+    });
     const errors = [];
     page.on("pageerror", e => errors.push(e.message));
     page.on("response", res => {
@@ -47,12 +59,17 @@ async function checkStage(frame) {
     });
     for (const name of files) {
       errors.length = 0;
+      renderer = null;
       try {
         const target = new URL(site);
         target.searchParams.set("play", "library-source/flash/" + name + ".html");
         await page.goto(target.href, { waitUntil: "domcontentloaded" });
         const frame = await (await page.waitForSelector("#game-dialog[open] #game-frame[srcdoc]")).contentFrame();
         const stage = await checkStage(frame);
+        const canvas = ultraLow && canvasMovies.has(name);
+        assert.equal(await frame.evaluate(() => window.RufflePlayer.config.preferredRenderer === "canvas"), canvas);
+        if (canvas) assert.equal(renderer, "canvas", "Ruffle did not use the requested renderer");
+        stage.renderer = renderer;
         if (["clrun", "clpeggle", "clflappybird"].includes(name)) {
           for (const [width, height] of [[375, 812], [812, 375], [1200, 820]]) {
             await page.setViewportSize({ width, height });

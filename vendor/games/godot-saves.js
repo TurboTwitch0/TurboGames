@@ -1,4 +1,4 @@
-/* Keep selected Godot and Unity IDBFS files in the player's per-game save.
+/* Keep selected Godot, Unity and GameMaker files in the player's per-game save.
    A browser with native database access already persists its own files. */
 (() => {
   "use strict";
@@ -6,7 +6,7 @@
   if (!idb || !(indexedDB instanceof idb.IDBFactory)) return;
   // Unity stores PlayerPrefs under a directory derived from about:srcdoc.
   // Each game still has its own isolated database and save.
-  const preferences = ["42fb6da8932a376855d42a0296b2b158", ["PlayerPrefs"], "/idbfs"];
+  const unityFiles = (...slots) => ["42fb6da8932a376855d42a0296b2b158", ["PlayerPrefs", ...slots], "/idbfs"];
   const profiles = new Map([
     ["tower-wizard", ["Tower Wizard", ["game.res", "device_settings.res"]]],
     ["crazy-cattle", ["CrazyCattle3D", ["crazysavefile.tres"]]],
@@ -17,14 +17,22 @@
     ]]],
     ["liquid-soccer", ["", ["slssettings.cfg", "slsstats.stat", "slsteams.cfg"]]],
     ["let-it-consume", ["Let It Consume", ["savegame.json"]]],
-    ["unity-block-blast", preferences],
-    ["unity-jetski", preferences]
+    ["gamemaker-soft-wet", ["kirby ~ soft & wet", [
+      "config.ini", "controls.ini", "general.ini", "data1.ini", "data1.ini_bak", "mysterytreats.ini"
+    ], "/_savedata"]],
+    ["gamemaker-number-factory", ["", [
+      "score.save", "bindings.save", "localization.save", "fullscreen.save", "audio.save"
+    ], "/_savedata"]],
+    ["unity-block-blast", unityFiles()],
+    ["unity-jetski", unityFiles()],
+    ["unity-lummm", unityFiles("Saves/save_slot_0.lummm", "Saves/save_slot_1.lummm", "Saves/save_slot_2.lummm")]
   ]);
   const profile = profiles.get(document.currentScript.dataset.userfs);
   if (!profile) return;
   const [title, files, database = "/userfs"] = profile;
   const unity = database === "/idbfs";
-  const folder = unity ? database + "/" + title : title ? "/userfs/godot/app_userdata/" + title : database;
+  const base = database === "/userfs" && title ? database + "/godot/app_userdata" : database;
+  const folder = title ? base + "/" + title : base;
   // IDBFS needs each parent directory before it can populate a file. Only
   // make paths from the explicit list above, never from imported save keys.
   const directories = new Set();

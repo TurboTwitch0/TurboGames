@@ -34,6 +34,15 @@ TURBO_ROUTING=off TURBO_ARTIFACT_DIR="$(mktemp -d)" node tools/leaf-blower-check
 node tools/original-controls-check.cjs
 node tools/touch-repairs-check.cjs
 node tools/emulator-start-check.cjs
+node tools/flash-stage-check.cjs
+TURBO_FLASH_LOW=1 node tools/flash-stage-check.cjs
+TURBO_PHONE=1 node tools/gamemaker-start-check.cjs clkirbysoftandwet clmindwave
+TURBO_PHONE=1 TURBO_INTERRUPT=1 TURBO_GAMEMAKER_DELAY=850 node tools/gamemaker-start-check.cjs clnubbysnumberfactory clundertaleyellow
+games="clshotout4 clmountainbikeracer clthrowapotatoagain clbabychiccoadventure clsuperoliverworld clsoccerrandomgood cltankpixel"
+node tools/html5-start-check.cjs $games
+TURBO_PHONE=1 node tools/html5-start-check.cjs $games
+TURBO_CHECK_ALL=1 node tools/subway-start-check.cjs
+node tools/loading-recovery-check.cjs
 ```
 
 Basketball Stars must score in two-player mode, count down at normal speed, display the final score and accept the next action. The first run starts a rematch. The second returns to the menu.
@@ -43,6 +52,12 @@ Leaf Blower Revolution must change its on-screen leaf count during play and show
 The touch checks drag pieces in Block Blast, place and buy cards in Creature Card Idle, unlock level 2 in Super Santa Kicker and aim a photo in We Become What We Behold after rotating the screen. Each game runs in a fresh browser context. The first three checks reload the page to verify saved progress.
 
 The emulator checks cover desktop and touch input, including a Super Nintendo launch that checks for duplicate downloads of the emulator and game. Set `TURBO_LARGE_GAMES=1` to include large downloads in the library checks.
+
+The GameMaker phone checks use a landscape Pixel 7 browser profile. They verify startup, the game canvas, the hidden log panel and entering and leaving fullscreen. The second command delays the setup script and interrupts the first request for part two. Only the interrupted file should download twice. To check gameplay in Nubby’s Number Factory, start a round, drag down to aim and release. Confirm the ball hits pegs and the score changes. Cancel a second gesture and check that the ball stays put until the next launch.
+
+The Flash checks load seven movies with the default preset and Ultra Low. The second run confirms that Ruffle uses the Canvas renderer for the selected 2D games and keeps its usual renderer selection for Peggle. Both runs check movie dimensions and preload requests. Run, Peggle and Flappy Bird also go through rotation and fullscreen checks.
+
+The Subway Surfers check alternates between desktop and phone viewports. It verifies Unity startup and the four numbered parts for each city. The recovery check interrupts two Monaco parts, verifies only those parts retry and checks for uncaught errors. Both checks leave any profile or advertising choices untouched.
 
 ## Connection loss and media
 

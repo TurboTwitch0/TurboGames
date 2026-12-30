@@ -107,15 +107,23 @@
     const request = proto.requestPointerLock;
     if (!request) return;
     let prompt;
-    const dismiss = () => { prompt?.remove(); prompt = null; };
-    document.addEventListener("pointerlockchange", dismiss);
-    window.addEventListener("keydown", event => { if (event.key === "Escape") dismiss(); });
+    const onKey = event => { if (event.key === "Escape") dismiss(); };
+    function dismiss() {
+      prompt?.remove();
+      prompt = null;
+      document.removeEventListener("pointerlockchange", dismiss);
+      window.removeEventListener("keydown", onKey);
+    }
     proto.requestPointerLock = function (...args) {
       if (navigator.userActivation.isActive || document.pointerLockElement) {
         dismiss();
         return request.apply(this, args);
       }
       if (prompt?.isConnected) return;
+      // EB Client replaces the launcher with document.open(), which removes
+      // document and window listeners. Attach only for this prompt's lifetime.
+      document.addEventListener("pointerlockchange", dismiss);
+      window.addEventListener("keydown", onKey);
       const button = document.createElement("button");
       button.type = "button";
       button.textContent = "Click to control the mouse";

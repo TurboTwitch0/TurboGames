@@ -17,6 +17,19 @@ function engine(dataset = {}, create = (...args) => args, window = {}) {
   return window;
 }
 
+test("only opted-in exports run the main runtime on the page and keep job workers", () => {
+  const options = Object.freeze({ useWorker: true, scriptFolder: "scripts/" });
+  for (const mainThread of [undefined, "0", "1"]) {
+    const host = engine({ mainThread });
+    const runtime = new host.RuntimeInterface(options);
+    assert.equal(runtime.options.useWorker, mainThread !== "1");
+    assert.equal(runtime.options.runtimeBaseUrl, base);
+    const args = ["jobworker.js", base + "scripts/", { name: "JobWorker" }];
+    assert.deepEqual(runtime.CreateWorker(...args), args);
+  }
+  assert.equal(options.useWorker, true);
+});
+
 test("legacy Construct exports get a real root and relative worker folder", () => {
   const host = engine({ project: "scripts/project/main2.js" });
   const opts = {

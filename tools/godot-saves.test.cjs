@@ -93,6 +93,65 @@ test("Block Blast restores its Unity preferences and never mirrors unrelated fil
   assert.equal(await get(wrong.db, file, ""), undefined);
 });
 
+test("Level Up restores all three Unity slots, removes a deleted one and leaves unrelated files out", async () => {
+  const data = new Map();
+  const dir = "/idbfs/42fb6da8932a376855d42a0296b2b158";
+  const file = n => dir + "/Saves/save_slot_" + n + ".lummm";
+  const start = () => launch(data, "unity-lummm", "/idbfs");
+  const first = await start();
+  await write(first.db, store => {
+    store.put(record([99]), dir + "/PlayerPrefs");
+    for (const n of [0, 1, 2, 3]) store.put(record([17, n]), file(n));
+  });
+  const next = await start();
+  assert.equal((await get(next.db, dir + "/Saves", "")).mode, 16877);
+  assert.deepEqual([...(await get(next.db, dir + "/PlayerPrefs", "")).contents], [99]);
+  for (const n of [0, 1, 2]) assert.deepEqual([...(await get(next.db, file(n), "")).contents], [17, n]);
+  assert.equal(await get(next.db, file(3), ""), undefined);
+  await write(next.db, store => store.delete(file(1)));
+  const last = await start();
+  assert.equal(await get(last.db, file(1), ""), undefined);
+  assert.deepEqual([...(await get(last.db, file(2), "")).contents], [17, 2]);
+});
+
+test("GameMaker restores the selected save and backup under its original game directory", async () => {
+  const data = new Map();
+  const prefix = "/_savedata/kirby ~ soft & wet/";
+  const start = () => launch(data, "gamemaker-soft-wet", "/_savedata");
+  const first = await start();
+  await write(first.db, store => {
+    store.put(record([4, 28]), prefix + "data1.ini");
+    store.put(record([2]), prefix + "data1.ini_bak");
+    store.put(record([0]), "/_savedata/other/data1.ini");
+    store.put(record([9]), prefix + "audio-cache.bin");
+  });
+  assert.deepEqual(Object.keys(JSON.parse(data.get(key))), ["data1.ini", "data1.ini_bak"]);
+  const next = await start();
+  assert.equal((await get(next.db, prefix.slice(0, -1), "")).mode, 16893);
+  assert.deepEqual([...(await get(next.db, "data1.ini", prefix)).contents], [4, 28]);
+  assert.deepEqual([...(await get(next.db, "data1.ini_bak", prefix)).contents], [2]);
+  assert.equal(await get(next.db, "audio-cache.bin", prefix), undefined);
+  assert.equal(await get(next.db, "data1.ini", "/_savedata/other/"), undefined);
+});
+
+test("Number Factory saves root files without carrying over runner files or deleted progress", async () => {
+  const data = new Map();
+  const start = () => launch(data, "gamemaker-number-factory", "/_savedata");
+  const first = await start();
+  await write(first.db, store => {
+    store.put(record([4]), "/_savedata/audio.save");
+    store.put(record([8]), "/_savedata/score.save");
+    store.put(record([9]), "/_savedata/gamecontrollerdb.txt");
+  });
+  const second = await start();
+  assert.equal((await get(second.db, "score.save", "/_savedata/")).contents[0], 8);
+  assert.equal(await get(second.db, "gamecontrollerdb.txt", "/_savedata/"), undefined);
+  await write(second.db, store => store.delete("/_savedata/score.save"));
+  const last = await start();
+  assert.equal(await get(last.db, "score.save", "/_savedata/"), undefined);
+  assert.equal((await get(last.db, "audio.save", "/_savedata/")).contents[0], 4);
+});
+
 test("Aborted writes leave the old snapshot intact and committed deletes stay deleted", async () => {
   const data = new Map();
   const { db } = await launch(data);

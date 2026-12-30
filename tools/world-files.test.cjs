@@ -253,6 +253,35 @@ test("the modpack worker receives temporary assets and restored world files, and
   assert.deepEqual(next.events, []);
 });
 
+test("EB Client reassembles both parts and waits for saved worlds before starting the server", async () => {
+  const launcher = read("library-source/html5-games/clebclient.html").match(/<script>([\s\S]*?)<\/script>/)[1];
+  const bytes = new TextEncoder().encode("A🎮B");
+  for (const isolated of [true, false]) {
+    const env = sandbox();
+    let resume;
+    const events = [];
+    if (isolated) env.__TURBO_WORLDS_READY__ = new Promise(resolve => { resume = resolve; });
+    env.fetch = async url => new Response(url.endsWith(".part1") ? bytes.slice(0, 3) : bytes.slice(3));
+    env.document = {
+      open() { events.push("open"); },
+      write(html) {
+        events.push(html);
+        env.eaglercraftXOpts = { worldsDB: "worlds" };
+      },
+      close() { events.push(env.eaglercraftXOpts.singleThreadMode); }
+    };
+    const boot = vm.runInContext(launcher, env);
+    await new Promise(resolve => setImmediate(resolve));
+    if (isolated) {
+      assert.deepEqual(events, []);
+      resume();
+    }
+    await boot;
+    assert.deepEqual(events, ["open", "A🎮B", isolated ? true : undefined]);
+    assert.equal(env.eaglercraftXOpts.worldsDB, "worlds");
+  }
+});
+
 test("the player and Save Manager agree on the isolated world launchers", () => {
   const source = read("app.js").match(/const isolatedWorldGames = new Map\((\[[\s\S]*?\])\);/)[1];
   const sources = JSON.parse(source).map(([name]) => name);

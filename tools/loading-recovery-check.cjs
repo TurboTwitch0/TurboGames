@@ -92,8 +92,10 @@ async function offlineAndSizes(browser) {
       const index = partIndex(route.request().url());
       calls[index]++;
       if (index === 1 && calls[index] === 1) {
+        // Keep the retry state visible long enough to take Chromium offline
+        // even on slow software renderers. Only the fixture sets this delay.
         return route.fulfill({
-          status: 503, headers: { ...CORS, "content-type": "text/plain" }, body: "Please retry"
+          status: 503, headers: { ...CORS, "retry-after": "3", "content-type": "text/plain" }, body: "Please retry"
         });
       }
       return fulfillPart(route, index);
@@ -457,9 +459,8 @@ async function customFetchLauncher(browser) {
     assert.equal(hits.get("Monaco.wasm.code.unityweb.part2"), 2, "A connection reset on a custom fetch part must retry once");
     assert.equal(hits.get("Monaco.data.unityweb.part2"), 1);
     assert.equal(hits.get("Monaco.wasm.code.unityweb.part1"), 1);
-    // The launcher's stripped ad SDK rejects an Event promise separately from loading.
-    assert.deepEqual(errors.filter(message => message !== "Event"), []);
-    console.log("PASS custom fetch-based launcher recovered a 503 and a connection reset, then started Unity");
+    assert.deepEqual(errors, []);
+    console.log("PASS Monaco recovered a 503 and a connection reset, then started Unity");
   } finally { await page.close(); }
 }
 

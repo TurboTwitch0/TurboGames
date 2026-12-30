@@ -21,7 +21,31 @@
   <button id="capture-mouse" type="button" hidden>Enable mouse · Esc to release</button>
   <script data-turbo-godot src="ggj2025.js"></script>
   <script>
-    startSplitGodot({ executable: "ggj2025", wasmParts: 2, config: { fileExtensions: ["pck", "wasm"] } });
+    // During the letter scene the game requests a desktop-only mouse mode
+    // on every physics tick. Keep the first trace and count identical repeats.
+    const mouseWarning = [
+      "ERROR: MOUSE_MODE_CONFINED is not supported for the Web platform.",
+      "   at: _mouse_update_mode (platform/web/display_server_web.cpp:553)",
+      "   GDScript backtrace (most recent call first):",
+      "       [0] _physics_process (res://game/player.gd:102)"
+    ];
+    let line = 0;
+    let repeats = 0;
+    function onPrintError(...args) {
+      if (args.length !== 1 || args[0] !== mouseWarning[line]) {
+        // A different stack or partial match is a separate diagnostic.
+        for (let i = 0; i < line; i++) console.error(mouseWarning[i]);
+        line = 0;
+        console.error(...args);
+        return;
+      }
+      if (++line !== mouseWarning.length) return;
+      line = 0;
+      if (repeats === 0) console.error(mouseWarning.join("\n"));
+      else if (repeats === 1 || repeats % 250 === 0) console.warn("Soda Simulator mouse confinement warning repeats", repeats);
+      repeats++;
+    }
+    startSplitGodot({ executable: "ggj2025", wasmParts: 2, config: { fileExtensions: ["pck", "wasm"], onPrintError } });
   </script>
 </body>
 </html>
