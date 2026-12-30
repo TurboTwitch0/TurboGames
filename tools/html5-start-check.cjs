@@ -5,7 +5,7 @@ const { chromium, devices } = require("playwright");
 const site = process.env.TURBO_TEST_URL || "http://127.0.0.1:8002/";
 const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
 const mainThread = ["clmountainbikeracer", "clshotout4", "clthrowapotatoagain"];
-const transitions = ["clbabychiccoadventure", "clsoccerrandomgood", "clsuperoliverworld", "cltankpixel"];
+const transitions = ["clbabychiccoadventure", "clsoccerrandomgood", "clsuperoliverworld", "cltankpixel", "clzombierush"];
 const construct = [
   "clblumgirocket", "clNutsandBoltsScrewingPuzzle", "clbearsus", "clfallguys",
   "cldandysworldclicker", "cldoomgallery", "clescalatingduel",
@@ -26,6 +26,8 @@ async function check(browser, name, phone) {
     page.on("request", request => {
       const url = new URL(request.url());
       if (/\/gh\/st39\/sdk(?:@|\/)/i.test(url.pathname) ||
+          /\/zombierush\/(?:sdk|GameAnalytics)\.js$/i.test(url.pathname) ||
+          /(?:^|\.)(?:doubleclick\.netsa|imasdk\.googleapis\.comsa)$/i.test(url.hostname) ||
           /(?:^|\.)(?:gamemonetize|googlevideo)\.com$/i.test(url.hostname)) {
         errors.push("Unexpected ad request to " + url.hostname);
       }
@@ -265,6 +267,15 @@ async function check(browser, name, phone) {
             null, { timeout: 90000 });
           await page.keyboard.press("ArrowRight", { delay: 1350 });
           await page.keyboard.press("ArrowUp", { delay: 320 });
+        } else if (name === "clzombierush") {
+          await layout("Base");
+          // The solo/duo selector pauses game time until a player chooses.
+          await frame.waitForFunction(start => window.c3_runtimeInterface._localRuntime.GetTickCount() > start + 60, first);
+          await select(.345, .9);
+          await layout("Game");
+          await page.waitForTimeout(1100);
+          assert.equal(await page.locator("body.tg-touch-active").count(), 0);
+          assert.doesNotMatch(await page.locator("#player-status").textContent(), /loading error/i);
         } else if (name === "cltankpixel") {
           await advance(2);
           await select(.4, .49);

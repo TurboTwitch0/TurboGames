@@ -480,6 +480,10 @@
       controls: "Tap Play and choose 1P or 2P. Hold your half of the pitch to jump. On a keyboard, use W and the up arrow.",
       tips: "Wait for kickoff before jumping."
     },
+    "library-source/html5-games/clzombierush.html": {
+      controls: "Choose Solo to start. On a phone, drag the joystick in the lower left to move. Your character fires automatically.",
+      tips: "Keep moving to leave space between you and the next wave. Some music is missing from this edition."
+    },
     "library-source/html5-games/cltankpixel.html": {
       controls: "Hold your side of the arena to move. On a keyboard, use W and the up arrow.",
       tips: "Rotate your phone to landscape for more room on each side."
@@ -4375,7 +4379,7 @@ document.addEventListener("error",function(event){var node=event.target;if(!node
     if (item.touchPad) return true;
     // These exports have their own phone controls. A second pad covers
     // the native movement buttons and the touch zones for the second player.
-    if (/^library-source\/html5-games\/cl(?:tankpixel|soccerrandomgood|babychiccoadventure)\.html$/.test(source)) return true;
+    if (/^library-source\/html5-games\/cl(?:tankpixel|soccerrandomgood|babychiccoadventure|zombierush)\.html$/.test(source)) return true;
     if (/library-source\/html5-games\/tgo-/.test(source)) return true;
     if (item.category === "emulator" || item.playerAssets === "arcade") return true;
     // Local TurboGames arcade pages (Orbit Breaker, Little Match, ...) have their own pointer and touch input.

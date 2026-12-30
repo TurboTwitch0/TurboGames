@@ -18,7 +18,8 @@ async function check(browser, kind) {
   const page = await browser.newPage({viewport:{width:390,height:844}, isMobile:true, hasTouch:true});
   const errors = [], urls = [];
   const loader = kind.startsWith("loader");
-  const manual = kind === "missing" || kind === "outage" || kind === "loader-outage";
+  const manual = kind === "missing" || kind.endsWith("outage");
+  const packageLimit = kind.startsWith("package-limit");
   let blocked = true;
   page.on("pageerror", err => errors.push(err.message));
   if (loader) {
@@ -34,8 +35,9 @@ async function check(browser, kind) {
     if (!blocked || (!manual && urls.length > 1)) return route.continue();
     if (kind === "disconnected") return route.abort("connectionreset");
     return route.fulfill({
-      status:kind === "missing" ? 404 : 503,
-      headers:{"access-control-allow-origin":"*"}, body:"unavailable"
+      status:kind === "missing" ? 404 : packageLimit ? 403 : 503,
+      headers:{"access-control-allow-origin":"*"},
+      body:packageLimit ? "Package size exceeded the configured limit of 50 MB." : "unavailable"
     });
   });
   try {
@@ -67,7 +69,7 @@ async function check(browser, kind) {
     ...(proxy ? {proxy:{server:proxy,bypass:"localhost,127.0.0.1"}} : {})
   });
   try {
-    for (const kind of ["loader", "loader-outage", "core", "cartridge", "disconnected", "outage", "missing"]) {
+    for (const kind of ["package-limit", "package-limit-outage", "loader", "loader-outage", "core", "cartridge", "disconnected", "outage", "missing"]) {
       await check(browser, kind);
     }
   } finally { await browser.close(); }

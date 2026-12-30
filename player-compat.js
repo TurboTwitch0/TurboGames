@@ -466,10 +466,14 @@
         const headers = event.type === "readystatechange" && this.readyState === 2;
         const temporary = [408, 425, 429, 500, 502, 503, 504].includes(this.status);
         const lost = config.emulator && event.type === "error";
-        if (lost || (headers && (temporary || (config.openFL && this.status === 403)))) {
+        // A jsDelivr package-size response can be intermittent for a cartridge.
+        // Retry only the original public file, never a redirect or another core.
+        const cartridge = config.emulator && source === window.EJS_gameUrl && this.responseURL === source;
+        const rejected = this.status === 403 && (config.openFL || cartridge);
+        if (lost || (headers && (temporary || rejected))) {
           const retry = retryURL(lost ? source : this.responseURL);
           let delay = 0;
-          if (retry && headers && (this.status === 429 || this.status === 503)) {
+          if (retry && headers && (this.status === 429 || this.status === 503 || (cartridge && rejected))) {
             const header = this.getResponseHeader("Retry-After");
             const seconds = header && /^\d+$/.test(header.trim()) ? Number(header.trim()) : 0;
             // Respect a long rate-limit window instead of hammering the host.

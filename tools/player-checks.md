@@ -34,11 +34,12 @@ TURBO_ROUTING=off TURBO_ARTIFACT_DIR="$(mktemp -d)" node tools/leaf-blower-check
 node tools/original-controls-check.cjs
 node tools/touch-repairs-check.cjs
 node tools/emulator-start-check.cjs
+node tools/emulator-recovery-check.cjs
 node tools/flash-stage-check.cjs
 TURBO_FLASH_LOW=1 node tools/flash-stage-check.cjs
 TURBO_PHONE=1 node tools/gamemaker-start-check.cjs clkirbysoftandwet clmindwave
 TURBO_PHONE=1 TURBO_INTERRUPT=1 TURBO_GAMEMAKER_DELAY=850 node tools/gamemaker-start-check.cjs clnubbysnumberfactory clundertaleyellow
-games="clshotout4 clmountainbikeracer clthrowapotatoagain clbabychiccoadventure clsuperoliverworld clsoccerrandomgood cltankpixel"
+games="clshotout4 clmountainbikeracer clthrowapotatoagain clbabychiccoadventure clsuperoliverworld clsoccerrandomgood cltankpixel clzombierush"
 node tools/html5-start-check.cjs $games
 TURBO_PHONE=1 node tools/html5-start-check.cjs $games
 TURBO_CHECK_ALL=1 node tools/subway-start-check.cjs
