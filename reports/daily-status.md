@@ -1,6 +1,6 @@
 # Daily TurboGames refresh
 
-Checked at: 2026-12-30T23:19:48.855509+00:00
+Checked at: 2026-12-31T18:55:05.487072+00:00
 
 Result: **attention**.
 
@@ -11,7 +11,7 @@ Result: **attention**.
 | Required launcher resource problems | 0 |
 | Inline JavaScript syntax failures | 0 |
 | Fresh remote URL checks | 3285 / 3285 |
-| Remote URLs requiring attention | 3 |
+| Remote URLs requiring attention | 13 |
 | Remote URLs deferred or skipped | 0 |
 
 The existing catalog and local artwork mappings are rebuilt. No new games are imported.
@@ -22,6 +22,16 @@ Full reports are attached to the GitHub Actions run as the daily-refresh-reports
 
 ## Remote issues (sample)
 
+- library-source/emulated/psx/clgta.html: connection-error
+- library-source/emulated/psx/clgta22.html: connection-error
+- library-source/emulated/psx/clwipeout2097.html: connection-error
+- library-source/emulated/psx/clpersona.html: connection-error
+- library-source/emulated/psx/clpersona2.html: connection-error
 - library-source/emulated/nds/clpokeblack.html: connection-error
+- library-source/emulated/psx/clparappatherapper.html: connection-error
 - library-source/html5-games/clnetattack.html: connection-error
 - library-source/html5-games/clbottlecracks.html: connection-error
+- library-source/html5-games/clmedalofhonor.html: connection-error
+- library-source/emulated/segaMD/clsonic2returnofshadow.html: http-error (HTTP 403)
+- library-source/emulated/segaMD/clphantasystar3.html: http-error (HTTP 403)
+- library-source/emulated/nds/cldrawntolife.html: connection-error

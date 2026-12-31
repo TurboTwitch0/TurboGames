@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-30T23:19:48.855509+00:00",
+  "checked_at": "2026-12-31T18:55:05.487072+00:00",
   "result": "attention",
   "catalog_entries": 3179,
   "local": {
@@ -13,15 +13,46 @@
     "checked": 3285,
     "skipped": 0,
     "counts": {
-      "reachable": 3282,
-      "connection-error": 3
+      "reachable": 3272,
+      "connection-error": 11,
+      "http-error": 2
     },
-    "issues": 3
+    "issues": 13
   },
   "errors": [],
   "remote_issue_examples": [
     {
+      "source": "library-source/emulated/psx/clgta.html",
+      "result": "connection-error",
+      "status": null
+    },
+    {
+      "source": "library-source/emulated/psx/clgta22.html",
+      "result": "connection-error",
+      "status": null
+    },
+    {
+      "source": "library-source/emulated/psx/clwipeout2097.html",
+      "result": "connection-error",
+      "status": null
+    },
+    {
+      "source": "library-source/emulated/psx/clpersona.html",
+      "result": "connection-error",
+      "status": null
+    },
+    {
+      "source": "library-source/emulated/psx/clpersona2.html",
+      "result": "connection-error",
+      "status": null
+    },
+    {
       "source": "library-source/emulated/nds/clpokeblack.html",
+      "result": "connection-error",
+      "status": null
+    },
+    {
+      "source": "library-source/emulated/psx/clparappatherapper.html",
       "result": "connection-error",
       "status": null
     },
@@ -32,6 +63,26 @@
     },
     {
       "source": "library-source/html5-games/clbottlecracks.html",
+      "result": "connection-error",
+      "status": null
+    },
+    {
+      "source": "library-source/html5-games/clmedalofhonor.html",
+      "result": "connection-error",
+      "status": null
+    },
+    {
+      "source": "library-source/emulated/segaMD/clsonic2returnofshadow.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/emulated/segaMD/clphantasystar3.html",
+      "result": "http-error",
+      "status": 403
+    },
+    {
+      "source": "library-source/emulated/nds/cldrawntolife.html",
       "result": "connection-error",
       "status": null
     }
